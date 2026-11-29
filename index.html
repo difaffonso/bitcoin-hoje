@@ -232,6 +232,13 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .zmPill button{font:inherit;border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:36px;cursor:pointer;touch-action:manipulation}
 
 .resumo{margin:18px 0 6px;border-top:1px solid var(--ink)}
+a.divAv{display:block;padding:12px 0;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none}
+a.divAv>b{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+a.divAv .dvL{display:flex;gap:9px;align-items:baseline;font-size:14.5px;margin:4px 0;max-width:64ch}
+a.divAv .dvL i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--rule);transform:translateY(1px)}
+a.divAv .dvL.alta i{background:var(--gc)}a.divAv .dvL.baixa i{background:var(--dn)}
+a.divAv small{display:block;font-size:12.5px;color:var(--mut);margin-top:6px;max-width:64ch}
+.tvCam .dvz{position:absolute;pointer-events:none;border-radius:2px}
 .rzTop{font-size:17px;margin:12px 0 2px;max-width:62ch}
 .rzLeg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 4px}
 .rzLeg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
@@ -286,6 +293,7 @@ details.mais[open]>summary{margin-bottom:4px}
   <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
   <p class="lede" id="iniLede"></p>
   <div class="resumo" id="resumo"></div>
+  <div id="divAv" hidden></div>
   <div class="concl">
     <article class="card">
       <p class="kick">Curto prazo · 7 a 30 dias</p>
@@ -1181,7 +1189,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 36. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 37. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1611,6 +1619,24 @@ try { velasTV = (() => {
     const h = Array(N).fill(ini); let ult = ini;
     for (let i = 0; i < src.length; i++) { const v = src[i] == null ? ult : src[i]; ult = v; let f = aN * v; for (let k = 0; k < N; k++) f += cf[k] * h[k];
       for (let k = N - 1; k > 0; k--) h[k] = h[k - 1]; h[0] = f; out[i] = f; } return out; };
+  // divergência regular entre preço e RSI 14, como o "RSI Divergence" do TradingView: pivôs no RSI com 5 velas à esquerda e 3 à direita,
+  // de 5 a 60 velas entre os dois pivôs. Alta: preço faz fundo mais baixo e RSI fundo mais alto. Baixa: preço faz topo mais alto e RSI topo mais baixo.
+  // Além do pivô anterior, procura pivôs mais antigos dentro do intervalo, desde que o RSI entre eles não cruze a linha que os liga (folga de 1,5).
+  // A última vela ainda está aberta; um pivô sem 3 velas fechadas depois dele entra como "em formação".
+  const DV = {L: 5, R: 3, min: 5, max: 60, folga: 1.5};
+  const diverg = (rows, R) => { const n = rows.length, out = [], piv = {alta: [], baixa: []};
+    const ehPiv = (i, lo) => { const v = R[i]; if (v == null || i < DV.L) return false;
+      for (let k = i - DV.L; k < i; k++) { if (R[k] == null || (lo ? R[k] <= v : R[k] >= v)) return false; }
+      for (let k = i + 1; k <= Math.min(n - 1, i + DV.R); k++) { if (lo ? R[k] < v : R[k] > v) return false; } return true; };
+    for (let j = DV.L; j < n; j++) [['alta', true], ['baixa', false]].forEach(([tp, lo]) => { if (!ehPiv(j, lo)) return;
+      const pj = lo ? rows[j][3] : rows[j][2], prov = j + DV.R > n - 2, lista = piv[tp];
+      for (let q = lista.length - 1; q >= 0; q--) { const i = lista[q], gap = j - i; if (gap < DV.min) continue; if (gap > DV.max) break;
+        const pi = lo ? rows[i][3] : rows[i][2];
+        if (!(lo ? pj < pi && R[j] > R[i] : pj > pi && R[j] < R[i])) continue;
+        let ok = true; for (let k = i + 1; k < j && ok; k++) { const ln = R[i] + (R[j] - R[i]) * (k - i) / gap; if (lo ? R[k] < ln - DV.folga : R[k] > ln + DV.folga) ok = false; }
+        if (!ok) continue; out.push({tipo: tp, i, j, p1: pi, p2: pj, r1: R[i], r2: R[j], prov}); break; }
+      if (!prov) lista.push(j); });
+    return out; };
   const calc = (rows, tf) => { const c = rows.map(r => r[4]), R = rsi(c, 14);
     const raw = R.map((v, i) => { if (i < 13) return null; const w = R.slice(i - 13, i + 1); if (w.some(x => x == null)) return null; const lo = Math.min(...w), hi = Math.max(...w); return hi === lo ? 50 : (v - lo) / (hi - lo) * 100; });
     const K = sma(raw, 3), D = sma(K, 3), e12 = ema(c, 12), e26 = ema(c, 26);
@@ -1629,7 +1655,7 @@ try { velasTV = (() => {
     const gcD = gcM.map((v, i) => v == null || gcM[i - 1] == null ? 0 : v > gcM[i - 1] ? 1 : v < gcM[i - 1] ? -1 : 0);
     // volume da vela (em BTC) e média simples de 21 velas do tempo gráfico aberto
     const vol = rows.map(r => r[5] != null && isFinite(r[5]) ? r[5] : null), volMa = sma(vol, 21);
-    return {c, vol, volMa, rsi: R, rsiMa: sma(R, 14), k: K, d: D, macd: M, sinal: S, hist: Hs, ema: E, bbA, bbM, bbB, gcM, gcA, gcB, gcD}; };
+    return {c, vol, volMa, rsi: R, rsiMa: sma(R, 14), k: K, d: D, macd: M, sinal: S, hist: Hs, ema: E, bbA, bbM, bbB, gcM, gcA, gcB, gcD, div: diverg(rows, R)}; };
 
   // cores do tema (resolvidas pelo navegador, claro ou escuro)
   const sonda = document.createElement('span'); sonda.style.display = 'none'; document.body.appendChild(sonda);
@@ -1666,6 +1692,8 @@ try { velasTV = (() => {
   const macdS = lin(3, {priceFormat: pf(fP), lastValueVisible: true}), sinS = lin(3, {priceFormat: pf(fP)});
   const tracos = DASH => ({lineStyle: DASH ? LW.LineStyle.Dashed : LW.LineStyle.Dotted, lineWidth: 1, axisLabelVisible: false});
   const refs = [[rsiS, 70, 1], [rsiS, 50, 0], [rsiS, 30, 1], [kS, 80, 1], [kS, 20, 1], [macdS, 0, 0]].map(([s, v, d]) => ({s, l: s.createPriceLine(Object.assign({price: v}, tracos(d)))}));
+  // divergências: linhas no preço e no RSI, rótulos com marcadores
+  let dvVivos = []; const mkVelas = LW.createSeriesMarkers ? LW.createSeriesMarkers(velas, []) : null, mkRsi = LW.createSeriesMarkers ? LW.createSeriesMarkers(rsiS, []) : null;
   // trava as escalas de RSI e Stoch em 0 a 100
   [rsiS, kS].forEach(s => s.applyOptions({autoscaleInfoProvider: () => ({priceRange: {minValue: 0, maxValue: 100}})}));
   try { const ps = chart.panes(); [3, 1, 1, 1.15].forEach((f, i) => ps[i] && ps[i].setStretchFactor(f)); } catch (e) {}
@@ -1702,13 +1730,53 @@ try { velasTV = (() => {
     const pf_ = rows.length > 1 ? realT[realT.length - 1] - realT[realT.length - 2] : 86400;
     tF = realT.concat(Array.from({length: FUT}, (_, k) => realT[realT.length - 1] + (k + 1) * pf_)); visF = tF.map(t => t + off);
     futS.setData(visF.slice(realT.length).map(t => ({time: t})));
-    desenha(); legenda(); fonte();
+    desenha(); divDesenha(); legenda(); fonte(); divAviso();
     if (!manter) ajustaVista();
   };
 
   let vistaOk = false;
   const ajustaVista = () => { const n = dados[st.tf].rows.length; vistaOk = box.clientWidth > 0;
     const w = st.tf === '1M' ? 100 : box.clientWidth < 600 ? 90 : 150; chart.timeScale().setVisibleLogicalRange({from: Math.max(0, n - w), to: n + Math.round(w * .25)}); };
+  const DVC = () => ({alta: C.gc, baixa: C.dn});
+  function divDesenha() {
+    let r0 = null; try { r0 = ts.getVisibleLogicalRange(); } catch (e) {}
+    dvVivos.forEach(s => { try { chart.removeSeries(s); } catch (e) {} }); dvVivos = [];
+    const on = st.ind.div !== false && A && A.div, mk = [], mkR = [], cr = DVC();
+    if (on) A.div.forEach(d => { const c = cr[d.tipo], est = d.prov ? LW.LineStyle.Dashed : LW.LineStyle.Solid, alta = d.tipo === 'alta';
+      const a = lin(0, {color: c, lineWidth: 2, lineStyle: est, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); a.setData([{time: vis[d.i], value: d.p1}, {time: vis[d.j], value: d.p2}]); dvVivos.push(a);
+      if (st.ind.rsi !== false) { const b = lin(1, {color: c, lineWidth: 2, lineStyle: est, autoscaleInfoProvider: () => null}); b.setData([{time: vis[d.i], value: d.r1}, {time: vis[d.j], value: d.r2}]); dvVivos.push(b); }
+      const txt = (alta ? 'Div. alta' : 'Div. baixa') + (d.prov ? ' em formação' : '');
+      mk.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: alta ? 'arrowUp' : 'arrowDown', size: 0.6, text: txt});
+      mkR.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: 'circle', size: 0.4}); });
+    const ord = x => x.sort((p, q) => p.time - q.time);
+    try { mkVelas && mkVelas.setMarkers(ord(mk)); mkRsi && mkRsi.setMarkers(st.ind.rsi !== false ? ord(mkR) : []); } catch (e) {}
+    if (r0) try { ts.setVisibleLogicalRange({from: r0.from, to: r0.to}); } catch (e) {}
+    agenda();
+  }
+  // zona de possível reversão: faixa clara entre os dois pivôs de preço, a partir do segundo pivô
+  const divZonas = (W, H0) => { if (st.ind.div === false || !A || !A.div) return ''; const cr = DVC(), n = realT.length; let h = '';
+    A.div.forEach(d => { const ext = Math.max(6, Math.round((d.j - d.i) / 2)), x1 = ts.logicalToCoordinate(d.j), x2 = ts.logicalToCoordinate(d.prov ? n - 1 + 4 : Math.min(n - 1 + 4, d.j + ext));
+      const lo = Math.min(d.p1, d.p2), hi = Math.max(d.p1, d.p2), pad = (hi + lo) / 2 * 0.006, ya = yDe(hi + pad), yb = yDe(lo - pad);
+      if (x1 == null || x2 == null || ya == null || yb == null) return; const l = Math.max(0, x1), r = Math.min(W, x2), t = Math.max(0, Math.min(ya, yb)), b = Math.min(H0, Math.max(ya, yb));
+      if (r - l < 1 || b - t < 1) return;
+      h += `<i class="dvz" style="left:${l.toFixed(1)}px;top:${t.toFixed(1)}px;width:${(r - l).toFixed(1)}px;height:${(b - t).toFixed(1)}px;background:${alfa(cr[d.tipo], d.prov ? .1 : .13)};border:1px ${d.prov ? 'dashed' : 'solid'} ${alfa(cr[d.tipo], .45)}"></i>`; });
+    return h; };
+  // aviso no Início: divergência recente no diário e no semanal
+  const DV_REC = {'1D': 20, '1W': 10};
+  function divAviso() { const el = $('divAv'); if (!el) return;
+    const linha = tf => { const rows = dados[tf].rows; if (!rows || rows.length < 30) return null; const Rr = rsi(rows.map(r => r[4]), 14), L = diverg(rows, Rr), n = rows.length, nome = tf === '1D' ? 'Diário' : 'Semanal';
+      const d = L.filter(x => n - 1 - x.j <= DV_REC[tf]).pop(), q = s => quando(Math.round(rows[s][0] / 1000));
+      if (!d) return `<span class="dvL"><i></i><span><b>${nome}:</b> nenhuma divergência nas últimas ${DV_REC[tf]} velas.</span></span>`;
+      const ha = n - 1 - d.j, quandoTxt = ha === 0 ? 'na vela atual' : ha === 1 ? 'há 1 vela' : `há ${ha} velas`, alta = d.tipo === 'alta';
+      return `<span class="dvL ${d.tipo}"><i></i><span><b>${nome}: divergência de ${alta ? 'alta' : 'baixa'}${d.prov ? ' em formação' : ''}</b>, ${quandoTxt}. ` +
+        `${alta ? 'Fundo' : 'Topo'} de ${q(d.i)} (${fP(d.p1)}, RSI ${f1(d.r1)}) até ${q(d.j)} (${fP(d.p2)}, RSI ${f1(d.r2)}): preço ${alta ? 'mais baixo' : 'mais alto'}, RSI ${alta ? 'mais alto' : 'mais baixo'}.` +
+        `${d.prov ? ` Confirma se o RSI não ${alta ? 'descer' : 'subir'} além desse ponto nas próximas ${DV.R} velas.` : ''}</span></span>`; };
+    const ls = ['1W', '1D'].map(linha).filter(Boolean); if (!ls.length) { el.hidden = true; return; }
+    const tfAlvo = ['1W', '1D'].find(tf => { const rows = dados[tf].rows; if (!rows || rows.length < 30) return false; const L = diverg(rows, rsi(rows.map(r => r[4]), 14)); return L.some(x => rows.length - 1 - x.j <= DV_REC[tf]); }) || '1W';
+    el.outerHTML = `<a class="divAv" id="divAv" href="#tecnica" data-ir="tecnica" data-tf="${tfAlvo}" title="Abrir o gráfico de velas"><b>Divergência entre preço e RSI 14</b>${ls.join('')}` +
+      `<small>Divergência marca uma área de possível reversão, não um ponto de compra ou venda: o preço pode seguir caindo (ou subindo) antes de virar. Toque para ver no gráfico.</small></a>`; }
+  document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('#divAv[data-tf]'); if (!a || !dados[a.dataset.tf]) return;
+    if (st.tf !== a.dataset.tf) { st.tf = a.dataset.tf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }, true);
   // desenhos do usuário
   let vivos = [], modo = null, pend = null, sel = null, miraA = null; const hist = [];
   const ts = chart.timeScale();
@@ -1828,6 +1896,7 @@ try { velasTV = (() => {
       for (let i = r0; i <= r1; i++) { if (A.gcA[i] == null) { fecha(); dir = null; continue; } const x = ts.logicalToCoordinate(i), ya = yDe(A.gcA[i]), yb = yDe(A.gcB[i]); if (x == null || ya == null || yb == null) continue;
         const d = A.gcD[i] < 0 ? -1 : 1; if (dir != null && d !== dir) { const ult = seg[seg.length - 1]; fecha(); if (ult) seg.push(ult); } dir = d; seg.push([x.toFixed(1), ya.toFixed(1), yb.toFixed(1)]); }
       fecha(); if (gp) h = `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${gp}</svg>` + h; }
+    { const dz = divZonas(W, H0); if (dz) h = dz + h; }
     const LQ = window.__LQ;
     if (st.ind.liq !== false && LQ && LQ.faixas) {
       const F = LQ.faixas, ps = LQ.passo_usd, vmax = Math.max(1, ...F.map(f => f[1] + f[2]));
@@ -2004,7 +2073,9 @@ try { velasTV = (() => {
       (st.ind.gc !== false && A.gcM[i] != null ? `<span>${sw(A.gcD[i] < 0 ? C.dn : C.gc)}GC 4 144 1,414 <b>${fP(A.gcM[i])} · ${fP(A.gcA[i])} · ${fP(A.gcB[i])}</b></span>` : '') +
       (st.ind.vol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fP(A.vol[i])} BTC</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fP(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
-    legs[1].innerHTML = `<span>${sw(C.ink)}RSI 14 <b>${f1(A.rsi[i])}</b></span><span>${sw(cor('--s2'))}média 14 <b>${f1(A.rsiMa[i])}</b></span>`;
+    const dvU = st.ind.div !== false && A.div && A.div.length ? A.div[A.div.length - 1] : null, nn = A.c.length;
+    legs[1].innerHTML = `<span>${sw(C.ink)}RSI 14 <b>${f1(A.rsi[i])}</b></span><span>${sw(cor('--s2'))}média 14 <b>${f1(A.rsiMa[i])}</b></span>` +
+      (dvU ? `<span>${sw(dvU.tipo === 'alta' ? C.gc : C.dn)}última div. <b>${dvU.tipo}${dvU.prov ? ' em formação' : ''} · ${nn - 1 - dvU.j === 0 ? 'vela atual' : 'há ' + (nn - 1 - dvU.j) + ' velas'}</b></span>` : '');
     legs[2].innerHTML = `<span>${sw(C.ink)}Stoch RSI 14 14 3 3 · K <b>${f1(A.k[i])}</b></span><span>${sw(cor('--s2'))}D <b>${f1(A.d[i])}</b></span>`;
     legs[3].innerHTML = `<span>${sw(C.ink)}MACD 12 26 9 <b>${A.macd[i] == null ? '–' : fP(A.macd[i])}</b></span><span>${sw(cor('--s2'))}sinal <b>${A.sinal[i] == null ? '–' : fP(A.sinal[i])}</b></span><span>histograma <b>${A.hist[i] == null ? '–' : fP(A.hist[i])}</b></span>`;
     let top = 0; legs.forEach((d, k) => { d.style.top = (top + 4) + 'px'; try { top += chart.paneSize(k).height + 1; } catch (e) { top += 0; } });
@@ -2035,7 +2106,7 @@ try { velasTV = (() => {
       const m = new Map(D.rows.map(x => [x[0], x])), alinha = src === 'OKX' || novas.some(r => m.has(r[0]));
       if (alinha) novas.forEach(r => m.set(r[0], r));
       D.rows = (alinha ? [...m.values()] : novas).sort((x, y) => x[0] - y[0]); D.vivo = Date.now(); D.src = src;
-      if (st.tf === tf && !pend) monta(true);
+      if (st.tf === tf && !pend) monta(true); else if (tf === '1D' || tf === '1W') divAviso();
     } finally { D.buscando = false; }
   }
   setInterval(() => { if (!document.hidden) aoVivo(st.tf, true); }, 60000);
@@ -2052,16 +2123,16 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Mapa de liquidação', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Mapa de liquidação', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {}
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false; ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas, em BTC, com média móvel de 21 velas'};
+  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas, em BTC, com média móvel de 21 velas', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'gc', 'vol', 'liq', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'gc', 'vol', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join(''); };
-  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas') agendaDes(); };
+  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
 
   // tela cheia: tempos e fx no topo, ferramentas numa barra de ícones à esquerda
@@ -2133,7 +2204,7 @@ try { velasTV = (() => {
   document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !cheio()) return; if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); } else if (!modo && sel == null) fechaCheia(); });
   $('tvModo').addEventListener('click', () => pintaAbas());
 
-  aplicaCores(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf);
+  aplicaCores(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf); ['1D', '1W'].forEach(tf => { if (tf !== st.tf) aoVivo(tf); });
   const d1 = calc(dados['1D'].rows, '1D'), c1 = d1.c[d1.c.length - 1];
   return {abaixo: EMAS.filter(([n, , tp]) => tp !== 'sma' && d1.ema[n][d1.c.length - 1] != null && c1 < d1.ema[n][d1.c.length - 1]).length, fech: c1};
 })(); } catch (e) { velasTV = null; }
