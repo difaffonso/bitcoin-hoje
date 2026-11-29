@@ -1745,7 +1745,7 @@ try { velasTV = (() => {
     if (on) A.div.forEach(d => { const c = cr[d.tipo], est = d.prov ? LW.LineStyle.Dashed : LW.LineStyle.Solid, alta = d.tipo === 'alta';
       const a = lin(0, {color: c, lineWidth: 2, lineStyle: est, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); a.setData([{time: vis[d.i], value: d.p1}, {time: vis[d.j], value: d.p2}]); dvVivos.push(a);
       if (st.ind.rsi !== false) { const b = lin(1, {color: c, lineWidth: 2, lineStyle: est, autoscaleInfoProvider: () => null}); b.setData([{time: vis[d.i], value: d.r1}, {time: vis[d.j], value: d.r2}]); dvVivos.push(b); }
-      const txt = (alta ? 'Div. alta' : 'Div. baixa') + (d.prov ? ' em formação' : '');
+      const txt = alta ? 'Div. alta' : 'Div. baixa';
       mk.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: alta ? 'arrowUp' : 'arrowDown', size: 0.6, text: txt});
       mkR.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: 'circle', size: 0.4}); });
     const ord = x => x.sort((p, q) => p.time - q.time);
