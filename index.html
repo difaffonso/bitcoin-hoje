@@ -512,6 +512,19 @@ details.mais[open]>summary{margin-bottom:4px}
   <details class="mais"><summary>Ver o que aconteceu depois de cada sinal</summary><p id="cenAgNota"></p><div class="scroll"><table class="stack" id="cenAg"></table></div></details>
 </div></section>
 <section class="band"><div class="wrap">
+  <h2 id="mvTit">MVRV Z-score</h2>
+  <p class="lede" id="mvLede">Carregando os dados on-chain…</p>
+  <div class="legend" id="mvLeg"></div>
+  <div class="chart cenMapa" id="mvGraf" role="img" aria-label="MVRV Z-score do Bitcoin desde 2012, com a faixa abaixo de zero e a faixa dos topos antigos pintadas"></div>
+  <h3 class="h3s">Pico do Z em cada ciclo</h3>
+  <div class="bh" id="mvPicos"></div>
+  <h3 class="h3s">Fundo do Z em cada ciclo</h3>
+  <div class="bh" id="mvFundos"></div>
+  <h3 class="h3s" id="mvRetTit">Quando o Z esteve perto do de hoje</h3>
+  <div class="bh" id="mvRet"></div>
+  <p class="note" id="mvNota"></p>
+</div></section>
+<section class="band alt"><div class="wrap">
   <h2>Queda em curso</h2>
   <p class="lede" id="cenQLede"></p>
   <div class="bh" id="cenQAgora"></div>
@@ -519,7 +532,7 @@ details.mais[open]>summary{margin-bottom:4px}
   <div class="bh" id="cenQBar"></div>
   <details class="mais"><summary>Ver a tabela</summary><div class="scroll"><table class="stack" id="cenQ"></table></div></details>
 </div></section>
-<section class="band alt"><div class="wrap">
+<section class="band"><div class="wrap">
   <h2>Este ciclo ao lado dos anteriores</h2>
   <p class="lede" id="cenCLede"></p>
   <h3 class="h3s">Queda do topo ao fundo</h3>
@@ -1168,7 +1181,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 30. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 31. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1302,6 +1315,73 @@ try { (() => {
   pinta();
   window.__cenAtualiza = (pr, fg) => { if (pr > 0) { preco = pr; quando = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); } if (fg != null && fg >= 0) fng = fg; pinta();
     const t = document.querySelector('#lado a[data-ir="cenario"] small'); if (t && window.__cenResumo) t.textContent = `${window.__cenResumo} · fase do ciclo, zonas e quedas`; };
+})(); } catch (e) { console.error(e); }
+// MVRV Z-score: dados on-chain gratuitos da Coin Metrics, baixados no aparelho (guardados por 12 horas); o valor de hoje usa o preço ao vivo
+try { (() => {
+  const K = 'btc-mvrv-v1', URL = 'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMVRVCur,CapMrktCurUSD,PriceUSD&frequency=1d&start_time=2010-07-18&page_size=10000';
+  const graf = $('mvGraf'), tip = tipper(graf); let D = null, G = null, preco = 0;
+  $('mvLeg').innerHTML = `<span><i style="background:var(--up);opacity:.7;height:10px"></i>abaixo de 0: preço abaixo do custo médio</span><span><i style="background:var(--dn);opacity:.7;height:10px"></i>acima de 7: faixa dos topos antigos</span><span><i style="background:var(--ink);height:2px"></i>Z-score</span>`;
+  // linhas [data, MVRV, valor de mercado, preço] → Z com o desvio padrão do valor de mercado até aquele dia (sem olhar o futuro)
+  const monta = rows => { let n = 0, m = 0, q = 0; const out = [];
+    rows.forEach(([d, mv, mc, pr]) => { if (!(mv > 0 && mc > 0 && pr > 0)) return; n++; const dl = mc - m; m += dl / n; q += dl * (mc - m);
+      const sd = Math.sqrt(q / n); if (n < 60 || !sd) return; const rc = mc / mv; out.push({d, z: (mc - rc) / sd, pr, mc, rc, sd}); });
+    return out; };
+  const leCache = () => { try { const c = JSON.parse(localStorage.getItem(K) || 'null'); return c && c.rows && c.rows.length > 1000 ? c : null; } catch (e) { return null; } };
+  const baixa = async () => { const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
+    try { const r = await fetch(URL, {signal: c.signal}); if (!r.ok) return null; const j = await r.json();
+      return (j.data || []).map(x => [x.time.slice(0, 10), +x.CapMVRVCur, +x.CapMrktCurUSD, +x.PriceUSD]); } catch (e) { return null; } finally { clearTimeout(t); } };
+  const maxEm = (a, b) => D.filter(r => r.d >= a && r.d <= b).reduce((x, r) => !x || r.z > x.z ? r : x, null);
+  const minEm = (a, b) => D.filter(r => r.d >= a && r.d <= b).reduce((x, r) => !x || r.z < x.z ? r : x, null);
+  const zHoje = () => { const u = D[D.length - 1]; if (!(preco > 0)) return {z: u.z, p: u.pr, vivo: false};
+    const mc = u.mc * preco / u.pr; return {z: (mc - u.rc) / u.sd, p: preco, vivo: true}; };
+  const desenha = () => { graf.querySelectorAll('svg').forEach(n => n.remove()); if (!D || !graf.clientWidth) return;
+    const W = graf.clientWidth, Hh = graf.clientHeight, m = {l: 34, r: 8, t: 10, b: 26}, pts = D.filter(r => r.d >= '2012-01-01'), h = zHoje();
+    const ymin = -1, ymax = Math.max(8, Math.min(12, Math.ceil(Math.max(...pts.map(r => r.z))))), t0 = Date.parse(pts[0].d), t1 = Date.parse(pts[pts.length - 1].d);
+    const x = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), y = v => m.t + (ymax - Math.max(ymin, Math.min(ymax, v))) / (ymax - ymin) * (Hh - m.t - m.b);
+    const bd = `<rect x="${m.l}" width="${W - m.l - m.r}" y="${y(0)}" height="${y(ymin) - y(0)}" fill="var(--up)" opacity=".16"/><rect x="${m.l}" width="${W - m.l - m.r}" y="${y(ymax)}" height="${y(7) - y(ymax)}" fill="var(--dn)" opacity=".14"/>`;
+    const gy = [0, 2, 4, 6, 8, 10, 12].filter(v => v <= ymax).map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+    const anos = []; for (let a = 2012; a <= +pts[pts.length - 1].d.slice(0, 4); a += W < 520 ? 3 : 2) anos.push(a);
+    const gx = anos.map(a => { const t = Date.parse(a + '-01-01'); return `<text x="${x(t)}" y="${Hh - 7}" text-anchor="middle">${a}</text>`; }).join('');
+    const passo = Math.max(1, Math.floor(pts.length / (W * 1.5))), lin = pts.filter((r, i) => i % passo === 0 || i === pts.length - 1).map((r, i) => (i ? 'L' : 'M') + x(Date.parse(r.d)).toFixed(1) + ' ' + y(r.z).toFixed(1)).join('');
+    const pk = PIC.map(([n, a, b]) => maxEm(a, b)).filter(Boolean).map(r => `<circle cx="${x(Date.parse(r.d))}" cy="${y(r.z)}" r="3.5" fill="var(--dn)"/><text x="${x(Date.parse(r.d))}" y="${Math.max(m.t + 10, y(r.z) - 7)}" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:700">${nf(r.z, 1)}</text>`).join('');
+    const tH = t1, dot = `<circle cx="${x(tH)}" cy="${y(h.z)}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><text x="${x(tH) - 8}" y="${y(h.z) - 10}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:13px">agora ${nf(h.z, 2)}</text>`;
+    graf.insertAdjacentHTML('afterbegin', `<svg>${bd}${gy}${gx}<path d="${lin}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>${pk}${dot}<line id="mvCur" x1="0" x2="0" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" opacity=".4" visibility="hidden"/></svg>`);
+    G = {m, W, t0, t1, pts, inv: px => t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0)}; };
+  const esc0 = () => { tip.hide(); const c = graf.querySelector('#mvCur'); if (c) c.setAttribute('visibility', 'hidden'); };
+  const mostra = ev => { if (!G) return; const px = zx(graf, ev); if (px < G.m.l || px > G.W - G.m.r) return esc0(); const t = G.inv(px);
+    let lo = 0, hi = G.pts.length - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (Date.parse(G.pts[md].d) < t) lo = md + 1; else hi = md; } const r = G.pts[lo], c = graf.querySelector('#mvCur');
+    if (c) { c.setAttribute('x1', px); c.setAttribute('x2', px); c.setAttribute('visibility', 'visible'); }
+    tip.show(`<b>${dt(r.d)}</b><br>Z ${nf(r.z, 2)}<br>preço ${nf(r.pr)}`, Math.min(px, G.W - 150), 40); };
+  graf.addEventListener('pointermove', mostra); graf.addEventListener('pointerdown', mostra); graf.addEventListener('pointerleave', esc0);
+  new ResizeObserver(desenha).observe(graf);
+  const PIC = [['2011', '2011-01-01', '2011-12-31'], ['2013', '2013-01-01', '2014-01-31'], ['2017', '2017-06-01', '2018-01-31'], ['2021', '2021-01-01', '2021-12-31'], ['2024–25', '2024-01-01', '2026-12-31']];
+  const FUN = [['2011', '2011-09-01', '2012-06-30'], ['2015', '2014-06-01', '2016-06-30'], ['2018', '2018-06-01', '2019-06-30'], ['mar/2020', '2020-02-01', '2020-05-31'], ['2022', '2022-06-01', '2023-03-31']];
+  const pinta = () => { if (!D) return; const h = zHoje(), u = D[D.length - 1];
+    const fx = h.z < 0 ? 'abaixo de 0, o preço está abaixo do custo médio de quem tem Bitcoin; nos ciclos passados foi a região dos fundos' : h.z < 1 ? 'entre 0 e 1, perto do custo médio de quem tem Bitcoin; nos ciclos passados foi região de fundo ou de começo de alta' : h.z < 3 ? 'na faixa do meio, longe tanto dos fundos quanto dos topos antigos' : h.z < 7 ? 'esticado, mas abaixo da faixa dos topos antigos' : 'na faixa dos topos antigos';
+    $('mvTit').textContent = `MVRV Z-score: ${nf(h.z, 2)} ${h.vivo ? 'agora' : 'no último dado'}`;
+    $('mvLede').textContent = `O Z mede quanto o valor de mercado está acima do custo médio de quem tem Bitcoin (o valor realizado), em desvios padrão. Hoje está ${fx}.`;
+    desenha();
+    const pic = PIC.map(([n, a, b]) => [n, maxEm(a, b)]).filter(q => q[1]);
+    barrasH($('mvPicos'), pic.map(([n, r]) => ({rot: n, sub: `${dt(r.d)} · ${nf(r.pr)}`, v: Math.min(12, r.z), cls: 'dn', txt: nf(r.z, 1)})), {min: 0, max: 12, base: 7, fmt: v => nf(v, 1), leg: 'O traço preto marca 7, a faixa dos topos antigos. A linha de 2024–25 inclui o ciclo atual até hoje.'});
+    const fun = FUN.map(([n, a, b]) => [n, minEm(a, b)]).filter(q => q[1]), mnA = minEm('2025-10-07', u.d);
+    barrasH($('mvFundos'), fun.map(([n, r]) => ({rot: n, sub: `${dt(r.d)} · ${nf(r.pr)}`, v: r.z, cls: 'up', txt: nf(r.z, 2)})).concat(mnA ? [{rot: 'Atual', sub: `menor desde o topo · ${dt(mnA.d)}`, v: mnA.z, txt: nf(mnA.z, 2)}] : []), {min: -1, max: 2, base: 0, fmt: v => nf(v, 2), leg: 'O traço preto marca 0. A barra cinza é o ciclo atual, que ainda não terminou.'});
+    // dias parecidos com hoje (mais ou menos 0,25), desde 2013, com pelo menos 1 ano de dados depois
+    const lim = new Date(Date.parse(u.d) - 365 * 864e5).toISOString().slice(0, 10), idx = {}; D.forEach((r, i) => { idx[r.d] = i; });
+    const par = D.filter(r => r.d >= '2013-01-01' && r.d <= lim && Math.abs(r.z - h.z) <= 0.25);
+    let ep = 0, ant = null; par.forEach(r => { if (!ant || (Date.parse(r.d) - Date.parse(ant)) > 30 * 864e5) ep++; ant = r.d; });
+    const depois = (r, dias) => { const i = idx[r.d] + dias; return i < D.length ? D[i].pr / r.pr - 1 : null; };
+    const med = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] * 100 : null; };
+    $('mvRetTit').textContent = `Quando o Z esteve entre ${nf(h.z - 0.25, 2)} e ${nf(h.z + 0.25, 2)}`;
+    if (par.length < 30) { $('mvRet').innerHTML = `<p class="note">Poucos dias parecidos desde 2013 (${par.length}); não dá para tirar frequência.</p>`; }
+    else { const lin = [[91, '3 meses'], [182, '6 meses'], [365, '12 meses']].map(([k, n]) => { const v = par.map(r => depois(r, k)).filter(x => x != null), up = v.filter(x => x > 0).length;
+        return {rot: n + ' depois', sub: `mediana ${pct(med(v))}`, v: up / v.length * 100, cls: up / v.length >= .5 ? 'up' : 'dn', txt: nf(up / v.length * 100) + '% mais alto'}; });
+      barrasH($('mvRet'), lin, {min: 0, max: 100, base: 50, fmt: v => nf(v) + '%', leg: `${par.length} dias desde 2013, em ${ep} períodos separados. Dias vizinhos se parecem, então conta mais o número de períodos do que o de dias.`}); }
+    $('mvNota').textContent = `Dados on-chain gratuitos da Coin Metrics até ${dt(u.d)}${h.vivo ? '; o valor de hoje usa o preço ao vivo com o custo médio do último dia' : ''}. O desvio padrão usa só os dias até cada data, para não olhar o futuro, então os números podem diferir um pouco de outros sites. Os picos vêm caindo a cada ciclo, então a faixa acima de 7 pode não voltar. É frequência do passado, não previsão.`; };
+  const usa = rows => { D = monta(rows); if (D.length > 1000) pinta(); };
+  const c = leCache(); if (c) usa(c.rows);
+  if (!c || Date.now() - c.em > 12 * 36e5) baixa().then(rows => { if (rows && rows.length > 1000) { try { localStorage.setItem(K, JSON.stringify({em: Date.now(), rows: rows.map(r => [r[0], +r[1].toFixed(5), Math.round(r[2] / 1e3), +r[3].toFixed(2)])})); } catch (e) {} usa(rows); }
+    else if (!D) $('mvLede').textContent = 'Não consegui baixar os dados on-chain agora (a fonte não respondeu ou o navegador bloqueou). Tento de novo na próxima vez que você abrir.'; });
+  const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; pinta(); } };
 })(); } catch (e) { console.error(e); }
 $('iniAviso').textContent = 'Ponto azul: o histórico puxou para alta e se repetiu nos dois períodos. Vermelho: ponto de atenção que não deu para testar. Vazio: sem vantagem clara. São frequências do passado, não previsão nem recomendação de compra ou venda.';
 
