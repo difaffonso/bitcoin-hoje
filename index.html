@@ -30,6 +30,7 @@ p{margin:0 0 12px;max-width:68ch}
 .figs div{padding:12px 14px 12px 0}
 .figs b{display:block;font-size:clamp(24px,2.6vw,30px);font-weight:600;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .figs span{font-size:13.5px;color:var(--mut)}
+.figs b.longo{white-space:normal;font-size:clamp(19px,2.2vw,24px);line-height:1.25}
 .panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
 .panel h3{font-size:19px;font-weight:600;margin:0 0 2px}
 .big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 2px}
@@ -897,7 +898,12 @@ function grafLog(el, P, S, faixa) {
 // lei de potência
 { const L = LG.lei, H = L.hoje, fb = L.fundos.map(f => f.razao), tp = L.topos.map(f => f.razao);
   $('pwLede').textContent = `Desde 2010 o preço seguiu, de longe, uma curva que sobe cada vez mais devagar (o logaritmo do preço contra o logaritmo dos dias de existência do Bitcoin). Hoje a curva marca ${nf(H.justo)} e o preço está em ${nf(H.preco)}, ${nf(H.razao, 2)} vez o valor dela: o preço passou só ${nf(H.pct_dias_abaixo, 1)}% dos dias tão abaixo da curva.`;
-  $('pwFigs').innerHTML = [[nf(H.justo), 'Curva da lei de potência hoje'], [nf(H.razao, 2) + '×', 'Preço dividido pela curva'], [fb.map(v => nf(v, 2)).join(' · '), 'Nos fundos de 2015, 2018, 2020 e 2022'], [tp.map(v => nf(v, 1)).join(' · '), 'Nos topos de 2013, 2017, 2021 e 2025']].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
+  $('pwFigs').innerHTML = [[nf(H.justo), 'Curva da lei de potência hoje'], [nf(H.razao, 2) + '×', 'Preço dividido pela curva'], [fb.map(v => nf(v, 2)).join(' · '), 'Nos fundos de 2015, 2018, 2020 e 2022'], [tp.map(v => nf(v, 1)).join(' · '), 'Nos topos de 2013, 2017, 2021 e 2025']].map(([v, t], i) => `<div><b${i > 1 ? ' class="longo"' : ''}>${v}</b><span>${t}</span></div>`).join('');
+  const plCurva = t => 10 ** (L.a + L.b * Math.log10((t - Date.UTC(2009, 0, 3)) / 864e5));
+  window.__plAtualiza = preco => { const f = $('pwFigs').children, j = plCurva(Date.now()); if (!(j > 0) || !f[1] || !f[1].querySelector) return;
+    f[0].querySelector('b').textContent = nf(j);
+    if (preco > 0) { f[1].querySelector('b').textContent = nf(preco / j, 2) + '×'; f[1].querySelector('span').textContent = 'Preço ao vivo dividido pela curva'; } };
+  window.__plAtualiza(0);
   const S = [{nome: 'preço', cor: 'var(--ink)', f: p => p[1], larg: 1.6}, {nome: 'curva', cor: 'var(--s1)', f: p => p[2]},
     {nome: `faixa baixa (${nf(L.banda_baixa, 2)}×)`, cor: 'var(--s3)', f: p => p[2] * L.banda_baixa, tr: 1}, {nome: `faixa alta (${nf(L.banda_alta, 1)}×)`, cor: 'var(--s2)', f: p => p[2] * L.banda_alta, tr: 1}];
   $('pwLeg').innerHTML = S.map(s => `<span><i style="background:${s.cor};height:${s.tr ? 2 : 3}px"></i>${esc(s.nome)}</span>`).join('');
@@ -1131,7 +1137,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
     const fng = fg && fg.data && fg.data[0] && Number(fg.data[0].value); if (fng >= 0) fngG = fng;
     if (!(preco > 0) && fngG == null) return;
     const partes = [];
-    if (preco > 0) { partes.push(`preço ${nf(preco)} USD (${pct((preco / H.price - 1) * 100, 1)} desde o retrato)`); $('barPreco').textContent = `agora ${nf(preco)} USD`; }
+    if (preco > 0) { partes.push(`preço ${nf(preco)} USD (${pct((preco / H.price - 1) * 100, 1)} desde o retrato)`); $('barPreco').textContent = `agora ${nf(preco)} USD`; if (window.__plAtualiza) window.__plAtualiza(preco); }
     if (fngG != null) partes.push(`medo e ganância ${nf(fngG)}`);
     if (!v) { v = document.createElement('p'); v.className = 'fresco'; $('fresco').after(v); }
     v.textContent = `Agora, ao vivo (${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}): ${partes.join(', ')}. O preço e as velas do gráfico se atualizam a cada minuto; as probabilidades e os outros gráficos continuam do retrato.`;
