@@ -1181,7 +1181,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 32. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 33. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1357,6 +1357,7 @@ try { (() => {
   const PIC = [['2011', '2011-01-01', '2011-12-31'], ['2013', '2013-01-01', '2014-01-31'], ['2017', '2017-06-01', '2018-01-31'], ['2021', '2021-01-01', '2021-12-31'], ['2024–25', '2024-01-01', '2026-12-31']];
   const FUN = [['2011', '2011-09-01', '2012-06-30'], ['2015', '2014-06-01', '2016-06-30'], ['2018', '2018-06-01', '2019-06-30'], ['mar/2020', '2020-02-01', '2020-05-31'], ['2022', '2022-06-01', '2023-03-31']];
   const pinta = () => { if (!D) return; const h = zHoje(), u = D[D.length - 1];
+    window.__mvZ = {z: h.z, vivo: h.vivo}; if (window.__rzMv) try { window.__rzMv(); } catch (e) {}
     const fx = h.z < 0 ? 'abaixo de 0, o preço está abaixo do custo médio de quem tem Bitcoin; nos ciclos passados foi a região dos fundos' : h.z < 1 ? 'entre 0 e 1, perto do custo médio de quem tem Bitcoin; nos ciclos passados foi região de fundo ou de começo de alta' : h.z < 3 ? 'na faixa do meio, longe tanto dos fundos quanto dos topos antigos' : h.z < 7 ? 'esticado, mas abaixo da faixa dos topos antigos' : 'na faixa dos topos antigos';
     $('mvTit').textContent = `MVRV Z-score: ${nf(h.z, 2)} ${h.vivo ? 'agora' : 'no último dado'}`;
     $('mvLede').textContent = `O Z mede quanto o valor de mercado está acima do custo médio de quem tem Bitcoin (o valor realizado), em desvios padrão. Hoje está ${fx}.`;
@@ -1433,7 +1434,10 @@ function mostrar(id) {
   try { window.scrollTo(0, 0); } catch (e) {}
 }
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir]'); if (!a) return;
-  ev.preventDefault(); const id = a.dataset.ir; mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {} });
+  ev.preventDefault(); const id = a.dataset.ir; mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {}
+  const alvo = a.dataset.alvo && document.getElementById(a.dataset.alvo);
+  if (alvo) setTimeout(() => { try { const topo = [...document.querySelectorAll('header, #lado, .barra')].reduce((m, e) => { const ps = getComputedStyle(e).position; return ps === 'sticky' || ps === 'fixed' ? Math.max(m, e.getBoundingClientRect().bottom) : m; }, 0);
+    window.scrollTo({top: alvo.getBoundingClientRect().top + window.scrollY - topo - 12, behavior: 'smooth'}); } catch (e) {} }, 60); });
 window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').slice(1)));
 try { mostrar((location.hash || '#inicio').slice(1)); } catch (e) { mostrar('inicio'); }
 
@@ -2174,18 +2178,23 @@ try { (() => {
   if (LGx && LGx.lei && LGx.lei.hoje) { const fz = Math.max(...LGx.lei.fundos.map(f => f.razao)); G.push({nome: 'Lei de potência', sub: 'preço ÷ curva de longo prazo', v: LGx.lei.hoje.razao, txt: nf(LGx.lei.hoje.razao, 2) + '×', e: lgs(0.3, 12), f: fz, c: LGx.lei.banda_alta, ext: ['0,3×', '12×'], ir: 'ciclos'}); }
   G.push({nome: 'Queda desde o topo', sub: `fundos anteriores: ${qComp.map(q => pct(q)).join(', ')}`, v: H.drawdown_pct, txt: pct(H.drawdown_pct), e: lin(-90, 0), f: qF, c: null, ext: ['−90%', 'no topo'], ir: 'ciclos'});
   if (LGx && LGx.pi && LGx.pi.hoje) G.push({nome: 'Pi Cycle de fundo', sub: 'liga quando chega a 0', v: LGx.pi.hoje.distancia_pct, txt: pct(LGx.pi.hoje.distancia_pct), e: lin(-25, 150), f: 0, c: null, ext: ['ligado', 'longe'], ir: 'capitulacao'});
+  const iMv = G.findIndex(g => g.nome === 'Queda desde o topo');
+  const gMv = () => { const m = window.__mvZ; if (!m || !isFinite(m.z)) return null;
+    return {nome: 'MVRV Z-score', sub: 'valor de mercado contra o custo médio', v: m.z, txt: nf(m.z, 2), e: lin(-1, 10), f: 0, c: 7, ext: ['−1', '10'], ir: 'cenario', alvo: 'mvTit'}; };
+  const rend = () => { const Gx = G.slice(), mv = gMv(); if (mv) Gx.splice(iMv < 0 ? Gx.length : iMv, 0, mv);
   const cl = v => Math.max(0, Math.min(100, v * 100));
   let nF = 0, nC = 0;
-  const linhas = G.map(g => { const emF = g.v <= g.f, emC = g.c != null && g.v >= g.c; nF += emF; nC += emC;
+  const linhas = Gx.map(g => { const emF = g.v <= g.f, emC = g.c != null && g.v >= g.c; nF += emF; nC += emC;
     const xf = cl(g.e(g.f)), xc = g.c != null ? cl(g.e(g.c)) : 100, xm = cl(g.e(g.v));
-    return `<a class="gz" href="#${g.ir}" data-ir="${g.ir}" title="Abrir a tela de ${esc(g.nome)}"><span class="gzN"><b>${esc(g.nome)}</b><small>${esc(g.sub)}</small></span>` +
+    return `<a class="gz" href="#${g.ir}" data-ir="${g.ir}"${g.alvo ? ` data-alvo="${g.alvo}"` : ''} title="Abrir a tela de ${esc(g.nome)}"><span class="gzN"><b>${esc(g.nome)}</b><small>${esc(g.sub)}</small></span>` +
       `<span class="gzW"><span class="gzT"><span class="f" style="width:${xf.toFixed(1)}%"></span>${g.c != null ? `<span class="c" style="width:${(100 - xc).toFixed(1)}%"></span>` : ''}<span class="m" style="left:${xm.toFixed(1)}%"></span></span><span class="gzE"><span>${esc(g.ext[0])}</span><span>${esc(g.ext[1])}</span></span></span>` +
       `<span class="gzV${emF ? ' f' : emC ? ' c' : ''}">${esc(g.txt)}</span></a>`; }).join('');
   const SNr = [['Mayer < 0,8', CMh.mayer < 0.8], ['Queda 70%+', CMh.queda <= -70], ['RSI sem. < 30', CMh.rsi_sem < 30], ['Medo ≤ 10', CMh.medo <= 10]], nL = SNr.filter(x => x[1]).length;
   const luzes = `<a class="luzes" href="#capitulacao" data-ir="capitulacao"><b>Sinais de capitulação: ${nL} de 4</b>${SNr.map(([t, on]) => `<span class="luz${on ? ' on' : ''}"><i></i>${esc(t)}</span>`).join('')}</a>`;
-  el.innerHTML = `<p class="rzTop">Hoje ${nF} de ${G.length} medidores estão na faixa azul, a zona que costuma ser lida como de fundo${nC ? `, e ${nC} na vermelha, de topo` : ', e nenhum na vermelha, de topo'}.</p>` +
+  el.innerHTML = `<p class="rzTop">Hoje ${nF} de ${Gx.length} medidores estão na faixa azul, a zona que costuma ser lida como de fundo${nC ? `, e ${nC} na vermelha, de topo` : ', e nenhum na vermelha, de topo'}.</p>` +
     `<div class="rzLeg"><span><i style="background:color-mix(in srgb,var(--up) 32%,transparent)"></i>zona de fundo</span><span><i style="background:color-mix(in srgb,var(--dn) 30%,transparent)"></i>zona de topo</span><span>● hoje · toque para abrir a tela</span></div>` +
-    linhas + luzes + `<p class="note">É uma foto de onde os números estão hoje, não uma previsão. Nos ciclos anteriores esses medidores ficaram na zona de fundo por semanas ou meses antes da virada.</p>`;
+    linhas + luzes + `<p class="note">É uma foto de onde os números estão hoje, não uma previsão. Nos ciclos anteriores esses medidores ficaram na zona de fundo por semanas ou meses antes da virada.</p>`; };
+  rend(); window.__rzMv = rend;
 })(); } catch (e) {}
 
 // ---------- textos recolhidos: cada tela abre com a primeira frase; o resto fica em "ver mais" / "Ver detalhes"
