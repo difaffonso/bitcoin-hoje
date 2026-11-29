@@ -1181,7 +1181,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 34. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 35. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1433,10 +1433,12 @@ rotulosLado(); try { window.matchMedia('(max-width:900px)').addEventListener('ch
 const telas = Array.from(document.querySelectorAll('.tela'));
 function mostrar(id) {
   if (!telas.some(t => t.dataset.tela === id)) id = 'inicio';
+  const tv = window.__tvCheia; if (tv && id !== 'tecnica') try { tv.fecha(true); } catch (e) {}
   telas.forEach(t => { t.hidden = t.dataset.tela !== id; });
   document.querySelectorAll('#lado a').forEach(a => { if (a.dataset.ir === id) { a.setAttribute('aria-current', 'page'); try { a.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch (e) {} } else a.removeAttribute('aria-current'); });
   $('barTitulo').textContent = id === 'inicio' ? 'Bitcoin hoje' : NOMES[id];
   try { window.scrollTo(0, 0); } catch (e) {}
+  if (tv && id === 'tecnica') try { tv.abre(); } catch (e) {}
 }
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir]'); if (!a) return;
   ev.preventDefault(); const id = a.dataset.ir; mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {}
@@ -2108,13 +2110,16 @@ try { velasTV = (() => {
     bloco.classList.add('cheio'); document.documentElement.classList.add('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
     try { const r = bloco.requestFullscreen ? bloco.requestFullscreen({navigationUI: 'hide'}) : null; if (r && r.catch) r.catch(() => {}); } catch (e) {}
   }
-  function fechaCheia() {
+  function fechaCheia(saindo) {
     if (!cheio()) return; bloco.classList.remove('cheio'); document.documentElement.classList.remove('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
-    try { bloco.scrollIntoView({block: 'start'}); } catch (e) {}
+    if (saindo !== true) try { bloco.scrollIntoView({block: 'start'}); } catch (e) {}
   }
   $('tvCheia').addEventListener('click', abreCheia);
-  $('tvFechar').addEventListener('click', fechaCheia);
+  $('tvFechar').addEventListener('click', () => fechaCheia());
+  // o gráfico abre direto em tela cheia; o X volta para a tela menor
+  window.__tvCheia = {abre: () => { if (!cheio()) abreCheia(); }, fecha: fechaCheia, cheio};
+  try { const tl = bloco.closest('.tela'); if (tl && !tl.hidden) requestAnimationFrame(() => { if (!tl.hidden && !cheio()) abreCheia(); }); } catch (e) {}
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cheio()) fechaCheia(); });
   document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !cheio()) return; if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); } else if (!modo && sel == null) fechaCheia(); });
   $('tvModo').addEventListener('click', () => pintaAbas());
