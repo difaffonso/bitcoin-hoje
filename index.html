@@ -1168,7 +1168,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 29. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 30. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1638,7 +1638,7 @@ try { velasTV = (() => {
     ['hraio', 'Raio horizontal', 'Raio horiz.', 1, 'Raio horizontal: marque o ponto de início, e ele segue até a direita.', 'criado'],
     ['vert', 'Linha vertical', 'Vertical', 1, 'Linha vertical: marque a vela.', 'criada'],
     ['zona', 'Zona', 'Zona', 2, 'Zona: marque o topo e depois o fundo.', 'criada']];
-  const COMO = coarse ? ' Toque, ou segure e arraste: a cruz aparece acima do dedo com o preço, e o ponto fica onde você soltar.' : ' Clique no gráfico de preço; a cruz mostra o preço antes.';
+  const COMO = coarse ? ' Toque onde quer o ponto, ou segure e arraste: a cruz fica embaixo do dedo, as linhas finas e o preço na lateral mostram onde ela está, e o ponto fica onde você soltar.' : ' Clique no gráfico de preço; a cruz mostra o preço antes.';
   const DICA0 = coarse ? 'Escolha uma ferramenta acima e marque no gráfico de preço. Para ajustar ou apagar, toque em cima da marcação.' : 'Escolha uma ferramenta acima e clique no gráfico de preço. Para ajustar ou apagar, clique em cima da marcação.';
   const DICAL = 'Escolha uma ferramenta na barra à esquerda e ' + (coarse ? 'marque' : 'clique') + ' no gráfico de preço. Para ajustar ou apagar, ' + (coarse ? 'toque' : 'clique') + ' em cima da marcação.';
   const dica = t => { $('tvDica').textContent = t || ($('tvBloco').classList.contains('cheio') ? DICAL : DICA0); };
@@ -1688,7 +1688,7 @@ try { velasTV = (() => {
   const alvo = (x, y) => { const n = realT.length, H0 = alt0(); if (!n) return null; y = Math.max(1, Math.min(H0 - 1, y));
     const lg = ts.coordinateToLogical(x), i = Math.round(lg == null ? n - 1 : lg), t = tDe(i);
     let p = velas.coordinateToPrice(y), qual = null;
-    if (st.ima !== false && i >= 0 && i <= n - 1) { const r = dados[st.tf].rows[i]; let bd = 30;
+    if (st.ima !== false && i >= 0 && i <= n - 1) { const r = dados[st.tf].rows[i]; let bd = 14;
       [2, 3, 4, 1].forEach(k => { const yy = yDe(r[k]); if (yy != null && Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); p = r[k]; qual = k; } }); }
     if (p == null || !isFinite(p) || p <= 0) return null; if (qual == null) p = arred(p);
     const xx = ts.logicalToCoordinate(i); return {t, p, qual, x: xx == null ? x : xx, y: qual == null ? y : yDe(p)}; };
@@ -1808,14 +1808,17 @@ try { velasTV = (() => {
     if (!pend) { pend = {t: m.t, p: m.p}; dica(modo === 'zona' ? `Topo em ${fP(m.p)}. Agora marque o fundo da zona.` : `1º ponto em ${fP(m.p)}. Agora marque o 2º ponto, em outra vela.`); return desenha(); }
     if (modo === 'zona') { if (m.p === pend.p) return; add({tipo: 'zona', a: Math.max(pend.p, m.p), b: Math.min(pend.p, m.p)}); return feito('Zona criada'); }
     if (m.t === pend.t) return dica('O 2º ponto precisa estar em outra vela, mais à esquerda ou à direita.');
-    add({tipo: modo, t1: pend.t, p1: pend.p, t2: m.t, p2: m.p}); feito(`${f[1]} ${f[5]}`);
+    add({tipo: modo, t1: pend.t, p1: pend.p, t2: m.t, p2: m.p});
+    const perto = Math.abs(lgDe(m.t) - lgDe(pend.t)) < 5;
+    feito(`${f[1]} ${f[5]}` + (perto && modo === 'tend' ? '. Os dois pontos ficaram muito perto, então a ponta do raio pode sair longe; para ficar mais firme, use pontos mais afastados' : ''));
   };
 
   // toque e mouse: marcar com a cruz e arrastar as bolinhas
-  let toque = null, semClique = 0; const OFS = 70;
+  let toque = null, semClique = 0;
   const rel = ev => { const r = box.getBoundingClientRect(); return {x: ev.clientX - r.left, y: ev.clientY - r.top}; };
   const noPreco = pt => pt.y >= 0 && pt.y <= alt0() && pt.x >= 0 && pt.x <= larg();
-  const alvoT = (tq, pt) => tq.mostrou ? alvo(pt.x, pt.y - (tq.dedo ? OFS : 0)) : alvo(tq.x0, tq.y0);
+  // o ponto fica sempre embaixo do dedo (antes, segurando mais de 0,2 s, ele pulava 70 px para cima)
+  const alvoT = (tq, pt) => tq.mostrou ? alvo(pt.x, pt.y) : alvo(tq.x0, tq.y0);
   box.addEventListener('pointerdown', ev => {
     if (!ev.isPrimary || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); }
