@@ -8,7 +8,7 @@
    COLOUR branco, tinta #10131a, azul-prússia para alta, carmim para queda
    TYPE Literata 600 títulos + Literata texto
    LAYOUT título e números no topo; os dois painéis de pontos lado a lado no laptop, empilhados no celular */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mut:light-dark(#566070,#9aa3b1);--rule:light-dark(#dcdfe5,#2b313b);--up:light-dark(#0b4f8a,#6aaee8);--dn:light-dark(#c1121f,#f2737a);--soft:light-dark(#f3f5f8,#161a21)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mut:light-dark(#566070,#9aa3b1);--rule:light-dark(#dcdfe5,#2b313b);--up:light-dark(#0b4f8a,#6aaee8);--dn:light-dark(#c1121f,#f2737a);--soft:light-dark(#f3f5f8,#161a21);--gc:light-dark(#178a3b,#4cc46f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16.5px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
@@ -1181,7 +1181,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 33. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 34. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1674,7 +1674,7 @@ try { velasTV = (() => {
     macdS.applyOptions({color: ink}); sinS.applyOptions({color: cor('--s2')});
     [bbAS, bbBS].forEach(x => x.applyOptions({color: alfa(cor('--s1'), .75)})); bbMS.applyOptions({color: alfa(cor('--s1'), .55)});
     refs.forEach(r => r.l.applyOptions({color: alfa(mut, .8)}));
-    C = {ink, mut, up, dn, ten: cor('--s1'), zr: cor('--s6'), zs: cor('--s3')};
+    C = {ink, mut, up, dn, gc: cor('--gc'), ten: cor('--s1'), zr: cor('--s6'), zs: cor('--s3')};
   };
 
   // dados de um tempo gráfico
@@ -1685,7 +1685,7 @@ try { velasTV = (() => {
     velas.setData(rows.map((r, i) => ({time: vis[i], open: r[1], high: r[2], low: r[3], close: r[4]})));
     EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n)}); });
     bbAS.setData(pt(A.bbA)); bbMS.setData(pt(A.bbM)); bbBS.setData(pt(A.bbB));
-    const ptGc = (arr, k) => arr.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.up, k)});
+    const ptGc = (arr, k) => arr.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.gc, k)});
     gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7));
     rsiS.setData(pt(A.rsi)); rsiMaS.setData(pt(A.rsiMa)); kS.setData(pt(A.k)); dS.setData(pt(A.d)); macdS.setData(pt(A.macd)); sinS.setData(pt(A.sinal));
     histS.setData(A.hist.map((v, i) => { if (v == null) return {time: vis[i]}; const ant = A.hist[i - 1], sobe = ant == null || v >= ant;
@@ -1815,7 +1815,7 @@ try { velasTV = (() => {
         `<span class="mp" style="top:${m.y}px;left:${W}px">${esc(fP(m.p))}</span><span class="mt" style="left:${Math.max(70, Math.min(W - 70, m.x))}px;top:${H0}px">${esc(qd(m.t) + (m.qual ? ' · ' + NOMES[m.qual] : ''))}</span>`; }
     if (st.ind.gc !== false && A && A.gcA) { let r0 = 0, r1 = realT.length - 1; try { const r = ts.getVisibleLogicalRange(); if (r) { r0 = Math.max(0, Math.floor(r.from) - 1); r1 = Math.min(realT.length - 1, Math.ceil(r.to) + 1); } } catch (e) {}
       let gp = '', seg = [], dir = null; const fecha = () => { if (seg.length > 1) { const cima = seg.map(q => q[0] + ',' + q[1]).join(' '), baixo = seg.slice().reverse().map(q => q[0] + ',' + q[2]).join(' ');
-        gp += `<polygon points="${cima} ${baixo}" fill="${dir < 0 ? 'var(--dn)' : 'var(--up)'}" opacity=".13"/>`; } seg = []; };
+        gp += `<polygon points="${cima} ${baixo}" fill="${dir < 0 ? 'var(--dn)' : 'var(--gc)'}" opacity=".13"/>`; } seg = []; };
       for (let i = r0; i <= r1; i++) { if (A.gcA[i] == null) { fecha(); dir = null; continue; } const x = ts.logicalToCoordinate(i), ya = yDe(A.gcA[i]), yb = yDe(A.gcB[i]); if (x == null || ya == null || yb == null) continue;
         const d = A.gcD[i] < 0 ? -1 : 1; if (dir != null && d !== dir) { const ult = seg[seg.length - 1]; fecha(); if (ult) seg.push(ult); } dir = d; seg.push([x.toFixed(1), ya.toFixed(1), yb.toFixed(1)]); }
       fecha(); if (gp) h = `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${gp}</svg>` + h; }
@@ -1992,7 +1992,7 @@ try { velasTV = (() => {
     const nome = TFS.find(x => x[0] === st.tf)[3];
     legs[0].innerHTML = selo() + `<span><b>BTC/USDT · ${nome}</b> ${quando(realT[i] + (st.tf === '4h' ? OFF : 0), st.tf === '4h')}</span><span>A <b>${fP(r[1])}</b> M <b>${fP(r[2])}</b> m <b>${fP(r[3])}</b> F <b>${fP(r[4])}</b></span>` +
       EMAS.filter(([k]) => st.ema.includes(k)).map(([k, v]) => `<span>${sw(cor(v))}${nomeM(k)} <b>${A.ema[k][i] == null ? '–' : fP(A.ema[k][i])}</b></span>`).join('') +
-      (st.ind.gc !== false && A.gcM[i] != null ? `<span>${sw(A.gcD[i] < 0 ? C.dn : C.up)}GC 4 144 1,414 <b>${fP(A.gcM[i])} · ${fP(A.gcA[i])} · ${fP(A.gcB[i])}</b></span>` : '') +
+      (st.ind.gc !== false && A.gcM[i] != null ? `<span>${sw(A.gcD[i] < 0 ? C.dn : C.gc)}GC 4 144 1,414 <b>${fP(A.gcM[i])} · ${fP(A.gcA[i])} · ${fP(A.gcB[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
     legs[1].innerHTML = `<span>${sw(C.ink)}RSI 14 <b>${f1(A.rsi[i])}</b></span><span>${sw(cor('--s2'))}média 14 <b>${f1(A.rsiMa[i])}</b></span>`;
     legs[2].innerHTML = `<span>${sw(C.ink)}Stoch RSI 14 14 3 3 · K <b>${f1(A.k[i])}</b></span><span>${sw(cor('--s2'))}D <b>${f1(A.d[i])}</b></span>`;
