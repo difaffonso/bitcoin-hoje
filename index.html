@@ -292,6 +292,38 @@ a.pcL:hover b{text-decoration:underline}
 .pcTag{font-size:13.5px;white-space:nowrap}.pcTag.c{color:var(--dn);font-weight:600}.pcTag.f{color:var(--up);font-weight:600}
 @media(max-width:760px){.pcCols{grid-template-columns:minmax(0,1fr)}.pcCol.t{margin-top:12px}}
 @media(max-width:600px){a.gz,.bhR{grid-template-columns:minmax(0,1fr) auto}.gzN,.bhL{grid-column:1;grid-row:1}.gzV,.bhV{grid-column:2;grid-row:1}.gzW,.bhT{grid-column:1/-1;grid-row:2}}
+.posAt{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:16px 0 4px;color:inherit;text-decoration:none;max-width:680px}
+.posAt:hover{border-color:var(--ink)}.posAt b{font-size:15px;font-weight:600}.posAt span{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}.posAt em{font-style:normal;color:var(--up);font-weight:600;font-size:14px;white-space:nowrap}
+.posSec{border-top:1px solid var(--ink);margin:24px 0 0;padding-top:12px}
+.posSec>h2{font-size:clamp(20px,2.2vw,24px);margin:0 0 4px}
+.posF{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));gap:12px 18px;margin:10px 0 4px}
+.posF label,.posOr label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.posF input,.posOr input,.posOr select,.posCola textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
+.posF input:focus,.posOr input:focus,.posOr select:focus,.posCola textarea:focus{outline:2px solid var(--up);outline-offset:1px;border-color:var(--up)}
+.posGr{font-size:13.5px;color:var(--ink);font-weight:600;margin:14px 0 0;text-transform:uppercase;letter-spacing:.05em}
+.posOr{display:grid;grid-template-columns:6.5em 7em minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:8px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--rule)}
+.posOr .x{font:inherit;font-size:20px;line-height:1;width:40px;height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:8px;cursor:pointer}
+.posBtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.posBtn{font:inherit;font-size:14.5px;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 16px;min-height:40px;cursor:pointer;touch-action:manipulation}
+.posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
+.posTot{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:6px 0 10px}
+.posTot b{font-size:clamp(34px,4.6vw,48px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05}
+.posTot span{font-size:15px;color:var(--mut)}
+.posL{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.posL b{font-size:15px;font-weight:600}.posL small{display:block;font-size:13px;color:var(--mut)}
+.posL .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.posL .v small{font-weight:400}
+.posUp{color:var(--up)}.posDn{color:var(--dn)}
+.cxG{max-width:620px;margin:14px 0 6px}
+.cxT{position:relative;display:block;height:18px;border-radius:9px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--rule)}
+.cxT .fx{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--dn) 28%,transparent)}
+.cxT .ch{position:absolute;top:0;bottom:0;left:0;border-radius:9px 0 0 9px;background:color-mix(in srgb,var(--up) 30%,transparent)}
+.cxT .m{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.cxT .m2{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--bg);border:2px dashed var(--ink)}
+.cxE{position:relative;height:18px;font-size:11.5px;color:var(--mut);margin-top:4px}.cxE span{position:absolute;transform:translateX(-50%);white-space:nowrap}.cxE span:first-child{transform:none}.cxE span:last-child{transform:translateX(-100%)}
+.cxV{font-size:clamp(22px,2.6vw,28px);font-weight:700;font-variant-numeric:tabular-nums}
+.posCola textarea{min-height:7.5em;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.posMsg{font-size:14px;margin:6px 0 0}.posMsg.ok{color:var(--up)}.posMsg.erro{color:var(--dn)}
+@media(max-width:700px){.posOr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.posOr label.pr{grid-column:1}.posOr label.q{grid-column:2}.posOr label.vl{grid-column:1/3}.posOr .x{grid-column:3;grid-row:1}}
 </style>
 
 <header class="bar"><div class="barin">
@@ -308,6 +340,7 @@ a.pcL:hover b{text-decoration:underline}
 <section class="band"><div class="wrap">
   <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
   <p class="lede" id="iniLede"></p>
+  <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
   <div class="resumo" id="resumo"></div>
   <div id="divAv" hidden></div>
   <div class="placar" id="placar" hidden></div>
@@ -606,6 +639,49 @@ a.pcL:hover b{text-decoration:underline}
   <div class="bh" id="lpBar"></div>
   <details class="mais"><summary>Ver a tabela completa</summary><div class="scroll"><table class="stack" id="lpTab"></table></div></details>
   <p class="note" id="lpNota"></p>
+</div></section>
+</main>
+
+<!-- ============================================================ MINHA POSIÇÃO -->
+<main class="tela" data-tela="posicao" hidden>
+<section class="band"><div class="wrap">
+  <h1 class="h1s" id="posTitulo">Minha posição</h1>
+  <p class="lede" style="font-size:16px">Fica salvo só neste aparelho. Nada vai para o site, o GitHub ou outro servidor.</p>
+  <div id="posRes"></div>
+  <div class="posSec">
+    <h2>Caixa contra o plano</h2>
+    <div id="posCx"></div>
+  </div>
+  <div class="posSec">
+    <h2>Seus números</h2>
+    <p class="posGr">Bitcoin</p>
+    <div class="posF">
+      <label>BTC na Ledger<input id="pLedger" inputmode="decimal" autocomplete="off" placeholder="0,000"></label>
+      <label>Preço médio da Ledger (opcional)<input id="pLedgerPm" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
+      <label>BTC na Quantfury<input id="pQf" inputmode="decimal" autocomplete="off" placeholder="0,000"></label>
+      <label>Preço médio na Quantfury<input id="pQfPm" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
+    </div>
+    <p class="posGr">MSTR</p>
+    <div class="posF">
+      <label>Quantidade de MSTR<input id="pMstr" inputmode="decimal" autocomplete="off" placeholder="ações"></label>
+      <label>Preço médio da MSTR<input id="pMstrPm" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
+      <label>Cotação da MSTR (você atualiza)<input id="pMstrCot" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
+    </div>
+    <p class="posGr">Caixa</p>
+    <div class="posF">
+      <label>Caixa em dólar<input id="pCaixa" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
+    </div>
+    <p class="posGr">Ordens limitadas</p>
+    <div id="posOrd"></div>
+    <div class="posBtns"><button type="button" class="posBtn sec" id="posAddO">Adicionar ordem</button></div>
+  </div>
+  <div class="posSec posCola">
+    <h2>Colar números prontos</h2>
+    <p class="note">Cole aqui o bloco que eu te mandar e toque em Preencher. O que não vier no bloco fica como está.</p>
+    <textarea id="posTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"ledger_btc": 0.3, ...}'></textarea>
+    <div class="posBtns"><button type="button" class="posBtn" id="posCola">Preencher</button><button type="button" class="posBtn perigo" id="posApaga">Apagar tudo</button></div>
+    <p class="posMsg" id="posMsg" role="status"></p>
+  </div>
 </div></section>
 </main>
 
@@ -1206,7 +1282,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 38. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 39. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1419,6 +1495,7 @@ $('iniAviso').textContent = 'Ponto azul: o histórico puxou para alta e se repet
 // ---------- ícones
 const IC = {
   inicio: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
+  posicao: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h5"/><circle cx="16.5" cy="13.5" r=".6"/><path d="M6 7l9-3.5 1.6 3.5"/>',
   tecnica: '<path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/><path d="M4 12c3-2 6-1 9 0s5 0 7-3" stroke-dasharray="2 2.5"/>',
   parecidos: '<circle cx="6" cy="16" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="14" cy="15" r="1.6"/><circle cx="18" cy="8" r="1.6"/><circle cx="8" cy="7" r="1.6"/><path d="M3 20h18"/>',
   capitulacao: '<path d="M4 4l6 7 3-3 7 11"/><path d="M15 19h5v-5"/>',
@@ -1433,6 +1510,7 @@ const IC = {
 };
 const dist50 = (H.price / H.sma50 - 1) * 100;
 const tiles = [
+  ['posicao', 'Minha posição', '', 'BTC, ordens e caixa'],
   ['cenario', 'Cenário e zonas', window.__cenResumo || '', 'fase do ciclo, zonas e quedas'],
   ['tecnica', 'Gráfico de velas e médias', `RSI ${nf(H.rsi14)}`, `preço ${pct(dist50)} contra a média de 50`],
   ['parecidos', 'Dias parecidos com hoje', `${nf(P7.pct_alta)}% · ${nf(P30.pct_alta)}%`, 'subiram em 7 e em 30 dias'],
@@ -1446,7 +1524,7 @@ const tiles = [
   ['sobre', 'Como ler e fontes', '', 'o que é cada número e o que ficou de fora']
 ];
 const NOMES = Object.fromEntries(tiles.map(t => [t[0], t[1]]));
-const CURTO = {inicio: 'Início', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'ETFs', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
+const CURTO = {inicio: 'Início', posicao: 'Posição', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'ETFs', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
 NOMES.inicio = 'Início';
 $('lado').innerHTML = [['inicio', 'Início', '', 'conclusão de curto e longo prazo'], ...tiles].map(([id, t, v, s2]) =>
   `<a href="#${id}" data-ir="${id}" title="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg><b><span class="ln">${esc(t)}</span><span class="cu" hidden>${esc(CURTO[id])}</span></b><small>${esc(v ? v + ' · ' + s2 : s2)}</small></a>`).join('');
@@ -2095,6 +2173,7 @@ try { velasTV = (() => {
         const s = lin(0, {color: corPapel(d.p), lineWidth: w, priceFormat: pf(fP), lastValueVisible: true, autoscaleInfoProvider: () => null});
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
     });
+    if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : '1º ponto'})});
     if (r0) try { ts.setVisibleLogicalRange({from: r0.from, to: r0.to}); } catch (e) {}
     lista(); acoes(); agenda();
@@ -2274,16 +2353,16 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Mapa de liquidação', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Mapa de liquidação', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {}
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false; ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas, em BTC, com média móvel de 21 velas', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
+  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas, em BTC, com média móvel de 21 velas', pos: 'Seu preço médio e suas ordens de BTC, da tela Minha posição', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'gc', 'vol', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'vol', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join(''); };
-  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
+  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
 
   // tela cheia: tempos e fx no topo, ferramentas numa barra de ícones à esquerda
@@ -2349,6 +2428,7 @@ try { velasTV = (() => {
   $('tvCheia').addEventListener('click', abreCheia);
   $('tvFechar').addEventListener('click', () => fechaCheia());
   // o gráfico abre direto em tela cheia; o X volta para a tela menor
+  window.__posGraf = agendaDes;
   window.__tvCheia = {abre: () => { if (!cheio()) abreCheia(); }, fecha: fechaCheia, cheio};
   try { const tl = bloco.closest('.tela'); if (tl && !tl.hidden) requestAnimationFrame(() => { if (!tl.hidden && !cheio()) abreCheia(); }); } catch (e) {}
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cheio()) fechaCheia(); });
@@ -2437,6 +2517,116 @@ try { (() => {
     linhas + luzes + `<p class="note">É uma foto de onde os números estão hoje, não uma previsão. Nos ciclos anteriores esses medidores ficaram na zona de fundo por semanas ou meses antes da virada.</p>`; };
   rend(); window.__rzMv = rend;
 })(); } catch (e) {}
+
+// ---------- minha posição: BTC, MSTR, caixa e ordens; fica só no localStorage deste aparelho
+try { (() => {
+  const K = 'btc-posicao-v1';
+  const CAMPOS = [['pLedger', 'ledger'], ['pLedgerPm', 'ledgerPm'], ['pQf', 'qf'], ['pQfPm', 'qfPm'], ['pMstr', 'mstr'], ['pMstrPm', 'mstrPm'], ['pMstrCot', 'mstrCot'], ['pCaixa', 'caixa']];
+  const vazio = () => ({ledger: '', ledgerPm: '', qf: '', qfPm: '', mstr: '', mstrPm: '', mstrCot: '', caixa: '', ordens: []});
+  const le = () => { try { const v = JSON.parse(localStorage.getItem(K) || 'null'); if (v && typeof v === 'object') return Object.assign(vazio(), v, {ordens: Array.isArray(v.ordens) ? v.ordens : []}); } catch (e) {} return vazio(); };
+  const grava = () => { try { d.em = Date.now(); localStorage.setItem(K, JSON.stringify(d)); return true; } catch (e) { return false; } };
+  let d = le();
+  // número em formato brasileiro ou com ponto: "57.584" e "1.234,5" viram milhares; "0.315" e "112.15" viram decimais
+  const num = v => { if (typeof v === 'number') return isFinite(v) ? v : null; let t = String(v == null ? '' : v).trim().replace(/[^\d.,-]/g, ''); if (!t) return null;
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    const x = parseFloat(t); return isFinite(x) ? x : null; };
+  const mostra = (x, max) => x == null ? '' : Number(x).toLocaleString('pt-BR', {maximumFractionDigits: max, useGrouping: false});
+  const us = (x, dd = 0) => (x < 0 ? '−' : '') + 'US$ ' + nf(Math.abs(x), dd);
+  const sinal = (x, dd = 0) => (x > 0 ? '+' : x < 0 ? '−' : '') + 'US$ ' + nf(Math.abs(x), dd);
+  const cls = x => x > 0 ? 'posUp' : x < 0 ? 'posDn' : '';
+  let preco = (() => { try { const v = VELAS['1D'].velas; return v[v.length - 1][4]; } catch (e) { return H.price; } })(), quando = '';
+
+  // ordens: [ativo, tipo, preço, quantidade, valor]
+  const ordHtml = () => d.ordens.map((o, i) => `<div class="posOr" data-i="${i}">
+      <label>Ativo<select data-f="a"><option value="BTC"${o.a !== 'MSTR' ? ' selected' : ''}>BTC</option><option value="MSTR"${o.a === 'MSTR' ? ' selected' : ''}>MSTR</option></select></label>
+      <label>Tipo<select data-f="t"><option value="compra"${o.t !== 'venda' ? ' selected' : ''}>Compra</option><option value="venda"${o.t === 'venda' ? ' selected' : ''}>Venda</option></select></label>
+      <label class="pr">Preço<input data-f="p" inputmode="decimal" autocomplete="off" placeholder="US$" value="${esc(o.p == null ? '' : o.p)}"></label>
+      <label class="q">Quantidade<input data-f="q" inputmode="decimal" autocomplete="off" placeholder="${o.a === 'MSTR' ? 'ações' : 'BTC'}" value="${esc(o.q == null ? '' : o.q)}"></label>
+      <label class="vl">Valor<input data-f="v" inputmode="decimal" autocomplete="off" placeholder="US$" value="${esc(o.v == null ? '' : o.v)}"></label>
+      <button type="button" class="x" data-del="${i}" aria-label="Tirar esta ordem">×</button></div>`).join('') || '<p class="note">Nenhuma ordem anotada.</p>';
+  const pintaOrd = () => { $('posOrd').innerHTML = ordHtml(); };
+  const encheCampos = () => { CAMPOS.forEach(([id, k]) => { $(id).value = d[k] == null ? '' : d[k]; }); pintaOrd(); };
+
+  const conta = () => {
+    const L = num(d.ledger) || 0, Lpm = num(d.ledgerPm), Q = num(d.qf) || 0, Qpm = num(d.qfPm), M = num(d.mstr) || 0, Mpm = num(d.mstrPm), Mc = num(d.mstrCot), cx = Math.max(0, num(d.caixa) || 0);
+    const mPreco = Mc || Mpm || 0, vBtc = (L + Q) * preco, vM = M * mPreco, tot = vBtc + vM + cx;
+    const ords = d.ordens.map(o => { const p = num(o.p), q = num(o.q), v = num(o.v); const val = v != null ? v : p && q ? p * q : null; return {a: o.a === 'MSTR' ? 'MSTR' : 'BTC', venda: o.t === 'venda', p, val, q: q != null ? q : p && v ? v / p : null}; }).filter(o => o.p > 0);
+    const compras = ords.filter(o => !o.venda && o.val > 0).reduce((a, o) => a + o.val, 0);
+    return {L, Lpm, Q, Qpm, M, Mpm, Mc, mPreco, cx, vBtc, vM, tot, ords, compras, tem: L + Q + M + cx > 0 || ords.length > 0};
+  };
+
+  const pinta = () => {
+    const c = conta(), res = $('posRes'), cxEl = $('posCx');
+    // atalho no Início e no menu
+    const at = $('posAtTxt'), sm = document.querySelector('#lado a[data-ir="posicao"] small');
+    const pc = c.tot > 0 ? c.cx / c.tot * 100 : null;
+    if (at) at.textContent = c.tem ? `${us(c.tot)} no total · caixa ${pc == null ? '–' : nf(pc) + '%'} (plano: até 25 a 30%)` : 'anote seus BTC, preço médio e ordens';
+    if (sm) sm.textContent = c.tem ? `${us(c.tot)} · caixa ${pc == null ? '–' : nf(pc) + '%'}` : 'BTC, ordens e caixa';
+    if (!c.tem) { res.innerHTML = '<p class="note">Ainda sem números. Preencha os campos abaixo ou cole o bloco que eu te mandar.</p>'; cxEl.innerHTML = '<p class="note">Aparece quando houver caixa ou posição anotados.</p>'; return; }
+    let h = `<div class="posTot"><b>${us(c.tot)}</b><span>no total, com o Bitcoin a ${us(preco)}${quando ? ' (ao vivo, ' + quando + ')' : ''}</span></div>`;
+    const lin = (nome, sub, v, vsub, k) => `<div class="posL"><span><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="v">${esc(v)}<small class="${k || ''}">${esc(vsub || '')}</small></span></div>`;
+    const pl = (q, pm, px) => { if (!(pm > 0) || !(q > 0)) return ['', '']; const r = q * (px - pm); return [`${sinal(r)} (${pct((px / pm - 1) * 100, 1)})`, cls(r)]; };
+    if (c.L > 0) { const [t, k] = pl(c.L, c.Lpm, preco); h += lin('Ledger', `${mostra(c.L, 8)} BTC${c.Lpm > 0 ? ' · preço médio ' + us(c.Lpm) : ''}`, us(c.L * preco), t, k); }
+    if (c.Q > 0) { const [t, k] = pl(c.Q, c.Qpm, preco); h += lin('Quantfury · BTC', `${mostra(c.Q, 8)} BTC${c.Qpm > 0 ? ' · preço médio ' + us(c.Qpm) : ''}`, us(c.Q * preco), t, k); }
+    if (c.L > 0 && c.Q > 0) h += lin('Bitcoin somado', `${mostra(c.L + c.Q, 8)} BTC`, us(c.vBtc), c.tot > 0 ? nf(c.vBtc / c.tot * 100) + '% do total' : '', '');
+    if (c.M > 0) { const [t, k] = c.Mc > 0 ? pl(c.M, c.Mpm, c.Mc) : ['', '']; h += lin('MSTR', `${mostra(c.M, 4)} ações${c.Mpm > 0 ? ' · preço médio ' + us(c.Mpm, 2) : ''}${c.Mc > 0 ? ' · cotação ' + us(c.Mc, 2) : ' · sem cotação, contei pelo preço médio'}`, us(c.vM), t, k); }
+    if (c.cx > 0) h += lin('Caixa', 'em dólar', us(c.cx), '', '');
+    c.ords.forEach(o => { const ref = o.a === 'BTC' ? preco : c.Mc; const dist = ref > 0 ? (o.p / ref - 1) * 100 : null;
+      h += lin(`Ordem de ${o.venda ? 'venda' : 'compra'} · ${o.a}`, `a ${us(o.p, o.p < 1000 ? 2 : 0)}${o.q ? ' · ' + mostra(o.q, o.a === 'BTC' ? 6 : 4) + (o.a === 'BTC' ? ' BTC' : ' ações') : ''}`, o.val ? us(o.val) : '–', dist == null ? '' : `${pct(dist, 1)} do preço atual`, ''); });
+    res.innerHTML = h;
+    // medidor de caixa: régua de 0 a 50%, faixa do plano em 25 a 30%
+    if (!(c.tot > 0)) { cxEl.innerHTML = ''; return; }
+    const MAX = 50, x = v => Math.max(0, Math.min(100, v / MAX * 100)), pos2 = c.compras > 0 ? Math.max(0, c.cx - c.compras) / c.tot * 100 : null;
+    const st = pc > 30 ? ['posDn', 'Acima do máximo do plano.'] : pc >= 25 ? ['', 'Dentro da faixa máxima do plano.'] : ['posUp', `Abaixo do máximo: cabem mais ${us(c.tot * .25 - c.cx)} em caixa até chegar a 25%.`];
+    cxEl.innerHTML = `<p><span class="cxV ${st[0]}">${nf(pc, 1)}% em caixa</span></p><p>${esc(st[1])}${c.cx === 0 ? ' Você ainda não anotou o caixa.' : ''}</p>` +
+      `<div class="cxG"><span class="cxT"><span class="ch" style="width:${x(pc).toFixed(1)}%"></span><span class="fx" style="left:${x(25)}%;width:${x(30) - x(25)}%"></span>${pos2 != null ? `<span class="m2" style="left:${x(pos2).toFixed(1)}%"></span>` : ''}<span class="m" style="left:${x(pc).toFixed(1)}%"></span></span>` +
+      `<span class="cxE"><span style="left:0">0%</span><span style="left:${x(25)}%">25</span><span style="left:${x(30)}%">30%</span><span style="left:100%">50%</span></span></div>` +
+      `<p class="note">Caixa dividido pelo total (caixa + BTC + MSTR). A faixa vermelha é o seu máximo de 25 a 30%.${pos2 != null ? ` O círculo tracejado é o caixa se as ordens de compra forem executadas: ${nf(pos2, 1)}% (elas usam ${us(c.compras)}).` : ''}</p>`;
+  };
+
+  // linhas no gráfico de velas: preço médio da Quantfury, da Ledger e ordens de BTC
+  window.__posLinhas = () => { const c = conta(), out = [];
+    if (c.Q > 0 && c.Qpm > 0) out.push({p: c.Qpm, pm: true, t: 'preço médio QF'});
+    if (c.L > 0 && c.Lpm > 0) out.push({p: c.Lpm, pm: true, t: 'preço médio Ledger'});
+    c.ords.filter(o => o.a === 'BTC').forEach(o => out.push({p: o.p, venda: o.venda, t: `${o.venda ? 'venda' : 'compra'}${o.val ? ' ' + us(o.val).replace('US$ ', '$') : ''}`}));
+    return out; };
+  const avisaGraf = () => { try { window.__posGraf && window.__posGraf(); } catch (e) {} };
+  const salva = () => { const ok = grava(); pinta(); avisaGraf(); if (!ok) msg('Este navegador não deixou salvar (talvez esteja em janela privada). Os números somem ao fechar.', 'erro'); };
+  const msg = (t, k) => { const m = $('posMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); };
+
+  CAMPOS.forEach(([id, k]) => $(id).addEventListener('input', ev => { d[k] = ev.target.value; salva(); }));
+  $('posOrd').addEventListener('input', ev => { const r = ev.target.closest('.posOr'), f = ev.target.dataset.f; if (!r || !f) return; const o = d.ordens[+r.dataset.i]; if (!o) return;
+    o[f] = ev.target.value; const p = num(o.p);
+    // preço com quantidade completa o valor, e preço com valor completa a quantidade
+    if (p > 0 && (f === 'q' || f === 'p') && num(o.q) > 0 && (f === 'q' || !o._v)) { o.v = mostra(Math.round(p * num(o.q) * 100) / 100, 2); o._v = false; const e = r.querySelector('[data-f="v"]'); if (e) e.value = o.v; }
+    else if (p > 0 && (f === 'v' || f === 'p') && num(o.v) > 0) { o._v = f === 'v' || o._v; o.q = mostra(num(o.v) / p, o.a === 'MSTR' ? 4 : 8); const e = r.querySelector('[data-f="q"]'); if (e) e.value = o.q; }
+    if (f === 'a') { const e = r.querySelector('[data-f="q"]'); if (e) e.placeholder = o.a === 'MSTR' ? 'ações' : 'BTC'; }
+    salva(); });
+  $('posOrd').addEventListener('change', ev => { if (ev.target.tagName === 'SELECT') ev.target.dispatchEvent(new Event('input', {bubbles: true})); });
+  $('posOrd').addEventListener('click', ev => { const b = ev.target.closest('[data-del]'); if (!b) return; d.ordens.splice(+b.dataset.del, 1); pintaOrd(); salva(); });
+  $('posAddO').addEventListener('click', () => { d.ordens.push({a: 'BTC', t: 'compra', p: '', q: '', v: ''}); pintaOrd(); salva(); try { const l = $('posOrd').lastElementChild.querySelector('[data-f="p"]'); l && l.focus(); } catch (e) {} });
+
+  // colar bloco: JSON com as chaves abaixo; o que não vier fica como está
+  const MAPA = {ledger_btc: 'ledger', ledger_preco_medio: 'ledgerPm', quantfury_btc: 'qf', quantfury_preco_medio: 'qfPm', mstr_qtd: 'mstr', mstr_preco_medio: 'mstrPm', mstr_cotacao: 'mstrCot', caixa_usd: 'caixa'};
+  $('posCola').addEventListener('click', () => {
+    const t = $('posTxt').value, a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b <= a) { msg('Não achei o bloco. Ele começa com { e termina com }.', 'erro'); return; }
+    let j; try { j = JSON.parse(t.slice(a, b + 1).replace(/[“”]/g, '"')); } catch (e) { msg('O bloco veio cortado ou com algum caractere trocado. Copie de novo, inteiro.', 'erro'); return; }
+    let n = 0; Object.entries(MAPA).forEach(([k, c]) => { if (k in j) { const v = j[k] == null ? null : num(j[k]); d[c] = v == null ? '' : mostra(v, 8); n++; } });
+    if (Array.isArray(j.ordens)) { d.ordens = j.ordens.map(o => { const p = num(o.preco), q = num(o.qtd), v = num(o.valor);
+      return {a: String(o.ativo || 'BTC').toUpperCase().includes('MSTR') ? 'MSTR' : 'BTC', t: /vend/i.test(o.tipo || '') ? 'venda' : 'compra', p: p == null ? '' : mostra(p, 8),
+        q: q != null ? mostra(q, 8) : p && v ? mostra(v / p, String(o.ativo).toUpperCase().includes('MSTR') ? 4 : 8) : '', v: v != null ? mostra(v, 2) : p && q ? mostra(Math.round(p * q * 100) / 100, 2) : '', _v: v != null}; }).filter(o => o.p !== ''); n++; }
+    if (!n) { msg('O bloco não tinha nenhum dos campos que eu conheço.', 'erro'); return; }
+    encheCampos(); salva(); $('posTxt').value = ''; msg('Pronto, preenchi com o bloco.', 'ok'); });
+  let apagaT = 0;
+  $('posApaga').addEventListener('click', ev => { const b = ev.currentTarget;
+    if (!apagaT) { b.textContent = 'Toque de novo para apagar'; apagaT = setTimeout(() => { apagaT = 0; b.textContent = 'Apagar tudo'; }, 4000); return; }
+    clearTimeout(apagaT); apagaT = 0; b.textContent = 'Apagar tudo'; d = vazio(); try { localStorage.removeItem(K); } catch (e) {} encheCampos(); pinta(); avisaGraf(); msg('Apaguei os números deste aparelho.', 'ok'); });
+
+  const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; quando = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); pinta(); } };
+  encheCampos(); pinta(); avisaGraf();
+})(); } catch (e) { console.error(e); }
 
 // ---------- textos recolhidos: cada tela abre com a primeira frase; o resto fica em "ver mais" / "Ver detalhes"
 try { (() => {
