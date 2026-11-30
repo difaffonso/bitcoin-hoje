@@ -1863,7 +1863,7 @@ try { velasTV = (() => {
   // zonas grandes das ações e do S&P 500: preços onde o semanal e o mensal mais fizeram topo ou fundo desde 2015.
   // Cada topo ou fundo (3 semanas ou 2 meses de cada lado sem passar dele) é um ponto; os pontos próximos (dentro de uma faixa
   // do tamanho de uma semana típica da ação) viram uma zona. Valem as zonas com 2 pontos ou mais; o mensal pesa o dobro e os pontos
-  // dos últimos 2 anos pesam mais. Ficam até 3 zonas abaixo e 3 acima do preço, as mais fortes perto dele.
+  // dos últimos 2 anos pesam mais. Ficam até 3 zonas abaixo e 3 acima do preço, as mais fortes perto dele, sem duas quase encostadas.
   function zonasAcao(D) {
     const W = D['1W'].rows, M = D['1M'].rows; if (W.length < 60) return [];
     const p = W[W.length - 1][4], fimT = W[W.length - 1][0], pts = [];
@@ -1882,7 +1882,9 @@ try { velasTV = (() => {
       return {lo: Math.min(g.lo, g.c - m), hi: Math.max(g.hi, g.c + m), c: g.c, n: g.n, w: g.w}; });
     const nota = z => z.w / (1 + Math.abs(Math.log(z.c / p)) * 3);
     const lado = f => ok.filter(f).sort((a, b) => nota(b) - nota(a)).slice(0, 3);
-    const sel = lado(z => z.c < p).concat(lado(z => z.c >= p));
+    // duas zonas quase encostadas poluem o gráfico: fica só a mais forte
+    const sel = []; lado(z => z.c < p).concat(lado(z => z.c >= p)).sort((a, b) => b.w - a.w)
+      .forEach(z => { if (!sel.some(y => z.lo < y.hi * (1 + tol) && z.hi > y.lo * (1 - tol))) sel.push(z); });
     // máxima do período perto do preço: vale como resistência mesmo com um só toque
     const mx = Math.max(...W.map(r => r[2]));
     if (mx > p && mx < p * 1.25 && !sel.some(z => z.hi >= mx * (1 - tol))) sel.push({lo: mx * (1 - tol), hi: mx, c: mx * (1 - tol / 2), n: 1, w: 2, topo: true});
