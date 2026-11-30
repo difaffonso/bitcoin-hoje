@@ -150,6 +150,11 @@ footer{font-size:14px;color:var(--mut)}
 .tvVar .pos b{color:var(--gc)}.tvVar .neg b{color:var(--dn)}
 .tvVar .at{border-color:var(--ink)}
 #tvBloco.cheio .tvVarL{margin:0}
+#tvBloco.cheio .tvTopo .tvAtv{width:auto;min-height:36px;display:inline-flex;align-items:center;padding:4px 10px;background:var(--bg)}
+#tvBloco.cheio .tvTopo .tvAtv span{display:none}
+#tvBloco.cheio .tvTopo .tvAtv b{font-size:14px;overflow:visible}
+#tvBloco.cheio .tvTopo .tvAtv b::after{content:" ▾";font-size:12px;color:var(--mut)}
+@media(max-width:560px){#tvBloco.cheio .fxBt>span:not(.ct){display:none}#tvBloco.cheio .fechar span{display:none}}
 @media(max-width:380px){.tvVar b{font-size:13px}.tvVar,.tvVarL{gap:3px}.tvAtv{width:56px}}
 .cheiaBt{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 14px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .cheiaBt svg,.fechar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -313,6 +318,12 @@ a.pcL:hover b{text-decoration:underline}
 .posF label,.posOr label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .posF input,.posOr input,.posOr select,.posCola textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
 .posF input:focus,.posOr input:focus,.posOr select:focus,.posCola textarea:focus{outline:2px solid var(--up);outline-offset:1px;border-color:var(--up)}
+.posAc{display:grid;grid-template-columns:minmax(5.5em,1fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:8px 12px;align-items:end;padding:10px 0;border-bottom:1px solid var(--rule)}
+.posAc .nm b{display:block;font-size:15px}.posAc .nm small{display:block;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.posAc label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.posAc input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
+.posAc input:focus{outline:2px solid var(--up);outline-offset:1px;border-color:var(--up)}
+.posAcN{margin:4px 0 0}
 .posGr{font-size:13.5px;color:var(--ink);font-weight:600;margin:14px 0 0;text-transform:uppercase;letter-spacing:.05em}
 .posOr{display:grid;grid-template-columns:6.5em 7em minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:8px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--rule)}
 .posOr .x{font:inherit;font-size:20px;line-height:1;width:40px;height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:8px;cursor:pointer}
@@ -675,12 +686,9 @@ a.pcL:hover b{text-decoration:underline}
       <label>BTC na Quantfury<input id="pQf" inputmode="decimal" autocomplete="off" placeholder="0,000"></label>
       <label>Preço médio na Quantfury<input id="pQfPm" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
     </div>
-    <p class="posGr">MSTR</p>
-    <div class="posF">
-      <label>Quantidade de MSTR<input id="pMstr" inputmode="decimal" autocomplete="off" placeholder="ações"></label>
-      <label>Preço médio da MSTR<input id="pMstrPm" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
-      <label>Cotação da MSTR (você atualiza)<input id="pMstrCot" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
-    </div>
+    <p class="posGr">Ações</p>
+    <p class="note posAcN">A cotação vem sozinha, das barras públicas da CNBC, com até uns 15 minutos de atraso.</p>
+    <div id="posAcoes"></div>
     <p class="posGr">Caixa</p>
     <div class="posF">
       <label>Caixa em dólar<input id="pCaixa" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
@@ -1296,7 +1304,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 41. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 42. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -2207,7 +2215,7 @@ try { velasTV = (() => {
         const s = lin(0, {color: corPapel(d.p), lineWidth: w, priceFormat: pf(fP), lastValueVisible: true, autoscaleInfoProvider: () => null});
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
     });
-    if (realT.length && ehBTC() && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
+    if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : '1º ponto'})});
     if (r0) try { ts.setVisibleLogicalRange({from: r0.from, to: r0.to}); } catch (e) {}
     lista(); acoes(); agenda();
@@ -2358,7 +2366,7 @@ try { velasTV = (() => {
         : D.erro ? `Não consegui buscar as velas de ${a.nome} agora. A página tenta de novo a cada minuto.` : `Buscando as velas de ${a.nome}…`) +
         ` A bolsa americana negocia das 11h30 às 18h de Brasília (10h30 às 17h quando os EUA estão no horário de verão); fora disso a última vela fica parada${v && m.aberto === false ? ', e agora ela está fechada' : ''}.` +
         ` No 4h, cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York, como no TradingView; a fonte só guarda uns 3 meses dessas barras, então o 4h tem perto de 130 velas e a EMA 200 não aparece nele. O 3D junta três pregões seguidos, contados desde o começo de 2015; o semanal e o mensal juntam os pregões da semana e do mês.` +
-        ` No topo, a porcentagem de cada tempo vai da abertura da vela atual até o último preço. Zonas da tela Cenário, mapa de liquidação e Minha posição são só do Bitcoin e não aparecem aqui. Suas marcações ficam separadas por ativo.${atv().k === 'SPX' ? ' O S&P 500 aqui é o próprio índice, que não tem volume.' : ''}`;
+        ` No topo, a porcentagem de cada tempo vai da abertura da vela atual até o último preço. Zonas da tela Cenário e mapa de liquidação são só do Bitcoin e não aparecem aqui; o seu preço médio desta ação, se estiver na tela Minha posição, aparece como linha. Suas marcações ficam separadas por ativo.${atv().k === 'SPX' ? ' O S&P 500 aqui é o próprio índice, que não tem volume.' : ''}`;
       return; }
     $('tvFonte').textContent = (v ? `Velas da ${dados[st.tf].src || 'OKX'} (BTC/USDT), atualizadas às ${hora(new Date(v))}; a página busca de novo a cada minuto enquanto está aberta.` : `Velas da OKX (BTC/USDT), retrato de ${cap ? hora(cap) : 'quando o app foi gerado'}; a atualização ao vivo não respondeu neste aparelho.`) +
       ` A última vela ainda está em formação.${st.tf === '4h' ? ' Horários no fuso do seu aparelho.' : ' Velas diárias e maiores fecham à meia-noite UTC (21h em Brasília).'} No topo, a porcentagem de cada tempo vai da abertura da vela atual até o preço agora: verde subiu, vermelho caiu. Gráfico feito com TradingView Lightweight Charts, de código aberto.`;
@@ -2444,7 +2452,7 @@ try { velasTV = (() => {
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false; ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', pos: 'Seu preço médio e suas ordens de BTC, da tela Minha posição', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
+  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
     $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'vol', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join(''); };
@@ -2502,12 +2510,14 @@ try { velasTV = (() => {
   $('tvFxBt').addEventListener('click', () => { fxAberto = !fxAberto; fly = null; pintaAbas(); });
   $('tvFxOk').addEventListener('click', () => { fxAberto = false; pintaAbas(); });
   const ajeita = () => requestAnimationFrame(() => requestAnimationFrame(() => { legenda(); agenda(); }));
+  // na tela cheia, o botão Ativo sobe para a barra de cima, ao lado dos tempos; na tela menor, volta para o lado das porcentagens
+  const atvL = document.querySelector('.tvAtv'), poeAtvL = () => { try { if (cheio()) $('tvTfC').before(atvL); else $('tvVar').before(atvL); } catch (e) {} };
   function abreCheia() {
-    bloco.classList.add('cheio'); document.documentElement.classList.add('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
+    bloco.classList.add('cheio'); poeAtvL(); document.documentElement.classList.add('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
     try { const r = bloco.requestFullscreen ? bloco.requestFullscreen({navigationUI: 'hide'}) : null; if (r && r.catch) r.catch(() => {}); } catch (e) {}
   }
   function fechaCheia(saindo) {
-    if (!cheio()) return; bloco.classList.remove('cheio'); document.documentElement.classList.remove('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
+    if (!cheio()) return; bloco.classList.remove('cheio'); poeAtvL(); document.documentElement.classList.remove('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
     if (saindo !== true) try { bloco.scrollIntoView({block: 'start'}); } catch (e) {}
   }
@@ -2528,7 +2538,7 @@ try { velasTV = (() => {
 if (velasTV) {
   const ab = velasTV.abaixo;
   $('tecTitulo').textContent = ab === 4 ? 'No gráfico diário, o preço está abaixo das quatro médias exponenciais' : ab === 0 ? 'No gráfico diário, o preço está acima das quatro médias exponenciais' : `No gráfico diário, o preço está abaixo de ${ab} das quatro médias exponenciais`;
-  $('tecLede').textContent = 'No botão Ativo, ao lado das porcentagens, dá para trocar o Bitcoin por algumas ações americanas e o S&P 500. Velas de 4 horas, 1 dia, 3 dias, 1 semana ou 1 mês, com as médias exponenciais (EMA) 9, 21, 50 e 200, as Bandas de Bollinger 20 2 e, logo abaixo, RSI 14 com sua média, Stoch RSI e MACD. Para marcar suporte, resistência, zonas ou linhas de tendência, escolha a ferramenta e toque no gráfico de preço.';
+  $('tecLede').textContent = 'No botão Ativo (na tela cheia, no alto, ao lado dos tempos) dá para trocar o Bitcoin por algumas ações americanas e o S&P 500. Velas de 4 horas, 1 dia, 3 dias, 1 semana ou 1 mês, com as médias exponenciais (EMA) 9, 21, 50 e 200, as Bandas de Bollinger 20 2 e, logo abaixo, RSI 14 com sua média, Stoch RSI e MACD. Para marcar suporte, resistência, zonas ou linhas de tendência, escolha a ferramenta e toque no gráfico de preço.';
 } else {
   $('tvBloco').hidden = true; $('tecSvg').hidden = false;
   $('tecSvgAviso').textContent = 'O gráfico de velas não carregou neste aparelho, então aparece a versão simples, com o preço médio de cada dia.';
@@ -2604,11 +2614,19 @@ try { (() => {
   rend(); window.__rzMv = rend;
 })(); } catch (e) {}
 
-// ---------- minha posição: BTC, MSTR, caixa e ordens; fica só no localStorage deste aparelho
+// ---------- minha posição: BTC, ações, caixa e ordens; fica só no localStorage deste aparelho
 try { (() => {
   const K = 'btc-posicao-v1';
-  const CAMPOS = [['pLedger', 'ledger'], ['pLedgerPm', 'ledgerPm'], ['pQf', 'qf'], ['pQfPm', 'qfPm'], ['pMstr', 'mstr'], ['pMstrPm', 'mstrPm'], ['pMstrCot', 'mstrCot'], ['pCaixa', 'caixa']];
-  const vazio = () => ({ledger: '', ledgerPm: '', qf: '', qfPm: '', mstr: '', mstrPm: '', mstrCot: '', caixa: '', ordens: []});
+  // ações da posição: código e nome (as mesmas do botão Ativo do gráfico, sem o S&P 500). Para pôr outra, acrescente uma linha.
+  // Cada uma guarda a quantidade em d[código minúsculo] e o preço médio em d[código minúsculo + 'Pm']; no bloco de colar: mstr_qtd, mstr_preco_medio etc.
+  const ACOES = [['MSTR', 'Strategy'], ['NVDA', 'NVIDIA'], ['CCJ', 'Cameco'], ['VST', 'Vistra'], ['MRVL', 'Marvell']].map(([s, nome]) => ({s, nome, k: s.toLowerCase()}));
+  const ehAcao = a => ACOES.some(x => x.s === a), ativoOk = a => { a = String(a || '').toUpperCase(); return ACOES.find(x => a.includes(x.s)) ? ACOES.find(x => a.includes(x.s)).s : 'BTC'; };
+  const API = /bitcoin-hoje/.test(location.hostname) ? '/api/velas.js' : 'https://bitcoin-hoje-inky.vercel.app/api/velas.js';
+  $('posAcoes').innerHTML = ACOES.map(a => `<div class="posAc"><span class="nm"><b>${a.s}</b><small id="pCot${a.s}">${esc(a.nome)}</small></span>
+      <label>Quantidade<input id="p${a.s}" inputmode="decimal" autocomplete="off" placeholder="ações"></label>
+      <label>Preço médio<input id="p${a.s}Pm" inputmode="decimal" autocomplete="off" placeholder="US$"></label></div>`).join('');
+  const CAMPOS = [['pLedger', 'ledger'], ['pLedgerPm', 'ledgerPm'], ['pQf', 'qf'], ['pQfPm', 'qfPm'], ...ACOES.flatMap(a => [['p' + a.s, a.k], ['p' + a.s + 'Pm', a.k + 'Pm']]), ['pCaixa', 'caixa']];
+  const vazio = () => Object.assign({ledger: '', ledgerPm: '', qf: '', qfPm: '', caixa: '', ordens: []}, ...ACOES.map(a => ({[a.k]: '', [a.k + 'Pm']: ''})));
   const le = () => { try { const v = JSON.parse(localStorage.getItem(K) || 'null'); if (v && typeof v === 'object') return Object.assign(vazio(), v, {ordens: Array.isArray(v.ordens) ? v.ordens : []}); } catch (e) {} return vazio(); };
   const grava = () => { try { d.em = Date.now(); localStorage.setItem(K, JSON.stringify(d)); return true; } catch (e) { return false; } };
   let d = le();
@@ -2622,24 +2640,35 @@ try { (() => {
   const sinal = (x, dd = 0) => (x > 0 ? '+' : x < 0 ? '−' : '') + 'US$ ' + nf(Math.abs(x), dd);
   const cls = x => x > 0 ? 'posUp' : x < 0 ? 'posDn' : '';
   let preco = (() => { try { const v = VELAS['1D'].velas; return v[v.length - 1][4]; } catch (e) { return H.price; } })(), quando = '';
+  // cotações das ações, buscadas na função /api/velas.js (só o último preço): {NVDA: {p, t, aberto}}
+  const cot = {}; let buscouCot = 0;
+  const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+  const buscaCot = async (forca) => {
+    const quer = ACOES.filter(a => num(d[a.k]) > 0 || d.ordens.some(o => o.a === a.s)); if (!quer.length) return;
+    if (!forca && Date.now() - buscouCot < 120000) return; buscouCot = Date.now();
+    await Promise.all(quer.map(async a => { try { const r = await fetch(`${API}?s=${encodeURIComponent(a.s)}&p=1`, {cache: 'no-store'}); if (!r.ok) throw 0;
+      const j = await r.json(); if (j && j.preco > 0) cot[a.s] = {p: +j.preco, t: Date.now(), aberto: !!j.aberto}; } catch (e) {} }));
+    pinta(); avisaGraf(); };
 
   // ordens: [ativo, tipo, preço, quantidade, valor]
   const ordHtml = () => d.ordens.map((o, i) => `<div class="posOr" data-i="${i}">
-      <label>Ativo<select data-f="a"><option value="BTC"${o.a !== 'MSTR' ? ' selected' : ''}>BTC</option><option value="MSTR"${o.a === 'MSTR' ? ' selected' : ''}>MSTR</option></select></label>
+      <label>Ativo<select data-f="a">${['BTC', ...ACOES.map(a => a.s)].map(s => `<option value="${s}"${(ehAcao(o.a) ? o.a : 'BTC') === s ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
       <label>Tipo<select data-f="t"><option value="compra"${o.t !== 'venda' ? ' selected' : ''}>Compra</option><option value="venda"${o.t === 'venda' ? ' selected' : ''}>Venda</option></select></label>
       <label class="pr">Preço<input data-f="p" inputmode="decimal" autocomplete="off" placeholder="US$" value="${esc(o.p == null ? '' : o.p)}"></label>
-      <label class="q">Quantidade<input data-f="q" inputmode="decimal" autocomplete="off" placeholder="${o.a === 'MSTR' ? 'ações' : 'BTC'}" value="${esc(o.q == null ? '' : o.q)}"></label>
+      <label class="q">Quantidade<input data-f="q" inputmode="decimal" autocomplete="off" placeholder="${ehAcao(o.a) ? 'ações' : 'BTC'}" value="${esc(o.q == null ? '' : o.q)}"></label>
       <label class="vl">Valor<input data-f="v" inputmode="decimal" autocomplete="off" placeholder="US$" value="${esc(o.v == null ? '' : o.v)}"></label>
       <button type="button" class="x" data-del="${i}" aria-label="Tirar esta ordem">×</button></div>`).join('') || '<p class="note">Nenhuma ordem anotada.</p>';
   const pintaOrd = () => { $('posOrd').innerHTML = ordHtml(); };
   const encheCampos = () => { CAMPOS.forEach(([id, k]) => { $(id).value = d[k] == null ? '' : d[k]; }); pintaOrd(); };
 
   const conta = () => {
-    const L = num(d.ledger) || 0, Lpm = num(d.ledgerPm), Q = num(d.qf) || 0, Qpm = num(d.qfPm), M = num(d.mstr) || 0, Mpm = num(d.mstrPm), Mc = num(d.mstrCot), cx = Math.max(0, num(d.caixa) || 0);
-    const mPreco = Mc || Mpm || 0, vBtc = (L + Q) * preco, vM = M * mPreco, tot = vBtc + vM + cx;
-    const ords = d.ordens.map(o => { const p = num(o.p), q = num(o.q), v = num(o.v); const val = v != null ? v : p && q ? p * q : null; return {a: o.a === 'MSTR' ? 'MSTR' : 'BTC', venda: o.t === 'venda', p, val, q: q != null ? q : p && v ? v / p : null}; }).filter(o => o.p > 0);
+    const L = num(d.ledger) || 0, Lpm = num(d.ledgerPm), Q = num(d.qf) || 0, Qpm = num(d.qfPm), cx = Math.max(0, num(d.caixa) || 0);
+    // cada ação: quantidade, preço médio, cotação (ou o preço médio, se a cotação não veio) e valor
+    const ac = ACOES.map(a => { const q = num(d[a.k]) || 0, pm = num(d[a.k + 'Pm']), c = cot[a.s] ? cot[a.s].p : null; return {s: a.s, nome: a.nome, q, pm, c, t: cot[a.s] && cot[a.s].t, v: q * (c || pm || 0)}; });
+    const vBtc = (L + Q) * preco, vA = ac.reduce((x, a) => x + a.v, 0), tot = vBtc + vA + cx;
+    const ords = d.ordens.map(o => { const p = num(o.p), q = num(o.q), v = num(o.v); const val = v != null ? v : p && q ? p * q : null; return {a: ehAcao(o.a) ? o.a : 'BTC', venda: o.t === 'venda', p, val, q: q != null ? q : p && v ? v / p : null}; }).filter(o => o.p > 0);
     const compras = ords.filter(o => !o.venda && o.val > 0).reduce((a, o) => a + o.val, 0);
-    return {L, Lpm, Q, Qpm, M, Mpm, Mc, mPreco, cx, vBtc, vM, tot, ords, compras, tem: L + Q + M + cx > 0 || ords.length > 0};
+    return {L, Lpm, Q, Qpm, ac, cx, vBtc, vA, tot, ords, compras, tem: L + Q + cx > 0 || ac.some(a => a.q > 0) || ords.length > 0};
   };
 
   const pinta = () => {
@@ -2649,18 +2678,23 @@ try { (() => {
     const pc = c.tot > 0 ? c.cx / c.tot * 100 : null;
     if (at) at.textContent = c.tem ? `${us(c.tot)} no total · caixa ${pc == null ? '–' : nf(pc) + '%'} (plano: até 25 a 30%)` : 'anote seus BTC, preço médio e ordens';
     if (sm) sm.textContent = c.tem ? `${us(c.tot)} · caixa ${pc == null ? '–' : nf(pc) + '%'}` : 'BTC, ordens e caixa';
-    if (!c.tem) { res.innerHTML = '<p class="note">Ainda sem números. Preencha os campos abaixo ou cole o bloco que eu te mandar.</p>'; cxEl.innerHTML = '<p class="note">Aparece quando houver caixa ou posição anotados.</p>'; return; }
+    if (!c.tem) { c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; }); res.innerHTML = '<p class="note">Ainda sem números. Preencha os campos abaixo ou cole o bloco que eu te mandar.</p>'; cxEl.innerHTML = '<p class="note">Aparece quando houver caixa ou posição anotados.</p>'; return; }
     let h = `<div class="posTot"><b>${us(c.tot)}</b><span>no total, com o Bitcoin a ${us(preco)}${quando ? ' (ao vivo, ' + quando + ')' : ''}</span></div>`;
     const lin = (nome, sub, v, vsub, k) => `<div class="posL"><span><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="v">${esc(v)}<small class="${k || ''}">${esc(vsub || '')}</small></span></div>`;
     const pl = (q, pm, px) => { if (!(pm > 0) || !(q > 0)) return ['', '']; const r = q * (px - pm); return [`${sinal(r)} (${pct((px / pm - 1) * 100, 1)})`, cls(r)]; };
     if (c.L > 0) { const [t, k] = pl(c.L, c.Lpm, preco); h += lin('Ledger', `${mostra(c.L, 8)} BTC${c.Lpm > 0 ? ' · preço médio ' + us(c.Lpm) : ''}`, us(c.L * preco), t, k); }
     if (c.Q > 0) { const [t, k] = pl(c.Q, c.Qpm, preco); h += lin('Quantfury · BTC', `${mostra(c.Q, 8)} BTC${c.Qpm > 0 ? ' · preço médio ' + us(c.Qpm) : ''}`, us(c.Q * preco), t, k); }
     if (c.L > 0 && c.Q > 0) h += lin('Bitcoin somado', `${mostra(c.L + c.Q, 8)} BTC`, us(c.vBtc), c.tot > 0 ? nf(c.vBtc / c.tot * 100) + '% do total' : '', '');
-    if (c.M > 0) { const [t, k] = c.Mc > 0 ? pl(c.M, c.Mpm, c.Mc) : ['', '']; h += lin('MSTR', `${mostra(c.M, 4)} ações${c.Mpm > 0 ? ' · preço médio ' + us(c.Mpm, 2) : ''}${c.Mc > 0 ? ' · cotação ' + us(c.Mc, 2) : ' · sem cotação, contei pelo preço médio'}`, us(c.vM), t, k); }
+    const comQ = c.ac.filter(a => a.q > 0);
+    comQ.forEach(a => { const [t, k] = a.c > 0 ? pl(a.q, a.pm, a.c) : ['', ''];
+      h += lin(`${a.s} · ${a.nome}`, `${mostra(a.q, 4)} ações${a.pm > 0 ? ' · preço médio ' + us(a.pm, 2) : ''}${a.c > 0 ? ' · cotação ' + us(a.c, 2) + ' (' + hhmm(a.t) + ')' : ' · sem cotação agora, contei pelo preço médio'}`, us(a.v), t, k); });
+    if (comQ.length > 1) { const cus = comQ.reduce((x, a) => x + a.q * (a.pm > 0 ? a.pm : a.c || 0), 0), r = comQ.every(a => a.c > 0 && a.pm > 0) ? c.vA - cus : null;
+      h += lin('Ações somadas', c.tot > 0 ? nf(c.vA / c.tot * 100) + '% do total' : '', us(c.vA), r == null ? '' : `${sinal(r)} (${pct((c.vA / cus - 1) * 100, 1)})`, r == null ? '' : cls(r)); }
     if (c.cx > 0) h += lin('Caixa', 'em dólar', us(c.cx), '', '');
-    c.ords.forEach(o => { const ref = o.a === 'BTC' ? preco : c.Mc; const dist = ref > 0 ? (o.p / ref - 1) * 100 : null;
+    c.ords.forEach(o => { const ref = o.a === 'BTC' ? preco : (c.ac.find(a => a.s === o.a) || {}).c; const dist = ref > 0 ? (o.p / ref - 1) * 100 : null;
       h += lin(`Ordem de ${o.venda ? 'venda' : 'compra'} · ${o.a}`, `a ${us(o.p, o.p < 1000 ? 2 : 0)}${o.q ? ' · ' + mostra(o.q, o.a === 'BTC' ? 6 : 4) + (o.a === 'BTC' ? ' BTC' : ' ações') : ''}`, o.val ? us(o.val) : '–', dist == null ? '' : `${pct(dist, 1)} do preço atual`, ''); });
     res.innerHTML = h;
+    c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; });
     // medidor de caixa: régua de 0 a 50%, faixa do plano em 25 a 30%
     if (!(c.tot > 0)) { cxEl.innerHTML = ''; return; }
     const MAX = 50, x = v => Math.max(0, Math.min(100, v / MAX * 100)), pos2 = c.compras > 0 ? Math.max(0, c.cx - c.compras) / c.tot * 100 : null;
@@ -2668,43 +2702,47 @@ try { (() => {
     cxEl.innerHTML = `<p><span class="cxV ${st[0]}">${nf(pc, 1)}% em caixa</span></p><p>${esc(st[1])}${c.cx === 0 ? ' Você ainda não anotou o caixa.' : ''}</p>` +
       `<div class="cxG"><span class="cxT"><span class="ch" style="width:${x(pc).toFixed(1)}%"></span><span class="fx" style="left:${x(25)}%;width:${x(30) - x(25)}%"></span>${pos2 != null ? `<span class="m2" style="left:${x(pos2).toFixed(1)}%"></span>` : ''}<span class="m" style="left:${x(pc).toFixed(1)}%"></span></span>` +
       `<span class="cxE"><span style="left:0">0%</span><span style="left:${x(25)}%">25</span><span style="left:${x(30)}%">30%</span><span style="left:100%">50%</span></span></div>` +
-      `<p class="note">Caixa dividido pelo total (caixa + BTC + MSTR). A faixa vermelha é o seu máximo de 25 a 30%.${pos2 != null ? ` O círculo tracejado é o caixa se as ordens de compra forem executadas: ${nf(pos2, 1)}% (elas usam ${us(c.compras)}).` : ''}</p>`;
+      `<p class="note">Caixa dividido pelo total (caixa + BTC + ações). A faixa vermelha é o seu máximo de 25 a 30%.${pos2 != null ? ` O círculo tracejado é o caixa se as ordens de compra forem executadas: ${nf(pos2, 1)}% (elas usam ${us(c.compras)}).` : ''}</p>`;
   };
 
-  // linhas no gráfico de velas: preço médio da Quantfury, da Ledger e ordens de BTC
-  window.__posLinhas = () => { const c = conta(), out = [];
-    if (c.Q > 0 && c.Qpm > 0) out.push({p: c.Qpm, pm: true, t: 'preço médio QF'});
-    if (c.L > 0 && c.Lpm > 0) out.push({p: c.Lpm, pm: true, t: 'preço médio Ledger'});
-    c.ords.filter(o => o.a === 'BTC').forEach(o => out.push({p: o.p, venda: o.venda, t: `${o.venda ? 'venda' : 'compra'}${o.val ? ' ' + us(o.val).replace('US$ ', '$') : ''}`}));
+  // linhas no gráfico de velas: no Bitcoin, preço médio da Quantfury, da Ledger e ordens de BTC; numa ação, o preço médio e as ordens dela
+  window.__posLinhas = (ativo = 'BTC') => { const c = conta(), out = [];
+    if (ativo === 'BTC') {
+      if (c.Q > 0 && c.Qpm > 0) out.push({p: c.Qpm, pm: true, t: 'preço médio QF'});
+      if (c.L > 0 && c.Lpm > 0) out.push({p: c.Lpm, pm: true, t: 'preço médio Ledger'});
+    } else { const a = c.ac.find(x => x.s === ativo); if (a && a.q > 0 && a.pm > 0) out.push({p: a.pm, pm: true, t: 'preço médio'}); }
+    c.ords.filter(o => o.a === ativo).forEach(o => out.push({p: o.p, venda: o.venda, t: `${o.venda ? 'venda' : 'compra'}${o.val ? ' ' + us(o.val).replace('US$ ', '$') : ''}`}));
     return out; };
   const avisaGraf = () => { try { window.__posGraf && window.__posGraf(); } catch (e) {} };
   const salva = () => { const ok = grava(); pinta(); avisaGraf(); if (!ok) msg('Este navegador não deixou salvar (talvez esteja em janela privada). Os números somem ao fechar.', 'erro'); };
   const msg = (t, k) => { const m = $('posMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); };
 
-  CAMPOS.forEach(([id, k]) => $(id).addEventListener('input', ev => { d[k] = ev.target.value; salva(); }));
+  CAMPOS.forEach(([id, k]) => { $(id).addEventListener('input', ev => { d[k] = ev.target.value; salva(); }); $(id).addEventListener('change', () => buscaCot()); });
   $('posOrd').addEventListener('input', ev => { const r = ev.target.closest('.posOr'), f = ev.target.dataset.f; if (!r || !f) return; const o = d.ordens[+r.dataset.i]; if (!o) return;
     o[f] = ev.target.value; const p = num(o.p);
     // preço com quantidade completa o valor, e preço com valor completa a quantidade
     if (p > 0 && (f === 'q' || f === 'p') && num(o.q) > 0 && (f === 'q' || !o._v)) { o.v = mostra(Math.round(p * num(o.q) * 100) / 100, 2); o._v = false; const e = r.querySelector('[data-f="v"]'); if (e) e.value = o.v; }
-    else if (p > 0 && (f === 'v' || f === 'p') && num(o.v) > 0) { o._v = f === 'v' || o._v; o.q = mostra(num(o.v) / p, o.a === 'MSTR' ? 4 : 8); const e = r.querySelector('[data-f="q"]'); if (e) e.value = o.q; }
-    if (f === 'a') { const e = r.querySelector('[data-f="q"]'); if (e) e.placeholder = o.a === 'MSTR' ? 'ações' : 'BTC'; }
+    else if (p > 0 && (f === 'v' || f === 'p') && num(o.v) > 0) { o._v = f === 'v' || o._v; o.q = mostra(num(o.v) / p, ehAcao(o.a) ? 4 : 8); const e = r.querySelector('[data-f="q"]'); if (e) e.value = o.q; }
+    if (f === 'a') { const e = r.querySelector('[data-f="q"]'); if (e) e.placeholder = ehAcao(o.a) ? 'ações' : 'BTC'; buscaCot(); }
     salva(); });
   $('posOrd').addEventListener('change', ev => { if (ev.target.tagName === 'SELECT') ev.target.dispatchEvent(new Event('input', {bubbles: true})); });
   $('posOrd').addEventListener('click', ev => { const b = ev.target.closest('[data-del]'); if (!b) return; d.ordens.splice(+b.dataset.del, 1); pintaOrd(); salva(); });
   $('posAddO').addEventListener('click', () => { d.ordens.push({a: 'BTC', t: 'compra', p: '', q: '', v: ''}); pintaOrd(); salva(); try { const l = $('posOrd').lastElementChild.querySelector('[data-f="p"]'); l && l.focus(); } catch (e) {} });
 
   // colar bloco: JSON com as chaves abaixo; o que não vier fica como está
-  const MAPA = {ledger_btc: 'ledger', ledger_preco_medio: 'ledgerPm', quantfury_btc: 'qf', quantfury_preco_medio: 'qfPm', mstr_qtd: 'mstr', mstr_preco_medio: 'mstrPm', mstr_cotacao: 'mstrCot', caixa_usd: 'caixa'};
+  const MAPA = Object.assign({ledger_btc: 'ledger', ledger_preco_medio: 'ledgerPm', quantfury_btc: 'qf', quantfury_preco_medio: 'qfPm', caixa_usd: 'caixa'},
+    ...ACOES.map(a => ({[a.k + '_qtd']: a.k, [a.k + '_preco_medio']: a.k + 'Pm'})));
   $('posCola').addEventListener('click', () => {
     const t = $('posTxt').value, a = t.indexOf('{'), b = t.lastIndexOf('}');
     if (a < 0 || b <= a) { msg('Não achei o bloco. Ele começa com { e termina com }.', 'erro'); return; }
     let j; try { j = JSON.parse(t.slice(a, b + 1).replace(/[“”]/g, '"')); } catch (e) { msg('O bloco veio cortado ou com algum caractere trocado. Copie de novo, inteiro.', 'erro'); return; }
     let n = 0; Object.entries(MAPA).forEach(([k, c]) => { if (k in j) { const v = j[k] == null ? null : num(j[k]); d[c] = v == null ? '' : mostra(v, 8); n++; } });
     if (Array.isArray(j.ordens)) { d.ordens = j.ordens.map(o => { const p = num(o.preco), q = num(o.qtd), v = num(o.valor);
-      return {a: String(o.ativo || 'BTC').toUpperCase().includes('MSTR') ? 'MSTR' : 'BTC', t: /vend/i.test(o.tipo || '') ? 'venda' : 'compra', p: p == null ? '' : mostra(p, 8),
-        q: q != null ? mostra(q, 8) : p && v ? mostra(v / p, String(o.ativo).toUpperCase().includes('MSTR') ? 4 : 8) : '', v: v != null ? mostra(v, 2) : p && q ? mostra(Math.round(p * q * 100) / 100, 2) : '', _v: v != null}; }).filter(o => o.p !== ''); n++; }
+      const a = ativoOk(o.ativo);
+      return {a, t: /vend/i.test(o.tipo || '') ? 'venda' : 'compra', p: p == null ? '' : mostra(p, 8),
+        q: q != null ? mostra(q, 8) : p && v ? mostra(v / p, a === 'BTC' ? 8 : 4) : '', v: v != null ? mostra(v, 2) : p && q ? mostra(Math.round(p * q * 100) / 100, 2) : '', _v: v != null}; }).filter(o => o.p !== ''); n++; }
     if (!n) { msg('O bloco não tinha nenhum dos campos que eu conheço.', 'erro'); return; }
-    encheCampos(); salva(); $('posTxt').value = ''; msg('Pronto, preenchi com o bloco.', 'ok'); });
+    encheCampos(); salva(); buscaCot(true); $('posTxt').value = ''; msg('Pronto, preenchi com o bloco.', 'ok'); });
   let apagaT = 0;
   $('posApaga').addEventListener('click', ev => { const b = ev.currentTarget;
     if (!apagaT) { b.textContent = 'Toque de novo para apagar'; apagaT = setTimeout(() => { apagaT = 0; b.textContent = 'Apagar tudo'; }, 4000); return; }
@@ -2712,6 +2750,12 @@ try { (() => {
 
   const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; quando = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); pinta(); } };
   encheCampos(); pinta(); avisaGraf();
+  // cotações: ao abrir o app, ao voltar para ele e a cada 5 minutos com a tela Minha posição aberta
+  buscaCot(true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) buscaCot(); });
+  window.addEventListener('hashchange', () => { if (location.hash === '#posicao') buscaCot(); });
+  document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir="posicao"]'); if (a) buscaCot(); });
+  setInterval(() => { const t = document.querySelector('.tela[data-tela="posicao"]'); if (!document.hidden && t && !t.hidden) buscaCot(true); }, 300000);
 })(); } catch (e) { console.error(e); }
 
 // ---------- textos recolhidos: cada tela abre com a primeira frase; o resto fica em "ver mais" / "Ver detalhes"

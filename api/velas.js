@@ -2,6 +2,7 @@
 // Fonte: barras públicas da CNBC (as mesmas dos gráficos do site deles), sem chave. Esta função só repassa os dados,
 // porque esse serviço não aceita chamadas feitas direto do navegador de outro site. O Yahoo recusa pedidos vindos do Vercel.
 // GET /api/velas.js?s=NVDA  (s=.SPX para o S&P 500)
+// GET /api/velas.js?s=NVDA&p=1  só a cotação, para a tela Minha posição: {s, nome, preco, aberto, t, et}
 // Resposta: {s, nome, aberto, t, tf: {'4h': [...], '1D': [...], '3D': [...], '1W': [...], '1M': [...]}}
 // Cada vela: [início em ms UTC, abertura, máxima, mínima, fechamento, volume]
 // - 1D: um pregão, com a hora 00:00 UTC da data do pregão (como as velas diárias da OKX). O pregão de hoje é montado com as barras de 30 minutos.
@@ -27,6 +28,7 @@ const etAgora = () => { // relógio de Nova York agora, no mesmo formato AAAAMMD
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'})
     .formatToParts(new Date()).map(x => [x.type, x.value]));
   return `${p.year}${p.month}${p.day}${p.hour}${p.minute}${p.second}`; };
+const diaET = ms => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '') + '000000';
 const diaUTC = et => Date.UTC(+et.slice(0, 4), +et.slice(4, 6) - 1, +et.slice(6, 8)) / 1000;
 
 const r4 = v => Math.round(v * 10000) / 10000;
@@ -49,14 +51,24 @@ module.exports = async (req, res) => {
   const s = String((req.query && req.query.s) || '').trim().toUpperCase();
   if (!/^\.?[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
   try {
+    const so = !!(req.query && req.query.p === '1'), agora = Date.now();
     const et = etAgora(), fim = et.slice(0, 8) + '235959';
-    const [d, m30] = await Promise.all([cnbc(s, '1D', '20150101000000', fim), cnbc(s, '30M', '20250101000000', fim).catch(() => null)]);
+    const [d, m30] = await Promise.all([cnbc(s, '1D', so ? diaET(agora - 20 * 864e5) : '20150101000000', fim), cnbc(s, '30M', so ? diaET(agora - 7 * 864e5) : '20250101000000', fim).catch(() => null)]);
     // barras de 30 minutos só do pregão normal (9h30 a 16h de Nova York)
     // a CNBC também devolve barras paradas em fins de semana e feriados; ficam só os dias que estão no diário, mais hoje (se for dia útil),
     // e saem as barras sem nenhum movimento e sem volume (sobras depois do fechamento nos dias de meio pregão)
     const diasD = new Set(d.rows.map(x => x.et.slice(0, 8))), hoje = et.slice(0, 8);
     const dsem = new Date(diaUTC(et) * 1000).getUTCDay(); if (dsem >= 1 && dsem <= 5) diasD.add(hoje);
     const reg = m30 ? m30.rows.filter(x => { const hm = +x.et.slice(8, 12); return hm >= 930 && hm < 1600 && diasD.has(x.et.slice(0, 8)) && !(x.o === x.h && x.h === x.l && x.l === x.c && !x.v); }).sort((a, b) => a.ms - b.ms) : [];
+    const hm = +et.slice(8, 12), ult = reg[reg.length - 1];
+    const aberto = !!(ult && ult.et.slice(0, 8) === et.slice(0, 8) && hm >= 930 && hm < 1600);
+    if (so) { // só a cotação: o último preço do pregão normal, ou o último fechamento diário se ele for mais novo
+      const uD = d.rows[d.rows.length - 1], usa30 = ult && (!uD || ult.et.slice(0, 8) >= uD.et.slice(0, 8)), x = usa30 ? ult : uD;
+      if (!x) throw new Error('sem cotação');
+      res.setHeader('Cache-Control', 'public, max-age=30');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+      res.statusCode = 200; return res.end(JSON.stringify({s, nome: d.nome || s, preco: r4(x.c), aberto, t: agora, et: x.et}));
+    }
     // diário: uma vela por data; pregões que ainda não estão no diário (hoje) saem das barras de 30 minutos
     const porDia = new Map(); d.rows.forEach(x => porDia.set(diaUTC(x.et), [diaUTC(x.et), x.o, x.h, x.l, x.c, x.v]));
     junta(reg.map(x => [diaUTC(x.et), x.o, x.h, x.l, x.c, x.v]), r => r[0], (k, r) => r[0]).forEach(r => { if (!porDia.has(r[0])) porDia.set(r[0], r); });
@@ -66,10 +78,9 @@ module.exports = async (req, res) => {
     const M1 = junta(D1, r => { const x = new Date(r[0] * 1000); return x.getUTCFullYear() * 12 + x.getUTCMonth(); }, k => Date.UTC(Math.floor(k / 12), k % 12, 1) / 1000);
     // 4h: das 9h30 às 13h30 e das 13h30 às 16h de Nova York
     const H4 = junta(reg.map(x => [Math.round(x.ms / 1000), x.o, x.h, x.l, x.c, x.v, x.et]), r => r[6].slice(0, 8) + (+r[6].slice(8, 12) < 1330 ? 'a' : 'b'), (k, r) => r[0]);
-    const hm = +et.slice(8, 12), ult = reg[reg.length - 1];
     const corpo = {
       s, nome: d.nome || s,
-      aberto: !!(ult && ult.et.slice(0, 8) === et.slice(0, 8) && hm >= 930 && hm < 1600),
+      aberto,
       t: Date.now(),
       tf: {'4h': sai(H4.slice(-1000)), '1D': sai(D1.slice(-1600)), '3D': sai(D3), '1W': sai(W1), '1M': sai(M1)}};
     res.setHeader('Cache-Control', 'public, max-age=30');
