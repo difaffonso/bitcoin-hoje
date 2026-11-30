@@ -671,6 +671,17 @@ a.pcL:hover b{text-decoration:underline}
   <p class="note" id="pwNota"></p>
 </div></section>
 <section class="band alt"><div class="wrap">
+  <h2 id="cbTit">CBBI</h2>
+  <p class="lede" id="cbLede">Carregando o CBBI…</p>
+  <div class="legend" id="cbLeg"></div>
+  <div class="chart cenMapa" id="cbGraf" role="img" aria-label="CBBI do Bitcoin de 0 a 100 desde 2012, com a faixa de 80 para cima e a de 20 para baixo pintadas"></div>
+  <h3 class="h3s">Pico do CBBI em cada ciclo</h3>
+  <div class="bh" id="cbPicos"></div>
+  <h3 class="h3s" id="cbPartTit">Os 9 indicadores que formam a nota</h3>
+  <div class="bh" id="cbPartes"></div>
+  <p class="note" id="cbNota"></p>
+</div></section>
+<section class="band"><div class="wrap">
   <h2 id="faseTitulo">O mesmo ponto do ciclo, nos ciclos anteriores</h2>
   <p id="faseLede"></p>
   <div class="bh" id="faseBar"></div>
@@ -1645,7 +1656,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 49. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas e o MVRV também buscam sozinhos.` +
+  f.textContent = `Versão 50. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -1854,6 +1865,61 @@ try { (() => {
   if (!c || Date.now() - c.em > 12 * 36e5) baixa().then(rows => { if (rows && rows.length > 1000) { try { localStorage.setItem(K, JSON.stringify({em: Date.now(), rows: rows.map(r => [r[0], +r[1].toFixed(5), Math.round(r[2] / 1e3), +r[3].toFixed(2)])})); } catch (e) {} usa(rows); }
     else if (!D) $('mvLede').textContent = 'Não consegui baixar os dados on-chain agora (a fonte não respondeu ou o navegador bloqueou). Tento de novo na próxima vez que você abrir.'; });
   const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; pinta(); } };
+})(); } catch (e) { console.error(e); }
+// CBBI: nota de 0 a 100 do site colintalkscrypto.com/cbbi, lida pela função do projeto (guardada por 3 horas); se a fonte falhar, fica a última lida ou o retrato abaixo
+try { (() => {
+  const K = 'btc-cbbi-v1', URL = (/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/api/cbbi';
+  const SNAP = {data: '2026-11-29', nota: 0.266, partes: [['PiCycle', 0.637], ['RUPL', 0.27], ['RHODL', 0.159], ['Puell', 0.683], ['2YMA', 0.398], ['Trolololo', 0.014], ['MVRV', 0], ['ReserveRisk', 0.027], ['Woobull', 0.204]], serie: null};
+  const NOMES = {PiCycle: ['Pi Cycle Top', 'médias de 111 e 350 dias'], RUPL: ['RUPL / NUPL', 'lucro não realizado'], RHODL: ['RHODL', 'moedas novas contra antigas'], Puell: ['Múltiplo de Puell', 'receita dos mineradores'],
+    '2YMA': ['Média de 2 anos', 'preço contra a média de 2 anos'], Trolololo: ['Linha Trolololo', 'tendência logarítmica'], MVRV: ['MVRV Z-score', 'valor de mercado contra o custo médio'], ReserveRisk: ['Reserve Risk', 'confiança dos que seguram'], Woobull: ['Woobull Top Cap vs CVDD', 'faixa entre dois modelos de preço']};
+  const graf = $('cbGraf'), tip = tipper(graf); let J = null, G = null;
+  const P100 = v => Math.ceil(Math.max(0, Math.min(1, v)) * 100);
+  $('cbLeg').innerHTML = `<span><i style="background:var(--dn);opacity:.7;height:10px"></i>80 ou mais: onde estiveram os topos antigos</span><span><i style="background:var(--up);opacity:.7;height:10px"></i>20 ou menos</span><span><i style="background:var(--ink);height:2px"></i>CBBI</span>`;
+  const PIC = [['2013 (abril)', '2013-01-01', '2013-06-30'], ['2013 (dezembro)', '2013-07-01', '2014-01-31'], ['2017', '2017-06-01', '2018-01-31'], ['2021', '2021-01-01', '2021-12-31'], ['2024–25', '2024-01-01', '2026-12-31']];
+  const maxEm = (a, b) => (J.serie || []).filter(r => r[0] >= a && r[0] <= b).reduce((x, r) => !x || r[1] > x[1] ? r : x, null);
+  const desenha = () => { graf.querySelectorAll('svg').forEach(n => n.remove()); if (!J || !J.serie || !graf.clientWidth) return;
+    const W = graf.clientWidth, Hh = graf.clientHeight, m = {l: 30, r: 8, t: 14, b: 26}, pts = J.serie.filter(r => r[0] >= '2012-01-01');
+    const t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]);
+    const x = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), y = v => m.t + (1 - Math.max(0, Math.min(1, v))) * (Hh - m.t - m.b);
+    const bd = `<rect x="${m.l}" width="${W - m.l - m.r}" y="${y(1)}" height="${y(0.8) - y(1)}" fill="var(--dn)" opacity=".14"/><rect x="${m.l}" width="${W - m.l - m.r}" y="${y(0.2)}" height="${y(0) - y(0.2)}" fill="var(--up)" opacity=".14"/>`;
+    const gy = [0, 20, 40, 60, 80, 100].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v / 100)}" y2="${y(v / 100)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v / 100) + 4}" text-anchor="end">${v}</text>`).join('');
+    const anos = []; for (let a = 2012; a <= +pts[pts.length - 1][0].slice(0, 4); a += W < 520 ? 3 : 2) anos.push(a);
+    const gx = anos.map(a => `<text x="${x(Date.parse(a + '-01-01'))}" y="${Hh - 7}" text-anchor="middle">${a}</text>`).join('');
+    const passo = Math.max(1, Math.floor(pts.length / (W * 1.5))), sel = [];
+    for (let i = 0; i < pts.length; i += passo) { const bl = pts.slice(i, i + passo); let lo = bl[0], hi = bl[0]; bl.forEach(r => { if (r[1] < lo[1]) lo = r; if (r[1] > hi[1]) hi = r; });
+      (lo === hi ? [lo] : lo[0] < hi[0] ? [lo, hi] : [hi, lo]).forEach(r => sel.push(r)); }
+    if (sel[sel.length - 1] !== pts[pts.length - 1]) sel.push(pts[pts.length - 1]);
+    const lin = sel.map((r, i) => (i ? 'L' : 'M') + x(Date.parse(r[0])).toFixed(1) + ' ' + y(r[1]).toFixed(1)).join('');
+    const pk = PIC.slice(1).map(([n, a, b]) => maxEm(a, b)).filter(Boolean).map(r => `<circle cx="${x(Date.parse(r[0]))}" cy="${y(r[1])}" r="3.5" fill="var(--dn)"/><text x="${x(Date.parse(r[0]))}" y="${Math.max(m.t + 2, y(r[1]) - 7)}" text-anchor="middle" style="fill:var(--ink);font-size:12px;font-weight:700">${P100(r[1])}</text>`).join('');
+    const u = pts[pts.length - 1], dot = `<circle cx="${x(t1)}" cy="${y(u[1])}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><text x="${x(t1) - 8}" y="${y(u[1]) - 10}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:13px">${P100(u[1])}</text>`;
+    graf.insertAdjacentHTML('afterbegin', `<svg>${bd}${gy}${gx}<path d="${lin}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>${pk}${dot}<line id="cbCur" x1="0" x2="0" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" opacity=".4" visibility="hidden"/></svg>`);
+    G = {m, W, t0, t1, pts, inv: px => t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0)}; };
+  const esc0 = () => { tip.hide(); const c = graf.querySelector('#cbCur'); if (c) c.setAttribute('visibility', 'hidden'); };
+  const mostra = ev => { if (!G) return; const px = zx(graf, ev); if (px < G.m.l || px > G.W - G.m.r) return esc0(); const t = G.inv(px);
+    let lo = 0, hi = G.pts.length - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (Date.parse(G.pts[md][0]) < t) lo = md + 1; else hi = md; } const r = G.pts[lo], c = graf.querySelector('#cbCur');
+    if (c) { c.setAttribute('x1', px); c.setAttribute('x2', px); c.setAttribute('visibility', 'visible'); }
+    tip.show(`<b>${dt(r[0])}</b><br>CBBI ${P100(r[1])}${r[2] ? `<br>preço ${nf(r[2])}` : ''}`, Math.min(px, G.W - 150), 40); };
+  graf.addEventListener('pointermove', mostra); graf.addEventListener('pointerdown', mostra); graf.addEventListener('pointerleave', esc0);
+  new ResizeObserver(desenha).observe(graf);
+  const pinta = (j, como) => { J = j; const v = P100(j.nota), pico = j.serie ? maxEm('2024-01-01', j.data) : null;
+    window.__cbbi = {v, d: dt(j.data), como, pico: pico ? {v: P100(pico[1]), d: dt(pico[0])} : null}; if (window.__placar) window.__placar();
+    const fx = v >= 80 ? 'acima de 80, na faixa onde estiveram os topos de 2013, 2017 e 2021' : v >= 50 ? 'na metade de cima, mas abaixo de 80, a faixa dos topos antigos' : v > 20 ? 'na metade de baixo, longe da faixa dos topos antigos' : 'em 20 ou menos, onde estiveram os fundos dos ciclos passados';
+    $('cbTit').textContent = `CBBI: ${v} de 100`;
+    $('cbLede').textContent = `O CBBI junta 9 indicadores de ciclo numa nota de 0 a 100 que tenta dizer o quanto o Bitcoin está perto de um topo. Hoje está ${fx}.` + (como === 'vivo' ? '' : como === 'guardado' ? ` A fonte não respondeu agora; é a última nota lida, de ${dt(j.data)}.` : ` A fonte não respondeu agora; é o retrato de ${dt(j.data)}.`);
+    desenha();
+    if (j.serie) { const pic = PIC.map(([n, a, b]) => [n, maxEm(a, b)]).filter(q => q[1]);
+      barrasH($('cbPicos'), pic.map(([n, r]) => ({rot: n, sub: `${dt(r[0])} · ${nf(r[2])}`, v: P100(r[1]), cls: r[0] >= '2024-01-01' ? '' : 'dn', txt: String(P100(r[1]))})), {min: 0, max: 100, base: 80, fmt: v => nf(v), leg: 'O traço preto marca 80. A barra cinza é o ciclo atual, até hoje.'}); }
+    else $('cbPicos').innerHTML = '<p class="note">O histórico aparece quando a fonte responder.</p>';
+    $('cbPartTit').textContent = `Os 9 indicadores que formam a nota (${dt(j.data)})`;
+    barrasH($('cbPartes'), j.partes.map(([k, x]) => { const p = P100(x), n = NOMES[k] || [k, '']; return {rot: n[0], sub: n[1], v: p, cls: p >= 80 ? 'dn' : p <= 20 ? 'up' : '', txt: p + '%'}; }), {min: 0, max: 100, fmt: v => nf(v) + '%'});
+    $('cbNota').textContent = `Fonte: colintalkscrypto.com/cbbi (CBBI.info), código aberto e gratuito. O site atualiza mais ou menos duas vezes por dia, e o app lê de novo a cada 3 horas; último dado de ${dt(j.data)}. Contraponto: a nota foi calibrada em poucos ciclos (os topos de 2013, 2017 e 2021) e os autores recalculam o histórico a cada ciclo, então o gráfico antigo parece mais certeiro do que foi na hora. Os picos vêm caindo, e o deste ciclo pode não ter chegado a 80. Serve como alerta de topo; é fraco para marcar fundos e não diz nada sobre semanas ou dias. Não é sinal de venda.`; };
+  const leCache = () => { try { const c = JSON.parse(localStorage.getItem(K) || 'null'); return c && c.j && c.j.serie && c.j.serie.length > 1000 ? c : null; } catch (e) { return null; } };
+  const baixa = async () => { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+    try { const r = await fetch(URL, {signal: c.signal}); if (!r.ok) return null; const j = await r.json(); return j && Array.isArray(j.serie) && j.serie.length > 1000 && isFinite(j.nota) ? j : null; } catch (e) { return null; } finally { clearTimeout(t); } };
+  const forca = /[?&]vivo=1/.test(location.search), c = leCache();
+  if (c && !forca && Date.now() - c.em < 3 * 36e5) pinta(c.j, 'vivo');
+  else { if (c) pinta(c.j, 'guardado'); else pinta(SNAP, 'retrato');
+    baixa().then(j => { if (j) { try { localStorage.setItem(K, JSON.stringify({em: Date.now(), j})); } catch (e) {} pinta(j, 'vivo'); } }); }
 })(); } catch (e) { console.error(e); }
 $('iniAviso').textContent = 'Ponto azul: o histórico puxou para alta e se repetiu nos dois períodos. Vermelho: ponto de atenção que não deu para testar. Vazio: sem vantagem clara. São frequências do passado, não previsão nem recomendação de compra ou venda.';
 
@@ -2392,6 +2458,8 @@ try { velasTV = (() => {
     T.push({on: vf.perto && vf.x != null && vf.x < 0.8, nome: 'Volume fraco perto das máximas', txt: vf.perto ? `Preço a menos de 10% da máxima de 52 semanas, com volume das últimas 4 semanas em ${f1(vf.x)}× a média de 21.` : `Só conta com o preço a menos de 10% da máxima de 52 semanas (${fB(vf.hi52)}).`, tf: '1W'});
     T.push({on: temMv && mvx.z >= 7, nome: 'MVRV Z-score 7 ou mais', txt: temMv ? `Hoje ${f2(mvx.z)}.${mvx.pico ? ` O máximo deste ciclo foi ${f1(mvx.pico.z)}, em ${pcDia(mvx.pico.d)}: a régua dos topos antigos não ligou.` : ''}` : 'Carregando o dado da Coin Metrics.', ir: 'cenario', alvo: 'mvTit'});
     if (LGx && LGx.lei && LGx.lei.hoje) T.push({on: LGx.lei.hoje.razao >= LGx.lei.banda_alta, nome: 'Lei de potência na banda de topo', txt: `Liga em ${f2(LGx.lei.banda_alta)}×. Os topos foram caindo: ${LGx.lei.topos.map(t => `${t.data.slice(0, 4)} ${f2(t.razao)}×`).join(', ')}.`, ir: 'ciclos'});
+    const cb = window.__cbbi || null;
+    T.push({on: !!cb && cb.v >= 80, nome: 'CBBI 80 ou mais', txt: cb ? `Hoje ${cb.v}, dado de ${cb.d}.${cb.pico ? ` O máximo deste ciclo foi ${cb.pico.v}, em ${cb.pico.d}.` : ''} É alerta de topo, não sinal de venda: os autores recalibram a nota a cada ciclo.` : 'Carregando o CBBI.', ir: 'ciclos', alvo: 'cbTit'});
     T.push({on: nota >= 1.4, nome: 'Muito esticado no médio prazo', txt: `Medidor abaixo: ${pcNome(nota)}.`, alvo: 'pcEst', ir: 'inicio'});
     const nF = F.filter(s => s.on).length, nT = T.filter(s => s.on).length;
     const linha = s => `<a class="pcL${s.on ? ' on' : ''}${s.meio ? ' meio' : ''}" href="#${s.tf ? 'tecnica' : s.ir}" data-ir="${s.tf ? 'tecnica' : s.ir}"${s.tf ? ` data-pctf="${s.tf}"` : ''}${s.alvo ? ` data-alvo="${s.alvo}"` : ''}><i></i><span><b>${esc(s.nome)}${s.meio ? ' <em>em formação</em>' : ''}</b><small>${esc(s.txt)}</small></span></a>`;
