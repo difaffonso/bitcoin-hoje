@@ -1913,7 +1913,8 @@ try { (() => {
     $('cbPartTit').textContent = `Os 9 indicadores que formam a nota (${dt(j.data)})`;
     barrasH($('cbPartes'), j.partes.map(([k, x]) => { const p = P100(x), n = NOMES[k] || [k, '']; return {rot: n[0], sub: n[1], v: p, cls: p >= 80 ? 'dn' : p <= 20 ? 'up' : '', txt: p + '%'}; }), {min: 0, max: 100, fmt: v => nf(v) + '%'});
     const noTopo = j.serie ? j.serie.find(r => r[0] === '2025-10-07') : null;
-    const ctx = pico && noTopo ? `Neste ciclo o máximo foi ${P100(pico[1])}, em ${dt(pico[0])}; no dia do topo do preço (07/10/2025) estava em ${P100(noTopo[1])}, então quem esperasse a nota voltar a 80 para vender teria passado do topo. ` : '';
+    const d80 = j.serie ? j.serie.filter(r => r[0] >= '2024-01-01' && r[1] >= 0.8).length : 0;
+    const ctx = pico && noTopo ? `Neste ciclo o máximo foi ${P100(pico[1])}, em ${dt(pico[0])}, e no dia do topo do preço (07/10/2025) estava em ${P100(noTopo[1])}; ficou em 80 ou mais em ${d80} dias, então marca uma zona de alguns meses, não o dia do topo. ` : '';
     $('cbNota').textContent = `Fonte: colintalkscrypto.com/cbbi (CBBI.info), código aberto e gratuito. O site atualiza mais ou menos duas vezes por dia, e o app lê de novo a cada 3 horas; último dado de ${dt(j.data)}. Contraponto: a nota foi calibrada em poucos ciclos (os topos de 2013, 2017 e 2021) e os autores recalculam o histórico a cada ciclo, então o gráfico antigo parece mais certeiro do que foi na hora. ${ctx}Serve como alerta de topo; é fraco para marcar fundos e não diz nada sobre semanas ou dias. Não é sinal de venda.`; };
   const leCache = () => { try { const c = JSON.parse(localStorage.getItem(K) || 'null'); return c && c.j && c.j.serie && c.j.serie.length > 1000 ? c : null; } catch (e) { return null; } };
   const baixa = async () => { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
