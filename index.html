@@ -2072,8 +2072,8 @@ try { velasTV = (() => {
   // conversão tela <-> gráfico. Logo depois de redesenhar, a biblioteca passa um instante com a janela deslocada
   // (cerca de 60 velas) até aplicar a janela pedida, guardada em rPend. Antes, um arraste lido nesse instante
   // punha a bolinha longe do dedo. Durante um arraste vale um mapa fixo, medido no começo do toque.
-  let mapaFixo = null; const SEMFIX = /semfix/.test(location.search);
-  const desv = () => { if (!rPend || SEMFIX) return 0; try { const r = ts.getVisibleLogicalRange(); return r ? rPend.from - r.from : 0; } catch (e) { return 0; } };
+  let mapaFixo = null;
+  const desv = () => { if (!rPend) return 0; try { const r = ts.getVisibleLogicalRange(); return r ? rPend.from - r.from : 0; } catch (e) { return 0; } };
   const lgX = x => { if (mapaFixo) return mapaFixo.lg(x); const l = ts.coordinateToLogical(x); return l == null ? null : l + desv(); };
   const xLg = lg => mapaFixo ? mapaFixo.x(lg) : ts.logicalToCoordinate(lg - desv());
   const pY = y => mapaFixo ? mapaFixo.p(y) : velas.coordinateToPrice(y);
@@ -2081,7 +2081,7 @@ try { velasTV = (() => {
   const interp = (xs, ys, x) => { const n = xs.length, asc = xs[n - 1] > xs[0]; let lo = 0, hi = n - 1;
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((xs[m] <= x) === asc) lo = m; else hi = m; }
     const a = xs[lo], b = xs[hi]; return b === a ? ys[lo] : ys[lo] + (ys[hi] - ys[lo]) * (x - a) / (b - a); };
-  function fixaMapa() { if (SEMFIX) return null; const r = leR(), d = desv(); if (!r) return null; const L0 = Math.round(r.from), xa = ts.logicalToCoordinate(L0 - d), xb = ts.logicalToCoordinate(L0 + 20 - d);
+  function fixaMapa() { const r = leR(), d = desv(); if (!r) return null; const L0 = Math.round(r.from), xa = ts.logicalToCoordinate(L0 - d), xb = ts.logicalToCoordinate(L0 + 20 - d);
     if (xa == null || xb == null || xb === xa) return null; const k = (xb - xa) / 20, H0 = alt0(), ys = [], ps = [];
     for (let y = -60; y <= H0 + 60; y += 2) { const p = velas.coordinateToPrice(y); if (p != null && isFinite(p)) { ys.push(y); ps.push(p); } }
     if (ys.length < 2) return null;
@@ -2219,7 +2219,7 @@ try { velasTV = (() => {
   const agenda = () => { if (rafC) return; rafC = requestAnimationFrame(() => requestAnimationFrame(() => { rafC = 0; camada(); })); };
   const agendaDes = () => { if (rafD) return; rafD = requestAnimationFrame(() => { rafD = 0; desenha(); }); };
   // no arraste só a linha que se mexe é atualizada (redesenhar tudo a cada quadro fazia o gráfico tremer)
-  const agendaArr = () => { if (SEMFIX) return agendaDes(); if (rafD) return; rafD = requestAnimationFrame(() => { rafD = 0; const d = des[sel], v = vivos.find(o => o.di === sel && o.s);
+  const agendaArr = () => { if (rafD) return; rafD = requestAnimationFrame(() => { rafD = 0; const d = des[sel], v = vivos.find(o => o.di === sel && o.s);
     if (!d || !v || !(d.tipo === 'tend' || d.tipo === 'seg')) return desenha(); const g = geo(d); if (!g) return desenha();
     const r0 = leR(); try { v.s.setData(g); } catch (e) { return desenha(); } poeR(r0); agenda(); }); };
   try { ts.subscribeVisibleLogicalRangeChange(agenda); } catch (e) {}
@@ -2568,30 +2568,6 @@ try { velasTV = (() => {
   $('tvFechar').addEventListener('click', () => fechaCheia());
   // o gráfico abre direto em tela cheia; o X volta para a tela menor
   window.__posGraf = agendaDes;
-  // TESTE TEMPORÁRIO (?teste=1): arrasta com toques sintéticos a ponta de uma linha e mede a distância até o dedo
-  if (/[?&]teste=/.test(location.search)) setTimeout(async () => {
-    const out = document.createElement('pre'); out.id = 'tvTeste'; out.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:40vh;overflow:auto;margin:0;font:11px monospace;background:#ffe;color:#000;white-space:pre-wrap';
-    document.body.appendChild(out); const log = t => { out.textContent += t + '\n'; };
-    const dorme = ms => new Promise(r => setTimeout(r, ms));
-    const toq = (tipo, x, y) => { const r = box.getBoundingClientRect(), cx = r.left + x, cy = r.top + y; let el = document.elementFromPoint(cx, cy); if (!el || !box.contains(el)) el = box.querySelector('canvas') || box;
-      const pe = {pointerdown: 'touchstart', pointermove: 'touchmove', pointerup: 'touchend'}[tipo];
-      el.dispatchEvent(new PointerEvent(tipo, {bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: cx, clientY: cy, button: 0, buttons: tipo === 'pointerup' ? 0 : 1}));
-      try { const tc = new Touch({identifier: 7, target: el, clientX: cx, clientY: cy, pageX: cx, pageY: cy}); el.dispatchEvent(new TouchEvent(pe, {bubbles: true, cancelable: true, composed: true, touches: tipo === 'pointerup' ? [] : [tc], targetTouches: tipo === 'pointerup' ? [] : [tc], changedTouches: [tc]})); } catch (e) {} };
-    for (let k = 0; k < 40 && (!realT.length || !box.clientWidth); k++) await dorme(250);
-    const n = realT.length; log(`teste ${st.tf} n=${n} largura=${larg()}`);
-    const casos = [['futuro', n - 1 + 25], ['passado', n - 60], ['meio', n - 25]];
-    for (const [nome, alvoL] of casos) {
-      des.push({tipo: 'tend', t1: realT[n - 90], p1: A.c[n - 90], t2: realT[n - 30], p2: A.c[n - 30]}); sel = des.length - 1; desenha(); await dorme(400);
-      const q = pontosTela(des[sel])[1], fx = ts.logicalToCoordinate(alvoL), fy = alt0() * 0.6;
-      toq('pointerdown', q.x, q.y); await dorme(20);
-      for (let k = 1; k <= 30; k++) { toq('pointermove', q.x + (fx - q.x) * k / 30, q.y + (fy - q.y) * k / 30); await dorme(k % 3 ? 9 : 17); }
-      toq('pointerup', fx, fy); await dorme(500);
-      const d = des[sel], xb = xDe(d.t2), yb = yDe(d.p2), lgF = ts.coordinateToLogical(fx), tF2 = tDe(Math.round(lgF));
-      log(`${nome}: dedo x=${fx.toFixed(0)} (${qd(tF2)}) · bolinha x=${xb == null ? '–' : xb.toFixed(0)} (${qd(d.t2)}) · dif ${xb == null ? '–' : (xb - fx).toFixed(0)} px na horizontal, ${yb == null ? '–' : (yb - fy).toFixed(0)} px na vertical · ${($('tvDica').textContent || '').slice(0, 90)}`);
-      des.splice(sel, 1); sel = null; desenha(); await dorme(300);
-    }
-    salvaDes(); log('fim');
-  }, 2500);
   window.__tvCheia = {abre: () => { if (!cheio()) abreCheia(); }, fecha: fechaCheia, cheio};
   try { const tl = bloco.closest('.tela'); if (tl && !tl.hidden) requestAnimationFrame(() => { if (!tl.hidden && !cheio()) abreCheia(); }); } catch (e) {}
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cheio()) fechaCheia(); });
