@@ -114,6 +114,8 @@ footer{font-size:14px;color:var(--mut)}
 .tvBox{position:relative;margin:10px 0 4px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 #tvChart{height:clamp(560px,120vw,840px)}
 #tvLeg{position:absolute;inset:0;pointer-events:none}
+#tvCarr{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);pointer-events:none;font:600 14px/1.35 system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 90%,transparent);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;max-width:80%;text-align:center}
+#tvCarr[hidden]{display:none}
 #tvLeg div{position:absolute;left:8px;font:12.5px/1.35 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:4px;max-width:calc(100% - 90px);display:flex;flex-wrap:wrap;gap:2px 10px}
 #tvLeg b{color:var(--ink);font-weight:600}
 #tvLeg .selo{flex-basis:100%;color:#8a5a00;background:#fff1cc;border-radius:3px;padding:0 5px;font-weight:600}
@@ -412,7 +414,7 @@ a.pcL:hover b{text-decoration:underline}
     <div class="tvAcoes" id="tvAcoes"></div>
     <div class="tvArea">
       <div class="tvLado" id="tvLado" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas de desenho"></div>
-      <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div></div>
+      <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div></div>
       <div class="tvFly" id="tvFly" hidden></div>
       <div class="tvFx" id="tvFx" hidden role="dialog" aria-label="Indicadores e médias"><p class="rot">Indicadores</p><div class="lst" id="tvIndC" role="group" aria-label="Indicadores"></div><p class="rot">Médias móveis</p><div class="chips" id="tvMmC" role="group" aria-label="Médias móveis exponenciais"></div><button type="button" class="ok" id="tvFxOk">Pronto</button></div>
     </div>
@@ -1305,7 +1307,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 44. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 45. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1854,13 +1856,19 @@ try { velasTV = (() => {
     C = {ink, mut, up, dn, gc: cor('--gc'), ten: cor('--s1'), zr: cor('--s6'), zs: cor('--s3')};
   };
 
+  // escala de preço automática: arrastar a escala (no iPhone, um toque na beira direita) desliga a escala automática,
+  // e ela ficava presa na faixa do ativo anterior; ao trocar de ativo ou de tempo, as velas novas ficavam fora da tela e o gráfico parecia em branco.
+  const autoEscala = () => [velas, rsiS, kS, histS].forEach(x => { try { x.priceScale().applyOptions({autoScale: true}); } catch (e) {} });
+  const avisoCarr = t => { const el = $('tvCarr'); if (!el) return; el.textContent = t || ''; el.hidden = !t; };
   // dados de um tempo gráfico
   const monta = (manter) => {
     const rows = DA()[st.tf].rows, off = st.tf === '4h' ? OFF : 0;
     if (!rows.length) { // ação ainda sem velas: gráfico vazio até a busca responder
       A = null; realT = []; vis = []; tF = []; visF = [];
       [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS].forEach(x => { try { x.setData([]); } catch (e) {} });
-      desenha(); divDesenha(); legenda(); fonte(); pintaVar(); legs[0].innerHTML = selo() + `<span><b>${esc(atv().nome)}</b> carregando…</span>`; return; }
+      autoEscala(); desenha(); divDesenha(); legenda(); fonte(); pintaVar(); legs[0].innerHTML = selo() + `<span><b>${esc(atv().nome)}</b> carregando…</span>`;
+      const D0 = DA(); avisoCarr(D0.erro && !D0.buscando ? `Não consegui buscar ${atv().nome} agora. Tento de novo em instantes.` : `Carregando ${atv().nome}…`); return; }
+    avisoCarr('');
     realT = rows.map(r => Math.round(r[0] / 1000)); vis = realT.map(t => t + off); A = calc(rows, st.tf, ehBTC());
     const pt = arr => arr.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v});
     velas.setData(rows.map((r, i) => ({time: vis[i], open: r[1], high: r[2], low: r[3], close: r[4]})));
@@ -1876,7 +1884,7 @@ try { velasTV = (() => {
     tF = realT.concat(Array.from({length: FUT}, (_, k) => realT[realT.length - 1] + (k + 1) * pf_)); visF = tF.map(t => t + off);
     futS.setData(visF.slice(realT.length).map(t => ({time: t})));
     desenha(); divDesenha(); legenda(); fonte(); divAviso(); pintaVar();
-    if (!manter) ajustaVista();
+    if (!manter) { autoEscala(); ajustaVista(); }
   };
 
   let vistaOk = false;
@@ -2463,16 +2471,22 @@ try { velasTV = (() => {
         .map(x => [x[0], x[1], x[2], x[3], x[4], typeof x[5] === 'number' ? x[5] : null]);
         if (r.length) { D[tf] = {rows: r, vivo: Date.now()}; ok = true; } });
       if (ok) D.meta = {aberto: !!j.aberto}; D.erro = !ok;
-    } finally { D.buscando = false; if (st.ativo === k) { if (!pend) monta(tinha); else { fonte(); pintaVar(); } } }
+    } finally { D.buscando = false; if (st.ativo === k) { if (!pend) monta(tinha); else { fonte(); pintaVar(); } }
+      if (!ok && !D[st.tf].rows.length && (D.falhas = (D.falhas || 0) + 1) <= 3) setTimeout(() => { if (st.ativo === k) acaoVivo(k, true); }, 4000); else if (ok) D.falhas = 0; }
   }
+  // com o gráfico aberto, busca uma vez os outros ativos, um de cada vez, para a troca ser imediata
+  let preBuscando = false;
+  async function preBusca() { if (preBuscando || !naTela()) return; preBuscando = true;
+    try { for (const a of ATIVOS) { if (a.k === 'BTC' || a.k === st.ativo || (dadosA[a.k] && dadosA[a.k].tentou)) continue; if (!naTela()) break; await acaoVivo(a.k); } } finally { preBuscando = false; } }
   function poeAtivo(k) { if (k === st.ativo || !ATIVOS.some(a => a.k === k)) return;
     st.ativo = k; modo = null; pend = null; sel = null; miraA = null; hist.length = 0; des = lerDes(); pintaModos(); pintaAtv(); dica(); }
   function pintaAtv() { const s = $('tvAtv'); if (!s) return;
     if (!s.options.length) s.innerHTML = ATIVOS.map(a => `<option value="${a.k}">${esc(a.k === 'SPX' ? a.nome : a.nome + ' (' + a.k + ')')}</option>`).join('');
     s.value = st.ativo; $('tvAtvT').textContent = atv().curto; }
   $('tvAtv').addEventListener('change', ev => { const k = ev.target.value; if (k === st.ativo) return; poeAtivo(k); monta();
-    if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); });
-  setInterval(() => { if (!ehBTC() && naTela()) acaoVivo(st.ativo, true); }, 60000);
+    if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); setTimeout(preBusca, 1500); });
+  setInterval(() => { if (!ehBTC() && naTela()) acaoVivo(st.ativo, true); preBusca(); }, 60000);
+  setTimeout(preBusca, 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !ehBTC()) acaoVivo(st.ativo, true); });
   setInterval(() => { if (!document.hidden) aoVivo(st.tf, true); }, 60000);
   setInterval(() => { if (naTela()) varVivo(); }, 60000);
