@@ -774,6 +774,9 @@ const VIVO = await (async () => {
     try { const r = await fetch(u, {cache: 'no-store', signal: c.signal}); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); }
     catch (e) { log.push(u.replace(/^https:\/\//, '').slice(0, 70) + ': ' + (e.name === 'AbortError' ? 'demorou' : e.message)); return null; } finally { clearTimeout(t); } };
   const okx = async p => { const j = await pega('https://www.okx.com/api/v5/' + p); return j && j.code === '0' && Array.isArray(j.data) && j.data.length ? j.data : null; };
+  // open interest e razão de contas: a OKX recusa direto do navegador, então passam pela função do próprio projeto
+  const BASE = /bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app';
+  const okxP = async (q, period) => { const j = await pega(`${BASE}/api/okx?q=${q}&period=${period}`); return j && j.code === '0' && Array.isArray(j.data) && j.data.length ? j.data : null; };
   const dia = s => new Date(s * 1000).toISOString().slice(0, 10);
   const bcSerie = j => j && Array.isArray(j.values) && j.values.length ? j.values.map(v => [dia(v.x), +v.y]).filter(r => r[1] > 0) : null;
   const ETF = /bitcoin-hoje/.test(location.hostname) ? '/api/etf' : 'https://bitcoin-hoje-inky.vercel.app/api/etf';
@@ -796,9 +799,9 @@ const VIVO = await (async () => {
       tk: okx('market/ticker?instId=BTC-USDT').then(d => d && +d[0].last > 0 ? +d[0].last : null),
       fng: pega('https://api.alternative.me/fng/?limit=0').then(j => j && Array.isArray(j.data) && j.data.length > 100
         ? j.data.map(x => [dia(+x.timestamp), +x.value, x.value_classification]).filter(r => isFinite(r[1])).sort((a, b) => a[0] < b[0] ? -1 : 1) : null),
-      oiD: okx('rubik/stat/contracts/open-interest-volume?ccy=BTC&period=1D').then(d => d ? d.map(r => [+r[0], +r[1]]).filter(r => r[1] > 0).sort((a, b) => a[0] - b[0]) : null),
-      oi5: okx('rubik/stat/contracts/open-interest-volume?ccy=BTC&period=5m').then(d => d && +d[0][1] > 0 ? +d[0][1] : null),
-      lsD: okx('rubik/stat/contracts/long-short-account-ratio?ccy=BTC&period=1D').then(d => d ? d.map(r => [+r[0], +r[1]]).filter(r => r[1] > 0).sort((a, b) => a[0] - b[0]) : null),
+      oiD: okxP('oi', '1D').then(d => d ? d.map(r => [+r[0], +r[1]]).filter(r => r[1] > 0).sort((a, b) => a[0] - b[0]) : null),
+      oi5: okxP('oi', '5m').then(d => d && +d[0][1] > 0 ? +d[0][1] : null),
+      lsD: okxP('ls', '1D').then(d => d ? d.map(r => [+r[0], +r[1]]).filter(r => r[1] > 0).sort((a, b) => a[0] - b[0]) : null),
       frN: okx('public/funding-rate?instId=BTC-USDT-SWAP').then(d => d && isFinite(+d[0].fundingRate) ? +d[0].fundingRate * 100 * 3 * 365 : null),
       frH: histFr(),
       vel: okx('market/candles?instId=BTC-USDT&bar=1Dutc&limit=300').then(d => d ? d.map(r => [+r[0], +r[1], +r[2], +r[3], +r[4]]).sort((a, b) => a[0] - b[0]) : null),
@@ -872,8 +875,8 @@ const VIVO = await (async () => {
         VIVO_DBG.vol = {dia: V[i][0], z_d365: z(vv[i], ano), z7_d365: z(m7, ano), z_inc: z(vv[i], vv.slice(i - 364, i + 1)),
           lz: z(Math.log(vv[i]), ano.map(Math.log)), lz7: z(Math.log(m7), ano.map(Math.log))};
         const j = V.findIndex(r => r[0] === ultSnap); if (j > 372) { const a2 = vv.slice(j - 365, j), m2 = vv.slice(j - 6, j + 1).reduce((q, v) => q + v, 0) / 7;
-          VIVO_DBG.volSnap = {z_d365: z(vv[j], a2), z7_d365: z(m2, a2), z_inc: z(vv[j], vv.slice(j - 364, j + 1)), z7_inc: z(m2, vv.slice(j - 364, j + 1)), lz: z(Math.log(vv[j]), a2.map(Math.log)), lz7: z(Math.log(m2), a2.map(Math.log))}; }
-        H.vol_z = r2(z(vv[i], ano)); H.vol_z7 = r2(z(m7, ano)); est.volume = {vivo: true, quando: null, dia: V[i][0]}; } }
+          VIVO_DBG.volSnap = {pico7: Math.max(...[0, 1, 2, 3, 4, 5, 6].map(k => z(vv[j - k], vv.slice(j - k - 365, j - k)))), z_d365: z(vv[j], a2), z7_d365: z(m2, a2), z_inc: z(vv[j], vv.slice(j - 364, j + 1)), z7_inc: z(m2, vv.slice(j - 364, j + 1)), lz: z(Math.log(vv[j]), a2.map(Math.log)), lz7: z(Math.log(m2), a2.map(Math.log))}; }
+        H.vol_z = r2(z(vv[i], ano)); H.vol_z7 = r2(Math.max(...[0, 1, 2, 3, 4, 5, 6].map(k => z(vv[i - k], vv.slice(i - k - 365, i - k))))); est.volume = {vivo: true, quando: null, dia: V[i][0]}; } }
     const regras = {queda_ath_50: H.drawdown_pct <= -50, queda_ath_30_50: H.drawdown_pct <= -30 && H.drawdown_pct > -50, rsi_abaixo_30: H.rsi14 < 30, rsi_acima_70: H.rsi14 > 70,
       mayer_abaixo_08: H.mayer < 0.8, mayer_abaixo_1: H.mayer < 1, mayer_acima_2: H.mayer > 2, volume_extremo_queda: H.vol_z > 2 && H.ret30_pct < 0,
       stoch_abaixo_20: H.stochrsi_k < 20, cruz_morte: H.sma50 < H.sma200, capitulacao_combo: H.drawdown_pct <= -40 && p < H.sma200 && H.rsi14 < 40};
@@ -1638,7 +1641,8 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   const vivos = [], velhos = [];
   (E.precos && E.precos.vivo ? vivos : velhos).push('preço diário, médias, RSI, ciclos, lei de potência e Pi Cycle');
   (E.fng && E.fng.vivo ? vivos : velhos).push('medo e ganância');
-  (DER.vivo ? vivos : velhos).push('alavancagem');
+  if (DER.vivo && !(DER.falhas || []).length) vivos.push('alavancagem (open interest, funding e contas)');
+  else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   f.textContent = `Versão 49. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas e o MVRV também buscam sozinhos.` +
