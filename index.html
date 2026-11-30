@@ -1300,8 +1300,8 @@ function derRender() {
 derRender();
 
 // ETFs
-$('etfTitulo').textContent = `Os ETFs tiveram saída em ${etfNeg} dos últimos ${EF.n_dias} pregões`;
-$('etfLede').textContent = `Saíram ${usd(Math.abs(EF.soma_musd) * 1e6)} dos ETFs à vista de Bitcoin nos EUA de ${dt(EF.dias[0][0])} a ${dt(EF.dias[EF.dias.length - 1][0])}${EF.ibit_musd != null ? (Math.abs(EF.ibit_musd) > Math.abs(EF.soma_musd) / 2 && Math.sign(EF.ibit_musd) === Math.sign(EF.soma_musd) ? ', a maior parte do IBIT, da BlackRock' : '') : ', a maior parte do IBIT, da BlackRock'}. Desde o lançamento, em janeiro de 2024, o saldo ainda é de entrada: ${usd(EF.acumulado_desde_lancamento_musd * 1e6)}.`;
+$('etfTitulo').textContent = etfNeg * 2 >= EF.n_dias ? `Os ETFs tiveram saída em ${etfNeg} dos últimos ${EF.n_dias} pregões` : `Os ETFs tiveram entrada em ${EF.n_dias - etfNeg} dos últimos ${EF.n_dias} pregões`;
+$('etfLede').textContent = `${EF.soma_musd < 0 ? 'Saíram' : 'Entraram'} ${usd(Math.abs(EF.soma_musd) * 1e6)} ${EF.soma_musd < 0 ? 'dos' : 'nos'} ETFs à vista de Bitcoin nos EUA de ${dt(EF.dias[0][0])} a ${dt(EF.dias[EF.dias.length - 1][0])}${EF.ibit_musd != null ? (Math.abs(EF.ibit_musd) > Math.abs(EF.soma_musd) / 2 && Math.sign(EF.ibit_musd) === Math.sign(EF.soma_musd) ? ', a maior parte do IBIT, da BlackRock' : '') : ', a maior parte do IBIT, da BlackRock'}. Desde o lançamento, em janeiro de 2024, o saldo ainda é de entrada: ${usd(EF.acumulado_desde_lancamento_musd * 1e6)}.`;
 (() => {
   const el = $('etfChart'), tip = tipper(el), D = EF.dias;
   const draw = () => {
@@ -1623,7 +1623,7 @@ const c365 = cons(q365), c180 = cons(q180);
 const curto = [
   ['r', `Dias parecidos com hoje subiram em ${nf(P7.pct_alta)}% das vezes em 7 dias e em ${nf(P30.pct_alta)}% em 30 dias. ${oosOk ? 'O método teve alguma vantagem no teste fora da amostra.' : 'No teste fora da amostra o método não superou a média simples.'}`],
   [F10['30d'].consistente && MG.hoje.valor <= 10 ? 'a' : 'r', `O medo e ganância está em ${MG.hoje.valor}. Com o índice em 10 ou menos, o preço estava mais alto 30 dias depois em ${nf(F10['30d'].pct_alta)}% das vezes, contra ${nf(F10['30d'].base_pct_alta)}% em qualquer dia, mas são só ${F10['30d'].episodios} episódios.`],
-  ['c', `As contas na OKX estão ${nf(DV.long_short_contas.hoje, 1)} vezes mais compradas que vendidas e saíram ${usd(Math.abs(EF.soma_musd) * 1e6)} dos ETFs em ${EF.n_dias} pregões. Nenhum dos dois tem histórico grátis longo o bastante para testar.`],
+  ['c', `As contas na OKX estão ${nf(DV.long_short_contas.hoje, 1)} vezes mais compradas que vendidas e ${EF.soma_musd < 0 ? 'saíram' : 'entraram'} ${usd(Math.abs(EF.soma_musd) * 1e6)} ${EF.soma_musd < 0 ? 'dos' : 'nos'} ETFs em ${EF.n_dias} pregões. Nenhum dos dois tem histórico grátis longo o bastante para testar.`],
   ['r', `Os maiores bolsões estimados de liquidação estão perto de ${nf(LQ.maior_abaixo.preco)} abaixo e ${nf(LQ.maior_acima.preco)} acima; no teste, o preço foi primeiro ao lado mais carregado em ${nf(LQ.teste_ima.pct_foi_primeiro_ao_lado_mais_carregado)}% das vezes.`]
 ];
 $('curtoPontos').innerHTML = curto.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
