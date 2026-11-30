@@ -138,14 +138,19 @@ footer{font-size:14px;color:var(--mut)}
 .tvCam .mp{position:absolute;transform:translateY(-50%);background:var(--ink);color:var(--bg);font:600 12px/1 system-ui,sans-serif;padding:4px 5px;border-radius:3px;white-space:nowrap}
 .tvCam .mt{position:absolute;transform:translate(-50%,-100%);margin-top:-3px;background:var(--ink);color:var(--bg);font:12px/1 system-ui,sans-serif;padding:4px 6px;border-radius:3px;white-space:nowrap}
 .tvTopo{display:none}
-.tvVar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 2px;flex:none}
+.tvVarL{display:flex;gap:4px;margin:6px 0 2px;flex:none;min-width:0}
+.tvVar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:1;min-width:0}
+.tvAtv{position:relative;flex:none;width:64px;border:1.5px solid var(--ink);border-radius:8px;padding:3px 2px;text-align:center;line-height:1.15;cursor:pointer}
+.tvAtv span{display:block;font-size:11px;color:var(--mut);white-space:nowrap}
+.tvAtv b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.tvAtv select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
 .tvVar>div{border:1px solid var(--rule);border-radius:8px;padding:3px 2px;text-align:center;line-height:1.15;min-width:0}
 .tvVar span{display:block;font-size:11px;color:var(--mut);white-space:nowrap}
 .tvVar b{display:block;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
 .tvVar .pos b{color:var(--gc)}.tvVar .neg b{color:var(--dn)}
 .tvVar .at{border-color:var(--ink)}
-#tvBloco.cheio .tvVar{margin:0}
-@media(max-width:380px){.tvVar b{font-size:13px}.tvVar{gap:3px}}
+#tvBloco.cheio .tvVarL{margin:0}
+@media(max-width:380px){.tvVar b{font-size:13px}.tvVar,.tvVarL{gap:3px}.tvAtv{width:56px}}
 .cheiaBt{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 14px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .cheiaBt svg,.fechar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.semRolar,html.semRolar body{overflow:hidden}
@@ -380,7 +385,7 @@ a.pcL:hover b{text-decoration:underline}
       <button type="button" class="fxBt" id="tvFxBt" aria-expanded="false" aria-controls="tvFx" aria-haspopup="dialog"></button>
       <button type="button" class="fechar" id="tvFechar" aria-label="Sair da tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Fechar</span></button>
     </div>
-    <div class="tvVar" id="tvVar" aria-label="Variação da vela atual em cada tempo"></div>
+    <div class="tvVarL"><label class="tvAtv" title="Trocar o ativo do gráfico"><span>Ativo ▾</span><b id="tvAtvT">BTC</b><select id="tvAtv" aria-label="Ativo do gráfico"></select></label><div class="tvVar" id="tvVar" aria-label="Variação da vela atual em cada tempo"></div></div>
     <div class="ctrls">
       <div class="pn" data-p="tempo"><div class="seg" id="tvTf" role="group" aria-label="Tempo de cada vela"></div></div>
       <div class="pn" data-p="medias"><div class="chips" id="tvMm" role="group" aria-label="Médias móveis exponenciais"></div></div>
@@ -1291,7 +1296,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 40. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 41. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -1679,6 +1684,11 @@ $('tvBloco').hidden = false;
 try { velasTV = (() => {
   const LW = window.LightweightCharts, box = $('tvChart'), legBox = $('tvLeg');
   if (!LW || !LW.createChart || !box) return null;
+  // ativos do gráfico de velas: o Bitcoin vem da OKX; ações e S&P 500 vêm da função /api/velas (Yahoo Finance).
+  // Para pôr outra ação, acrescente uma linha: código, nome, rótulo curto e, se for diferente do código, o símbolo no Yahoo.
+  const ATIVOS = [['BTC', 'Bitcoin', 'BTC'], ['NVDA', 'NVIDIA', 'NVDA'], ['CCJ', 'Cameco', 'CCJ'], ['VST', 'Vistra', 'VST'], ['MSTR', 'Strategy', 'MSTR'], ['MRVL', 'Marvell', 'MRVL'], ['SPX', 'S&P 500', 'S&P', '^GSPC']]
+    .map(([k, nome, curto, yh]) => ({k, nome, curto, yh: yh || k}));
+  const API = /bitcoin-hoje/.test(location.hostname) ? '/api/velas' : 'https://bitcoin-hoje-inky.vercel.app/api/velas';
   const TFS = [['4h', '4h', '4H', '4 horas'], ['1D', 'D', '1Dutc', '1 dia'], ['3D', '3D', '3Dutc', '3 dias'], ['1W', 'S', '1Wutc', '1 semana'], ['1M', 'M', '1Mutc', '1 mês']];
   // médias do gráfico: [período, cor, tipo]; a MA 300 é simples e começa desligada
   const EMAS = [[9, '--s2', 'ema'], [21, '--s3', 'ema'], [50, '--s4', 'ema'], [200, '--s5', 'ema'], [300, '--s6', 'sma']];
@@ -1696,14 +1706,21 @@ try { velasTV = (() => {
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
-  let des = guarda.ler('btc-desenhos-v1', []); if (!Array.isArray(des)) des = [];
+  st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
+  const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
   const nf = v => typeof v === 'number' && isFinite(v);
+  const lerDes = () => { let des = guarda.ler(chaveDes(), []); if (!Array.isArray(des)) des = [];
   des = des.filter(d => d && (d.tipo === 'linha' && nf(d.p) || d.tipo === 'zona' && nf(d.a) && nf(d.b) || (d.tipo === 'tend' || d.tipo === 'seg') && [d.t1, d.p1, d.t2, d.p2].every(nf) && d.t1 !== d.t2
     || d.tipo === 'hraio' && nf(d.t) && nf(d.p) || d.tipo === 'vert' && nf(d.t)));
-  des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; });
-  const salvaDes = () => guarda.por('btc-desenhos-v1', des), salvaSt = () => guarda.por('btc-grafico-v1', st);
+  des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; }); return des; };
+  let des = lerDes();
+  const salvaDes = () => guarda.por(chaveDes(), des), salvaSt = () => guarda.por('btc-grafico-v1', st);
   const dados = {}; TFS.forEach(([tf]) => { dados[tf] = {rows: ((VELAS[tf] && VELAS[tf].velas) || []).map(r => r.slice(0, 6)), vivo: 0, tentou: false}; });
   const OFF = -new Date().getTimezoneOffset() * 60; // 4h em horário do aparelho
+  // velas das ações, por ativo e tempo gráfico; DA() devolve as do ativo aberto no gráfico (o Início usa sempre dados, do Bitcoin)
+  const dadosA = {}, vazioA = () => { const o = {}; TFS.forEach(([tf]) => { o[tf] = {rows: [], vivo: 0}; }); return o; };
+  const DA = () => st.ativo === 'BTC' ? dados : (dadosA[st.ativo] || (dadosA[st.ativo] = vazioA()));
+  const atv = () => ATIVOS.find(a => a.k === st.ativo) || ATIVOS[0], ehBTC = () => st.ativo === 'BTC';
 
   // indicadores
   const ema = (src, n) => { const out = src.map(() => null), f = src.findIndex(v => v != null); if (f < 0 || src.length - f < n) return out;
@@ -1741,13 +1758,13 @@ try { velasTV = (() => {
         if (!ok) continue; out.push({tipo: tp, i, j, p1: pi, p2: pj, r1: R[i], r2: R[j], prov}); break; }
       if (!prov) lista.push(j); });
     return out; };
-  const calc = (rows, tf) => { const c = rows.map(r => r[4]), R = rsi(c, 14);
+  const calc = (rows, tf, semente) => { const c = rows.map(r => r[4]), R = rsi(c, 14);
     const raw = R.map((v, i) => { if (i < 13) return null; const w = R.slice(i - 13, i + 1); if (w.some(x => x == null)) return null; const lo = Math.min(...w), hi = Math.max(...w); return hi === lo ? 50 : (v - lo) / (hi - lo) * 100; });
     const K = sma(raw, 3), D = sma(K, 3), e12 = ema(c, 12), e26 = ema(c, 26);
     const M = c.map((_, i) => e12[i] != null && e26[i] != null ? e12[i] - e26[i] : null), S = ema(M, 9);
     const Hs = M.map((v, i) => v != null && S[i] != null ? v - S[i] : null), E = {}; EMAS.forEach(([n, , tp]) => { if (tp !== 'sma') { E[n] = ema(c, n); return; }
       // MA simples: completa com fechamentos anteriores do histórico diário quando a OKX tem menos velas que o período
-      const sm = (SEM300[tf] || []).filter(p => rows.length && p[0] < rows[0][0]).slice(-(n - 1)).map(p => p[1]);
+      const sm = (semente === false ? [] : SEM300[tf] || []).filter(p => rows.length && p[0] < rows[0][0]).slice(-(n - 1)).map(p => p[1]);
       E[n] = sma(sm.concat(c), n).slice(sm.length); });
     // Bandas de Bollinger 20, 2: média simples de 20 e 2 desvios-padrão (populacional, como no TradingView)
     const bbM = sma(c, 20), bbS = c.map((_, i) => bbM[i] == null ? null : Math.sqrt(c.slice(i - 19, i + 1).reduce((s, x) => s + (x - bbM[i]) ** 2, 0) / 20));
@@ -1766,7 +1783,9 @@ try { velasTV = (() => {
   const cor = v => { sonda.style.color = `var(${v})`; return getComputedStyle(sonda).color; };
   const alfa = (c, a) => { const m = String(c).match(/[\d.]+/g); return m && m.length >= 3 ? `rgba(${m[0]},${m[1]},${m[2]},${a})` : c; };
   const nfp = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0}), nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-  const fP = v => nfp.format(v), f1 = v => v == null ? '–' : nf1.format(v);
+  // fB: preço do Bitcoin (Início); fP: preço do gráfico, com centavos nas ações
+  const nf2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), nfc = new Intl.NumberFormat('pt-BR', {notation: 'compact', maximumFractionDigits: 1});
+  const fB = v => nfp.format(v), fP = v => (st.ativo === 'BTC' ? nfp : nf2).format(v), fV = v => st.ativo === 'BTC' ? nfp.format(v) : nfc.format(v), f1 = v => v == null ? '–' : nf1.format(v);
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const quando = (t, hora) => { const d = new Date(t * 1000); const s = `${d.getUTCDate()} ${MES[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`;
     return hora ? s + ` ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` : s; };
@@ -1779,15 +1798,15 @@ try { velasTV = (() => {
     handleScale: {axisPressedMouseMove: {time: true, price: true}}});
   chart.applyOptions({timeScale: {tickMarkFormatter: (t, ty) => { const d = new Date(t * 1000);
     if (ty === 0) return String(d.getUTCFullYear()); if (ty === 1) return MES[d.getUTCMonth()] + (d.getUTCMonth() === 0 ? ' ' + String(d.getUTCFullYear()).slice(2) : '');
-    if (ty === 2) return `${d.getUTCDate()} ${MES[d.getUTCMonth()]}`; return `${String(d.getUTCHours()).padStart(2, '0')}:00`; }}});
+    if (ty === 2) return `${d.getUTCDate()} ${MES[d.getUTCMonth()]}`; return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }}});
   const pf = f => ({type: 'custom', formatter: f, minMove: 0.01});
   const lin = (pane, extra) => chart.addSeries(LW.LineSeries, Object.assign({lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pf(f1)}, extra), pane);
   const velas = chart.addSeries(LW.CandlestickSeries, {borderVisible: false, priceFormat: pf(fP)}, 0);
   try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: 0.05}}); } catch (e) {}
   const emaS = {}; EMAS.forEach(([n]) => { emaS[n] = lin(0, {priceFormat: pf(fP), lineWidth: n === 300 ? 2 : 1}); });
   const bbAS = lin(0, {priceFormat: pf(fP)}), bbMS = lin(0, {priceFormat: pf(fP), lineStyle: LW.LineStyle.Dashed}), bbBS = lin(0, {priceFormat: pf(fP)});
-  const volS = chart.addSeries(LW.HistogramSeries, {priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fP), visible: false}, 0);
-  const volMaS = lin(0, {priceScaleId: 'vol', priceFormat: pf(fP), lineWidth: 2, visible: false});
+  const volS = chart.addSeries(LW.HistogramSeries, {priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fV), visible: false}, 0);
+  const volMaS = lin(0, {priceScaleId: 'vol', priceFormat: pf(fV), lineWidth: 2, visible: false});
   try { volS.priceScale().applyOptions({scaleMargins: {top: 0.8, bottom: 0}, visible: false}); } catch (e) {}
   const gcS = lin(0, {priceFormat: pf(fP), lineWidth: 3}), gcAS = lin(0, {priceFormat: pf(fP)}), gcBS = lin(0, {priceFormat: pf(fP)});
   const rsiS = lin(1, {lastValueVisible: true}), rsiMaS = lin(1, {});
@@ -1819,8 +1838,12 @@ try { velasTV = (() => {
 
   // dados de um tempo gráfico
   const monta = (manter) => {
-    const rows = dados[st.tf].rows, off = st.tf === '4h' ? OFF : 0;
-    realT = rows.map(r => Math.round(r[0] / 1000)); vis = realT.map(t => t + off); A = calc(rows, st.tf);
+    const rows = DA()[st.tf].rows, off = st.tf === '4h' ? OFF : 0;
+    if (!rows.length) { // ação ainda sem velas: gráfico vazio até a busca responder
+      A = null; realT = []; vis = []; tF = []; visF = [];
+      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS].forEach(x => { try { x.setData([]); } catch (e) {} });
+      desenha(); divDesenha(); legenda(); fonte(); pintaVar(); legs[0].innerHTML = selo() + `<span><b>${esc(atv().nome)}</b> carregando…</span>`; return; }
+    realT = rows.map(r => Math.round(r[0] / 1000)); vis = realT.map(t => t + off); A = calc(rows, st.tf, ehBTC());
     const pt = arr => arr.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v});
     velas.setData(rows.map((r, i) => ({time: vis[i], open: r[1], high: r[2], low: r[3], close: r[4]})));
     EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n)}); });
@@ -1834,12 +1857,12 @@ try { velasTV = (() => {
     const pf_ = rows.length > 1 ? realT[realT.length - 1] - realT[realT.length - 2] : 86400;
     tF = realT.concat(Array.from({length: FUT}, (_, k) => realT[realT.length - 1] + (k + 1) * pf_)); visF = tF.map(t => t + off);
     futS.setData(visF.slice(realT.length).map(t => ({time: t})));
-    desenha(); divDesenha(); legenda(); fonte(); divAviso();
+    desenha(); divDesenha(); legenda(); fonte(); divAviso(); pintaVar();
     if (!manter) ajustaVista();
   };
 
   let vistaOk = false;
-  const ajustaVista = () => { const n = dados[st.tf].rows.length; vistaOk = box.clientWidth > 0;
+  const ajustaVista = () => { const n = DA()[st.tf].rows.length; vistaOk = box.clientWidth > 0;
     const w = st.tf === '1M' ? 100 : box.clientWidth < 600 ? 90 : 150; chart.timeScale().setVisibleLogicalRange({from: Math.max(0, n - w), to: n + Math.round(w * .25)}); };
   const DVC = () => ({alta: C.gc, baixa: C.dn});
   function divDesenha() {
@@ -1873,14 +1896,14 @@ try { velasTV = (() => {
       if (!d) return `<span class="dvL"><i></i><span><b>${nome}:</b> nenhuma divergência nas últimas ${DV_REC[tf]} velas.</span></span>`;
       const ha = n - 1 - d.j, quandoTxt = ha === 0 ? 'na vela atual' : ha === 1 ? 'há 1 vela' : `há ${ha} velas`, alta = d.tipo === 'alta';
       return `<span class="dvL ${d.tipo}"><i></i><span><b>${nome}: divergência de ${alta ? 'alta' : 'baixa'}${d.prov ? ' em formação' : ''}</b>, ${quandoTxt}. ` +
-        `${alta ? 'Fundo' : 'Topo'} de ${q(d.i)} (${fP(d.p1)}, RSI ${f1(d.r1)}) até ${q(d.j)} (${fP(d.p2)}, RSI ${f1(d.r2)}): preço ${alta ? 'mais baixo' : 'mais alto'}, RSI ${alta ? 'mais alto' : 'mais baixo'}.` +
+        `${alta ? 'Fundo' : 'Topo'} de ${q(d.i)} (${fB(d.p1)}, RSI ${f1(d.r1)}) até ${q(d.j)} (${fB(d.p2)}, RSI ${f1(d.r2)}): preço ${alta ? 'mais baixo' : 'mais alto'}, RSI ${alta ? 'mais alto' : 'mais baixo'}.` +
         `${d.prov ? ` Confirma se o RSI não ${alta ? 'descer' : 'subir'} além desse ponto nas próximas ${DV.R} velas.` : ''}</span></span>`; };
     const ls = ['1W', '1D'].map(linha).filter(Boolean); if (!ls.length) { el.hidden = true; return; }
     const tfAlvo = ['1W', '1D'].find(tf => { const rows = dados[tf].rows; if (!rows || rows.length < 30) return false; const L = diverg(rows, rsi(rows.map(r => r[4]), 14)); return L.some(x => rows.length - 1 - x.j <= DV_REC[tf]); }) || '1W';
     el.outerHTML = `<a class="divAv" id="divAv" href="#tecnica" data-ir="tecnica" data-tf="${tfAlvo}" title="Abrir o gráfico de velas"><b>Divergência entre preço e RSI 14</b>${ls.join('')}` +
       `<small>Divergência marca uma área de possível reversão, não um ponto de compra ou venda: o preço pode seguir caindo (ou subindo) antes de virar. Toque para ver no gráfico.</small></a>`; }
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('#divAv[data-tf]'); if (!a || !dados[a.dataset.tf]) return;
-    if (st.tf !== a.dataset.tf) { st.tf = a.dataset.tf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }, true);
+    if (st.tf !== a.dataset.tf || !ehBTC()) { poeAtivo('BTC'); st.tf = a.dataset.tf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }, true);
   // ---------- placar de confluência e medidor de esticado (Início)
   // Faixas do medidor de esticado tiradas dos picos que vieram antes das correções de 20% ou mais em 2019-2021 e 2023-2026
   // (ver PC_HIST). Os picos ficam menores a cada ciclo, então as faixas seguem o ciclo mais recente, mais baixas que as de 2017.
@@ -1941,34 +1964,34 @@ try { velasTV = (() => {
     const CMx = (window.__CM || {}).hoje || {}, LGx = window.__LG || null, mvx = window.__mvZ || null;
     const o = pcCalc(dados['1W'].rows, dados['1D'].rows, SEM300['1W'], SEM300['1D'], CMx, LGx, mvx); if (!o) { el.hidden = true; return; }
     const {E, nv, nota, R} = o, od = q => R.data(q + o.ofs), qW = q => quando(Math.round(dados['1W'].rows[q][0] / 1000)), on1 = dados['1W'].rows.length;
-    const n2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), f2 = v => n2.format(v), pc = v => (v > 0 ? '+' : '') + (Math.abs(v) >= 10 ? fP(v) : f1(v)) + '%';
+    const n2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), f2 = v => n2.format(v), pc = v => (v > 0 ? '+' : '') + (Math.abs(v) >= 10 ? fB(v) : f1(v)) + '%';
     // ---- sinais de fundo do ciclo
     const SNr = [['Mayer < 0,8', CMx.mayer < 0.8], ['queda 70%+', CMx.queda <= -70], ['RSI sem. < 30', CMx.rsi_sem < 30], ['medo ≤ 10', CMx.medo <= 10]], nL = SNr.filter(x => x[1]).length;
     const F = [], T = [];
     F.push({on: nL >= 2, nome: 'Luzes de capitulação', txt: `${nL} de 4 acesas${nL ? ` (${SNr.filter(x => x[1]).map(x => x[0]).join(', ')})` : ''}. Conta a partir de 2.`, ir: 'capitulacao'});
     const temMv = mvx && isFinite(mvx.z);
     F.push({on: temMv && mvx.z < 0, nome: 'MVRV Z-score abaixo de 0', txt: temMv ? `Hoje ${f2(mvx.z)}. Abaixo de 0 o preço fica abaixo do custo médio de quem tem Bitcoin, como nos fundos de 2015, 2018 e 2022.` : 'Carregando o dado da Coin Metrics.', ir: 'cenario', alvo: 'mvTit'});
-    if (R.s200) F.push({on: R.p <= R.s200 * 1.05, nome: 'Preço na média de 200 semanas', txt: `Preço ${pc((R.p / R.s200 - 1) * 100)} da média (${fP(R.s200)}). Conta até 5% acima dela.`, ir: 'capitulacao'});
+    if (R.s200) F.push({on: R.p <= R.s200 * 1.05, nome: 'Preço na média de 200 semanas', txt: `Preço ${pc((R.p / R.s200 - 1) * 100)} da média (${fB(R.s200)}). Conta até 5% acima dela.`, ir: 'capitulacao'});
     if (LGx && LGx.lei && LGx.lei.hoje) { const fs = LGx.lei.fundos.map(f => f.razao), fz = Math.max(...fs);
       F.push({on: LGx.lei.hoje.razao <= fz, nome: 'Lei de potência na faixa dos fundos', txt: `Preço a ${f2(LGx.lei.hoje.razao)}× da curva. Os fundos anteriores ficaram entre ${f2(Math.min(...fs))}× e ${f2(fz)}×.`, ir: 'ciclos'}); }
     if (LGx && LGx.pi && LGx.pi.hoje) F.push({on: LGx.pi.hoje.ligado || LGx.pi.hoje.distancia_pct <= 0, nome: 'Pi Cycle de fundo', txt: LGx.pi.hoje.ligado ? 'Ligado.' : `Desligado. Liga quando a distância chega a 0; hoje está em ${pc(LGx.pi.hoje.distancia_pct)}.`, ir: 'capitulacao'});
-    const dvTxt = (d, alta) => `${d.prov ? 'Em formação' : 'Confirmada'}, de ${qW(d.i)} a ${qW(d.j)}: preço ${alta ? 'mais baixo' : 'mais alto'} (${fP(d.p1)} para ${fP(d.p2)}), RSI ${alta ? 'mais alto' : 'mais baixo'} (${f1(d.r1)} para ${f1(d.r2)}).`;
+    const dvTxt = (d, alta) => `${d.prov ? 'Em formação' : 'Confirmada'}, de ${qW(d.i)} a ${qW(d.j)}: preço ${alta ? 'mais baixo' : 'mais alto'} (${fB(d.p1)} para ${fB(d.p2)}), RSI ${alta ? 'mais alto' : 'mais baixo'} (${f1(d.r1)} para ${f1(d.r2)}).`;
     F.push({on: !!R.dvA, meio: R.dvA && R.dvA.prov, nome: 'Divergência de alta no RSI semanal', txt: R.dvA ? dvTxt(R.dvA, true) : 'Nenhuma nas últimas 10 semanas.', tf: '1W'});
     F.push({on: !!R.volCap, meio: R.volCap && R.volCap.q === on1 - 1, nome: 'Volume de capitulação', txt: R.volCap ? `Semana de ${qW(R.volCap.q)} fechando em queda com ${f1(R.volCap.x)}× a média de 21 semanas${R.volCap.q === on1 - 1 ? ' (a semana ainda está aberta)' : ''}.` : 'Nenhuma semana de queda com 1,8× a média de 21 semanas nas últimas 4.', tf: '1W'});
     const fc = R.fundoConf && R.fundoConf.ha <= 26 ? R.fundoConf : null;
-    F.push({on: !!fc, nome: 'Virada para cima confirmada', txt: fc ? `Fundo mais alto em ${od(fc.k2)} e fechamento acima da última máxima (${fP(fc.ref)}) em ${od(fc.q)}.` : 'Falta o preço fazer um fundo mais alto e fechar a semana acima da última máxima.', tf: '1W'});
+    F.push({on: !!fc, nome: 'Virada para cima confirmada', txt: fc ? `Fundo mais alto em ${od(fc.k2)} e fechamento acima da última máxima (${fB(fc.ref)}) em ${od(fc.q)}.` : 'Falta o preço fazer um fundo mais alto e fechar a semana acima da última máxima.', tf: '1W'});
     const rv = R.rsiVolta && R.rsiVolta.ha <= 26 && R.rsiW > 50 ? R.rsiVolta : null;
     F.push({on: !!rv, nome: 'RSI semanal de volta acima de 50', txt: rv ? `Passou de 50 em ${R.data(rv.q)}, depois de ter ficado abaixo de 40. Hoje ${f1(R.rsiW)}.` : `Hoje ${f1(R.rsiW)}. Liga quando passar de 50 depois de ter ficado abaixo de 40.`, tf: '1W'});
     // ---- sinais de topo ou de virada para baixo
     T.push({on: !!R.dvB, meio: R.dvB && R.dvB.prov, nome: 'Divergência de baixa no RSI semanal', txt: R.dvB ? dvTxt(R.dvB, false) : 'Nenhuma nas últimas 10 semanas. Sozinha não marca topo: em 2021 apareceu várias vezes antes da virada.', tf: '1W'});
     const tc = R.topoConf && R.topoConf.ha <= 13 ? R.topoConf : null;
-    T.push({on: !!tc, nome: 'Virada para baixo confirmada', txt: tc ? `Topo mais baixo em ${od(tc.k2)} e fechamento abaixo do último fundo (${fP(tc.ref)}) em ${od(tc.q)}.` : 'Nenhum fechamento semanal abaixo do último fundo depois de um topo mais baixo nas últimas 13 semanas.', tf: '1W'});
+    T.push({on: !!tc, nome: 'Virada para baixo confirmada', txt: tc ? `Topo mais baixo em ${od(tc.k2)} e fechamento abaixo do último fundo (${fB(tc.ref)}) em ${od(tc.q)}.` : 'Nenhum fechamento semanal abaixo do último fundo depois de um topo mais baixo nas últimas 13 semanas.', tf: '1W'});
     const rp = R.rsiPerde && R.rsiPerde.ha <= 13 ? R.rsiPerde : null;
     T.push({on: !!rp, nome: 'RSI semanal perdeu 50', txt: rp ? `Caiu abaixo de 50 em ${R.data(rp.q)}, depois de passar de 60. Hoje ${f1(R.rsiW)}.` : R.rsiW < 50 && R.rsiPerde ? `Abaixo de 50 desde ${R.data(R.rsiPerde.q)} (hoje ${f1(R.rsiW)}); já não é sinal novo.` : `Hoje ${f1(R.rsiW)}.`, tf: '1W'});
     const pp = R.perde50 && R.perde50.ha <= 13 ? R.perde50 : null;
-    T.push({on: !!pp, nome: 'Perdeu a média de 50 semanas', txt: pp ? `Fechou a semana abaixo da média (${fP(R.s50)}) em ${R.data(pp.q)}.` : R.p < R.s50 && R.perde50 ? `Abaixo da média (${fP(R.s50)}) desde ${R.data(R.perde50.q)}; já não é sinal novo.` : `Preço ${pc((R.p / R.s50 - 1) * 100)} da média (${fP(R.s50)}).`, tf: '1W'});
+    T.push({on: !!pp, nome: 'Perdeu a média de 50 semanas', txt: pp ? `Fechou a semana abaixo da média (${fB(R.s50)}) em ${R.data(pp.q)}.` : R.p < R.s50 && R.perde50 ? `Abaixo da média (${fB(R.s50)}) desde ${R.data(R.perde50.q)}; já não é sinal novo.` : `Preço ${pc((R.p / R.s50 - 1) * 100)} da média (${fB(R.s50)}).`, tf: '1W'});
     const vf = R.volFraco;
-    T.push({on: vf.perto && vf.x != null && vf.x < 0.8, nome: 'Volume fraco perto das máximas', txt: vf.perto ? `Preço a menos de 10% da máxima de 52 semanas, com volume das últimas 4 semanas em ${f1(vf.x)}× a média de 21.` : `Só conta com o preço a menos de 10% da máxima de 52 semanas (${fP(vf.hi52)}).`, tf: '1W'});
+    T.push({on: vf.perto && vf.x != null && vf.x < 0.8, nome: 'Volume fraco perto das máximas', txt: vf.perto ? `Preço a menos de 10% da máxima de 52 semanas, com volume das últimas 4 semanas em ${f1(vf.x)}× a média de 21.` : `Só conta com o preço a menos de 10% da máxima de 52 semanas (${fB(vf.hi52)}).`, tf: '1W'});
     T.push({on: temMv && mvx.z >= 7, nome: 'MVRV Z-score 7 ou mais', txt: temMv ? `Hoje ${f2(mvx.z)}.${mvx.pico ? ` O máximo deste ciclo foi ${f1(mvx.pico.z)}, em ${pcDia(mvx.pico.d)}: a régua dos topos antigos não ligou.` : ''}` : 'Carregando o dado da Coin Metrics.', ir: 'cenario', alvo: 'mvTit'});
     if (LGx && LGx.lei && LGx.lei.hoje) T.push({on: LGx.lei.hoje.razao >= LGx.lei.banda_alta, nome: 'Lei de potência na banda de topo', txt: `Liga em ${f2(LGx.lei.banda_alta)}×. Os topos foram caindo: ${LGx.lei.topos.map(t => `${t.data.slice(0, 4)} ${f2(t.razao)}×`).join(', ')}.`, ir: 'ciclos'});
     T.push({on: nota >= 1.4, nome: 'Muito esticado no médio prazo', txt: `Medidor abaixo: ${pcNome(nota)}.`, alvo: 'pcEst', ir: 'inicio'});
@@ -1996,7 +2019,7 @@ try { velasTV = (() => {
         `<span class="gzW"><span class="gzT">${xf ? `<span class="f" style="width:${xf.toFixed(1)}%"></span>` : ''}${xc < 100 ? `<span class="c" style="width:${(100 - xc).toFixed(1)}%"></span>` : ''}<span class="m" style="left:${xm.toFixed(1)}%"></span></span><span class="gzE"><span>${esc(c.ext[0])}</span><span>${esc(c.ext[1])}</span></span></span>` +
         `<span class="gzV${n > 0 ? ' c' : n < 0 ? ' f' : ''}">${esc(c.txt)}</span></a>`; };
     const xm = cl((nota + 2) / 4);
-    const hist = PC_HIST.map(h => `<tr><td>${pcDia(h[0])}<br><span class="note">${fP(h[1])}</span></td><td class="n" data-l="Queda">${h[3]}%</td><td data-l="Medidor antes"><span class="pcTag${pcCls(h[5])}">${pcNome(h[5])}</span></td></tr>`).join('');
+    const hist = PC_HIST.map(h => `<tr><td>${pcDia(h[0])}<br><span class="note">${fB(h[1])}</span></td><td class="n" data-l="Queda">${h[3]}%</td><td data-l="Medidor antes"><span class="pcTag${pcCls(h[5])}">${pcNome(h[5])}</span></td></tr>`).join('');
     el.hidden = false;
     el.innerHTML = `<h2 class="pcH">Placar de confluência</h2>` +
       `<p class="rzTop">Hoje ${nF} de ${F.length} sinais de fundo estão ligados, e ${nT} de ${T.length} de topo ou de virada para baixo. ${leitura}</p>` +
@@ -2014,7 +2037,7 @@ try { velasTV = (() => {
       `<p class="note">Referência histórica, não recomendação de compra ou venda. Toque em um sinal para abrir o gráfico dele.</p>`; }
   window.__placar = () => { try { placar(); } catch (e) { console.error(e); } };
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pctf]'); if (!a || !dados[a.dataset.pctf]) return;
-    if (st.tf !== a.dataset.pctf) { st.tf = a.dataset.pctf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }, true);
+    if (st.tf !== a.dataset.pctf || !ehBTC()) { poeAtivo('BTC'); st.tf = a.dataset.pctf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }, true);
   // desenhos do usuário
   let vivos = [], modo = null, pend = null, sel = null, miraA = null; const hist = [];
   const ts = chart.timeScale();
@@ -2110,7 +2133,7 @@ try { velasTV = (() => {
   const alvo = (x, y) => { const n = realT.length, H0 = alt0(); if (!n) return null; y = Math.max(1, Math.min(H0 - 1, y));
     const lg = ts.coordinateToLogical(x), i = Math.round(lg == null ? n - 1 : lg), t = tDe(i);
     let p = velas.coordinateToPrice(y), qual = null;
-    if (st.ima !== false && i >= 0 && i <= n - 1) { const r = dados[st.tf].rows[i]; let bd = 14;
+    if (st.ima !== false && i >= 0 && i <= n - 1) { const r = DA()[st.tf].rows[i]; let bd = 14;
       [2, 3, 4, 1].forEach(k => { const yy = yDe(r[k]); if (yy != null && Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); p = r[k]; qual = k; } }); }
     if (p == null || !isFinite(p) || p <= 0) return null; if (qual == null) p = arred(p);
     const xx = ts.logicalToCoordinate(i); return {t, p, qual, x: xx == null ? x : xx, y: qual == null ? y : yDe(p)}; };
@@ -2136,7 +2159,7 @@ try { velasTV = (() => {
       fecha(); if (gp) h = `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${gp}</svg>` + h; }
     { const dz = divZonas(W, H0); if (dz) h = dz + h; }
     const LQ = window.__LQ;
-    if (st.ind.liq !== false && LQ && LQ.faixas) {
+    if (ehBTC() && st.ind.liq !== false && LQ && LQ.faixas) {
       const F = LQ.faixas, ps = LQ.passo_usd, vmax = Math.max(1, ...F.map(f => f[1] + f[2]));
       const us = v => v >= 1e9 ? 'US$ ' + nfx(v / 1e9, 1) + ' bi' : 'US$ ' + nfx(v / 1e6, 0) + ' mi';
       let lq = '';
@@ -2164,7 +2187,7 @@ try { velasTV = (() => {
     let r0 = null; try { r0 = ts.getVisibleLogicalRange(); } catch (e) {}
     tira(); trava();
     // zonas grandes da tela Cenário (não entram nas marcações salvas)
-    if (realT.length && st.ind.zonas !== false && CN && CN.zonas) CN.zonas.forEach(z => { const c = z.tipo === 'r' ? C.zr : C.zs, f = z.forca === 'grande' ? .11 : .05;
+    if (realT.length && ehBTC() && st.ind.zonas !== false && CN && CN.zonas) CN.zonas.forEach(z => { const c = z.tipo === 'r' ? C.zr : C.zs, f = z.forca === 'grande' ? .11 : .05;
       const s = chart.addSeries(LW.BaselineSeries, {baseValue: {type: 'price', price: z.lo}, topLineColor: alfa(c, .55), topFillColor1: alfa(c, f), topFillColor2: alfa(c, f),
         bottomLineColor: 'rgba(0,0,0,0)', bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)', lineWidth: 1, lineStyle: LW.LineStyle.Dotted, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null}, 0);
       s.setData(visF.map(t => ({time: t, value: z.hi}))); vivos.push({s});
@@ -2182,7 +2205,7 @@ try { velasTV = (() => {
         const s = lin(0, {color: corPapel(d.p), lineWidth: w, priceFormat: pf(fP), lastValueVisible: true, autoscaleInfoProvider: () => null});
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
     });
-    if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
+    if (realT.length && ehBTC() && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : '1º ponto'})});
     if (r0) try { ts.setVisibleLogicalRange({from: r0.from, to: r0.to}); } catch (e) {}
     lista(); acoes(); agenda();
@@ -2197,7 +2220,7 @@ try { velasTV = (() => {
   function lista() {
     const el = $('tvDes'); if (!des.length) { el.innerHTML = ''; return; }
     el.innerHTML = `<h3 class="h3">Suas marcações</h3><ul>${des.map((d, i) => `<li><i style="background:${corDe(d)}"></i><span>${esc(descreve(d))}</span><button type="button" data-del="${i}">Apagar</button></li>`).join('')}</ul>
-      <p class="note">Ficam salvas só neste aparelho e neste navegador, e aparecem em todos os tempos gráficos. O nome suporte ou resistência muda sozinho quando o preço cruza a linha.</p>`;
+      <p class="note">Ficam salvas só neste aparelho e neste navegador, separadas por ativo, e aparecem em todos os tempos gráficos. O nome suporte ou resistência muda sozinho quando o preço cruza a linha.</p>`;
   }
   // toda mudança passa por aqui, para o Desfazer funcionar
   const muda = fn => { hist.push(JSON.stringify(des)); if (hist.length > 50) hist.shift(); fn(); sel = null; salvaDes(); desenha(); };
@@ -2299,18 +2322,20 @@ try { velasTV = (() => {
   const legs = [0, 1, 2, 3].map(() => { const d = document.createElement('div'); legBox.appendChild(d); return d; });
   const sw = c => `<i style="background:${c}"></i>`;
   function selo() {
-    const v = dados[st.tf].vivo, c = VELAS._capturado_em ? new Date(VELAS._capturado_em) : null;
+    const v = DA()[st.tf].vivo, c = VELAS._capturado_em ? new Date(VELAS._capturado_em) : null;
     const h = d => d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).replace(',', '');
+    if (!ehBTC()) { const m = DA().meta; if (!v) return `<span class="selo">${DA().erro ? 'sem resposta' : 'buscando'}</span>`;
+      return m && m.aberto ? `<span class="selo vivo">pregão aberto · ${h(new Date(v))}</span>` : `<span class="selo">bolsa fechada · ${h(new Date(v))}</span>`; }
     if (v) return `<span class="selo vivo">ao vivo · ${h(new Date(v))}</span>`;
     return `<span class="selo">retrato de ${c ? h(c) : '–'} · não é ao vivo</span>`;
   }
   function legenda(i) {
-    if (!A) return; const n = A.c.length; if (i == null || i < 0 || i > n - 1) i = n - 1; const r = dados[st.tf].rows[i];
+    if (!A) return; const n = A.c.length; if (i == null || i < 0 || i > n - 1) i = n - 1; const r = DA()[st.tf].rows[i];
     const nome = TFS.find(x => x[0] === st.tf)[3];
-    legs[0].innerHTML = selo() + `<span><b>BTC/USDT · ${nome}</b> ${quando(realT[i] + (st.tf === '4h' ? OFF : 0), st.tf === '4h')}</span><span>A <b>${fP(r[1])}</b> M <b>${fP(r[2])}</b> m <b>${fP(r[3])}</b> F <b>${fP(r[4])}</b></span>` +
+    legs[0].innerHTML = selo() + `<span><b>${esc(ehBTC() ? 'BTC/USDT' : atv().nome + (atv().k === 'SPX' ? '' : ' (' + atv().k + ')'))} · ${nome}</b> ${quando(realT[i] + (st.tf === '4h' ? OFF : 0), st.tf === '4h')}</span><span>A <b>${fP(r[1])}</b> M <b>${fP(r[2])}</b> m <b>${fP(r[3])}</b> F <b>${fP(r[4])}</b></span>` +
       EMAS.filter(([k]) => st.ema.includes(k)).map(([k, v]) => `<span>${sw(cor(v))}${nomeM(k)} <b>${A.ema[k][i] == null ? '–' : fP(A.ema[k][i])}</b></span>`).join('') +
       (st.ind.gc !== false && A.gcM[i] != null ? `<span>${sw(A.gcD[i] < 0 ? C.dn : C.gc)}GC 4 144 1,414 <b>${fP(A.gcM[i])} · ${fP(A.gcA[i])} · ${fP(A.gcB[i])}</b></span>` : '') +
-      (st.ind.vol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fP(A.vol[i])} BTC</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fP(A.volMa[i])}</b></span>` : '') +
+      (st.ind.vol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
     const dvU = st.ind.div !== false && A.div && A.div.length ? A.div[A.div.length - 1] : null, nn = A.c.length;
     legs[1].innerHTML = `<span>${sw(C.ink)}RSI 14 <b>${f1(A.rsi[i])}</b></span><span>${sw(cor('--s2'))}média 14 <b>${f1(A.rsiMa[i])}</b></span>` +
@@ -2325,12 +2350,19 @@ try { velasTV = (() => {
   // origem dos dados
   const cap = VELAS._capturado_em ? new Date(VELAS._capturado_em) : null;
   function fonte() {
-    const v = dados[st.tf].vivo, hora = d => d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+    const v = DA()[st.tf].vivo, hora = d => d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+    if (!ehBTC()) { const a = atv(), D = DA(), m = D.meta || {};
+      $('tvFonte').textContent = (v ? `Velas de ${a.nome} (${a.yh}, em dólar) do Yahoo Finance, buscadas às ${hora(new Date(v))}${m.atraso ? `, com atraso de ${m.atraso} minutos da bolsa` : ''}; a página busca de novo a cada minuto com o gráfico aberto.`
+        : D.erro ? `Não consegui buscar as velas de ${a.nome} agora. A página tenta de novo a cada minuto.` : `Buscando as velas de ${a.nome}…`) +
+        ` A bolsa americana negocia das 11h30 às 18h de Brasília (10h30 às 17h quando os EUA estão no horário de verão); fora disso a última vela fica parada${v && m.aberto === false ? ', e agora ela está fechada' : ''}.` +
+        ` No 4h, cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York, como no TradingView. O 3D junta três pregões seguidos, contados desde o começo de 2015; o semanal e o mensal juntam os pregões da semana e do mês.` +
+        ` No topo, a porcentagem de cada tempo vai da abertura da vela atual até o último preço. Zonas da tela Cenário, mapa de liquidação e Minha posição são só do Bitcoin e não aparecem aqui. Suas marcações ficam separadas por ativo.`;
+      return; }
     $('tvFonte').textContent = (v ? `Velas da ${dados[st.tf].src || 'OKX'} (BTC/USDT), atualizadas às ${hora(new Date(v))}; a página busca de novo a cada minuto enquanto está aberta.` : `Velas da OKX (BTC/USDT), retrato de ${cap ? hora(cap) : 'quando o app foi gerado'}; a atualização ao vivo não respondeu neste aparelho.`) +
       ` A última vela ainda está em formação.${st.tf === '4h' ? ' Horários no fuso do seu aparelho.' : ' Velas diárias e maiores fecham à meia-noite UTC (21h em Brasília).'} No topo, a porcentagem de cada tempo vai da abertura da vela atual até o preço agora: verde subiu, vermelho caiu. Gráfico feito com TradingView Lightweight Charts, de código aberto.`;
   }
   const BN = {'4h': '4h', '1D': '1d', '3D': '3d', '1W': '1w', '1M': '1M'};
-  async function busca(u) { const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 7000);
+  async function busca(u, ms) { const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 7000);
     try { const r = await fetch(u, {signal: ctl.signal}); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(to); } }
   async function aoVivo(tf, forca) {
     const D = dados[tf]; if (D.buscando || (D.tentou && !forca)) return; D.tentou = true; D.buscando = true;
@@ -2345,7 +2377,7 @@ try { velasTV = (() => {
       const m = new Map(D.rows.map(x => [x[0], x])), alinha = src === 'OKX' || novas.some(r => m.has(r[0]));
       if (alinha) novas.forEach(r => m.set(r[0], r));
       D.rows = (alinha ? [...m.values()] : novas).sort((x, y) => x[0] - y[0]); D.vivo = Date.now(); D.src = src;
-      if (st.tf === tf && !pend) monta(true); else if (tf === '1D' || tf === '1W') divAviso();
+      if (st.tf === tf && !pend && ehBTC()) monta(true); else if (tf === '1D' || tf === '1W') divAviso();
     } finally { D.buscando = false; }
   }
   // faixa do topo: variação da vela atual de cada tempo, da abertura até agora
@@ -2354,11 +2386,11 @@ try { velasTV = (() => {
     const el = $('tvVar'); if (!el) return;
     el.innerHTML = TFS.map(([k, t, , nome]) => {
       let o = null, c = null; const v = VAR[k];
-      if (v) { o = v.o; c = v.c; } else { const r = dados[k].rows; if (r.length) { o = r[r.length - 1][1]; c = r[r.length - 1][4]; } }
+      if (v && ehBTC()) { o = v.o; c = v.c; } else { const r = DA()[k].rows; if (r.length) { o = r[r.length - 1][1]; c = r[r.length - 1][4]; } }
       const pc = o > 0 && c > 0 ? (c / o - 1) * 100 : null;
       const txt = pc == null ? '–' : (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '%';
       const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
-      return `<div class="${cls}${k === st.tf ? ' at' : ''}" title="Vela atual de ${nome}: da abertura até agora"><span>${t}</span><b>${txt}</b></div>`;
+      return `<div class="${cls}${k === st.tf ? ' at' : ''}" title="${esc(atv().nome)}, vela atual de ${nome}: da abertura até agora"><span>${t}</span><b>${txt}</b></div>`;
     }).join('');
   }
   async function varVivo() {
@@ -2369,6 +2401,26 @@ try { velasTV = (() => {
     pintaVar();
   }
   const naTela = () => !document.hidden && $('tvBloco').offsetParent !== null || $('tvBloco').classList.contains('cheio');
+  // ações e S&P 500: uma busca traz os 5 tempos gráficos
+  async function acaoVivo(k, forca) {
+    const a = ATIVOS.find(x => x.k === k); if (!a || k === 'BTC') return; const D = dadosA[k] || (dadosA[k] = vazioA());
+    if (D.buscando || (D.tentou && !forca)) return; D.tentou = true; D.buscando = true; let ok = false; const tinha = D[st.tf].rows.length > 0;
+    try { const j = await busca(API + '?s=' + encodeURIComponent(a.yh), 15000);
+      if (j && j.tf) TFS.forEach(([tf]) => { const r = (Array.isArray(j.tf[tf]) ? j.tf[tf] : []).filter(x => Array.isArray(x) && x.length >= 5 && x.slice(0, 5).every(v => typeof v === 'number' && isFinite(v)))
+        .map(x => [x[0], x[1], x[2], x[3], x[4], typeof x[5] === 'number' ? x[5] : null]);
+        if (r.length) { D[tf] = {rows: r, vivo: Date.now()}; ok = true; } });
+      if (ok) D.meta = {aberto: !!j.aberto, atraso: j.atraso}; D.erro = !ok;
+    } finally { D.buscando = false; if (st.ativo === k) { if (!pend) monta(tinha); else { fonte(); pintaVar(); } } }
+  }
+  function poeAtivo(k) { if (k === st.ativo || !ATIVOS.some(a => a.k === k)) return;
+    st.ativo = k; modo = null; pend = null; sel = null; miraA = null; hist.length = 0; des = lerDes(); pintaModos(); pintaAtv(); dica(); }
+  function pintaAtv() { const s = $('tvAtv'); if (!s) return;
+    if (!s.options.length) s.innerHTML = ATIVOS.map(a => `<option value="${a.k}">${esc(a.k === 'SPX' ? a.nome : a.nome + ' (' + a.k + ')')}</option>`).join('');
+    s.value = st.ativo; $('tvAtvT').textContent = atv().curto; }
+  $('tvAtv').addEventListener('change', ev => { const k = ev.target.value; if (k === st.ativo) return; poeAtivo(k); monta();
+    if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); });
+  setInterval(() => { if (!ehBTC() && naTela()) acaoVivo(st.ativo, true); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !ehBTC()) acaoVivo(st.ativo, true); });
   setInterval(() => { if (!document.hidden) aoVivo(st.tf, true); }, 60000);
   setInterval(() => { if (naTela()) varVivo(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) varVivo(); });
@@ -2390,7 +2442,7 @@ try { velasTV = (() => {
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false; ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas, em BTC, com média móvel de 21 velas', pos: 'Seu preço médio e suas ordens de BTC, da tela Minha posição', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
+  const IND_D = {zonas: 'Suportes e resistências grandes da tela Cenário (roxo: resistência, verde: suporte)', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', pos: 'Seu preço médio e suas ordens de BTC, da tela Minha posição', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
     $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'vol', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join(''); };
@@ -2467,14 +2519,14 @@ try { velasTV = (() => {
   document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !cheio()) return; if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); } else if (!modo && sel == null) fechaCheia(); });
   $('tvModo').addEventListener('click', () => pintaAbas());
 
-  aplicaCores(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf); ['1D', '1W'].forEach(tf => { if (tf !== st.tf) aoVivo(tf); }); pintaVar(); varVivo();
+  aplicaCores(); pintaAtv(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf); ['1D', '1W'].forEach(tf => { if (tf !== st.tf) aoVivo(tf); }); pintaVar(); varVivo();
   const d1 = calc(dados['1D'].rows, '1D'), c1 = d1.c[d1.c.length - 1];
   return {abaixo: EMAS.filter(([n, , tp]) => tp !== 'sma' && d1.ema[n][d1.c.length - 1] != null && c1 < d1.ema[n][d1.c.length - 1]).length, fech: c1};
 })(); } catch (e) { velasTV = null; }
 if (velasTV) {
   const ab = velasTV.abaixo;
   $('tecTitulo').textContent = ab === 4 ? 'No gráfico diário, o preço está abaixo das quatro médias exponenciais' : ab === 0 ? 'No gráfico diário, o preço está acima das quatro médias exponenciais' : `No gráfico diário, o preço está abaixo de ${ab} das quatro médias exponenciais`;
-  $('tecLede').textContent = 'Velas de 4 horas, 1 dia, 3 dias, 1 semana ou 1 mês, com as médias exponenciais (EMA) 9, 21, 50 e 200, as Bandas de Bollinger 20 2 e, logo abaixo, RSI 14 com sua média, Stoch RSI e MACD. Para marcar suporte, resistência, zonas ou linhas de tendência, escolha a ferramenta e toque no gráfico de preço.';
+  $('tecLede').textContent = 'No botão Ativo, ao lado das porcentagens, dá para trocar o Bitcoin por algumas ações americanas e o S&P 500. Velas de 4 horas, 1 dia, 3 dias, 1 semana ou 1 mês, com as médias exponenciais (EMA) 9, 21, 50 e 200, as Bandas de Bollinger 20 2 e, logo abaixo, RSI 14 com sua média, Stoch RSI e MACD. Para marcar suporte, resistência, zonas ou linhas de tendência, escolha a ferramenta e toque no gráfico de preço.';
 } else {
   $('tvBloco').hidden = true; $('tecSvg').hidden = false;
   $('tecSvgAviso').textContent = 'O gráfico de velas não carregou neste aparelho, então aparece a versão simples, com o preço médio de cada dia.';
