@@ -52,7 +52,11 @@ module.exports = async (req, res) => {
     const et = etAgora(), fim = et.slice(0, 8) + '235959';
     const [d, m30] = await Promise.all([cnbc(s, '1D', '20150101000000', fim), cnbc(s, '30M', '20250101000000', fim).catch(() => null)]);
     // barras de 30 minutos só do pregão normal (9h30 a 16h de Nova York)
-    const reg = m30 ? m30.rows.filter(x => { const hm = +x.et.slice(8, 12); return hm >= 930 && hm < 1600; }).sort((a, b) => a.ms - b.ms) : [];
+    // a CNBC também devolve barras paradas em fins de semana e feriados; ficam só os dias que estão no diário, mais hoje (se for dia útil),
+    // e saem as barras sem nenhum movimento e sem volume (sobras depois do fechamento nos dias de meio pregão)
+    const diasD = new Set(d.rows.map(x => x.et.slice(0, 8))), hoje = et.slice(0, 8);
+    const dsem = new Date(diaUTC(et) * 1000).getUTCDay(); if (dsem >= 1 && dsem <= 5) diasD.add(hoje);
+    const reg = m30 ? m30.rows.filter(x => { const hm = +x.et.slice(8, 12); return hm >= 930 && hm < 1600 && diasD.has(x.et.slice(0, 8)) && !(x.o === x.h && x.h === x.l && x.l === x.c && !x.v); }).sort((a, b) => a.ms - b.ms) : [];
     // diário: uma vela por data; pregões que ainda não estão no diário (hoje) saem das barras de 30 minutos
     const porDia = new Map(); d.rows.forEach(x => porDia.set(diaUTC(x.et), [diaUTC(x.et), x.o, x.h, x.l, x.c, x.v]));
     junta(reg.map(x => [diaUTC(x.et), x.o, x.h, x.l, x.c, x.v]), r => r[0], (k, r) => r[0]).forEach(r => { if (!porDia.has(r[0])) porDia.set(r[0], r); });
