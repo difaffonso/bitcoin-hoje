@@ -1307,7 +1307,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 46. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 47. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -2270,11 +2270,12 @@ try { velasTV = (() => {
     const r0 = leR();
     tira(); trava();
     // zonas grandes da tela Cenário (não entram nas marcações salvas)
-    if (realT.length && st.ind.zonas !== false && (ehBTC() ? CN && CN.zonas : zAcao.length)) (ehBTC() ? CN.zonas : zAcao).forEach(z => { const c = z.tipo === 'r' ? C.zr : C.zs, f = z.forca === 'grande' ? .11 : .05;
-      const s = chart.addSeries(LW.BaselineSeries, {baseValue: {type: 'price', price: z.lo}, topLineColor: alfa(c, .55), topFillColor1: alfa(c, f), topFillColor2: alfa(c, f),
-        bottomLineColor: 'rgba(0,0,0,0)', bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)', lineWidth: 1, lineStyle: LW.LineStyle.Dotted, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null}, 0);
+    if (realT.length && st.ind.zonas !== false && (ehBTC() ? CN && CN.zonas : zAcao.length)) (ehBTC() ? CN.zonas : zAcao).forEach(z => { const c = z.tipo === 'r' ? C.zr : C.zs, ac = !ehBTC(),
+        f = ac ? (z.forca === 'grande' ? .22 : .13) : (z.forca === 'grande' ? .11 : .05), lc = alfa(c, ac ? .9 : .55), ls = ac ? LW.LineStyle.Solid : LW.LineStyle.Dotted;
+      const s = chart.addSeries(LW.BaselineSeries, {baseValue: {type: 'price', price: z.lo}, topLineColor: lc, topFillColor1: alfa(c, f), topFillColor2: alfa(c, f),
+        bottomLineColor: 'rgba(0,0,0,0)', bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)', lineWidth: 1, lineStyle: ls, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null}, 0);
       s.setData(visF.map(t => ({time: t, value: z.hi}))); vivos.push({s});
-      vivos.push({pl: velas.createPriceLine({price: z.lo, color: alfa(c, .55), lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: false, title: ''})}); });
+      vivos.push({pl: velas.createPriceLine({price: z.lo, color: lc, lineWidth: 1, lineStyle: ls, axisLabelVisible: false, title: ac ? (z.tipo === 'r' ? 'resistência' : 'suporte') : ''})}); });
     if (realT.length && !st.oculto) des.forEach((d, i) => { const marc = i === sel, w = marc ? 4 : 2;
       if (d.tipo === 'linha') vivos.push({pl: velas.createPriceLine({price: d.p, color: corPapel(d.p), lineWidth: w, lineStyle: marc ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: ''})});
       else if (d.tipo === 'zona') { const hi = Math.max(d.a, d.b), lo = Math.min(d.a, d.b), c = corPapel((lo + hi) / 2), f = marc ? .3 : .14;
