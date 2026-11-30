@@ -1684,11 +1684,11 @@ $('tvBloco').hidden = false;
 try { velasTV = (() => {
   const LW = window.LightweightCharts, box = $('tvChart'), legBox = $('tvLeg');
   if (!LW || !LW.createChart || !box) return null;
-  // ativos do gráfico de velas: o Bitcoin vem da OKX; ações e S&P 500 vêm da função /api/velas (Yahoo Finance).
-  // Para pôr outra ação, acrescente uma linha: código, nome, rótulo curto e, se for diferente do código, o símbolo no Yahoo.
-  const ATIVOS = [['BTC', 'Bitcoin', 'BTC'], ['NVDA', 'NVIDIA', 'NVDA'], ['CCJ', 'Cameco', 'CCJ'], ['VST', 'Vistra', 'VST'], ['MSTR', 'Strategy', 'MSTR'], ['MRVL', 'Marvell', 'MRVL'], ['SPX', 'S&P 500', 'S&P', '^GSPC']]
+  // ativos do gráfico de velas: o Bitcoin vem da OKX; ações e S&P 500 vêm da função /api/velas.js (barras públicas da CNBC).
+  // Para pôr outra ação, acrescente uma linha: código, nome, rótulo curto e, se for diferente do código, o símbolo na CNBC.
+  const ATIVOS = [['BTC', 'Bitcoin', 'BTC'], ['NVDA', 'NVIDIA', 'NVDA'], ['CCJ', 'Cameco', 'CCJ'], ['VST', 'Vistra', 'VST'], ['MSTR', 'Strategy', 'MSTR'], ['MRVL', 'Marvell', 'MRVL'], ['SPX', 'S&P 500', 'S&P', '.SPX']]
     .map(([k, nome, curto, yh]) => ({k, nome, curto, yh: yh || k}));
-  const API = /bitcoin-hoje/.test(location.hostname) ? '/api/velas' : 'https://bitcoin-hoje-inky.vercel.app/api/velas';
+  const API = /bitcoin-hoje/.test(location.hostname) ? '/api/velas.js' : 'https://bitcoin-hoje-inky.vercel.app/api/velas.js';
   const TFS = [['4h', '4h', '4H', '4 horas'], ['1D', 'D', '1Dutc', '1 dia'], ['3D', '3D', '3Dutc', '3 dias'], ['1W', 'S', '1Wutc', '1 semana'], ['1M', 'M', '1Mutc', '1 mês']];
   // médias do gráfico: [período, cor, tipo]; a MA 300 é simples e começa desligada
   const EMAS = [[9, '--s2', 'ema'], [21, '--s3', 'ema'], [50, '--s4', 'ema'], [200, '--s5', 'ema'], [300, '--s6', 'sma']];
@@ -2352,10 +2352,10 @@ try { velasTV = (() => {
   function fonte() {
     const v = DA()[st.tf].vivo, hora = d => d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
     if (!ehBTC()) { const a = atv(), D = DA(), m = D.meta || {};
-      $('tvFonte').textContent = (v ? `Velas de ${a.nome} (${a.yh}, em dólar) do Yahoo Finance, buscadas às ${hora(new Date(v))}${m.atraso ? `, com atraso de ${m.atraso} minutos da bolsa` : ''}; a página busca de novo a cada minuto com o gráfico aberto.`
+      $('tvFonte').textContent = (v ? `Velas de ${a.nome} (${a.k === 'SPX' ? 'índice S&P 500' : a.k}, em dólar), das barras públicas da CNBC, buscadas às ${hora(new Date(v))}; a página busca de novo a cada minuto com o gráfico aberto.`
         : D.erro ? `Não consegui buscar as velas de ${a.nome} agora. A página tenta de novo a cada minuto.` : `Buscando as velas de ${a.nome}…`) +
         ` A bolsa americana negocia das 11h30 às 18h de Brasília (10h30 às 17h quando os EUA estão no horário de verão); fora disso a última vela fica parada${v && m.aberto === false ? ', e agora ela está fechada' : ''}.` +
-        ` No 4h, cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York, como no TradingView. O 3D junta três pregões seguidos, contados desde o começo de 2015; o semanal e o mensal juntam os pregões da semana e do mês.` +
+        ` No 4h, cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York, como no TradingView; a fonte só guarda uns 3 meses dessas barras, então o 4h tem perto de 130 velas e a EMA 200 não aparece nele. O 3D junta três pregões seguidos, contados desde o começo de 2015; o semanal e o mensal juntam os pregões da semana e do mês.` +
         ` No topo, a porcentagem de cada tempo vai da abertura da vela atual até o último preço. Zonas da tela Cenário, mapa de liquidação e Minha posição são só do Bitcoin e não aparecem aqui. Suas marcações ficam separadas por ativo.`;
       return; }
     $('tvFonte').textContent = (v ? `Velas da ${dados[st.tf].src || 'OKX'} (BTC/USDT), atualizadas às ${hora(new Date(v))}; a página busca de novo a cada minuto enquanto está aberta.` : `Velas da OKX (BTC/USDT), retrato de ${cap ? hora(cap) : 'quando o app foi gerado'}; a atualização ao vivo não respondeu neste aparelho.`) +
@@ -2409,7 +2409,7 @@ try { velasTV = (() => {
       if (j && j.tf) TFS.forEach(([tf]) => { const r = (Array.isArray(j.tf[tf]) ? j.tf[tf] : []).filter(x => Array.isArray(x) && x.length >= 5 && x.slice(0, 5).every(v => typeof v === 'number' && isFinite(v)))
         .map(x => [x[0], x[1], x[2], x[3], x[4], typeof x[5] === 'number' ? x[5] : null]);
         if (r.length) { D[tf] = {rows: r, vivo: Date.now()}; ok = true; } });
-      if (ok) D.meta = {aberto: !!j.aberto, atraso: j.atraso}; D.erro = !ok;
+      if (ok) D.meta = {aberto: !!j.aberto}; D.erro = !ok;
     } finally { D.buscando = false; if (st.ativo === k) { if (!pend) monta(tinha); else { fonte(); pintaVar(); } } }
   }
   function poeAtivo(k) { if (k === st.ativo || !ATIVOS.some(a => a.k === k)) return;

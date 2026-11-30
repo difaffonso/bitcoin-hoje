@@ -1,41 +1,35 @@
 // Velas de ações americanas e do S&P 500 para o gráfico do app (o Bitcoin continua vindo da OKX, direto do navegador).
-// Fonte: API pública de gráficos do Yahoo Finance, sem chave. Esta função só repassa os dados, porque o Yahoo não aceita
-// chamadas feitas direto do navegador de outro site.
-// GET /api/velas?s=NVDA  (ou s=^GSPC para o S&P 500)
-// Resposta: {s, nome, moeda, aberto, atraso, preco, t, tf: {'4h': [...], '1D': [...], '3D': [...], '1W': [...], '1M': [...]}}
+// Fonte: barras públicas da CNBC (as mesmas dos gráficos do site deles), sem chave. Esta função só repassa os dados,
+// porque esse serviço não aceita chamadas feitas direto do navegador de outro site. O Yahoo recusa pedidos vindos do Vercel.
+// GET /api/velas.js?s=NVDA  (s=.SPX para o S&P 500)
+// Resposta: {s, nome, aberto, t, tf: {'4h': [...], '1D': [...], '3D': [...], '1W': [...], '1M': [...]}}
 // Cada vela: [início em ms UTC, abertura, máxima, mínima, fechamento, volume]
-// - 1D: um pregão, com a hora 00:00 UTC da data do pregão (como as velas diárias da OKX).
+// - 1D: um pregão, com a hora 00:00 UTC da data do pregão (como as velas diárias da OKX). O pregão de hoje é montado com as barras de 30 minutos.
 // - 4h: cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York (como no TradingView), com a hora real de início.
+//   A CNBC guarda só uns 3 meses de barras de 30 minutos, então o 4h tem perto de 130 velas.
 // - 3D: três pregões seguidos, contados desde o primeiro pregão de 2015, para a divisão não mudar de um dia para o outro.
 // - 1W: pregões da semana (segunda a sexta), com a data da segunda. 1M: pregões do mês, com o dia 1.
 
-const INICIO = 1420070400; // 1 jan 2015 00:00 UTC
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
 
-async function yahoo(sym, qs) {
-  let ultimoErro = '';
-  for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
-    try {
-      const r = await fetch(`https://${host}/v8/finance/chart/${encodeURIComponent(sym)}?${qs}`, {headers: {'User-Agent': UA, Accept: 'application/json'}, signal: ctl.signal});
-      if (!r.ok) { ultimoErro = `${host} ${r.status}`; continue; }
-      const j = await r.json(), res = j && j.chart && j.chart.result && j.chart.result[0];
-      if (res && Array.isArray(res.timestamp)) return res;
-      ultimoErro = `${host} sem dados`;
-    } catch (e) { ultimoErro = `${host} ${e.name || 'erro'}`; } finally { clearTimeout(to); }
-  }
-  throw new Error(ultimoErro || 'sem resposta');
+async function cnbc(sym, iv, ini, fim) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(`https://ts-api.cnbc.com/harmony/app/bars/${encodeURIComponent(sym)}/${iv}/${ini}/${fim}/adjusted/EST5EDT.json`, {headers: {'User-Agent': UA, Accept: 'application/json'}, signal: ctl.signal});
+    if (!r.ok) throw new Error(`cnbc ${iv} ${r.status}`);
+    const j = await r.json(), b = j && j.barData && j.barData.priceBars;
+    if (!Array.isArray(b)) throw new Error(`cnbc ${iv} sem dados`);
+    return {nome: j.barData.companyName, rows: b.map(x => ({et: String(x.tradeTime), ms: +x.tradeTimeinMills, o: +x.open, h: +x.high, l: +x.low, c: +x.close, v: +x.volume || 0}))
+      .filter(x => /^\d{14}$/.test(x.et) && [x.ms, x.o, x.h, x.l, x.c].every(v => isFinite(v) && v > 0))};
+  } finally { clearTimeout(to); }
 }
+const etAgora = () => { // relógio de Nova York agora, no mesmo formato AAAAMMDDhhmmss
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'})
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return `${p.year}${p.month}${p.day}${p.hour}${p.minute}${p.second}`; };
+const diaUTC = et => Date.UTC(+et.slice(0, 4), +et.slice(4, 6) - 1, +et.slice(6, 8)) / 1000;
 
 const r4 = v => Math.round(v * 10000) / 10000;
-const linhas = res => {
-  const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {}, out = [];
-  res.timestamp.forEach((t, i) => {
-    const o = q.open && q.open[i], h = q.high && q.high[i], l = q.low && q.low[i], c = q.close && q.close[i], v = q.volume && q.volume[i];
-    if ([o, h, l, c].every(x => typeof x === 'number' && isFinite(x) && x > 0)) out.push([t, o, h, l, c, typeof v === 'number' && isFinite(v) ? v : 0]);
-  });
-  return out;
-};
 // junta velas em grupos; chave(vela, índice) dá o grupo e tempo(grupo, primeira vela) o início em segundos
 const junta = (rows, chave, tempo) => {
   const out = []; let k0 = null, cur = null;
@@ -53,33 +47,25 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const s = String((req.query && req.query.s) || '').trim().toUpperCase();
-  if (!/^\^?[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
+  if (!/^\.?[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
   try {
-    const agora = Math.floor(Date.now() / 1000);
-    const [d, h] = await Promise.all([
-      yahoo(s, `interval=1d&period1=${INICIO}&period2=${agora + 86400}&includePrePost=false`),
-      yahoo(s, `interval=60m&period1=${agora - 700 * 86400}&period2=${agora + 3600}&includePrePost=false`).catch(() => null)]);
-    const m = d.meta || {}, off = typeof m.gmtoffset === 'number' ? m.gmtoffset : -18000;
-    const dia = t => Math.floor((t + off) / 86400); // data do pregão em Nova York, em dias desde 1970
-
-    // diário: uma vela por data; se o Yahoo repetir o dia (vela de agora), fica a mais recente
-    const porDia = new Map(); linhas(d).forEach(r => porDia.set(dia(r[0]), [dia(r[0]) * 86400, r[1], r[2], r[3], r[4], r[5]]));
+    const et = etAgora(), fim = et.slice(0, 8) + '235959';
+    const [d, m30] = await Promise.all([cnbc(s, '1D', '20150101000000', fim), cnbc(s, '30M', '20250101000000', fim).catch(() => null)]);
+    // barras de 30 minutos só do pregão normal (9h30 a 16h de Nova York)
+    const reg = m30 ? m30.rows.filter(x => { const hm = +x.et.slice(8, 12); return hm >= 930 && hm < 1600; }).sort((a, b) => a.ms - b.ms) : [];
+    // diário: uma vela por data; pregões que ainda não estão no diário (hoje) saem das barras de 30 minutos
+    const porDia = new Map(); d.rows.forEach(x => porDia.set(diaUTC(x.et), [diaUTC(x.et), x.o, x.h, x.l, x.c, x.v]));
+    junta(reg.map(x => [diaUTC(x.et), x.o, x.h, x.l, x.c, x.v]), r => r[0], (k, r) => r[0]).forEach(r => { if (!porDia.has(r[0])) porDia.set(r[0], r); });
     const D1 = [...porDia.values()].sort((a, b) => a[0] - b[0]);
     const D3 = junta(D1, (r, i) => Math.floor(i / 3), (k, r) => r[0]);
     const W1 = junta(D1, r => { const n = r[0] / 86400; return n - ((n + 3) % 7); }, k => k * 86400);
     const M1 = junta(D1, r => { const x = new Date(r[0] * 1000); return x.getUTCFullYear() * 12 + x.getUTCMonth(); }, k => Date.UTC(Math.floor(k / 12), k % 12, 1) / 1000);
-    // 4h: dentro de cada pregão, as 4 primeiras velas de 1 hora (9h30 a 13h30) e o resto (13h30 a 16h)
-    let H4 = [];
-    if (h) {
-      const hr = linhas(h).sort((a, b) => a[0] - b[0]), pos = new Map();
-      H4 = junta(hr, r => { const k = dia(r[0]), n = pos.get(k) || 0; pos.set(k, n + 1); return k * 2 + (n < 4 ? 0 : 1); }, (k, r) => r[0]);
-    }
-    const p = m.currentTradingPeriod && m.currentTradingPeriod.regular;
+    // 4h: das 9h30 às 13h30 e das 13h30 às 16h de Nova York
+    const H4 = junta(reg.map(x => [Math.round(x.ms / 1000), x.o, x.h, x.l, x.c, x.v, x.et]), r => r[6].slice(0, 8) + (+r[6].slice(8, 12) < 1330 ? 'a' : 'b'), (k, r) => r[0]);
+    const hm = +et.slice(8, 12), ult = reg[reg.length - 1];
     const corpo = {
-      s, nome: m.longName || m.shortName || s, moeda: m.currency || 'USD',
-      aberto: !!(p && agora >= p.start && agora < p.end),
-      atraso: typeof m.exchangeDataDelayedBy === 'number' ? m.exchangeDataDelayedBy : null,
-      preco: typeof m.regularMarketPrice === 'number' ? m.regularMarketPrice : null,
+      s, nome: d.nome || s,
+      aberto: !!(ult && ult.et.slice(0, 8) === et.slice(0, 8) && hm >= 930 && hm < 1600),
       t: Date.now(),
       tf: {'4h': sai(H4.slice(-1000)), '1D': sai(D1.slice(-1600)), '3D': sai(D3), '1W': sai(W1), '1M': sai(M1)}};
     res.setHeader('Cache-Control', 'public, max-age=30');
