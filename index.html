@@ -2052,6 +2052,10 @@ try { velasTV = (() => {
   // desenhos do usuário
   let vivos = [], modo = null, pend = null, sel = null, miraA = null; const hist = [];
   const ts = chart.timeScale();
+  if (/[?&]dbg\b/.test(location.search)) { const pre = document.createElement('pre'); pre.id = 'tvDbg'; pre.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:30vh;overflow:auto;margin:0;font:10px monospace;background:#ffe;color:#000;white-space:pre-wrap';
+    document.body.appendChild(pre); const L = []; window.__dbg = t => { L.push(new Date().toISOString().slice(14, 23) + ' ' + t); if (L.length > 14) L.shift(); pre.textContent = L.join('\n'); };
+    const sv = ts.setVisibleLogicalRange.bind(ts); ts.setVisibleLogicalRange = r => { __dbg('set ' + r.from.toFixed(1) + '..' + r.to.toFixed(1) + ' @' + ((new Error().stack || '').split('\n')[2] || '').trim().slice(0, 60)); return sv(r); };
+    let ul = ''; ts.subscribeVisibleLogicalRangeChange(r => { const k = r ? r.from.toFixed(0) + '..' + r.to.toFixed(0) : 'null'; if (k !== ul) { ul = k; __dbg('vis ' + k + ' n=' + realT.length); } }); }
   const ultimo = () => A && A.c.length ? A.c[A.c.length - 1] : 0;
   const papel = p => p < ultimo() ? 'suporte' : 'resistência';
   const corPapel = p => p < ultimo() ? C.up : C.dn;
