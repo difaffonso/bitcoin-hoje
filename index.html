@@ -2201,7 +2201,8 @@ try { velasTV = (() => {
         const y5 = yDe(fibP(d, .5)), y6 = yDe(fibP(d, .618));
         if (y5 != null && y6 != null) sv += `<rect x="${x0}" y="${Math.min(y5, y6)}" width="${Math.max(1, W - x0)}" height="${Math.abs(y6 - y5)}" fill="var(--s4)" fill-opacity="${marc ? .22 : .14}"/>`;
         FIB.forEach(r => { const p = fibP(d, r), y = yDe(p); if (y == null || !isFinite(y)) return; const c = r === 0 || r === 1 ? 'var(--mut)' : r === .5 || r === .618 ? 'var(--s4)' : 'var(--s1)';
-          sv += `<line x1="${x0}" y1="${y}" x2="${W}" y2="${y}" stroke="${c}" stroke-width="${marc ? 2 : 1.2}"/>`;
+          sv += `<line x1="${x0}" y1="${y}" x2="${W}" y2="${y}" stroke="${c}" stroke-width="${marc ? 2 : 1.2}"/>`; });
+        [.618, .5, .382, 0, 1, .236, .786].forEach(r => { const p = fibP(d, r), y = yDe(p); if (y == null || !isFinite(y)) return; const c = r === 0 || r === 1 ? 'var(--mut)' : r === .5 || r === .618 ? 'var(--s4)' : 'var(--s1)';
           if (y < 12 || y > H0 + 2 || usados.some(u => Math.abs(u - y) < 13)) return; usados.push(y);
           tx += `<span class="fbl" style="left:${Math.max(2, Math.min(W - 120, x0 + 3))}px;top:${y}px;color:${c}">${esc(r.toLocaleString('pt-BR', {maximumFractionDigits: 1, style: 'percent'}).replace(/\s/g, ''))} · ${esc(fP(p))}</span>`; }); } });
     return sv || tx ? `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0;overflow:visible">${sv}</svg>` + tx : ''; }
