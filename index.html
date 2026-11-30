@@ -131,6 +131,7 @@ footer{font-size:14px;color:var(--mut)}
 .tvCam .vl.marc{border-left-width:4px;transform:translateX(-2px)}
 .tvCam .alca{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--bg);border:2.5px solid var(--s1);box-sizing:border-box}
 .tvCam .alca.pend{border-style:dashed}
+@media(pointer:coarse){.tvCam .alca:not(.mira){width:22px;height:22px;margin:-11px 0 0 -11px}}
 .tvCam .mh{position:absolute;left:0;height:0;border-top:1px dashed var(--ink)}
 .tvCam .mv{position:absolute;top:0;width:0;border-left:1px dashed var(--ink)}
 .tvCam .alca.mira{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--ink);border:0}
@@ -1304,7 +1305,7 @@ const longo = [
 ];
 $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('');
 (() => { const d = Math.floor((Date.now() - Date.parse(R.data_ultimo_preco + 'T12:00:00Z')) / 864e5), f = $('fresco');
-  f.textContent = `Versão 42. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
+  f.textContent = `Versão 43. Ao vivo: preço, velas do gráfico, lei de potência e a tela Cenário. Ainda do retrato de ${dt(R.data_ultimo_preco)}: probabilidades, resumo e gráficos históricos; derivativos de ${dt(LQ.data)}.` + (d > 3 ? ` Já se passaram ${d} dias: peça uma atualização antes de usar estas probabilidades.` : '');
   if (d > 3) f.classList.add('velho'); })();
 // dado ao vivo: preço e medo e ganância; repete a cada minuto; se o navegador bloquear, fica o retrato
 (() => {
@@ -2059,6 +2060,8 @@ try { velasTV = (() => {
   const passo = () => { const n = realT.length; return n > 1 ? realT[n - 1] - realT[n - 2] : 86400; };
   const lgDe = t => { const n = realT.length; if (!n) return 0; return t > realT[n - 1] ? n - 1 + (t - realT[n - 1]) / passo() : idxDe(t); };
   const tDe = lg => { const n = realT.length, i = Math.round(lg); return i < 0 ? realT[0] : i > n - 1 ? realT[n - 1] + (i - n + 1) * passo() : realT[i]; };
+  // toque: alvos maiores para o dedo (pontas têm prioridade sobre o meio da linha)
+  const RA = matchMedia && matchMedia('(pointer: coarse)').matches ? 40 : 24, RL = RA > 30 ? 26 : 20;
   const xDe = t => ts.logicalToCoordinate(lgDe(t)), yDe = p => velas.priceToCoordinate(p);
   const larg = () => { try { return ts.width(); } catch (e) { return box.clientWidth - 64; } };
   const alt0 = () => { try { return chart.paneSize(0).height; } catch (e) { return box.clientHeight / 2; } };
@@ -2118,7 +2121,9 @@ try { velasTV = (() => {
   const pontosTela = d => pontos(d).map(q => ({x: q.t == null ? larg() - 28 : xDe(q.t), y: q.p == null ? alt0() / 2 : yDe(q.p)}));
   const poe = (d, k, t, p) => { if (d.tipo === 'linha') d.p = p; else if (d.tipo === 'zona') { if (k === 0) d.a = p; else d.b = p; }
     else if (d.tipo === 'vert') d.t = t; else if (d.tipo === 'hraio') { d.t = t; d.p = p; } else if (k === 0) { d.t1 = t; d.p1 = p; } else { d.t2 = t; d.p2 = p; } };
-  const desloca = (d0, dl, dp) => { const d = Object.assign({}, d0), mt = t => tDe(lgDe(t) + dl), mp = p => arred(p + dp);
+  const desloca = (d0, dl, dp) => { const d = Object.assign({}, d0), mp = p => arred(p + dp), n = realT.length,
+    mt = t => { if (!n || !dl) return t; if (t < realT[0] || t > realT[n - 1]) return t + dl * passo(); const i = idxDe(t), j = i + dl;
+      return (j < 0 ? realT[0] + j * (n > 1 ? realT[1] - realT[0] : passo()) : tDe(j)) + (t - realT[i]); };
     if (d.tipo === 'linha') d.p = mp(d0.p); else if (d.tipo === 'zona') { d.a = mp(d0.a); d.b = mp(d0.b); } else if (d.tipo === 'vert') d.t = mt(d0.t);
     else if (d.tipo === 'hraio') { d.t = mt(d0.t); d.p = mp(d0.p); } else { d.t1 = mt(d0.t1); d.t2 = mt(d0.t2); d.p1 = mp(d0.p1); d.p2 = mp(d0.p2); } return d; };
   const distSeg = (p, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy; let t = L ? ((p.x - x1) * dx + (p.y - y1) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
@@ -2133,17 +2138,17 @@ try { velasTV = (() => {
     let [p, q] = a.x <= b.x ? [a, b] : [b, a];
     if (d.tipo === 'tend' && q.x !== p.x && W > q.x) q = {x: W, y: p.y + (q.y - p.y) * (W - p.x) / (q.x - p.x)};
     return distSeg(pt, p.x, p.y, q.x, q.y); };
-  const acha = pt => { let best = null, bd = 20; des.forEach((d, i) => { const v = distDe(d, pt); if (v < bd) { bd = v; best = i; } }); return best; };
-  const alca = pt => { const d = des[sel]; if (!d) return null; let k = null, bd = 28;
+  const acha = pt => { let best = null, bd = RL; des.forEach((d, i) => { const v = distDe(d, pt); if (v < bd) { bd = v; best = i; } }); return best; };
+  const alca = pt => { const d = des[sel]; if (!d) return null; let k = null, bd = RA;
     pontosTela(d).forEach((q, i) => { if (q.x != null && q.y != null) { const v = Math.hypot(q.x - pt.x, q.y - pt.y); if (v < bd) { bd = v; k = i; } } });
-    if (k != null) return {k}; return distDe(d, pt) < 22 ? {k: 'tudo'} : null; };
+    if (k != null) return {k}; return distDe(d, pt) < RL ? {k: 'tudo'} : null; };
 
   // ímã: prende o ponto na máxima, mínima, abertura ou fechamento da vela, quando perto
   const NOMES = {1: 'abertura', 2: 'máxima', 3: 'mínima', 4: 'fechamento'};
-  const alvo = (x, y) => { const n = realT.length, H0 = alt0(); if (!n) return null; y = Math.max(1, Math.min(H0 - 1, y));
+  const alvo = (x, y, raio = 14) => { const n = realT.length, H0 = alt0(); if (!n) return null; y = Math.max(1, Math.min(H0 - 1, y));
     const lg = ts.coordinateToLogical(x), i = Math.round(lg == null ? n - 1 : lg), t = tDe(i);
     let p = velas.coordinateToPrice(y), qual = null;
-    if (st.ima !== false && i >= 0 && i <= n - 1) { const r = DA()[st.tf].rows[i]; let bd = 14;
+    if (st.ima !== false && i >= 0 && i <= n - 1) { const r = DA()[st.tf].rows[i]; let bd = raio;
       [2, 3, 4, 1].forEach(k => { const yy = yDe(r[k]); if (yy != null && Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); p = r[k]; qual = k; } }); }
     if (p == null || !isFinite(p) || p <= 0) return null; if (qual == null) p = arred(p);
     const xx = ts.logicalToCoordinate(i); return {t, p, qual, x: xx == null ? x : xx, y: qual == null ? y : yDe(p)}; };
@@ -2241,7 +2246,9 @@ try { velasTV = (() => {
       b('desfazer', 'Desfazer', hist.length ? '' : 'disabled') + (des.length ? b('tudo', 'Apagar todas') : '') + b('hoje', 'Ir para a última vela');
     pintaLado();
   }
-  const DICASEL = d => `Selecionada: ${descreve(d)}. Arraste as bolinhas para ajustar, ou toque em "Apagar selecionada". "Pronto" solta o gráfico.`;
+  const foraTela = d => { if (d.tipo !== 'seg' && d.tipo !== 'tend') return ''; const W = larg(), H0 = alt0();
+    return pontosTela(d).some(q => q.x == null || q.y == null || q.x < 0 || q.x > W || q.y < 0 || q.y > H0) ? ' Uma das bolinhas está fora da tela: toque em "Pronto", mova o gráfico até ela e toque de novo na linha.' : ''; };
+  const DICASEL = d => `Selecionada: ${descreve(d)}. Arraste as bolinhas para ajustar, ou toque em "Apagar selecionada". "Pronto" solta o gráfico.` + foraTela(d);
   $('tvAcoes').addEventListener('click', ev => { const bt = ev.target.closest('button[data-a]'); if (!bt || bt.disabled) return; acao(bt.dataset.a); });
   function acao(a) {
     if (a === 'apagar' && sel != null) { const i = sel; muda(() => des.splice(i, 1)); dica('Apagada. Se foi engano, toque em Desfazer.'); }
@@ -2291,6 +2298,10 @@ try { velasTV = (() => {
       if (toque.dedo) { const tq = toque; tq.tm = setTimeout(() => { if (toque === tq) { tq.mostrou = true; miraA = alvoT(tq, tq.ult); camada(); } }, 200); }
       else { miraA = alvoT(toque, pt); camada(); }
       return; }
+    if (sel == null) { if (st.trav || st.oculto) return; const i = acha(pt); if (i == null) return;
+      // antes o 1º toque arrastava o gráfico, e a linha só era selecionada se o dedo não mexesse nada
+      ev.preventDefault(); sel = i; semClique = Date.now() + 600; desenha(); dica(DICASEL(des[i]));
+      const a0 = alca(pt); if (!a0 || a0.k === 'tudo') { toque = {k: 'pega'}; return; } }
     if (sel != null && des[sel]) { const a = alca(pt); if (!a) return; ev.preventDefault(); try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       const q = a.k === 'tudo' ? pt : pontosTela(des[sel])[a.k];
       toque = {k: 'arraste', a, x0: pt.x, y0: pt.y, hx: q.x, hy: q.y, d0: JSON.parse(JSON.stringify(des[sel])), antes: JSON.stringify(des), moveu: false}; }
@@ -2298,19 +2309,19 @@ try { velasTV = (() => {
   box.addEventListener('pointermove', ev => {
     const pt = rel(ev);
     if (!toque) { if (modo && ev.pointerType === 'mouse') { miraA = noPreco(pt) ? alvo(pt.x, pt.y) : null; agenda(); } return; }
-    ev.preventDefault(); toque.ult = pt; const dx = pt.x - toque.x0, dy = pt.y - toque.y0;
+    ev.preventDefault(); if (toque.k === 'pega') return; toque.ult = pt; const dx = pt.x - toque.x0, dy = pt.y - toque.y0;
     if (toque.k === 'novo') { if (!toque.mostrou && Math.hypot(dx, dy) > 6) { toque.mostrou = true; clearTimeout(toque.tm); }
       if (toque.mostrou) { miraA = alvoT(toque, pt); agenda(); } return; }
     if (!toque.moveu && Math.hypot(dx, dy) < 3) return; toque.moveu = true;
     let d;
     if (toque.a.k === 'tudo') { const l0 = ts.coordinateToLogical(toque.x0), l1 = ts.coordinateToLogical(toque.x0 + dx), p0 = velas.coordinateToPrice(toque.y0), p1 = velas.coordinateToPrice(toque.y0 + dy);
       if (l0 == null || l1 == null || p0 == null || p1 == null) return; d = desloca(toque.d0, Math.round(l1 - l0), p1 - p0); miraA = null; }
-    else { const m = alvo(toque.hx + dx, toque.hy + dy); if (!m) return; d = JSON.parse(JSON.stringify(toque.d0)); poe(d, toque.a.k, m.t, m.p); miraA = m; }
+    else { const m = alvo(toque.hx + dx, toque.hy + dy, 8); if (!m) return; d = JSON.parse(JSON.stringify(toque.d0)); poe(d, toque.a.k, m.t, m.p); miraA = m; }
     if ((d.tipo === 'tend' || d.tipo === 'seg') && d.t1 === d.t2) return;
     des[sel] = d; agendaDes();
   }, true);
   const solta = (ev, cancela) => { if (!toque) return; const tq = toque; toque = null; clearTimeout(tq.tm); try { box.releasePointerCapture(ev.pointerId); } catch (e) {}
-    semClique = Date.now() + 500;
+    semClique = Date.now() + 500; if (tq.k === 'pega') return;
     if (tq.k === 'novo') { const m = cancela ? null : alvoT(tq, rel(ev)); miraA = null; camada(); if (m) marca(m); return; }
     miraA = null;
     if (cancela || !tq.moveu) { des = JSON.parse(tq.antes); desenha(); return; }
@@ -2319,7 +2330,7 @@ try { velasTV = (() => {
   box.addEventListener('pointerup', ev => solta(ev, false), true);
   box.addEventListener('pointercancel', ev => solta(ev, true), true);
   box.addEventListener('pointerleave', ev => { if (!toque && ev.pointerType === 'mouse' && miraA) { miraA = null; camada(); } });
-  box.addEventListener('touchmove', ev => { if (modo || sel != null) ev.preventDefault(); }, {passive: false, capture: true});
+  box.addEventListener('touchmove', ev => { if (modo || sel != null || toque) { ev.preventDefault(); ev.stopPropagation(); } }, {passive: false, capture: true});
   // sem ferramenta: tocar numa marcação seleciona; tocar fora solta
   chart.subscribeClick(par => {
     if (modo || st.trav || st.oculto || Date.now() < semClique || !par.point || (par.paneIndex != null && par.paneIndex !== 0)) return;
