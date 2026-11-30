@@ -1775,8 +1775,10 @@ try { velasTV = (() => {
     const gcM = gF.map((v, i) => i < GC.aquece ? null : v), gcA = gcM.map((v, i) => v == null ? null : v + gT[i] * GC.mult), gcB = gcM.map((v, i) => v == null ? null : v - gT[i] * GC.mult);
     const gcD = gcM.map((v, i) => v == null || gcM[i - 1] == null ? 0 : v > gcM[i - 1] ? 1 : v < gcM[i - 1] ? -1 : 0);
     // volume da vela (em BTC) e média simples de 21 velas do tempo gráfico aberto
-    const vol = rows.map(r => r[5] != null && isFinite(r[5]) ? r[5] : null), volMa = sma(vol, 21);
-    return {c, vol, volMa, rsi: R, rsiMa: sma(R, 14), k: K, d: D, macd: M, sinal: S, hist: Hs, ema: E, bbA, bbM, bbB, gcM, gcA, gcB, gcD, div: diverg(rows, R)}; };
+    // um índice (o S&P 500) não tem volume: tudo vem zero, então nada é desenhado
+    const semVol = !rows.some(r => r[5] > 0);
+    const vol = rows.map(r => !semVol && r[5] != null && isFinite(r[5]) ? r[5] : null), volMa = sma(vol, 21);
+    return {c, vol, volMa, semVol, rsi: R, rsiMa: sma(R, 14), k: K, d: D, macd: M, sinal: S, hist: Hs, ema: E, bbA, bbM, bbB, gcM, gcA, gcB, gcD, div: diverg(rows, R)}; };
 
   // cores do tema (resolvidas pelo navegador, claro ou escuro)
   const sonda = document.createElement('span'); sonda.style.display = 'none'; document.body.appendChild(sonda);
@@ -2335,7 +2337,7 @@ try { velasTV = (() => {
     legs[0].innerHTML = selo() + `<span><b>${esc(ehBTC() ? 'BTC/USDT' : atv().nome + (atv().k === 'SPX' ? '' : ' (' + atv().k + ')'))} · ${nome}</b> ${quando(realT[i] + (st.tf === '4h' ? OFF : 0), st.tf === '4h')}</span><span>A <b>${fP(r[1])}</b> M <b>${fP(r[2])}</b> m <b>${fP(r[3])}</b> F <b>${fP(r[4])}</b></span>` +
       EMAS.filter(([k]) => st.ema.includes(k)).map(([k, v]) => `<span>${sw(cor(v))}${nomeM(k)} <b>${A.ema[k][i] == null ? '–' : fP(A.ema[k][i])}</b></span>`).join('') +
       (st.ind.gc !== false && A.gcM[i] != null ? `<span>${sw(A.gcD[i] < 0 ? C.dn : C.gc)}GC 4 144 1,414 <b>${fP(A.gcM[i])} · ${fP(A.gcA[i])} · ${fP(A.gcB[i])}</b></span>` : '') +
-      (st.ind.vol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
+      (st.ind.vol && A.semVol ? `<span>Vol <b>–</b> (índice, sem volume)</span>` : '') + (st.ind.vol && !A.semVol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
     const dvU = st.ind.div !== false && A.div && A.div.length ? A.div[A.div.length - 1] : null, nn = A.c.length;
     legs[1].innerHTML = `<span>${sw(C.ink)}RSI 14 <b>${f1(A.rsi[i])}</b></span><span>${sw(cor('--s2'))}média 14 <b>${f1(A.rsiMa[i])}</b></span>` +
@@ -2356,7 +2358,7 @@ try { velasTV = (() => {
         : D.erro ? `Não consegui buscar as velas de ${a.nome} agora. A página tenta de novo a cada minuto.` : `Buscando as velas de ${a.nome}…`) +
         ` A bolsa americana negocia das 11h30 às 18h de Brasília (10h30 às 17h quando os EUA estão no horário de verão); fora disso a última vela fica parada${v && m.aberto === false ? ', e agora ela está fechada' : ''}.` +
         ` No 4h, cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York, como no TradingView; a fonte só guarda uns 3 meses dessas barras, então o 4h tem perto de 130 velas e a EMA 200 não aparece nele. O 3D junta três pregões seguidos, contados desde o começo de 2015; o semanal e o mensal juntam os pregões da semana e do mês.` +
-        ` No topo, a porcentagem de cada tempo vai da abertura da vela atual até o último preço. Zonas da tela Cenário, mapa de liquidação e Minha posição são só do Bitcoin e não aparecem aqui. Suas marcações ficam separadas por ativo.`;
+        ` No topo, a porcentagem de cada tempo vai da abertura da vela atual até o último preço. Zonas da tela Cenário, mapa de liquidação e Minha posição são só do Bitcoin e não aparecem aqui. Suas marcações ficam separadas por ativo.${atv().k === 'SPX' ? ' O S&P 500 aqui é o próprio índice, que não tem volume.' : ''}`;
       return; }
     $('tvFonte').textContent = (v ? `Velas da ${dados[st.tf].src || 'OKX'} (BTC/USDT), atualizadas às ${hora(new Date(v))}; a página busca de novo a cada minuto enquanto está aberta.` : `Velas da OKX (BTC/USDT), retrato de ${cap ? hora(cap) : 'quando o app foi gerado'}; a atualização ao vivo não respondeu neste aparelho.`) +
       ` A última vela ainda está em formação.${st.tf === '4h' ? ' Horários no fuso do seu aparelho.' : ' Velas diárias e maiores fecham à meia-noite UTC (21h em Brasília).'} No topo, a porcentagem de cada tempo vai da abertura da vela atual até o preço agora: verde subiu, vermelho caiu. Gráfico feito com TradingView Lightweight Charts, de código aberto.`;
