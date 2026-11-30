@@ -1833,6 +1833,13 @@ try { velasTV = (() => {
   try { const ps = chart.panes(); [3, 1, 1, 1.15].forEach((f, i) => ps[i] && ps[i].setStretchFactor(f)); } catch (e) {}
 
   let A = null, realT = [], vis = [], tF = [], visF = [], C = {}; const FUT = 60;
+  // janela visível: a biblioteca só aplica a mudança no próximo quadro, e trocar as séries desloca a janela por um instante.
+  // Quem lia a janela logo depois de mudar pegava esse valor errado e o gravava de volta, e o gráfico pulava 60 velas para a esquerda
+  // (no semanal, mais de um ano) ao tocar numa linha, ao criar uma marcação ou a cada atualização. Agora a última janela pedida vale até ser aplicada.
+  let rPend = null, rPendQ = 0;
+  function leR() { if (rPend) return rPend; try { return chart.timeScale().getVisibleLogicalRange(); } catch (e) { return null; } }
+  function poeR(r) { if (!r) return; rPend = {from: r.from, to: r.to}; try { chart.timeScale().setVisibleLogicalRange(rPend); } catch (e) {}
+    const q = ++rPendQ; requestAnimationFrame(() => requestAnimationFrame(() => { if (q === rPendQ) rPend = null; })); }
   const futS = chart.addSeries(LW.LineSeries, {lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null}, 0);
   const aplicaCores = () => {
     const ink = cor('--ink'), mut = cor('--mut'), rule = cor('--rule'), up = cor('--up'), dn = cor('--dn');
@@ -1874,10 +1881,10 @@ try { velasTV = (() => {
 
   let vistaOk = false;
   const ajustaVista = () => { const n = DA()[st.tf].rows.length; vistaOk = box.clientWidth > 0;
-    const w = st.tf === '1M' ? 100 : box.clientWidth < 600 ? 90 : 150; chart.timeScale().setVisibleLogicalRange({from: Math.max(0, n - w), to: n + Math.round(w * .25)}); };
+    const w = st.tf === '1M' ? 100 : box.clientWidth < 600 ? 90 : 150; poeR({from: Math.max(0, n - w), to: n + Math.round(w * .25)}); };
   const DVC = () => ({alta: C.gc, baixa: C.dn});
   function divDesenha() {
-    let r0 = null; try { r0 = ts.getVisibleLogicalRange(); } catch (e) {}
+    const r0 = leR();
     dvVivos.forEach(s => { try { chart.removeSeries(s); } catch (e) {} }); dvVivos = [];
     const on = st.ind.div !== false && A && A.div, mk = [], mkR = [], cr = DVC();
     if (on) A.div.forEach(d => { const c = cr[d.tipo], est = d.prov ? LW.LineStyle.Dashed : LW.LineStyle.Solid, alta = d.tipo === 'alta';
@@ -1888,7 +1895,7 @@ try { velasTV = (() => {
       mkR.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: 'circle', size: 0.4}); });
     const ord = x => x.sort((p, q) => p.time - q.time);
     try { mkVelas && mkVelas.setMarkers(ord(mk)); mkRsi && mkRsi.setMarkers(st.ind.rsi !== false ? ord(mkR) : []); } catch (e) {}
-    if (r0) try { ts.setVisibleLogicalRange({from: r0.from, to: r0.to}); } catch (e) {}
+    poeR(r0);
     agenda();
   }
   // zona de possível reversão: faixa clara entre os dois pivôs de preço, a partir do segundo pivô
@@ -2203,7 +2210,7 @@ try { velasTV = (() => {
   function desenha() {
     // guarda a janela visível: uma linha que termina no espaço vazio muda a "última barra" da biblioteca,
     // que então empurraria o gráfico para frente a cada redesenho
-    let r0 = null; try { r0 = ts.getVisibleLogicalRange(); } catch (e) {}
+    const r0 = leR();
     tira(); trava();
     // zonas grandes da tela Cenário (não entram nas marcações salvas)
     if (realT.length && ehBTC() && st.ind.zonas !== false && CN && CN.zonas) CN.zonas.forEach(z => { const c = z.tipo === 'r' ? C.zr : C.zs, f = z.forca === 'grande' ? .11 : .05;
@@ -2226,7 +2233,7 @@ try { velasTV = (() => {
     });
     if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : '1º ponto'})});
-    if (r0) try { ts.setVisibleLogicalRange({from: r0.from, to: r0.to}); } catch (e) {}
+    poeR(r0);
     lista(); acoes(); agenda();
   }
   const nomeDe = d => (FERR.find(f => f[0] === d.tipo) || [, 'Marcação'])[1];
@@ -2260,7 +2267,7 @@ try { velasTV = (() => {
     else if (a === 'cancelar') { fim(); dica(); }
     else if (a === 'desfazer' && hist.length) { des = JSON.parse(hist.pop()); sel = null; salvaDes(); desenha(); dica('Desfeito.'); }
     else if (a === 'tudo') { muda(() => { des = []; }); dica('Todas apagadas. Se foi engano, toque em Desfazer.'); }
-    else if (a === 'hoje') { const r = ts.getVisibleLogicalRange(), w = r ? r.to - r.from : 120, n = realT.length; ts.setVisibleLogicalRange({from: n - 1 - w * .78, to: n - 1 + w * .22}); } }
+    else if (a === 'hoje') { const r = leR(), w = r ? r.to - r.from : 120, n = realT.length; poeR({from: n - 1 - w * .78, to: n - 1 + w * .22}); } }
   $('tvDes').addEventListener('click', ev => { const b = ev.target.closest('button[data-del]'); if (!b) return; const i = +b.dataset.del; muda(() => des.splice(i, 1)); dica('Apagada. Se foi engano, toque em Desfazer.'); });
   const pintaModos = () => { $('tvModo').innerHTML = FERR.map(([k, nome, curto]) => `<button type="button" data-m="${k}" aria-pressed="${modo === k}" title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span>${curto}</span></button>`).join('') +
     `<button type="button" data-ima="1" class="ima" aria-pressed="${st.ima !== false}" title="Ímã: prende o ponto na máxima, mínima, abertura ou fechamento da vela quando você chega perto"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.ima}</svg><span>Ímã ${st.ima !== false ? 'ligado' : 'desligado'}</span></button>`; };
