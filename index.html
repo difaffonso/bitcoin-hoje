@@ -1661,11 +1661,11 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
     const fng = fg && fg.data && fg.data[0] && Number(fg.data[0].value); if (fng >= 0) fngG = fng;
     if (!(preco > 0) && fngG == null) return;
     const partes = [];
-    if (preco > 0) { partes.push(`preço ${nf(preco)} USD (${pct((preco / H.price - 1) * 100, 1)} desde o retrato)`); $('barPreco').textContent = `agora ${nf(preco)} USD`; if (window.__plAtualiza) window.__plAtualiza(preco); }
+    if (preco > 0) { partes.push(`preço ${nf(preco)} USD (${pct((preco / H.price - 1) * 100, 1)} desde que o app abriu)`); $('barPreco').textContent = `agora ${nf(preco)} USD`; if (window.__plAtualiza) window.__plAtualiza(preco); }
     if (fngG != null) partes.push(`medo e ganância ${nf(fngG)}`);
     if (window.__cenAtualiza) window.__cenAtualiza(preco > 0 ? preco : 0, fngG);
     if (!v) { v = document.createElement('p'); v.className = 'fresco'; $('fresco').after(v); }
-    v.textContent = `Agora, ao vivo (${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}): ${partes.join(', ')}. O preço e as velas do gráfico se atualizam a cada minuto; as probabilidades e os outros gráficos continuam do retrato.`;
+    v.textContent = `Agora, ao vivo (${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}): ${partes.join(', ')}. O preço e as velas do gráfico se atualizam a cada minuto; o resto se renova cada vez que você abre o app.`;
   };
   roda(); setInterval(() => { if (!document.hidden) roda(); }, 60000);
 })();
