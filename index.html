@@ -2309,12 +2309,14 @@ try { velasTV = (() => {
       if (toque.dedo) { const tq = toque; tq.tm = setTimeout(() => { if (toque === tq) { tq.mostrou = true; miraA = alvoT(tq, tq.ult); camada(); } }, 200); }
       else { miraA = alvoT(toque, pt); camada(); }
       return; }
-    if (sel == null) { if (st.trav || st.oculto) return; const i = acha(pt); if (i == null) return;
+    // as posições na tela são lidas antes de redesenhar: logo depois de redesenhar, a biblioteca ainda devolve a janela antiga
+    let novo = false; if (sel == null) { if (st.trav || st.oculto) return; const i = acha(pt); if (i == null) return;
       // antes o 1º toque arrastava o gráfico, e a linha só era selecionada se o dedo não mexesse nada
-      ev.preventDefault(); sel = i; semClique = Date.now() + 600; desenha(); dica(DICASEL(des[i]));
-      const a0 = alca(pt); if (!a0 || a0.k === 'tudo') { toque = {k: 'pega'}; return; } }
-    if (sel != null && des[sel]) { const a = alca(pt); if (!a) return; ev.preventDefault(); try { box.setPointerCapture(ev.pointerId); } catch (e) {}
-      const q = a.k === 'tudo' ? pt : pontosTela(des[sel])[a.k];
+      ev.preventDefault(); sel = i; novo = true; semClique = Date.now() + 600; }
+    if (sel != null && des[sel]) { const a = alca(pt), q0 = a && a.k !== 'tudo' ? pontosTela(des[sel])[a.k] : pt;
+      if (novo) { const txt = DICASEL(des[sel]); desenha(); dica(txt); if (!a || a.k === 'tudo') { toque = {k: 'pega'}; return; } }
+      if (!a) return; ev.preventDefault(); try { box.setPointerCapture(ev.pointerId); } catch (e) {}
+      const q = q0;
       toque = {k: 'arraste', a, x0: pt.x, y0: pt.y, hx: q.x, hy: q.y, d0: JSON.parse(JSON.stringify(des[sel])), antes: JSON.stringify(des), moveu: false}; }
   }, true);
   box.addEventListener('pointermove', ev => {
@@ -2345,7 +2347,7 @@ try { velasTV = (() => {
   // sem ferramenta: tocar numa marcação seleciona; tocar fora solta
   chart.subscribeClick(par => {
     if (modo || st.trav || st.oculto || Date.now() < semClique || !par.point || (par.paneIndex != null && par.paneIndex !== 0)) return;
-    const i = acha(par.point); if (i === sel) return; sel = i; desenha(); dica(i == null ? '' : DICASEL(des[i])); });
+    const i = acha(par.point); if (i === sel) return; const txt = i == null ? '' : DICASEL(des[i]); sel = i; desenha(); dica(txt); });
   const porPreco = inp => { const s = inp.value.trim().replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
     const p = parseFloat(s); if (!isFinite(p) || p <= 0) { dica('Digite um preço, por exemplo 62.000.'); return false; } st.oculto = false; salvaSt(); add({tipo: 'linha', p: arred(p)}); inp.value = ''; fim(); dica(`Linha em ${fP(arred(p))} criada.`); return true; };
   $('tvPrecoF').addEventListener('submit', ev => { ev.preventDefault(); porPreco($('tvPreco')); });
