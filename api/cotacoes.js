@@ -44,6 +44,7 @@ async function cnbc(syms, q, erros) {
 }
 
 // horário da B3 (São Paulo, sem horário de verão) "2026-12-02 13:40:53" -> ms
+// esse horário é o da resposta; a cotação pública da B3 vem com 15 minutos de atraso, então o horário da cotação é 15 minutos antes
 const tempoB3 = s => { const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(String(s || '')); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5], +m[6]) : null; };
 async function b3(sym, q, erros) {
   try {
@@ -51,7 +52,7 @@ async function b3(sym, q, erros) {
     const tr = j && Array.isArray(j.Trad) && j.Trad[0], c = tr && tr.scty && tr.scty.SctyQtn;
     const p = c && n(c.curPrc); if (!(p > 0)) throw new Error('sem cotação');
     const ch = n(c.prcFlcn);
-    q['B3:' + sym] = {p, pc: ch != null ? p / (1 + ch / 100) : null, ch, tm: tempoB3(j.Msg && j.Msg.dtTm), nome: (tr.scty.desc || sym).trim(), atraso: true, mkt: null, ext: null, fonte: 'b3'};
+    q['B3:' + sym] = {p, pc: ch != null ? p / (1 + ch / 100) : null, ch, tm: (t => t && t - 15 * 60000)(tempoB3(j.Msg && j.Msg.dtTm)), nome: (tr.scty.desc || sym).trim(), atraso: true, mkt: null, ext: null, fonte: 'b3'};
   } catch (e) { erros['B3:' + sym] = 'b3: ' + (e && e.message || e); }
 }
 

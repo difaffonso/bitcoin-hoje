@@ -356,6 +356,30 @@ a.pcL:hover b{text-decoration:underline}
 .posCola textarea{min-height:7.5em;font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .posMsg{font-size:14px;margin:6px 0 0}.posMsg.ok{color:var(--up)}.posMsg.erro{color:var(--dn)}
 @media(max-width:700px){.posOr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.posOr label.pr{grid-column:1}.posOr label.q{grid-column:2}.posOr label.vl{grid-column:1/3}.posOr .x{grid-column:3;grid-row:1}}
+/* ---- aba Cotações */
+.cqTopo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 12px}
+.cqTopo .cqSt{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;flex:1 1 14em}
+.cqL{columns:2;column-gap:22px;border:1px solid var(--rule);border-radius:18px;padding:4px 16px;background:var(--bg)}
+@media(max-width:340px){.cqL{columns:1}}
+.cqI{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:1px 9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);break-inside:avoid;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.cqI.gr{cursor:pointer}.cqI.gr:active{opacity:.6}
+.cqIc{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;letter-spacing:-.02em;overflow:hidden}
+.cqTk{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqTk i{font-style:normal;font-size:11px;font-weight:700;color:#d97706;margin-left:4px}
+.cqTk svg{width:12px;height:12px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-left:4px;vertical-align:-1px}
+.cqHr{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.cqV{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0 6px;font-variant-numeric:tabular-nums;font-size:14.5px;line-height:1.25}
+.cqV b{font-weight:700}
+.cqV .s{color:var(--gc);font-weight:600}.cqV .d{color:var(--dn);font-weight:600}.cqV .z{color:var(--mut);font-weight:600}
+.cqX{grid-column:2/4;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cqI.velho .cqV b{color:var(--mut)}
+.cqEd{margin-top:14px;border:1px solid var(--rule);border-radius:14px;padding:12px 14px}
+.cqEd ul{list-style:none;margin:0 0 10px;padding:0}
+.cqEd li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.cqEd li b{flex:1;font-size:15px}
+.cqEd li button{font:inherit;font-size:15px;min-width:38px;min-height:36px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.cqAdd{display:flex;gap:8px;flex-wrap:wrap}
+.cqAdd input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;flex:1 1 12em;text-transform:uppercase}
 </style>
 
 <header class="bar"><div class="barin">
@@ -744,6 +768,22 @@ a.pcL:hover b{text-decoration:underline}
 </div></section>
 </main>
 
+<!-- ============================================================ COTAÇÕES -->
+<main class="tela" data-tela="cotacoes" hidden>
+<section class="band"><div class="wrap">
+  <h1 class="h1s">Cotações</h1>
+  <div class="cqTopo"><span class="cqSt" id="cqSt" role="status">Buscando cotações…</span><button type="button" class="posBtn sec" id="cqEdita">Editar lista</button></div>
+  <div class="cqL" id="cqL"></div>
+  <div class="cqEd" id="cqEd" hidden>
+    <ul id="cqEdL"></ul>
+    <div class="cqAdd"><input id="cqNovo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: AAPL, PETR4, SOLUSDT, USDBRL"><button type="button" class="posBtn" id="cqPoe">Adicionar</button></div>
+    <p class="posMsg" id="cqMsg" role="status"></p>
+    <div class="posBtns"><button type="button" class="posBtn sec" id="cqPadrao">Voltar à lista padrão</button><button type="button" class="posBtn sec" id="cqFim">Pronto</button></div>
+  </div>
+  <p class="note" id="cqNota">Variação do dia contra o fechamento anterior; nas cripto, contra o preço das 21h de Brasília (meia-noite UTC), como no TradingView. O horário é o da última cotação. D = com atraso (bolsas que a fonte grátis só mostra 15 minutos depois). Toque num ativo com <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-1px"><path d="M4 18l5-6 4 3 7-8"/></svg> para abrir o gráfico dele.</p>
+</div></section>
+</main>
+
 <!-- ============================================================ SOBRE -->
 <main class="tela" data-tela="sobre" hidden>
 <section class="band"><div class="wrap">
@@ -752,6 +792,7 @@ a.pcL:hover b{text-decoration:underline}
   <p>O MVRV não entrou porque não achei histórico diário gratuito dele. No lugar usei o múltiplo de Mayer (preço dividido pela média de 200 dias), que mede a mesma ideia de "caro ou barato contra o próprio histórico".</p>
   <p>Os dias parecidos são escolhidos por queda desde o topo, múltiplo de Mayer, RSI 14, Stoch RSI, histograma do MACD, distância da média de 50, retorno dos últimos 30 dias e posição das médias 9/21 e 50/200.</p>
   <p>O gráfico de velas usa as velas de 4 horas, 1 dia, 3 dias, 1 semana e 1 mês do par BTC/USDT da OKX, lidas da API pública dela, e é desenhado com o TradingView Lightweight Charts, uma biblioteca de código aberto (licença Apache 2.0). As médias exponenciais, as Bandas de Bollinger (20 períodos, 2 desvios-padrão), o RSI, o Stoch RSI e o MACD desse gráfico são calculados no próprio aparelho, com o fechamento de cada vela.</p>
+  <p>A aba Cotações lê as cripto direto da API pública da OKX e o resto (ações, índices e câmbio dos EUA e da B3) da cotação pública da CNBC, por uma função do próprio app; se a CNBC falhar nas ações e índices da B3, usa a cotação pública do site da B3. Ativos marcados com D vêm com atraso, em geral 15 minutos. A lista que você editar fica só neste aparelho.</p>
   <h2 style="margin-top:22px">O que ficou de fora</h2>
   <p id="semFonte"></p>
   <footer id="rodape"></footer>
@@ -1659,7 +1700,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 51. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 52. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -1943,11 +1984,13 @@ const IC = {
   cenario: '<path d="M3 20l6-9 4 5 3-4 5 8z"/><path d="M3 7h18" stroke-dasharray="2 2.5"/>',
   ciclos: '<path d="M20 12a8 8 0 1 1-3-6.3"/><path d="M20 4v5h-5"/>',
   longo: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-  sobre: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'
+  sobre: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  cotacoes: '<path d="M4 6h9M4 12h9M4 18h9"/><path d="M17 8l2-3 2 3M17 16l2 3 2-3"/>'
 };
 const dist50 = (H.price / H.sma50 - 1) * 100;
 const tiles = [
   ['posicao', 'Minha posição', '', 'BTC, ordens e caixa'],
+  ['cotacoes', 'Cotações', '', 'ações, cripto, índices e câmbio ao vivo'],
   ['cenario', 'Cenário e zonas', window.__cenResumo || '', 'fase do ciclo, zonas e quedas'],
   ['tecnica', 'Gráfico de velas e médias', `RSI ${nf(H.rsi14)}`, `preço ${pct(dist50)} contra a média de 50`],
   ['parecidos', 'Dias parecidos com hoje', `${nf(P7.pct_alta)}% · ${nf(P30.pct_alta)}%`, 'subiram em 7 e em 30 dias'],
@@ -1961,7 +2004,7 @@ const tiles = [
   ['sobre', 'Como ler e fontes', '', 'o que é cada número e o que ficou de fora']
 ];
 const NOMES = Object.fromEntries(tiles.map(t => [t[0], t[1]]));
-const CURTO = {inicio: 'Início', posicao: 'Posição', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'ETFs', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
+const CURTO = {inicio: 'Início', posicao: 'Posição', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'ETFs', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
 NOMES.inicio = 'Início';
 $('lado').innerHTML = [['inicio', 'Início', '', 'conclusão de curto e longo prazo'], ...tiles].map(([id, t, v, s2]) =>
   `<a href="#${id}" data-ir="${id}" title="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg><b><span class="ln">${esc(t)}</span><span class="cu" hidden>${esc(CURTO[id])}</span></b><small>${esc(v ? v + ' · ' + s2 : s2)}</small></a>`).join('');
@@ -3386,5 +3429,125 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     lq: Object.fromEntries(Object.entries(C.mapa_liquidacoes).filter(([k]) => k !== 'faixas')), liq: C.derivativos.liquidacoes_recentes,
     ef: Object.assign({}, C.etfs, {dias: C.etfs.dias.slice(-3)}), fech: CN.fech.slice(-5), sem: R.preco_semanal.slice(-3), leiP: LG.lei.pontos.slice(-3), piP: LG.pi.pontos.slice(-3), curva: C.ciclos.curvas[3].pontos.slice(-3), tec: A.tecnica.datas.slice(-2)}, null, 1);
   document.body.prepend(pre); }
+</script>
+<script>
+// ---------- aba Cotações: lista de ativos ao vivo, no estilo do widget do TradingView
+(() => {
+  const $ = id => document.getElementById(id), tela = document.querySelector('.tela[data-tela="cotacoes"]');
+  if (!tela) return;
+  const API = /bitcoin-hoje/.test(location.hostname) ? '/api/cotacoes.js' : 'https://bitcoin-hoje-inky.vercel.app/api/cotacoes.js';
+  const PADRAO = ['ETHBTC', 'BTCUSDT', 'ETHUSDT', 'MSTR', 'SPX', 'CCJ', 'VST', 'NVDA', 'GEV', 'SMLL', 'CEG', 'WEGE3', 'EURUSD', 'FCX', 'ABT', 'SYK', 'MRVL'];
+  const ler = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const por = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let lista = ler('cotacoes-lista-v1', null); if (!Array.isArray(lista) || !lista.length) lista = PADRAO.slice();
+  const ult = ler('cotacoes-ult-v1', {}) || {}; // última cotação de cada ativo, para a tela abrir já com números
+
+  // o que é cada código: cripto (OKX), índice, câmbio, ação da B3 ou ação americana (CNBC)
+  const CRIPTO = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'DOGE', 'LTC', 'LINK', 'DOT', 'AVAX', 'TRX', 'TON', 'SUI', 'BCH', 'XLM', 'UNI', 'AAVE', 'NEAR', 'HBAR', 'PEPE', 'SHIB'];
+  const IND = {SPX: ['.SPX', 'S&P 500'], NDX: ['.NDX', 'Nasdaq 100'], IXIC: ['.IXIC', 'Nasdaq'], DJI: ['.DJI', 'Dow Jones'], VIX: ['.VIX', 'VIX'], RUT: ['.RUT', 'Russell 2000'], IBOV: ['.BVSP', 'Ibovespa'], SMLL: ['.SMLL', 'Small caps B3'], DXY: ['.DXY', 'Índice do dólar']};
+  const GRAF = {BTCUSDT: 'BTC', MSTR: 'MSTR', SPX: 'SPX', CCJ: 'CCJ', VST: 'VST', NVDA: 'NVDA', MRVL: 'MRVL'}; // os que o gráfico de velas já tem
+  function tipo(c) {
+    let m = /^([A-Z0-9]{2,10})(USDT|USDC|BTC|ETH|USD)$/.exec(c);
+    if (m && (CRIPTO.includes(m[1]) || /^USD[TC]$/.test(m[2]))) return {c, t: 'cripto', id: m[1] + '-' + (m[2] === 'USD' ? 'USDT' : m[2]), q: m[2], base: m[1]};
+    if (IND[c]) return {c, t: 'cnbc', id: IND[c][0], nome: IND[c][1], b3: c === 'IBOV' || c === 'SMLL' ? c : null};
+    if ((m = /^(EUR|GBP|AUD|NZD)USD$/.exec(c))) return {c, t: 'cnbc', id: m[1] + '=', fx: true};
+    if ((m = /^USD(BRL|JPY|CHF|CAD|MXN|CNY|ARS|CLP|COP)$/.exec(c))) return {c, t: 'cnbc', id: m[1] + '=', fx: true};
+    if (/^[A-Z]{4}\d{1,2}$/.test(c)) return {c, t: 'cnbc', id: c + '-BR', b3: c};
+    return {c, t: 'cnbc', id: c};
+  }
+  const valido = c => /^[A-Z0-9.]{1,12}$/.test(c);
+
+  // ícone: bolinha colorida com uma marca curta (sem logotipos)
+  const COR = {BTC: '#f7931a', ETH: '#627eea', SOL: '#9945ff', XRP: '#23292f', DOGE: '#c2a633'};
+  const corDe = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 45% 40%)`; };
+  function icone(x) {
+    if (x.t === 'cripto') { const b = x.base; return [COR[b] || corDe(b), b === 'BTC' ? '₿' : b === 'ETH' ? 'Ξ' : b.slice(0, 3)]; }
+    if (x.c === 'SPX') return ['#c0262d', '500'];
+    if (x.fx) { const m = {EUR: '€', GBP: '£', BRL: 'R$', JPY: '¥', CHF: '₣', AUD: 'A$', NZD: 'NZ$', CAD: 'C$', MXN: 'M$', CNY: '¥', ARS: '$', CLP: '$', COP: '$'}; return ['#1f5fae', m[x.c.slice(0, 3)] || m[x.c.slice(3)] || '$']; }
+    if (x.c === 'MSTR') return ['#f26b1d', '₿'];
+    return [corDe(x.c), x.c.replace(/\d+$/, '').slice(0, 4)];
+  }
+
+  const nfC = new Map(), nf = (v, d) => { if (!nfC.has(d)) nfC.set(d, new Intl.NumberFormat('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d})); return nfC.get(d).format(v); };
+  const casas = (x, p) => x.t === 'cripto' && x.q !== 'USDT' && x.q !== 'USDC' ? (p < 0.01 ? 7 : 5) : x.fx ? 4 : p < 1 ? 4 : 2;
+  const pct = v => v == null || !isFinite(v) ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), 2) + '%';
+  const cls = v => v > 0 ? 's' : v < 0 ? 'd' : 'z';
+  const hoje = t => new Date(t).toDateString() === new Date().toDateString();
+  const hora = t => !t ? '' : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const icGraf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/></svg>';
+  const EXT = {pre: 'antes da abertura', pos: 'depois do fechamento'};
+
+  let buscou = 0, falhou = false;
+  function pinta() {
+    $('cqL').innerHTML = lista.map(c => {
+      const x = tipo(c), q = ult[c], [cor, mk] = icone(x), g = GRAF[c];
+      const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
+      const ext = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? `<span class="cqX">${EXT[q.ext.tipo] || 'fora do pregão'}: ${nf(q.ext.p, casas(x, q.ext.p))}${q.ext.ch != null ? ' ' + pct(q.ext.ch) : ''}${q.ext.tm ? ' · ' + hora(q.ext.tm) : ''}</span>` : '';
+      return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}${q && q.nome ? ` title="${esc(q.nome)}"` : ''}>
+        <span class="cqIc" style="background:${cor}">${esc(mk)}</span>
+        <span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
+        <span class="cqHr">${q ? hora(q.tm) : ''}</span>
+        <span class="cqV">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação ainda</span>'}</span>${ext}</div>`;
+    }).join('');
+    const lidos = lista.map(c => ult[c] && ult[c].lido).filter(Boolean), t = lidos.length ? Math.max(...lidos) : 0;
+    const faltam = lista.filter(c => !ult[c] || Date.now() - (ult[c].lido || 0) > 10 * 60000);
+    $('cqSt').textContent = !t ? (falhou ? 'Não consegui buscar as cotações agora. Tento de novo em 30 segundos.' : 'Buscando cotações…')
+      : `Atualizado às ${new Date(t).toLocaleTimeString('pt-BR')}, a cada 30 segundos.` + (faltam.length ? ` Sem cotação nova: ${faltam.join(', ')}.` : '');
+  }
+
+  async function okx(x) {
+    const r = await fetch('https://www.okx.com/api/v5/market/ticker?instId=' + x.id, {cache: 'no-store'}); if (!r.ok) throw 0;
+    const d = (await r.json()).data[0], p = +d.last, o = +d.sodUtc0;
+    if (!(p > 0)) throw 0;
+    return {p, ch: o > 0 ? (p / o - 1) * 100 : null, tm: +d.ts, atraso: false};
+  }
+  async function busca(forca) {
+    if (!forca && Date.now() - buscou < 20000) return; buscou = Date.now();
+    const xs = lista.map(tipo), cn = xs.filter(x => x.t === 'cnbc'), b3 = cn.filter(x => x.b3).map(x => x.b3);
+    const agora = Date.now(); let algum = false;
+    const tarefas = xs.filter(x => x.t === 'cripto').map(x => okx(x).then(v => { ult[x.c] = Object.assign(v, {lido: agora}); algum = true; }).catch(() => {}));
+    if (cn.length) tarefas.push((async () => {
+      try {
+        const r = await fetch(`${API}?u=${encodeURIComponent(cn.map(x => x.id).join(','))}${b3.length ? '&b=' + encodeURIComponent(b3.join(',')) : ''}`, {cache: 'no-store'});
+        const j = await r.json(), q = (j && j.q) || {};
+        cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (!v) return;
+          ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, mkt: v.mkt, ext: v.ext, nome: x.nome || v.nome, lido: agora}; algum = true; });
+      } catch (e) {}
+    })());
+    await Promise.all(tarefas);
+    falhou = !algum; if (algum) por('cotacoes-ult-v1', ult); pinta();
+  }
+
+  const naTela = () => !tela.hidden && !document.hidden;
+  new MutationObserver(() => { if (naTela()) { pinta(); busca(true); } }).observe(tela, {attributes: true, attributeFilter: ['hidden']});
+  document.addEventListener('visibilitychange', () => { if (naTela()) busca(true); });
+  setInterval(() => { if (naTela()) busca(true); }, 30000);
+  pinta(); if (naTela()) busca(true);
+
+  // tocar no ativo abre o gráfico de velas nele
+  const abreGraf = k => { const a = document.querySelector('#lado a[data-ir="tecnica"]'); if (!a) return; a.click();
+    setTimeout(() => { const s = $('tvAtv'); if (s && s.value !== k && [...s.options].some(o => o.value === k)) { s.value = k; s.dispatchEvent(new Event('change')); } }, 150); };
+  $('cqL').addEventListener('click', ev => { const i = ev.target.closest('[data-graf]'); if (i) abreGraf(i.dataset.graf); });
+  $('cqL').addEventListener('keydown', ev => { const i = ev.target.closest('[data-graf]'); if (i && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); abreGraf(i.dataset.graf); } });
+
+  // editar a lista (fica só neste aparelho)
+  const msg = (t, ok) => { $('cqMsg').textContent = t; $('cqMsg').className = 'posMsg' + (t ? (ok ? ' ok' : ' erro') : ''); };
+  const pintaEd = () => { $('cqEdL').innerHTML = lista.map((c, i) => `<li><b>${esc(c)}</b><button type="button" data-m="-1" data-i="${i}" aria-label="Subir ${esc(c)}"${i ? '' : ' disabled'}>↑</button><button type="button" data-m="1" data-i="${i}" aria-label="Descer ${esc(c)}"${i < lista.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-x="${i}" aria-label="Tirar ${esc(c)}">×</button></li>`).join(''); };
+  const muda = () => { por('cotacoes-lista-v1', lista); pintaEd(); pinta(); };
+  $('cqEdita').addEventListener('click', () => { const ed = $('cqEd'); ed.hidden = !ed.hidden; msg(''); pintaEd(); if (!ed.hidden) try { ed.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } catch (e) {} });
+  $('cqFim').addEventListener('click', () => { $('cqEd').hidden = true; busca(true); });
+  $('cqEdL').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.x != null) lista.splice(+b.dataset.x, 1);
+    else { const i = +b.dataset.i, j = i + +b.dataset.m; if (j < 0 || j >= lista.length) return; [lista[i], lista[j]] = [lista[j], lista[i]]; }
+    muda(); });
+  const poe = () => { const c = $('cqNovo').value.trim().toUpperCase().replace(/[\s\/:-]/g, '');
+    if (!c) return; if (!valido(c)) return msg('Use só letras e números, como AAPL, PETR4 ou SOLUSDT.');
+    if (lista.includes(c)) return msg(c + ' já está na lista.');
+    lista.push(c); $('cqNovo').value = ''; muda(); msg(`${c} entrou no fim da lista. Se não aparecer cotação, a fonte grátis não tem esse código.`, true); busca(true); };
+  $('cqPoe').addEventListener('click', poe);
+  $('cqNovo').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); poe(); } });
+  $('cqPadrao').addEventListener('click', () => { lista = PADRAO.slice(); muda(); msg('Lista padrão de volta.', true); busca(true); });
+})();
 </script>
 </body></html>
