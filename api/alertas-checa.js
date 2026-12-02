@@ -43,9 +43,9 @@ module.exports = async (req, res) => {
       if (!d.sub) continue;
       for (const a of d.alertas || []) {
         if (a.disp) continue; const t = A.tocou(a, ex[a.ativo]); if (!t) continue;
-        a.disp = agora; a.dp = t.ult; mudou = true;
-        try { await A.avisa(e, d.sub, A.textoAviso(a, t.ult)); enviados++; }
-        catch (er) { falhas.push(er && er.statusCode); if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; break; } }
+        a.disp = agora; a.dp = t.ext; mudou = true;
+        try { await A.avisa(e, d.sub, A.textoAviso(a, t.ult)); enviados++; if (d.falha) delete d.falha; }
+        catch (er) { const m = A.motivo(er); falhas.push(m); d.falha = {t: agora, m}; if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; break; } }
       }
     }
     if (mudou) await A.grava(e);

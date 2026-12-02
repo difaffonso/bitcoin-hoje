@@ -1723,7 +1723,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 57. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 58. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3180,7 +3180,7 @@ try { velasTV = (() => {
   function pintaAlr() {
     const el = $('tvAlrL'); if (!el) return; try { $('alrRot').textContent = `Avisar quando ${nomeAt(st.ativo)} chegar em`; } catch (e) {}
     const l = alLista().sort((x, y) => (x.disp ? 1 : 0) - (y.disp ? 1 : 0) || x.ativo.localeCompare(y.ativo) || x.p - y.p);
-    const li = a => `<li${a.disp ? ' class="tocou"' : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, com o preço em ${fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
+    const li = a => `<li${a.disp ? ' class="tocou"' : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, quando o preço chegou a ${fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
       (a.disp ? `<button type="button" data-alr-re="${a.id}">Reativar</button>` : '') + `<button type="button" data-alr-del="${a.id}">Apagar</button></li>`;
     const b = (k, t, forte) => `<button type="button" data-alr-a="${k}"${forte ? ' class="forte"' : ''}>${t}</button>`;
     let av = '', bts = '';
@@ -3231,7 +3231,9 @@ try { velasTV = (() => {
     if (!forca && !alPendente() && Date.now() - sincUlt < 300000) return; sincUlt = Date.now();
     const lista = alLista(), j = JSON.stringify(lista), corpo = {dev: d.dev, k: d.k, alertas: lista}; if (sub) corpo.sub = sub.toJSON();
     const r = await posta(corpo);
-    if (r.ok) { sincJ = j; aplicaDisp(r.disparados); if (AV.msg && /^Não consegui guardar/.test(AV.msg)) { AV.msg = ''; pintaAlr(); } }
+    if (r.ok) { sincJ = j; aplicaDisp(r.disparados);
+      if (r.falha && r.falha.m && r.falha.t > Date.now() - 864e5) { AV.msg = `O último aviso não chegou ao iPhone: a Apple recusou (${r.falha.m}). Toque em Desligar avisos e depois em Ligar avisos.`; pintaAlr(); }
+      else if (AV.msg && /^(Não consegui guardar|O último aviso não chegou)/.test(AV.msg)) { AV.msg = ''; pintaAlr(); } }
     else if (r.status && r.status !== 429) { AV.msg = 'Não consegui guardar os alertas no servidor agora; tento de novo quando o app abrir.'; pintaAlr(); }
   }
   async function ligaAvisos() {
@@ -3254,7 +3256,7 @@ try { velasTV = (() => {
     const r = await posta({dev: d.dev, k: d.k, teste: true});
     if (r.ok) AV.msg = 'Aviso de teste enviado. Feche o app para vê-lo chegar; se não chegar em um minuto, confira Ajustes > Notificações > Bitcoin hoje.';
     else if (r.status === 410 || r.status === 409) { d.ligado = false; guarda.por('btc-alerta-dev-v1', d); AV.estado = 'desligado'; AV.msg = 'A inscrição de avisos deste aparelho expirou. Toque em Ligar avisos de novo.'; }
-    else AV.msg = 'O aviso de teste não saiu agora. Tente de novo daqui a pouco.';
+    else AV.msg = 'O aviso de teste não saiu' + (r.motivo ? ` (resposta da Apple: ${r.motivo})` : r.status ? ` (erro ${r.status})` : ' (sem conexão)') + '. Tente Desligar avisos e depois Ligar avisos de novo.';
     pintaAlr(); }
   async function desligaAvisos() { const d = devAl();
     try { const sub = AV.reg && await AV.reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
@@ -3292,10 +3294,12 @@ try { velasTV = (() => {
         if (j && j.q) acs.forEach(k => { const q = j.q[sy(k)]; if (q && nf(q.p) && q.p > 0) ex[k] = {barras: [], ult: q.p}; }); }
       const l = alLista(), tocaram = [];
       l.forEach(a => { const e = ex[a.ativo]; if (a.disp || !e || !(e.ult > 0)) return;
-        const ok = (alSobe(a) ? e.ult >= a.p : e.ult <= a.p) || e.barras.some(b => b[0] >= a.criado && (alSobe(a) ? b[1] >= a.p : b[2] <= a.p));
-        if (ok) { a.disp = Date.now(); a.dp = e.ult; tocaram.push(a); } });
+        // dp: o preço que encostou no alerta (a máxima ou a mínima do minuto), não o de depois
+        const bt = e.barras.find(b => b[0] >= a.criado && (alSobe(a) ? b[1] >= a.p : b[2] <= a.p));
+        const okU = alSobe(a) ? e.ult >= a.p : e.ult <= a.p;
+        if (okU || bt) { a.disp = Date.now(); a.dp = okU ? e.ult : alSobe(a) ? bt[1] : bt[2]; a.ag = e.ult; tocaram.push(a); } });
       if (!tocaram.length) return;
-      alGuarda(l); tocaram.forEach(a => toastAl(`${nomeAt(a.ativo)} ${alSobe(a) ? 'subiu até' : 'caiu até'} ${fPa(a.ativo, a.p)}`, `Seu alerta de preço tocou. Agora: ${fPa(a.ativo, a.dp)}.`));
+      alGuarda(l); tocaram.forEach(a => toastAl(`${nomeAt(a.ativo)} ${alSobe(a) ? 'subiu até' : 'caiu até'} ${fPa(a.ativo, a.p)}`, `Seu alerta de preço tocou (chegou a ${fPa(a.ativo, a.dp)}). Agora: ${fPa(a.ativo, a.ag || a.dp)}.`));
       alMudou();
     } finally { checando = false; } }
   pintaAlr(); iniciaAvisos();

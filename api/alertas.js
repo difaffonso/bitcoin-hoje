@@ -37,7 +37,9 @@ module.exports = async (req, res) => {
       if (!d.sub) return A.manda(res, 409, {erro: 'este aparelho ainda não ativou os avisos'});
       try { await A.avisa(e, d.sub, {titulo: 'Teste do Bitcoin hoje', corpo: 'Os avisos de alerta de preço estão chegando neste aparelho.', tag: 'teste', url: '/'}); }
       catch (er) { if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; await A.grava(e); return A.manda(res, 410, {erro: 'a inscrição de aviso expirou; ative de novo'}); }
-        return A.manda(res, 502, {erro: 'o serviço de aviso não aceitou', cod: er && er.statusCode}); }
+        d.falha = {t: Date.now(), m: A.motivo(er)}; await A.grava(e);
+        return A.manda(res, 502, {erro: 'o serviço de aviso não aceitou', cod: er && er.statusCode, motivo: d.falha.m}); }
+      if (d.falha) { delete d.falha; await A.grava(e); }
       return A.manda(res, 200, {ok: true});
     }
     if ('sub' in b) { const s = b.sub === null ? null : A.subOk(b.sub) ? A.limpaSub(b.sub) : undefined;
@@ -61,9 +63,11 @@ module.exports = async (req, res) => {
     let enviados = 0;
     for (const x of tocouNoApp.slice(0, 5)) {
       try { await A.avisa(e, d.sub, A.textoAviso(x, typeof x.dp === 'number' ? x.dp : x.p)); enviados++; }
-      catch (er) { if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; await A.grava(e); break; } }
+      catch (er) { d.falha = {t: Date.now(), m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; await A.grava(e); break; }
     }
-    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, disparados, enviados});
+    if (enviados && d.falha) { delete d.falha; await A.grava(e); }
+    // falha: o último aviso que o serviço da Apple (ou do navegador) recusou para este aparelho, com o motivo
+    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, disparados, enviados, falha: d.falha || null});
   } catch (er) {
     return A.manda(res, 500, {erro: 'falha ao guardar os alertas', detalhe: String(er && er.message || er).slice(0, 200)});
   }

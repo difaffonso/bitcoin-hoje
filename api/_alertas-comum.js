@@ -46,6 +46,9 @@ function subOk(s) {
 }
 const limpaSub = s => ({endpoint: s.endpoint, keys: {p256dh: s.keys.p256dh, auth: s.keys.auth}});
 
+// motivo de um envio recusado, como o serviço de aviso devolve (ex.: "403 BadJwtToken"); sem dados do aparelho
+function motivo(er) { let r = ''; try { r = JSON.parse(er.body).reason || ''; } catch (x) { r = String(er && er.body || er && er.message || '').slice(0, 60); }
+  return ((er && er.statusCode ? er.statusCode + ' ' : '') + r).replace(/[^\w .:-]/g, '').trim().slice(0, 80) || 'sem resposta'; }
 async function avisa(e, sub, dados) {
   return webpush.sendNotification(sub, JSON.stringify(dados), {
     vapidDetails: {subject: 'https://bitcoin-hoje-inky.vercel.app', publicKey: e.vapid.pub, privateKey: e.vapid.priv},
@@ -106,4 +109,4 @@ async function corpo(req) {
   return await new Promise(ok => { let s = ''; req.on('data', c => { s += c; if (s.length > 100000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { ok(null); } }); req.on('error', () => ok(null)); });
 }
 
-module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, avisa, extremosBTC, extremosAcao, tocou, textoAviso, ATIVOS, cors, manda, corpo};
+module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, avisa, motivo, extremosBTC, extremosAcao, tocou, textoAviso, ATIVOS, cors, manda, corpo};
