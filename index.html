@@ -240,6 +240,9 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .luz b{font-size:14.5px}.luz strong{grid-column:2;font-size:18px;font-variant-numeric:tabular-nums}.luz span{grid-column:2;font-size:12.5px;color:var(--mut)}
 .cvC{height:clamp(300px,44vw,420px);touch-action:pan-y}
 .tvCam .lq{position:absolute;left:0}
+.tvCam .vpt{position:absolute;transform:translate(-100%,-50%);font:600 11.5px/1.2 system-ui,sans-serif;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;color:var(--ink);white-space:nowrap}
+.tvCam .vpt.va{font-weight:500;color:var(--mut)}
+.tvCam .vpn{position:absolute;transform:translateX(-100%);font:11px/1.2 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;white-space:nowrap}
 .tvCam .lqt{position:absolute;left:6px;transform:translateY(-50%);font:600 11.5px/1.2 system-ui,sans-serif;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;color:var(--ink);white-space:nowrap}
 .tvCam .lqn{position:absolute;left:44px;font:11px/1.2 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px}
 .figs div.on b{color:var(--dn)}
@@ -1656,7 +1659,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 50. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 51. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2122,6 +2125,7 @@ try { velasTV = (() => {
   if (typeof st.ind.zonas !== 'boolean') st.ind.zonas = true;
   if (typeof st.ind.gc !== 'boolean') st.ind.gc = true;
   if (typeof st.ind.vol !== 'boolean') st.ind.vol = false;
+  if (typeof st.ind.vp !== 'boolean') st.ind.vp = false;
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
@@ -2666,6 +2670,54 @@ try { velasTV = (() => {
     if (p == null || !isFinite(p) || p <= 0) return null; if (qual == null) p = arred(p);
     const xx = xLg(i); return {t, p, qual, x: xx == null ? x : xx, y: qual == null ? y : yDe(p)}; };
 
+  // perfil de volume: o volume de cada vela na tela é espalhado por igual entre a mínima e a máxima dela,
+  // somado em faixas de preço e desenhado como barras na lateral direita (alta e baixa pela cor da vela: aproximado)
+  function perfilVol(W, H0) {
+    const rows = DA()[st.tf].rows, n = realT.length;
+    if (!rows || !n) return '';
+    if (A && A.semVol) return `<span class="vpn" style="top:4px;left:${W - 4}px">Perfil de volume: o S&amp;P 500 é índice, sem volume</span>`;
+    let r0 = 0, r1 = n - 1; const r = leR(); if (r) { r0 = Math.max(0, Math.ceil(r.from)); r1 = Math.min(n - 1, Math.floor(r.to)); }
+    if (r1 - r0 < 2) return '';
+    let lo = Infinity, hi = -Infinity;
+    for (let i = r0; i <= r1; i++) { const q = rows[i]; if (!q || !(q[5] > 0)) continue; if (q[3] < lo) lo = q[3]; if (q[2] > hi) hi = q[2]; }
+    if (!isFinite(lo) || !(hi > lo)) return '';
+    const NB = Math.max(24, Math.min(70, Math.round(H0 / 6))), passo = (hi - lo) / NB, up = new Float64Array(NB), dn = new Float64Array(NB);
+    for (let i = r0; i <= r1; i++) { const q = rows[i]; if (!q) continue; const v = q[5]; if (!(v > 0)) continue;
+      const a = q[3], b = q[2], alvo = q[4] >= q[1] ? up : dn;
+      if (!(b > a)) { alvo[Math.min(NB - 1, Math.max(0, Math.floor((a - lo) / passo)))] += v; continue; }
+      const k0 = Math.max(0, Math.floor((a - lo) / passo)), k1 = Math.min(NB - 1, Math.floor((b - lo) / passo)), dens = v / (b - a);
+      for (let k = k0; k <= k1; k++) { const x0 = lo + k * passo, ov = Math.min(b, x0 + passo) - Math.max(a, x0); if (ov > 0) alvo[k] += ov * dens; } }
+    const tot = Array.from(up, (u, k) => u + dn[k]); let total = 0, poc = 0;
+    tot.forEach((v, k) => { total += v; if (v > tot[poc]) poc = k; });
+    if (!(total > 0)) return '';
+    // área de valor: a partir da faixa de maior volume, cresce para o lado mais cheio até juntar 70% do volume
+    let ka = poc, kb = poc, soma = tot[poc];
+    while (soma < .7 * total && (ka > 0 || kb < NB - 1)) { const va = ka > 0 ? tot[ka - 1] : -1, vb = kb < NB - 1 ? tot[kb + 1] : -1; if (vb >= va) soma += tot[++kb]; else soma += tot[--ka]; }
+    // nós de volume alto: picos locais com 60% ou mais do volume da faixa principal, longe dela
+    const nos = [];
+    for (let k = 0; k < NB; k++) { if (Math.abs(k - poc) <= 3 || tot[k] < .6 * tot[poc]) continue; let pico = true;
+      for (let j = Math.max(0, k - 3); j <= Math.min(NB - 1, k + 3); j++) if (j !== k && tot[j] > tot[k]) { pico = false; break; }
+      if (pico && !nos.some(m => Math.abs(m - k) <= 3)) nos.push(k); }
+    nos.sort((p, q) => tot[q] - tot[p]).splice(2);
+    const max = tot[poc], wMax = Math.max(60, Math.min(W * .3, 200)), meio = k => lo + (k + .5) * passo;
+    let g = '';
+    for (let k = 0; k < NB; k++) { if (!tot[k]) continue; const y0 = yDe(lo + k * passo), y1 = yDe(lo + (k + 1) * passo); if (y0 == null || y1 == null) continue;
+      const t = Math.min(y0, y1), hh = Math.abs(y0 - y1), gap = hh > 3 ? .8 : 0; if (t > H0 || t + hh < 0) continue;
+      const wu = up[k] / max * wMax, wd = dn[k] / max * wMax, op = k === poc ? .85 : k >= ka && k <= kb ? .5 : .22, hy = Math.max(.6, hh - gap).toFixed(1), ty = (t + gap / 2).toFixed(1);
+      if (wu > .3) g += `<rect x="${(W - wu - wd).toFixed(1)}" y="${ty}" width="${wu.toFixed(1)}" height="${hy}" fill="var(--up)" opacity="${op}"/>`;
+      if (wd > .3) g += `<rect x="${(W - wd).toFixed(1)}" y="${ty}" width="${wd.toFixed(1)}" height="${hy}" fill="var(--dn)" opacity="${op}"/>`;
+      if (nos.includes(k)) g += `<rect x="${(W - wu - wd).toFixed(1)}" y="${ty}" width="${(wu + wd).toFixed(1)}" height="${hy}" fill="none" stroke="var(--ink)" stroke-width="1"/>`; }
+    const yP = yDe(meio(poc)), yA = yDe(lo + (kb + 1) * passo), yB = yDe(lo + ka * passo);
+    const linha = (y, tr) => y == null || y < 0 || y > H0 ? '' : `<line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="${tr ? 1.5 : 1}" stroke-dasharray="${tr ? '6 4' : '2 3'}" opacity="${tr ? .85 : .55}"/>`;
+    g += linha(yA, 0) + linha(yB, 0) + linha(yP, 1);
+    const xl = W - wMax - 6, usados = [];
+    const rot = (y, txt, cl) => { if (y == null || y < 8 || y > H0 - 8 || usados.some(u => Math.abs(u - y) < 15)) return ''; usados.push(y); return `<span class="vpt${cl ? ' ' + cl : ''}" style="top:${y.toFixed(1)}px;left:${xl}px">${txt}</span>`; };
+    const lab = rot(yP, 'POC ' + esc(fP(arred(meio(poc))))) + rot(yA, '70% até ' + esc(fP(arred(lo + (kb + 1) * passo))), 'va') + rot(yB, '70% desde ' + esc(fP(arred(lo + ka * passo))), 'va') +
+      nos.map(k => rot(yDe(meio(k)), 'nó ' + esc(fP(arred(meio(k)))), 'va')).join('');
+    return `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${g}</svg>` + lab +
+      `<span class="vpn" style="top:4px;left:${W - 4}px">Perfil de volume · ${r1 - r0 + 1} velas na tela · estimado</span>`;
+  }
+
   // camada HTML: linhas verticais, bolinhas de ajuste e a cruz
   const cam = document.createElement('div'); cam.className = 'tvCam'; cam.setAttribute('aria-hidden', 'true'); box.parentNode.appendChild(cam);
   function camada() { mapaFixo = toque && toque.k === 'arraste' ? toque.mf : null; try { camada0(); } finally { mapaFixo = null; } }
@@ -2686,6 +2738,7 @@ try { velasTV = (() => {
       for (let i = r0; i <= r1; i++) { if (A.gcA[i] == null) { fecha(); dir = null; continue; } const x = ts.logicalToCoordinate(i), ya = yDe(A.gcA[i]), yb = yDe(A.gcB[i]); if (x == null || ya == null || yb == null) continue;
         const d = A.gcD[i] < 0 ? -1 : 1; if (dir != null && d !== dir) { const ult = seg[seg.length - 1]; fecha(); if (ult) seg.push(ult); } dir = d; seg.push([x.toFixed(1), ya.toFixed(1), yb.toFixed(1)]); }
       fecha(); if (gp) h = `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${gp}</svg>` + h; }
+    if (st.ind.vp) { const vp = perfilVol(W, H0); if (vp) h = vp + h; }
     { const md = medidas(W, H0); if (md) h = md + h; }
     { const dz = divZonas(W, H0); if (dz) h = dz + h; }
     const LQ = window.__LQ;
@@ -2715,6 +2768,8 @@ try { velasTV = (() => {
     if (!d || !v || !(d.tipo === 'tend' || d.tipo === 'seg')) return desenha(); const g = geo(d); if (!g) return desenha();
     const r0 = leR(); try { v.s.setData(g); } catch (e) { return desenha(); } poeR(r0); agenda(); }); };
   try { ts.subscribeVisibleLogicalRangeChange(agenda); } catch (e) {}
+  // o perfil de volume também acompanha o zoom vertical (arrastar a escala de preço)
+  ['wheel', 'pointermove', 'touchmove'].forEach(ev => box.addEventListener(ev, () => { if (st.ind.vp) agenda(); }, {passive: true}));
 
   function desenha() {
     // guarda a janela visível: uma linha que termina no espaço vazio muda a "última barra" da biblioteca,
@@ -3000,14 +3055,14 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Mapa de liquidação', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Mapa de liquidação', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {}
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false; ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
+  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral direita com o volume negociado em cada faixa de preço das velas que estão na tela (compra e venda somadas, estimado espalhando o volume de cada vela entre a mínima e a máxima). POC: preço com mais volume; linhas finas: faixa com 70% do volume. Azul e vermelho: velas de alta e de baixa, aproximado', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'vol', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'vol', 'vp', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join(''); };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
