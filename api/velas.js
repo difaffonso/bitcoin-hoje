@@ -59,9 +59,11 @@ module.exports = async (req, res) => {
     // e saem as barras sem nenhum movimento e sem volume (sobras depois do fechamento nos dias de meio pregão)
     const diasD = new Set(d.rows.map(x => x.et.slice(0, 8))), hoje = et.slice(0, 8);
     const dsem = new Date(diaUTC(et) * 1000).getUTCDay(); if (dsem >= 1 && dsem <= 5) diasD.add(hoje);
-    const reg = m30 ? m30.rows.filter(x => { const hm = +x.et.slice(8, 12); return hm >= 930 && hm < 1600 && diasD.has(x.et.slice(0, 8)) && !(x.o === x.h && x.h === x.l && x.l === x.c && !x.v); }).sort((a, b) => a.ms - b.ms) : [];
+    // B3 (WEGE3-BR, .SMLL): o pregão de São Paulo cai mais cedo no relógio de Nova York, então a janela é mais larga
+    const b3 = /-BR$|^\.(SMLL|BVSP)$/.test(s), [hI, hF] = b3 ? [700, 1800] : [930, 1600];
+    const reg = m30 ? m30.rows.filter(x => { const hm = +x.et.slice(8, 12); return hm >= hI && hm < hF && diasD.has(x.et.slice(0, 8)) && !(x.o === x.h && x.h === x.l && x.l === x.c && !x.v); }).sort((a, b) => a.ms - b.ms) : [];
     const hm = +et.slice(8, 12), ult = reg[reg.length - 1];
-    const aberto = !!(ult && ult.et.slice(0, 8) === et.slice(0, 8) && hm >= 930 && hm < 1600);
+    const aberto = !!(ult && ult.et.slice(0, 8) === et.slice(0, 8) && (b3 ? agora - ult.ms < 45 * 60e3 : hm >= 930 && hm < 1600));
     if (so) { // só a cotação: o último preço do pregão normal, ou o último fechamento diário se ele for mais novo
       const uD = d.rows[d.rows.length - 1], usa30 = ult && (!uD || ult.et.slice(0, 8) >= uD.et.slice(0, 8)), x = usa30 ? ult : uD;
       if (!x) throw new Error('sem cotação');
@@ -77,7 +79,10 @@ module.exports = async (req, res) => {
     const W1 = junta(D1, r => { const n = r[0] / 86400; return n - ((n + 3) % 7); }, k => k * 86400);
     const M1 = junta(D1, r => { const x = new Date(r[0] * 1000); return x.getUTCFullYear() * 12 + x.getUTCMonth(); }, k => Date.UTC(Math.floor(k / 12), k % 12, 1) / 1000);
     // 4h: das 9h30 às 13h30 e das 13h30 às 16h de Nova York
-    const H4 = junta(reg.map(x => [Math.round(x.ms / 1000), x.o, x.h, x.l, x.c, x.v, x.et]), r => r[6].slice(0, 8) + (+r[6].slice(8, 12) < 1330 ? 'a' : 'b'), (k, r) => r[0]);
+    // na B3, as primeiras 4 horas do pregão e o resto
+    const ini = new Map(); reg.forEach(x => { const d0 = x.et.slice(0, 8); if (!ini.has(d0)) ini.set(d0, x.ms); });
+    const H4 = junta(reg.map(x => [Math.round(x.ms / 1000), x.o, x.h, x.l, x.c, x.v, x.et, x.ms]),
+      r => r[6].slice(0, 8) + ((b3 ? r[7] - ini.get(r[6].slice(0, 8)) < 4 * 36e5 : +r[6].slice(8, 12) < 1330) ? 'a' : 'b'), (k, r) => r[0]);
     const corpo = {
       s, nome: d.nome || s,
       aberto,
