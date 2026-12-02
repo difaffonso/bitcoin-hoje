@@ -3485,7 +3485,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
       const ext = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? `<span class="cqX">${EXT[q.ext.tipo] || 'fora do pregão'}: ${nf(q.ext.p, casas(x, q.ext.p))}${q.ext.ch != null ? ' ' + pct(q.ext.ch) : ''}${q.ext.tm ? ' · ' + hora(q.ext.tm) : ''}</span>` : '';
       return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}${q && q.nome ? ` title="${esc(q.nome)}"` : ''}>
-        <span class="cqIc" style="background:${cor}">${esc(mk)}</span>
+        <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 15 : [...mk].length === 3 ? 11 : 9}px">${esc(mk)}</span>
         <span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
         <span class="cqHr">${q ? hora(q.tm) : ''}</span>
         <span class="cqV">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação ainda</span>'}</span>${ext}</div>`;
