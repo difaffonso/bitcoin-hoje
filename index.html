@@ -116,6 +116,12 @@ footer{font-size:14px;color:var(--mut)}
 #tvLeg{position:absolute;inset:0;pointer-events:none}
 #tvCarr{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);pointer-events:none;font:600 14px/1.35 system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 90%,transparent);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;max-width:80%;text-align:center}
 #tvCarr[hidden]{display:none}
+#alrEd:not([hidden]){position:absolute;top:6px;left:6px;z-index:8;max-width:calc(100% - 70px);padding:6px 8px;background:var(--bg);border:1px solid var(--rule);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+#alrEd form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+#alrEd input{font:inherit;font-size:16px;width:7.5em;min-height:38px;padding:2px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+#alrEd button{font:inherit;font-size:13.5px;min-height:38px;padding:2px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+#alrEd button.forte{border-color:var(--ink);font-weight:600}
+#alrEd button.perigo{border-color:var(--dn);color:var(--dn)}
 #tvLeg div{position:absolute;left:8px;font:12.5px/1.35 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:4px;max-width:calc(100% - 90px);display:flex;flex-wrap:wrap;gap:2px 10px}
 #tvLeg b{color:var(--ink);font-weight:600}
 #tvLeg .selo{flex-basis:100%;color:#8a5a00;background:#fff1cc;border-radius:3px;padding:0 5px;font-weight:600}
@@ -235,6 +241,12 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #tvAlr li i{width:14px;height:3px;border-radius:2px;flex:none}
 #tvAlr li.tocou span{color:var(--mut)}
 #tvAlr .msg{font-weight:600}
+.alrF{margin:6px 0 4px;font-size:14.5px}
+.alrF label{display:block;margin-bottom:6px}
+.alrLin{display:flex;gap:8px;align-items:center}
+.alrLin input{font:inherit;font-size:16px;width:9em;min-height:40px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink)}
+.alrLin button{min-height:40px}
+.tvFly .flyTx{font-size:12.5px;color:var(--mut);padding:0 4px}
 #alrToast{position:fixed;z-index:9999;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer}
 #alrToast b,#alrToast span,#alrToast small{display:block}#alrToast b{font-size:16px}#alrToast span{font-size:14.5px;margin-top:2px}#alrToast small{font-size:12px;opacity:.7;margin-top:4px}
 #lpHz{margin:14px 0 6px}
@@ -453,13 +465,13 @@ a.pcL:hover b{text-decoration:underline}
     <div class="tvAcoes" id="tvAcoes"></div>
     <div class="tvArea">
       <div class="tvLado" id="tvLado" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas de desenho"></div>
-      <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div></div>
+      <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div><div id="alrEd" hidden></div></div>
       <div class="tvFly" id="tvFly" hidden></div>
       <div class="tvFx" id="tvFx" hidden role="dialog" aria-label="Indicadores e médias"><p class="rot">Indicadores</p><div class="lst" id="tvIndC" role="group" aria-label="Indicadores"></div><p class="rot">Médias móveis</p><div class="chips" id="tvMmC" role="group" aria-label="Médias móveis exponenciais"></div><button type="button" class="ok" id="tvFxOk">Pronto</button></div>
     </div>
     <p class="note" id="tvFonte"></p>
     <div id="tvDes"></div>
-    <div id="tvAlr"></div>
+    <div id="tvAlr"><h3 class="h3">Alertas de preço</h3><form class="alrF" id="alrF"><label for="alrP" id="alrRot">Avisar quando o Bitcoin chegar em</label><div class="alrLin"><input id="alrP" inputmode="decimal" autocomplete="off" placeholder="ex.: 80.000"><button type="submit" class="forte">Pôr alerta</button></div></form><div id="tvAlrL"></div></div>
   </div>
   <div id="tecSvg" hidden>
   <p class="note" id="tecSvgAviso"></p>
@@ -1711,7 +1723,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 53. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 54. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2571,7 +2583,7 @@ try { velasTV = (() => {
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pctf]'); if (!a || !dados[a.dataset.pctf]) return;
     if (st.tf !== a.dataset.pctf || !ehBTC()) { poeAtivo('BTC'); st.tf = a.dataset.pctf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }, true);
   // desenhos do usuário
-  let vivos = [], modo = null, pend = null, sel = null, miraA = null; const hist = [];
+  let vivos = [], modo = null, pend = null, sel = null, miraA = null, alrSel = null; const hist = [];
   const ts = chart.timeScale();
   const ultimo = () => A && A.c.length ? A.c[A.c.length - 1] : 0;
   const papel = p => p < ultimo() ? 'suporte' : 'resistência';
@@ -2627,7 +2639,7 @@ try { velasTV = (() => {
     hoje: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
     alerta: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'};
   // barra lateral da tela cheia: grupos com variações numa barrinha que abre ao lado
-  const GRUPOS = [['incl', 'Linhas inclinadas', ['seg', 'tend']], ['horiz', 'Linhas horizontais', ['linha', 'hraio']], ['vert', '', ['vert']], ['zona', '', ['zona']], ['medir', 'Medir', ['regua', 'fib']], ['alerta', '', ['alerta']]];
+  const GRUPOS = [['incl', 'Linhas inclinadas', ['seg', 'tend']], ['horiz', 'Linhas horizontais', ['linha', 'hraio', 'alerta']], ['vert', '', ['vert']], ['zona', '', ['zona']], ['medir', 'Medir', ['regua', 'fib']]];
   const grpDe = m => GRUPOS.find(g => g[2].includes(m));
   const FERR = [
     ['seg', 'Linha de tendência', 'Tendência', 2, 'Linha de tendência: marque o 1º ponto e depois o 2º, em outra vela.', 'criada'],
@@ -2638,7 +2650,7 @@ try { velasTV = (() => {
     ['zona', 'Zona', 'Zona', 2, 'Zona: marque o topo e depois o fundo.', 'criada'],
     ['regua', 'Régua', 'Régua', 2, 'Régua: marque o ponto de início e depois o de fim. Ela mostra a diferença de preço, a porcentagem e quantas velas há entre os dois.', 'criada'],
     ['fib', 'Retração de Fibonacci', 'Fibonacci', 2, 'Fibonacci: marque o topo e depois o fundo de um movimento (ou o fundo e depois o topo). O 0% fica no 2º ponto e o 100% no 1º.', 'criada'],
-    ['alerta', 'Alerta de preço', 'Alerta', 1, 'Alerta de preço: marque a altura do preço. Quando o preço tocar nela, chega um aviso.', 'criado']];
+    ['alerta', 'Alerta de preço', 'Alerta', 1, 'Linha de alerta: marque a altura do preço. A linha fica no gráfico com o sino e, quando o preço tocar nela, chega um aviso. Para mudar o valor ou apagar, toque na linha.', 'criado']];
   const COMO = coarse ? ' Toque onde quer o ponto, ou segure e arraste: a cruz fica embaixo do dedo, as linhas finas e o preço na lateral mostram onde ela está, e o ponto fica onde você soltar.' : ' Clique no gráfico de preço; a cruz mostra o preço antes.';
   const DICA0 = coarse ? 'Escolha uma ferramenta acima e marque no gráfico de preço. Para ajustar ou apagar, toque em cima da marcação.' : 'Escolha uma ferramenta acima e clique no gráfico de preço. Para ajustar ou apagar, clique em cima da marcação.';
   const DICAL = 'Escolha uma ferramenta na barra à esquerda e ' + (coarse ? 'marque' : 'clique') + ' no gráfico de preço. Para ajustar ou apagar, ' + (coarse ? 'toque' : 'clique') + ' em cima da marcação.';
@@ -2859,8 +2871,8 @@ try { velasTV = (() => {
     });
     if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
     if (realT.length) alLista().forEach(a => { if (a.ativo !== st.ativo) return;
-      vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: 2, lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
-        axisLabelVisible: true, title: a.disp ? 'alerta tocou' : a.dir === 'acima' ? 'alerta ↑' : 'alerta ↓'})}); });
+      vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: a.id === alrSel ? 3 : 2, lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
+        axisLabelVisible: true, title: a.disp ? '🔔 tocou' : a.dir === 'acima' ? '🔔 ↑' : '🔔 ↓'})}); });
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : '1º ponto'})});
     poeR(r0);
     lista(); acoes(); agenda();
@@ -2884,7 +2896,7 @@ try { velasTV = (() => {
   const add = d => muda(() => des.push(d));
   function acoes() {
     const b = (k, t, extra = '') => `<button type="button" data-a="${k}" ${extra}>${t}</button>`;
-    $('tvAcoes').innerHTML = (sel != null ? b('apagar', 'Apagar selecionada', 'class="perigo"') + b('pronto', 'Pronto') : '') + (modo ? b('cancelar', 'Cancelar ferramenta') : '') +
+    $('tvAcoes').innerHTML = (sel != null ? b('apagar', 'Apagar selecionada', 'class="perigo"') + (des[sel] && (des[sel].tipo === 'linha' || des[sel].tipo === 'hraio') ? b('viraAlerta', 'Virar alerta') : '') + b('pronto', 'Pronto') : '') + (modo ? b('cancelar', 'Cancelar ferramenta') : '') +
       b('desfazer', 'Desfazer', hist.length ? '' : 'disabled') + (des.length ? b('tudo', 'Apagar todas') : '') + b('hoje', 'Ir para a última vela');
     pintaLado();
   }
@@ -2895,6 +2907,7 @@ try { velasTV = (() => {
   function acao(a) {
     if (a === 'apagar' && sel != null) { const i = sel; muda(() => des.splice(i, 1)); dica('Apagada. Se foi engano, toque em Desfazer.'); }
     else if (a === 'pronto') { sel = null; desenha(); dica(); }
+    else if (a === 'viraAlerta' && sel != null && des[sel]) { const i = sel, al = criaAlerta(des[sel].p); if (al) { muda(() => des.splice(i, 1)); dica(alCriadoTxt(al) + ' A linha virou alerta; se foi engano, apague o alerta na lista abaixo do gráfico.'); } }
     else if (a === 'cancelar') { fim(); dica(); }
     else if (a === 'desfazer' && hist.length) { des = JSON.parse(hist.pop()); sel = null; salvaDes(); desenha(); dica('Desfeito.'); }
     else if (a === 'tudo') { muda(() => { des = []; }); dica('Todas apagadas. Se foi engano, toque em Desfazer.'); }
@@ -2986,16 +2999,39 @@ try { velasTV = (() => {
   // sem ferramenta: tocar numa marcação seleciona; tocar fora solta
   chart.subscribeClick(par => {
     if (modo || st.trav || st.oculto || Date.now() < semClique || !par.point || (par.paneIndex != null && par.paneIndex !== 0)) return;
-    const i = acha(par.point); if (i === sel) return; const txt = i == null ? '' : DICASEL(des[i]); sel = i; desenha(); dica(txt); });
+    const i = acha(par.point), al = alertaPerto(par.point, i == null ? RL : distDe(des[i], par.point));
+    if (al) { if (sel != null) { sel = null; desenha(); } return abreAlrEd(al); }
+    if (alrSel) fechaAlrEd();
+    if (i === sel) return; const txt = i == null ? '' : DICASEL(des[i]); sel = i; desenha(); dica(txt); });
+  // linha de alerta: tocar nela abre o valor para mudar ou apagar
+  const alertaPerto = (pt, lim) => { let best = null, bd = lim; alLista().forEach(a => { if (a.ativo !== st.ativo) return; const y = yDe(a.p); if (y == null || !isFinite(y)) return;
+    const v = Math.abs(y - pt.y); if (v < bd) { bd = v; best = a; } }); return best; };
+  function abreAlrEd(a) { alrSel = a.id; const E = $('alrEd');
+    E.innerHTML = `<form><label for="alrEdP">🔔 Alerta${a.disp ? ' (já tocou)' : ''}</label><input id="alrEdP" inputmode="decimal" autocomplete="off" value="${fPa(a.ativo, a.p)}" aria-label="Preço do alerta"><button type="submit" class="forte">${a.disp ? 'Salvar e reativar' : 'Salvar'}</button><button type="button" data-e="apagar" class="perigo">Apagar</button><button type="button" data-e="fecha" aria-label="Fechar">✕</button></form>`;
+    E.hidden = false; desenha(); dica(`Alerta em ${fPa(a.ativo, a.p)}. Mude o valor e toque em Salvar, ou toque em Apagar.`); }
+  function fechaAlrEd() { alrSel = null; const E = $('alrEd'); E.hidden = true; E.innerHTML = ''; desenha(); }
+  $('alrEd').addEventListener('click', ev => { const b = ev.target.closest('button[data-e]'); if (!b) return;
+    if (b.dataset.e === 'apagar') { const id = alrSel; alGuarda(alLista().filter(x => x.id !== id)); fechaAlrEd(); alMudou(); dica('Alerta apagado.'); }
+    else fechaAlrEd(); });
+  $('alrEd').addEventListener('submit', ev => { ev.preventDefault(); const l = alLista(), a = l.find(x => x.id === alrSel); if (!a) return fechaAlrEd();
+    const p = lePreco($('alrEdP').value), ag = precoDe(a.ativo); if (!isFinite(p) || p <= 0) return dica('Digite um preço, por exemplo 80.000.');
+    if (!(ag > 0)) return dica('Espere o gráfico carregar o preço de agora e tente de novo.');
+    a.p = arred(p); a.dir = a.p >= ag ? 'acima' : 'abaixo'; a.criado = Date.now(); delete a.disp; delete a.dp; alGuarda(l); fechaAlrEd(); alMudou();
+    dica(`Alerta salvo: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.`); });
+  $('alrEd').addEventListener('focusin', ev => { if (ev.target.tagName === 'INPUT') setTimeout(() => { try { ev.target.select(); } catch (e) {} }, 0); });
   const porPreco = inp => { const s = inp.value.trim().replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
     const p = parseFloat(s); if (!isFinite(p) || p <= 0) { dica('Digite um preço, por exemplo 62.000.'); return false; } st.oculto = false; salvaSt(); add({tipo: 'linha', p: arred(p)}); inp.value = ''; fim(); dica(`Linha em ${fP(arred(p))} criada.`); return true; };
+  const lePreco = t => parseFloat(String(t || '').trim().replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+  function alertaDoCampo(inp) { const p = lePreco(inp.value);
+    if (!isFinite(p) || p <= 0) { dica('Digite um preço, por exemplo 80.000, e toque em Pôr alerta.'); return null; }
+    const a = criaAlerta(p); if (a) { inp.value = ''; fim(); dica(alCriadoTxt(a)); } return a; }
   let ultBtPreco = 'linha';
   $('tvPrecoF').addEventListener('click', ev => { const b = ev.target.closest('button[value]'); if (b) ultBtPreco = b.value; });
   $('tvPrecoF').addEventListener('submit', ev => { ev.preventDefault(); const qual = ev.submitter && ev.submitter.value ? ev.submitter.value : ultBtPreco; ultBtPreco = 'linha';
     if (qual !== 'alerta') return porPreco($('tvPreco'));
-    const inp = $('tvPreco'), p = parseFloat(inp.value.trim().replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
-    if (!isFinite(p) || p <= 0) return dica('Digite um preço, por exemplo 62.000, e toque em Pôr alerta.');
-    const a = criaAlerta(p); if (a) { inp.value = ''; fim(); dica(alCriadoTxt(a)); } });
+    alertaDoCampo($('tvPreco')); });
+  $('alrF').addEventListener('submit', ev => { ev.preventDefault(); const inp = $('alrP'), a = alertaDoCampo(inp); if (!a && inp.value.trim()) { AV.msg = 'Não deu para criar esse alerta: confira o preço digitado.'; pintaAlr(); }
+    if (a) { AV.msg = `Alerta criado: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.`; pintaAlr(); try { inp.blur(); } catch (e) {} } });
 
   // legenda de cada painel (valores da vela sob o cursor, ou da última)
   const legs = [0, 1, 2, 3].map(() => { const d = document.createElement('div'); legBox.appendChild(d); return d; });
@@ -3101,7 +3137,7 @@ try { velasTV = (() => {
   async function preBusca() { if (preBuscando || !naTela()) return; preBuscando = true;
     try { for (const a of ATIVOS) { if (a.k === 'BTC' || a.k === st.ativo || (dadosA[a.k] && dadosA[a.k].tentou)) continue; if (!naTela()) break; await acaoVivo(a.k); } } finally { preBuscando = false; } }
   function poeAtivo(k) { if (k === st.ativo || !ATIVOS.some(a => a.k === k)) return;
-    st.ativo = k; modo = null; pend = null; sel = null; miraA = null; hist.length = 0; des = lerDes(); pintaModos(); pintaAtv(); dica(); }
+    st.ativo = k; modo = null; pend = null; sel = null; miraA = null; hist.length = 0; des = lerDes(); pintaModos(); pintaAtv(); dica(); try { pintaAlr(); if (alrSel) fechaAlrEd(); } catch (e) {} }
   function pintaAtv() { const s = $('tvAtv'); if (!s) return;
     if (!s.options.length) s.innerHTML = ATIVOS.map(a => `<option value="${a.k}">${esc(a.k === 'SPX' ? a.nome : a.nome + ' (' + a.k + ')')}</option>`).join('');
     s.value = st.ativo; $('tvAtvT').textContent = atv().curto; }
@@ -3140,7 +3176,7 @@ try { velasTV = (() => {
   function alMudou() { try { desenha(); } catch (e) {} pintaAlr(); alSincLogo(); }
 
   function pintaAlr() {
-    const el = $('tvAlr'); if (!el) return;
+    const el = $('tvAlrL'); if (!el) return; try { $('alrRot').textContent = `Avisar quando ${nomeAt(st.ativo)} chegar em`; } catch (e) {}
     const l = alLista().sort((x, y) => (x.disp ? 1 : 0) - (y.disp ? 1 : 0) || x.ativo.localeCompare(y.ativo) || x.p - y.p);
     const li = a => `<li${a.disp ? ' class="tocou"' : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, com o preço em ${fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
       (a.disp ? `<button type="button" data-alr-re="${a.id}">Reativar</button>` : '') + `<button type="button" data-alr-del="${a.id}">Apagar</button></li>`;
@@ -3154,8 +3190,8 @@ try { velasTV = (() => {
     else if (AV.estado === 'ligado') { av = 'Avisos ligados neste aparelho. Com o app fechado, o servidor confere os preços a cada 10 minutos (às vezes um pouco mais), então o aviso pode chegar alguns minutos depois do toque. Com o app aberto, a conferência é a cada minuto.';
       bts = b('teste', 'Mandar aviso de teste') + b('desligar', 'Desligar avisos'); }
     else av = 'Preparando os avisos…';
-    el.innerHTML = `<h3 class="h3">Alertas de preço</h3>` +
-      (l.length ? `<ul>${l.map(li).join('')}</ul>` : `<p class="note">Nenhum alerta ainda. Escolha a ferramenta Alerta (o sino) e marque o preço no gráfico, ou digite o preço acima e toque em Pôr alerta.</p>`) +
+    el.innerHTML = `<p class="note">Digite o preço e toque em Pôr alerta. Vale para o ativo aberto no gráfico; troque o ativo lá em cima para pôr alerta numa ação. No gráfico, a linha de alerta fica com o sino no eixo do preço; ela também está nas linhas horizontais da barra de ferramentas, e tocar nela deixa mudar o valor ou apagar.</p>` +
+      (l.length ? `<ul>${l.map(li).join('')}</ul>` : `<p class="note">Nenhum alerta ainda.</p>`) +
       (AV.msg ? `<p class="note msg" role="status">${esc(AV.msg)}</p>` : '') + `<p class="note">${esc(av)}</p>` + (bts ? `<div class="tvAcoes">${bts}</div>` : '') +
       `<p class="note">Cada alerta toca uma vez, quando o preço encosta no valor, e depois fica cinza. No Bitcoin vale o preço da OKX; nas ações e no S&P 500, o do pregão normal, sem o pré e o pós-mercado. A lista fica guardada neste aparelho.</p>`;
   }
@@ -3305,9 +3341,9 @@ try { velasTV = (() => {
     if (fly === 'lixo') F.innerHTML = `<button type="button" class="perigo" data-a="tudo">Apagar todas (${des.length})</button><button type="button" class="sim" data-a="fecha">Cancelar</button>`;
     else { const g = GRUPOS.find(x => x[0] === fly);
       F.innerHTML = g[2].map(k => { const f = FERR.find(x => x[0] === k); return `<button type="button" data-m="${k}" aria-pressed="${modo === k}" title="${f[1]}" aria-label="${f[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span>${f[2]}</span></button>`; }).join('')
-        + (fly === 'horiz' ? '<form><input inputmode="decimal" autocomplete="off" placeholder="preço" aria-label="Preço da linha"><button type="submit">Pôr</button></form>' : ''); }
+        + (fly === 'horiz' ? `<form><input inputmode="decimal" autocomplete="off" placeholder="${ultimo() > 0 ? 'ex.: ' + fP(arred(ultimo())) : 'preço'}" aria-label="Preço exato"><button type="submit" value="linha">Linha</button><button type="submit" value="alerta">Alerta</button></form>` : ''); }
     F.hidden = false;
-    const ref = L.querySelector(fly === 'lixo' ? '[data-l="lixo"]' : `[data-g="${fly}"]`);
+    const ref = L.querySelector(fly === 'lixo' ? '[data-l="lixo"]' : `[data-g="${fly}"],[data-m="${fly}"]`);
     F.style.top = Math.max(0, ((ref && ref.offsetTop) || 0) - (L.scrollTop || 0)) + 'px';
   }
   function pintaAbas() {
@@ -3332,7 +3368,10 @@ try { velasTV = (() => {
   $('tvFly').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.type === 'submit') return;
     if (b.dataset.m) { fly = null; escolhe(b.dataset.m); } else if (b.dataset.a === 'tudo') { fly = null; acao('tudo'); } else if (b.dataset.a === 'fecha') fly = null;
     pintaAbas(); });
-  $('tvFly').addEventListener('submit', ev => { ev.preventDefault(); const inp = $('tvFly').querySelector('input'); if (inp && porPreco(inp)) { fly = null; pintaAbas(); } });
+  $('tvFly').addEventListener('submit', ev => { ev.preventDefault(); const inp = $('tvFly').querySelector('input'); if (!inp) return;
+    if (ev.submitter && ev.submitter.value === 'alerta') { if (alertaDoCampo(inp)) { fly = null; pintaAbas(); } return; }
+    if (porPreco(inp)) { fly = null; pintaAbas(); } });
+  $('tvFly').addEventListener('focusin', ev => { if (ev.target.tagName === 'INPUT') setTimeout(() => { try { ev.target.select(); } catch (e) {} }, 0); });
   $('tvFxBt').addEventListener('click', () => { fxAberto = !fxAberto; fly = null; pintaAbas(); });
   $('tvFxOk').addEventListener('click', () => { fxAberto = false; pintaAbas(); });
   const ajeita = () => requestAnimationFrame(() => requestAnimationFrame(() => { legenda(); agenda(); }));
