@@ -1,10 +1,10 @@
 # Alertas de preço do app: a cada 10 minutos chama a checagem no Vercel.
 # A checagem só aceita o token OIDC deste repositório (nenhuma senha guardada).
-# O GitHub pode atrasar as execuções agendadas alguns minutos.
+# O GitHub pode atrasar ou pular execuções agendadas; minutos fora do :00 costumam atrasar menos.
 name: Alertas de preço
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
 permissions:
   id-token: write

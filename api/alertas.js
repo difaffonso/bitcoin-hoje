@@ -43,20 +43,27 @@ module.exports = async (req, res) => {
     if ('sub' in b) { const s = b.sub === null ? null : A.subOk(b.sub) ? A.limpaSub(b.sub) : undefined;
       if (s === undefined) return A.manda(res, 400, {erro: 'inscrição inválida'});
       if (JSON.stringify(s) !== JSON.stringify(d.sub)) { d.sub = s; mudou = true; } }
-    let disparados = [];
+    let disparados = []; const tocouNoApp = [];
     if (Array.isArray(b.alertas)) {
       const novos = b.alertas.filter(alertaOk).slice(0, MAX_AL), velhos = new Map((d.alertas || []).map(a => [a.id, a]));
       const lista = novos.map(a => { const v = velhos.get(a.id), x = {id: a.id, ativo: a.ativo, p: a.p, dir: a.dir, criado: a.criado};
         // o servidor viu tocar e o aparelho ainda não sabia: devolve
         if (v && v.disp && v.p === a.p && v.dir === a.dir && v.criado === a.criado) { x.disp = v.disp; x.dp = v.dp; if (!a.disp) disparados.push({id: a.id, disp: v.disp, dp: v.dp}); }
-        else if (a.disp) { x.disp = +a.disp || agora; if (typeof a.dp === 'number') x.dp = a.dp; }
+        else if (a.disp) { x.disp = +a.disp || agora; if (typeof a.dp === 'number') x.dp = a.dp;
+          // o app aberto viu tocar antes do servidor: manda o aviso para o iPhone também (só se tocou há pouco)
+          if (d.sub && !(v && v.disp) && x.disp > agora - 15 * 60000 && x.disp <= agora + 60000) tocouNoApp.push(x); }
         return x; });
       if (JSON.stringify(lista) !== JSON.stringify(d.alertas || [])) { d.alertas = lista; mudou = true; }
     }
     // "visto" só é regravado uma vez por dia, para não gastar gravações
     if (!(d.visto > agora - 864e5)) { d.visto = agora; mudou = true; }
     if (mudou) await A.grava(e);
-    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, disparados});
+    let enviados = 0;
+    for (const x of tocouNoApp.slice(0, 5)) {
+      try { await A.avisa(e, d.sub, A.textoAviso(x, typeof x.dp === 'number' ? x.dp : x.p)); enviados++; }
+      catch (er) { if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; await A.grava(e); break; } }
+    }
+    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, disparados, enviados});
   } catch (er) {
     return A.manda(res, 500, {erro: 'falha ao guardar os alertas', detalhe: String(er && er.message || er).slice(0, 200)});
   }
