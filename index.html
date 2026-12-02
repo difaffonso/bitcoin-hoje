@@ -1723,7 +1723,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 56. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 57. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3209,8 +3209,9 @@ try { velasTV = (() => {
   });
 
   // conversa com o servidor
+  // keepalive: o envio continua mesmo se o app for fechado logo depois de criar o alerta
   async function posta(corpo) {
-    try { const r = await fetch(BASE + '/api/alertas.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo)});
+    try { const r = await fetch(BASE + '/api/alertas.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo), keepalive: true});
       let j = {}; try { j = await r.json(); } catch (e) {} return Object.assign({status: r.status}, j); }
     catch (e) { return {status: 0, erro: 'sem conexão'}; } }
   async function buscaChave() { const j = await busca(BASE + '/api/alertas.js?q=chave', 10000); if (j && typeof j.chave === 'string') AV.chave = j.chave; return AV.chave; }
@@ -3220,14 +3221,17 @@ try { velasTV = (() => {
   function aplicaDisp(lista) { if (!Array.isArray(lista) || !lista.length) return; const l = alLista(); let n = 0;
     lista.forEach(x => { const a = l.find(y => y.id === x.id); if (a && !a.disp && nf(x.disp)) { a.disp = x.disp; if (nf(x.dp)) a.dp = x.dp; n++; } });
     if (n) { alGuarda(l); try { desenha(); } catch (e) {} pintaAlr(); } }
-  let sincT = 0, sincUlt = 0;
-  function alSincLogo() { if (AV.estado !== 'ligado') return; clearTimeout(sincT); sincT = setTimeout(() => alSinc(true), 1200); }
+  // sincJ: a última lista que o servidor confirmou. Lista diferente dela = envio pendente, que sai na hora,
+  // de novo quando o app vai para o fundo ou fecha, e de novo quando o app abre.
+  let sincT = 0, sincUlt = 0, sincJ = null;
+  const alPendente = () => JSON.stringify(alLista()) !== sincJ;
+  function alSincLogo() { if (AV.estado !== 'ligado') return; clearTimeout(sincT); sincT = setTimeout(() => alSinc(true), 150); }
   async function alSinc(forca, sub) {
     const d = devAl(); if (!d || !d.ligado || (AV.estado !== 'ligado' && !sub)) return;
-    if (!forca && Date.now() - sincUlt < 300000) return; sincUlt = Date.now();
-    const corpo = {dev: d.dev, k: d.k, alertas: alLista()}; if (sub) corpo.sub = sub.toJSON();
+    if (!forca && !alPendente() && Date.now() - sincUlt < 300000) return; sincUlt = Date.now();
+    const lista = alLista(), j = JSON.stringify(lista), corpo = {dev: d.dev, k: d.k, alertas: lista}; if (sub) corpo.sub = sub.toJSON();
     const r = await posta(corpo);
-    if (r.ok) { aplicaDisp(r.disparados); if (AV.msg && /^Não consegui guardar/.test(AV.msg)) { AV.msg = ''; pintaAlr(); } }
+    if (r.ok) { sincJ = j; aplicaDisp(r.disparados); if (AV.msg && /^Não consegui guardar/.test(AV.msg)) { AV.msg = ''; pintaAlr(); } }
     else if (r.status && r.status !== 429) { AV.msg = 'Não consegui guardar os alertas no servidor agora; tento de novo quando o app abrir.'; pintaAlr(); }
   }
   async function ligaAvisos() {
@@ -3302,7 +3306,8 @@ try { velasTV = (() => {
     try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {}
     try { if (AV.reg && AV.reg.getNotifications) AV.reg.getNotifications().then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
   setTimeout(zeraBadge, 1500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); zeraBadge(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); zeraBadge(); } else if (alPendente()) alSinc(true); });
+  window.addEventListener('pagehide', () => { if (alPendente()) alSinc(true); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) varVivo(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) aoVivo(st.tf, true); });
 

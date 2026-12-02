@@ -32,9 +32,9 @@ module.exports = async (req, res) => {
     if (!(await confere(tok))) return A.manda(res, 401, {erro: 'só a tarefa agendada do repositório pode chamar'});
     // sem guarda ligada ao projeto ainda: nada a conferir (não falha, para a tarefa agendada não acusar erro)
     if (!A.temGuarda()) return A.manda(res, 200, {ok: true, ativos: 0, sem_guarda: true});
-    const e = await A.ler(), ativos = new Set(), agora = Date.now();
-    Object.values(e.devs).forEach(d => { if (d.sub) (d.alertas || []).forEach(a => { if (!a.disp) ativos.add(a.ativo); }); });
-    if (!ativos.size || !e.vapid) return A.manda(res, 200, {ok: true, ativos: 0});
+    const e = await A.ler(), ativos = new Set(), agora = Date.now(); let nAl = 0;
+    Object.values(e.devs).forEach(d => { if (d.sub) (d.alertas || []).forEach(a => { if (!a.disp) { ativos.add(a.ativo); nAl++; } }); });
+    if (!ativos.size || !e.vapid) return A.manda(res, 200, {ok: true, ativos: 0, alertas: 0});
     const ex = {}; await Promise.all([...ativos].map(async k => {
       let desde = agora; Object.values(e.devs).forEach(d => (d.alertas || []).forEach(a => { if (a.ativo === k && !a.disp && a.criado < desde) desde = a.criado; }));
       ex[k] = k === 'BTC' ? await A.extremosBTC(Math.max(desde, agora - 100 * 60000)) : await A.extremosAcao(k); }));
@@ -49,7 +49,8 @@ module.exports = async (req, res) => {
       }
     }
     if (mudou) await A.grava(e);
-    return A.manda(res, 200, {ok: true, ativos: ativos.size, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, falhas});
+    // alertas: quantos alertas esperavam tocar nesta checagem (só a contagem; os valores não vão para o registro público)
+    return A.manda(res, 200, {ok: true, ativos: ativos.size, alertas: nAl, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, falhas});
   } catch (er) {
     return A.manda(res, 500, {erro: 'falha na checagem', detalhe: String(er && er.message || er).slice(0, 200)});
   }
