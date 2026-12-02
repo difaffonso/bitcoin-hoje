@@ -240,6 +240,12 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #tvAlr li span{flex:1}
 #tvAlr li i{width:14px;height:3px;border-radius:2px;flex:none}
 #tvAlr li.tocou span{color:var(--mut)}
+#tvAlr li.novo span{color:var(--ink);font-weight:600}
+.lado a{position:relative}
+.selo{position:absolute;top:2px;right:6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#d62828;color:#fff;font:700 11.5px/19px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.alrIni{display:flex;gap:10px;align-items:center;margin:12px 0 4px;padding:10px 14px;border:1.5px solid #d62828;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+.alrIni .seloN{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#d62828;color:#fff;font:700 13px/24px system-ui,sans-serif;text-align:center}
+.alrIni em{margin-left:auto;font-style:normal;color:var(--mut);white-space:nowrap}
 #tvAlr .msg{font-weight:600}
 .alrF{margin:6px 0 4px;font-size:14.5px}
 .alrF label{display:block;margin-bottom:6px}
@@ -418,6 +424,7 @@ a.pcL:hover b{text-decoration:underline}
 <section class="band"><div class="wrap">
   <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
   <p class="lede" id="iniLede"></p>
+  <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
   <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
   <div class="resumo" id="resumo"></div>
   <div id="divAv" hidden></div>
@@ -1723,7 +1730,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 58. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 59. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2045,6 +2052,7 @@ function mostrar(id) {
   $('barTitulo').textContent = id === 'inicio' ? 'Bitcoin hoje' : NOMES[id];
   try { window.scrollTo(0, 0); } catch (e) {}
   if (tv && id === 'tecnica') try { tv.abre(); } catch (e) {}
+  try { document.dispatchEvent(new CustomEvent('tela', {detail: id})); } catch (e) {}
 }
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir]'); if (!a) return;
   ev.preventDefault(); const id = a.dataset.ir; mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {}
@@ -3177,10 +3185,26 @@ try { velasTV = (() => {
     (AV.estado === 'ligado' ? ' O aviso chega mesmo com o app fechado.' : ' Por enquanto ele só toca com o app aberto; para o aviso chegar com o app fechado, ligue os avisos na lista de alertas, abaixo do gráfico.');
   function alMudou() { try { desenha(); } catch (e) {} pintaAlr(); alSincLogo(); }
 
+  // alertas que tocaram e você ainda não viu: selo vermelho na aba Gráfico, aviso no Início e número no ícone do app.
+  // Contam como vistos quando a aba Gráfico está aberta na tela; na lista eles ficam em destaque até o app fechar.
+  const vistosAgora = new Set();
+  const naTelaGrafico = () => { const t = document.querySelector('.tela[data-tela="tecnica"]'); return !document.hidden && !!t && !t.hidden; };
+  function alSelo() {
+    if (naTelaGrafico()) { const l = alLista(), nv = l.filter(a => a.disp && !a.vis);
+      if (nv.length) { const t = Date.now(); nv.forEach(a => { a.vis = t; vistosAgora.add(a.id); }); alGuarda(l); return pintaAlr(); } }
+    const n = alLista().filter(a => a.disp && !a.vis).length, txt = n > 9 ? '9+' : String(n);
+    document.querySelectorAll('#lado a[data-ir="tecnica"]').forEach(a => { let b = a.querySelector('.selo');
+      if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'selo'; a.appendChild(b); }
+      b.textContent = txt; b.setAttribute('aria-label', `${n} ${n === 1 ? 'alerta tocou' : 'alertas tocaram'} e ainda não foi visto`); });
+    const ini = $('alrIni'); if (ini) { ini.hidden = !n; if (n) { $('alrIniN').textContent = txt;
+      $('alrIniT').textContent = n === 1 ? 'Um alerta de preço tocou.' : `${n} alertas de preço tocaram.`; } }
+    try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
+  }
+  document.addEventListener('tela', () => alSelo());
   function pintaAlr() {
     const el = $('tvAlrL'); if (!el) return; try { $('alrRot').textContent = `Avisar quando ${nomeAt(st.ativo)} chegar em`; } catch (e) {}
     const l = alLista().sort((x, y) => (x.disp ? 1 : 0) - (y.disp ? 1 : 0) || x.ativo.localeCompare(y.ativo) || x.p - y.p);
-    const li = a => `<li${a.disp ? ' class="tocou"' : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, quando o preço chegou a ${fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
+    const li = a => `<li${a.disp ? ` class="tocou${a.vis && !vistosAgora.has(a.id) ? '' : ' novo'}"` : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, quando o preço chegou a ${fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
       (a.disp ? `<button type="button" data-alr-re="${a.id}">Reativar</button>` : '') + `<button type="button" data-alr-del="${a.id}">Apagar</button></li>`;
     const b = (k, t, forte) => `<button type="button" data-alr-a="${k}"${forte ? ' class="forte"' : ''}>${t}</button>`;
     let av = '', bts = '';
@@ -3189,13 +3213,14 @@ try { velasTV = (() => {
       : ehIOS() ? 'Este iPhone não recebe avisos de apps da tela de início (precisa do iOS 16.4 ou mais novo). Os alertas tocam só com o app aberto.' : 'Este navegador não recebe avisos com o app fechado. Os alertas tocam só com o app aberto.';
     else if (AV.estado === 'bloqueado') { av = 'Os avisos estão bloqueados para o app. Para liberar no iPhone: Ajustes > Notificações > Bitcoin hoje > Permitir Notificações. Depois volte aqui e toque em Ligar avisos.'; bts = b('ativar', 'Ligar avisos', true); }
     else if (AV.estado === 'desligado') { av = 'Avisos desligados: os alertas só tocam com o app aberto. Ligue os avisos para recebê-los no iPhone mesmo com o app fechado.'; bts = b('ativar', 'Ligar avisos neste aparelho', true); }
-    else if (AV.estado === 'ligado') { av = 'Avisos ligados neste aparelho. Com o app fechado, o servidor confere os preços a cada 10 minutos (às vezes um pouco mais), então o aviso pode chegar alguns minutos depois do toque. Com o app aberto, a conferência é a cada minuto. Quando um alerta toca, aparece um número vermelho no ícone do app, que some quando você abre o app.';
+    else if (AV.estado === 'ligado') { av = 'Avisos ligados neste aparelho. Com o app fechado, o servidor confere os preços a cada 10 minutos (às vezes um pouco mais), então o aviso pode chegar alguns minutos depois do toque. Com o app aberto, a conferência é a cada minuto. Quando um alerta toca, aparece um número vermelho no ícone do app e na aba Gráfico, e um aviso no Início; eles somem quando você abre o Gráfico.';
       bts = b('teste', 'Mandar aviso de teste') + b('desligar', 'Desligar avisos'); }
     else av = 'Preparando os avisos…';
     el.innerHTML = `<p class="note">Digite o preço e toque em Pôr alerta. Vale para o ativo aberto no gráfico; troque o ativo lá em cima para pôr alerta numa ação. No gráfico, a linha de alerta fica com o sino no eixo do preço; ela também está nas linhas horizontais da barra de ferramentas, e tocar nela deixa mudar o valor ou apagar.</p>` +
       (l.length ? `<ul>${l.map(li).join('')}</ul>` : `<p class="note">Nenhum alerta ainda.</p>`) +
       (AV.msg ? `<p class="note msg" role="status">${esc(AV.msg)}</p>` : '') + `<p class="note">${esc(av)}</p>` + (bts ? `<div class="tvAcoes">${bts}</div>` : '') +
       `<p class="note">Cada alerta toca uma vez, quando o preço encosta no valor, e depois fica cinza. No Bitcoin vale o preço da OKX; nas ações e no S&P 500, o do pregão normal, sem o pré e o pós-mercado. A lista fica guardada neste aparelho.</p>`;
+    setTimeout(alSelo, 0);
   }
   $('tvAlr').addEventListener('click', ev => {
     const bt = ev.target.closest('button'); if (!bt) return;
@@ -3307,7 +3332,7 @@ try { velasTV = (() => {
   // ao abrir o app, some o número vermelho do ícone e os avisos já vistos saem da Central de Notificações
   function zeraBadge() {
     try { if (AV.reg) AV.reg.update().catch(() => {}); } catch (e) {}
-    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {}
+    alSelo();
     try { if (AV.reg && AV.reg.getNotifications) AV.reg.getNotifications().then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
   setTimeout(zeraBadge, 1500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); zeraBadge(); } else if (alPendente()) alSinc(true); });
