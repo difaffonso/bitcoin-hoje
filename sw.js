@@ -7,7 +7,11 @@ self.addEventListener('push', ev => {
   let d = {};
   try { d = ev.data ? ev.data.json() : {}; } catch (e) { d = {corpo: ev.data ? ev.data.text() : ''}; }
   const titulo = d.titulo || 'Alerta de preço', url = typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/';
-  ev.waitUntil(self.registration.showNotification(titulo, {body: d.corpo || '', tag: d.tag || 'alerta', data: {url}, renotify: true}));
+  ev.waitUntil((async () => {
+    await self.registration.showNotification(titulo, {body: d.corpo || '', tag: d.tag || 'alerta', data: {url}, renotify: true});
+    // número vermelho no ícone: quantos avisos estão esperando (o app zera quando abre)
+    try { const n = (await self.registration.getNotifications()).length; if (self.navigator.setAppBadge) await self.navigator.setAppBadge(Math.max(1, n)); } catch (e) {}
+  })());
 });
 
 self.addEventListener('notificationclick', ev => {

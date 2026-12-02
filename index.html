@@ -1723,7 +1723,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 55. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 56. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3189,7 +3189,7 @@ try { velasTV = (() => {
       : ehIOS() ? 'Este iPhone não recebe avisos de apps da tela de início (precisa do iOS 16.4 ou mais novo). Os alertas tocam só com o app aberto.' : 'Este navegador não recebe avisos com o app fechado. Os alertas tocam só com o app aberto.';
     else if (AV.estado === 'bloqueado') { av = 'Os avisos estão bloqueados para o app. Para liberar no iPhone: Ajustes > Notificações > Bitcoin hoje > Permitir Notificações. Depois volte aqui e toque em Ligar avisos.'; bts = b('ativar', 'Ligar avisos', true); }
     else if (AV.estado === 'desligado') { av = 'Avisos desligados: os alertas só tocam com o app aberto. Ligue os avisos para recebê-los no iPhone mesmo com o app fechado.'; bts = b('ativar', 'Ligar avisos neste aparelho', true); }
-    else if (AV.estado === 'ligado') { av = 'Avisos ligados neste aparelho. Com o app fechado, o servidor confere os preços a cada 10 minutos (às vezes um pouco mais), então o aviso pode chegar alguns minutos depois do toque. Com o app aberto, a conferência é a cada minuto.';
+    else if (AV.estado === 'ligado') { av = 'Avisos ligados neste aparelho. Com o app fechado, o servidor confere os preços a cada 10 minutos (às vezes um pouco mais), então o aviso pode chegar alguns minutos depois do toque. Com o app aberto, a conferência é a cada minuto. Quando um alerta toca, aparece um número vermelho no ícone do app, que some quando você abre o app.';
       bts = b('teste', 'Mandar aviso de teste') + b('desligar', 'Desligar avisos'); }
     else av = 'Preparando os avisos…';
     el.innerHTML = `<p class="note">Digite o preço e toque em Pôr alerta. Vale para o ativo aberto no gráfico; troque o ativo lá em cima para pôr alerta numa ação. No gráfico, a linha de alerta fica com o sino no eixo do preço; ela também está nas linhas horizontais da barra de ferramentas, e tocar nela deixa mudar o valor ou apagar.</p>` +
@@ -3296,7 +3296,11 @@ try { velasTV = (() => {
     } finally { checando = false; } }
   pintaAlr(); iniciaAvisos();
   setTimeout(alChecaApp, 5000); setInterval(alChecaApp, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); } });
+  // ao abrir o app, some o número vermelho do ícone e os avisos já vistos saem da Central de Notificações
+  function zeraBadge() { try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {}
+    try { if (AV.reg && AV.reg.getNotifications) AV.reg.getNotifications().then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
+  setTimeout(zeraBadge, 1500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); zeraBadge(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) varVivo(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) aoVivo(st.tf, true); });
 
