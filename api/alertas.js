@@ -1,0 +1,63 @@
+// Alertas de preço do gráfico: o app manda daqui a lista de alertas deste aparelho e a inscrição de aviso (Web Push).
+// GET  /api/alertas.js?q=chave            → {chave}: a chave pública para o navegador se inscrever nos avisos
+// POST /api/alertas.js {dev, k, sub, alertas}  → guarda; devolve {ok, disparados: [{id, disp, dp}]} (os que o servidor já viu tocar)
+// POST /api/alertas.js {dev, k, teste: true}  → manda um aviso de teste para este aparelho
+// POST /api/alertas.js {dev, k, sair: true}   → apaga este aparelho
+// dev: 32 hex, k: 64 hex, gerados no aparelho. Só quem tem k muda os alertas de dev.
+
+const A = require('./_alertas-comum.js');
+const MAX_DEVS = 8, MAX_AL = 60;
+
+const alertaOk = a => a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && A.ATIVOS[a.ativo] && typeof a.p === 'number' && isFinite(a.p) && a.p > 0 && a.p < 1e8
+  && (a.dir === 'acima' || a.dir === 'abaixo') && typeof a.criado === 'number' && isFinite(a.criado) && a.criado > 1.6e12;
+
+module.exports = async (req, res) => {
+  A.cors(res);
+  if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  try {
+    if (!A.temGuarda()) return A.manda(res, 503, {erro: 'a guarda dos alertas ainda não está ligada ao projeto'});
+    if (req.method === 'GET') {
+      if (req.query && req.query.q === 'chave') { const e = await A.ler(); if (A.garanteVapid(e)) await A.grava(e); return A.manda(res, 200, {chave: e.vapid.pub}); }
+      return A.manda(res, 400, {erro: 'consulta não permitida'});
+    }
+    if (req.method !== 'POST') return A.manda(res, 405, {erro: 'método não permitido'});
+    const b = await A.corpo(req);
+    if (!b || !/^[a-f0-9]{32}$/.test(String(b.dev)) || !/^[a-f0-9]{64}$/.test(String(b.k))) return A.manda(res, 400, {erro: 'aparelho inválido'});
+    const e = await A.ler(); let mudou = A.garanteVapid(e); const agora = Date.now();
+    let d = e.devs[b.dev];
+    if (d && d.h !== A.hash(b.k)) return A.manda(res, 403, {erro: 'chave errada'});
+    if (b.sair) { if (d) { delete e.devs[b.dev]; await A.grava(e); } return A.manda(res, 200, {ok: true}); }
+    if (!d) {
+      // aparelhos sem uso há 60 dias saem; e há um limite de aparelhos
+      Object.keys(e.devs).forEach(k => { if (!(e.devs[k].visto > agora - 60 * 864e5)) delete e.devs[k]; });
+      if (Object.keys(e.devs).length >= MAX_DEVS) return A.manda(res, 429, {erro: 'aparelhos demais'});
+      d = e.devs[b.dev] = {h: A.hash(b.k), sub: null, alertas: [], visto: agora}; mudou = true;
+    }
+    if (b.teste) {
+      if (!d.sub) return A.manda(res, 409, {erro: 'este aparelho ainda não ativou os avisos'});
+      try { await A.avisa(e, d.sub, {titulo: 'Teste do Bitcoin hoje', corpo: 'Os avisos de alerta de preço estão chegando neste aparelho.', tag: 'teste', url: '/'}); }
+      catch (er) { if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; await A.grava(e); return A.manda(res, 410, {erro: 'a inscrição de aviso expirou; ative de novo'}); }
+        return A.manda(res, 502, {erro: 'o serviço de aviso não aceitou', cod: er && er.statusCode}); }
+      return A.manda(res, 200, {ok: true});
+    }
+    if ('sub' in b) { const s = b.sub === null ? null : A.subOk(b.sub) ? A.limpaSub(b.sub) : undefined;
+      if (s === undefined) return A.manda(res, 400, {erro: 'inscrição inválida'});
+      if (JSON.stringify(s) !== JSON.stringify(d.sub)) { d.sub = s; mudou = true; } }
+    let disparados = [];
+    if (Array.isArray(b.alertas)) {
+      const novos = b.alertas.filter(alertaOk).slice(0, MAX_AL), velhos = new Map((d.alertas || []).map(a => [a.id, a]));
+      const lista = novos.map(a => { const v = velhos.get(a.id), x = {id: a.id, ativo: a.ativo, p: a.p, dir: a.dir, criado: a.criado};
+        // o servidor viu tocar e o aparelho ainda não sabia: devolve
+        if (v && v.disp && v.p === a.p && v.dir === a.dir && v.criado === a.criado) { x.disp = v.disp; x.dp = v.dp; if (!a.disp) disparados.push({id: a.id, disp: v.disp, dp: v.dp}); }
+        else if (a.disp) { x.disp = +a.disp || agora; if (typeof a.dp === 'number') x.dp = a.dp; }
+        return x; });
+      if (JSON.stringify(lista) !== JSON.stringify(d.alertas || [])) { d.alertas = lista; mudou = true; }
+    }
+    // "visto" só é regravado uma vez por dia, para não gastar gravações
+    if (!(d.visto > agora - 864e5)) { d.visto = agora; mudou = true; }
+    if (mudou) await A.grava(e);
+    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, disparados});
+  } catch (er) {
+    return A.manda(res, 500, {erro: 'falha ao guardar os alertas', detalhe: String(er && er.message || er).slice(0, 200)});
+  }
+};

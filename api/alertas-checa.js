@@ -1,0 +1,56 @@
+// Checagem dos alertas de preço, chamada a cada 10 minutos pela tarefa agendada do GitHub (.github/workflows/alertas.yml).
+// POST /api/alertas-checa.js com o token OIDC do GitHub Actions deste repositório (sem senha guardada em lugar nenhum):
+// a função confere a assinatura do GitHub e que o token é do repositório difaffonso/bitcoin-hoje, no main.
+// Para cada alerta ativo de um aparelho com avisos ligados, olha as velas desde a criação (Bitcoin: 1 minuto, até 100 min;
+// ações: 30 minutos) e o último preço. Se tocou, manda o aviso e marca o alerta como disparado.
+
+const crypto = require('crypto');
+const A = require('./_alertas-comum.js');
+const ISS = 'https://token.actions.githubusercontent.com', AUD = 'bitcoin-hoje-alertas', REPO = 'difaffonso/bitcoin-hoje';
+let JWKS = null, JWKS_T = 0;
+
+async function chaves(forca) {
+  if (!forca && JWKS && Date.now() - JWKS_T < 3600e3) return JWKS;
+  const r = await fetch(ISS + '/.well-known/jwks'); if (!r.ok) throw new Error('jwks ' + r.status);
+  JWKS = (await r.json()).keys || []; JWKS_T = Date.now(); return JWKS;
+}
+async function confere(tok) {
+  const p = String(tok || '').split('.'); if (p.length !== 3) return false;
+  let h, c; try { h = JSON.parse(Buffer.from(p[0], 'base64url')); c = JSON.parse(Buffer.from(p[1], 'base64url')); } catch (e) { return false; }
+  if (h.alg !== 'RS256' || !h.kid) return false;
+  let k = (await chaves()).find(x => x.kid === h.kid); if (!k) k = (await chaves(true)).find(x => x.kid === h.kid); if (!k) return false;
+  const ok = crypto.verify('RSA-SHA256', Buffer.from(p[0] + '.' + p[1]), crypto.createPublicKey({key: k, format: 'jwk'}), Buffer.from(p[2], 'base64url'));
+  const agora = Date.now() / 1000;
+  return ok && c.iss === ISS && c.aud === AUD && c.repository === REPO && c.ref === 'refs/heads/main' && c.exp > agora && (c.nbf || 0) <= agora + 60;
+}
+
+module.exports = async (req, res) => {
+  A.cors(res);
+  if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  try {
+    const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!(await confere(tok))) return A.manda(res, 401, {erro: 'só a tarefa agendada do repositório pode chamar'});
+    // sem guarda ligada ao projeto ainda: nada a conferir (não falha, para a tarefa agendada não acusar erro)
+    if (!A.temGuarda()) return A.manda(res, 200, {ok: true, ativos: 0, sem_guarda: true});
+    const e = await A.ler(), ativos = new Set(), agora = Date.now();
+    Object.values(e.devs).forEach(d => { if (d.sub) (d.alertas || []).forEach(a => { if (!a.disp) ativos.add(a.ativo); }); });
+    if (!ativos.size || !e.vapid) return A.manda(res, 200, {ok: true, ativos: 0});
+    const ex = {}; await Promise.all([...ativos].map(async k => {
+      let desde = agora; Object.values(e.devs).forEach(d => (d.alertas || []).forEach(a => { if (a.ativo === k && !a.disp && a.criado < desde) desde = a.criado; }));
+      ex[k] = k === 'BTC' ? await A.extremosBTC(Math.max(desde, agora - 100 * 60000)) : await A.extremosAcao(k); }));
+    let mudou = false, enviados = 0; const falhas = [];
+    for (const d of Object.values(e.devs)) {
+      if (!d.sub) continue;
+      for (const a of d.alertas || []) {
+        if (a.disp) continue; const t = A.tocou(a, ex[a.ativo]); if (!t) continue;
+        a.disp = agora; a.dp = t.ult; mudou = true;
+        try { await A.avisa(e, d.sub, A.textoAviso(a, t.ult)); enviados++; }
+        catch (er) { falhas.push(er && er.statusCode); if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; break; } }
+      }
+    }
+    if (mudou) await A.grava(e);
+    return A.manda(res, 200, {ok: true, ativos: ativos.size, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, falhas});
+  } catch (er) {
+    return A.manda(res, 500, {erro: 'falha na checagem', detalhe: String(er && er.message || er).slice(0, 200)});
+  }
+};

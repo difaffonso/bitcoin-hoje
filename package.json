@@ -1,0 +1,9 @@
+{
+  "name": "bitcoin-hoje",
+  "private": true,
+  "description": "App Bitcoin hoje. As funções em api/ usam estas dependências; não há etapa de build.",
+  "dependencies": {
+    "@vercel/blob": "2.8.2",
+    "web-push": "3.6.7"
+  }
+}

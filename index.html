@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin hoje"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
@@ -207,7 +207,7 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .fechar{font:inherit;font-size:13.5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 10px;min-height:36px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}
 .fechar{flex:none;font-weight:600;border-color:var(--ink)}
 #tvBloco.cheio .ctrls{display:none}
-#tvBloco.cheio .cheiaBt,#tvBloco.cheio #tvFonte,#tvBloco.cheio #tvDes{display:none}
+#tvBloco.cheio .cheiaBt,#tvBloco.cheio #tvFonte,#tvBloco.cheio #tvDes,#tvBloco.cheio #tvAlr{display:none}
 #tvBloco.cheio #tvDica{margin:0;font-size:12.5px;line-height:1.3;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #tvBloco.cheio .tvAcoes{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}
 #tvBloco.cheio .tvAcoes button{min-height:32px;padding:3px 10px;font-size:13px;white-space:nowrap}
@@ -227,6 +227,16 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #tvDes li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
 #tvDes li span{flex:1}
 #tvDes li i{width:14px;height:3px;border-radius:2px;flex:none}
+#tvAlr button{font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer}
+#tvAlr button.forte{border-color:var(--ink);font-weight:600}
+#tvAlr ul{list-style:none;padding:0;margin:8px 0}
+#tvAlr li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+#tvAlr li span{flex:1}
+#tvAlr li i{width:14px;height:3px;border-radius:2px;flex:none}
+#tvAlr li.tocou span{color:var(--mut)}
+#tvAlr .msg{font-weight:600}
+#alrToast{position:fixed;z-index:9999;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer}
+#alrToast b,#alrToast span,#alrToast small{display:block}#alrToast b{font-size:16px}#alrToast span{font-size:14.5px;margin-top:2px}#alrToast small{font-size:12px;opacity:.7;margin-top:4px}
 #lpHz{margin:14px 0 6px}
 .cmMapa{height:clamp(320px,46vw,440px);touch-action:pan-y}
 .nvC{height:clamp(300px,44vw,420px);touch-action:pan-y}
@@ -437,7 +447,7 @@ a.pcL:hover b{text-decoration:underline}
     </div>
     <div class="pn ferr" data-p="desenho" role="toolbar" aria-label="Desenhar no gráfico">
       <div class="ferrs" id="tvModo" role="group" aria-label="Ferramentas de desenho"></div>
-      <form class="tvPreco" id="tvPrecoF"><label for="tvPreco">Preço</label><input id="tvPreco" inputmode="decimal" autocomplete="off" placeholder="ex.: 62.000"><button type="submit">Pôr linha</button></form>
+      <form class="tvPreco" id="tvPrecoF"><label for="tvPreco">Preço</label><input id="tvPreco" inputmode="decimal" autocomplete="off" placeholder="ex.: 62.000"><button type="submit" value="linha">Pôr linha</button><button type="submit" value="alerta">Pôr alerta</button></form>
     </div>
     <p class="note" id="tvDica" aria-live="polite"></p>
     <div class="tvAcoes" id="tvAcoes"></div>
@@ -449,6 +459,7 @@ a.pcL:hover b{text-decoration:underline}
     </div>
     <p class="note" id="tvFonte"></p>
     <div id="tvDes"></div>
+    <div id="tvAlr"></div>
   </div>
   <div id="tecSvg" hidden>
   <p class="note" id="tecSvgAviso"></p>
@@ -1700,7 +1711,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 52. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 53. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2182,6 +2193,11 @@ try { velasTV = (() => {
   des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; }); return des; };
   let des = lerDes();
   const salvaDes = () => guarda.por(chaveDes(), des), salvaSt = () => guarda.por('btc-grafico-v1', st);
+  // alertas de preço: ficam neste aparelho (btc-alertas-v1), todos os ativos numa lista só; o resto do código está mais abaixo, em "alertas de preço"
+  function alValido(a) { return !!a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && ATIVOS.some(x => x.k === a.ativo) && nf(a.p) && a.p > 0
+    && (a.dir === 'acima' || a.dir === 'abaixo') && nf(a.criado); }
+  function alLista() { const v = guarda.ler('btc-alertas-v1', []); return Array.isArray(v) ? v.filter(alValido) : []; }
+  function alGuarda(l) { guarda.por('btc-alertas-v1', l); }
   const dados = {}; TFS.forEach(([tf]) => { dados[tf] = {rows: ((VELAS[tf] && VELAS[tf].velas) || []).map(r => r.slice(0, 6)), vivo: 0, tentou: false}; });
   const OFF = -new Date().getTimezoneOffset() * 60; // 4h em horário do aparelho
   // velas das ações, por ativo e tempo gráfico; DA() devolve as do ativo aberto no gráfico (o Início usa sempre dados, do Bitcoin)
@@ -2608,9 +2624,10 @@ try { velasTV = (() => {
     cadA: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/>',
     lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
     desf: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
-    hoje: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'};
+    hoje: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
+    alerta: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'};
   // barra lateral da tela cheia: grupos com variações numa barrinha que abre ao lado
-  const GRUPOS = [['incl', 'Linhas inclinadas', ['seg', 'tend']], ['horiz', 'Linhas horizontais', ['linha', 'hraio']], ['vert', '', ['vert']], ['zona', '', ['zona']], ['medir', 'Medir', ['regua', 'fib']]];
+  const GRUPOS = [['incl', 'Linhas inclinadas', ['seg', 'tend']], ['horiz', 'Linhas horizontais', ['linha', 'hraio']], ['vert', '', ['vert']], ['zona', '', ['zona']], ['medir', 'Medir', ['regua', 'fib']], ['alerta', '', ['alerta']]];
   const grpDe = m => GRUPOS.find(g => g[2].includes(m));
   const FERR = [
     ['seg', 'Linha de tendência', 'Tendência', 2, 'Linha de tendência: marque o 1º ponto e depois o 2º, em outra vela.', 'criada'],
@@ -2620,7 +2637,8 @@ try { velasTV = (() => {
     ['vert', 'Linha vertical', 'Vertical', 1, 'Linha vertical: marque a vela.', 'criada'],
     ['zona', 'Zona', 'Zona', 2, 'Zona: marque o topo e depois o fundo.', 'criada'],
     ['regua', 'Régua', 'Régua', 2, 'Régua: marque o ponto de início e depois o de fim. Ela mostra a diferença de preço, a porcentagem e quantas velas há entre os dois.', 'criada'],
-    ['fib', 'Retração de Fibonacci', 'Fibonacci', 2, 'Fibonacci: marque o topo e depois o fundo de um movimento (ou o fundo e depois o topo). O 0% fica no 2º ponto e o 100% no 1º.', 'criada']];
+    ['fib', 'Retração de Fibonacci', 'Fibonacci', 2, 'Fibonacci: marque o topo e depois o fundo de um movimento (ou o fundo e depois o topo). O 0% fica no 2º ponto e o 100% no 1º.', 'criada'],
+    ['alerta', 'Alerta de preço', 'Alerta', 1, 'Alerta de preço: marque a altura do preço. Quando o preço tocar nela, chega um aviso.', 'criado']];
   const COMO = coarse ? ' Toque onde quer o ponto, ou segure e arraste: a cruz fica embaixo do dedo, as linhas finas e o preço na lateral mostram onde ela está, e o ponto fica onde você soltar.' : ' Clique no gráfico de preço; a cruz mostra o preço antes.';
   const DICA0 = coarse ? 'Escolha uma ferramenta acima e marque no gráfico de preço. Para ajustar ou apagar, toque em cima da marcação.' : 'Escolha uma ferramenta acima e clique no gráfico de preço. Para ajustar ou apagar, clique em cima da marcação.';
   const DICAL = 'Escolha uma ferramenta na barra à esquerda e ' + (coarse ? 'marque' : 'clique') + ' no gráfico de preço. Para ajustar ou apagar, ' + (coarse ? 'toque' : 'clique') + ' em cima da marcação.';
@@ -2840,6 +2858,9 @@ try { velasTV = (() => {
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
     });
     if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
+    if (realT.length) alLista().forEach(a => { if (a.ativo !== st.ativo) return;
+      vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: 2, lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
+        axisLabelVisible: true, title: a.disp ? 'alerta tocou' : a.dir === 'acima' ? 'alerta ↑' : 'alerta ↓'})}); });
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : '1º ponto'})});
     poeR(r0);
     lista(); acoes(); agenda();
@@ -2894,6 +2915,7 @@ try { velasTV = (() => {
   const feito = txt => { const k = des.length - 1; fim(); sel = k; desenha(); dica(`${txt}. Para ajustar, arraste as bolinhas; para tirar, toque em "Apagar selecionada"; para voltar a mexer no gráfico, toque em "Pronto".`); };
   const marca = m => { const f = FERR.find(x => x[0] === modo); if (!f || !m) return;
     if (modo === 'linha') { add({tipo: 'linha', p: m.p}); return feito(`Linha horizontal em ${fP(m.p)} criada`); }
+    if (modo === 'alerta') { const a = criaAlerta(m.p); fim(); if (a) dica(alCriadoTxt(a)); return; }
     if (modo === 'hraio') { add({tipo: 'hraio', t: m.t, p: m.p}); return feito(`Raio horizontal em ${fP(m.p)} criado`); }
     if (modo === 'vert') { add({tipo: 'vert', t: m.t}); return feito(`Linha vertical em ${qd(m.t)} criada`); }
     if (!pend) { pend = {t: m.t, p: m.p}; dica(modo === 'zona' ? `Topo em ${fP(m.p)}. Agora marque o fundo da zona.` : modo === 'regua' ? `Início em ${fP(m.p)}. Agora marque o fim da medida.`
@@ -2967,7 +2989,13 @@ try { velasTV = (() => {
     const i = acha(par.point); if (i === sel) return; const txt = i == null ? '' : DICASEL(des[i]); sel = i; desenha(); dica(txt); });
   const porPreco = inp => { const s = inp.value.trim().replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
     const p = parseFloat(s); if (!isFinite(p) || p <= 0) { dica('Digite um preço, por exemplo 62.000.'); return false; } st.oculto = false; salvaSt(); add({tipo: 'linha', p: arred(p)}); inp.value = ''; fim(); dica(`Linha em ${fP(arred(p))} criada.`); return true; };
-  $('tvPrecoF').addEventListener('submit', ev => { ev.preventDefault(); porPreco($('tvPreco')); });
+  let ultBtPreco = 'linha';
+  $('tvPrecoF').addEventListener('click', ev => { const b = ev.target.closest('button[value]'); if (b) ultBtPreco = b.value; });
+  $('tvPrecoF').addEventListener('submit', ev => { ev.preventDefault(); const qual = ev.submitter && ev.submitter.value ? ev.submitter.value : ultBtPreco; ultBtPreco = 'linha';
+    if (qual !== 'alerta') return porPreco($('tvPreco'));
+    const inp = $('tvPreco'), p = parseFloat(inp.value.trim().replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    if (!isFinite(p) || p <= 0) return dica('Digite um preço, por exemplo 62.000, e toque em Pôr alerta.');
+    const a = criaAlerta(p); if (a) { inp.value = ''; fim(); dica(alCriadoTxt(a)); } });
 
   // legenda de cada painel (valores da vela sob o cursor, ou da última)
   const legs = [0, 1, 2, 3].map(() => { const d = document.createElement('div'); legBox.appendChild(d); return d; });
@@ -3084,6 +3112,153 @@ try { velasTV = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !ehBTC()) acaoVivo(st.ativo, true); });
   setInterval(() => { if (!document.hidden) aoVivo(st.tf, true); }, 60000);
   setInterval(() => { if (naTela()) varVivo(); }, 60000);
+
+  // ===== alertas de preço =====
+  // Com o app aberto, a página confere o preço a cada minuto. Com os avisos ligados, a lista também vai para /api/alertas.js
+  // (com um código aleatório deste aparelho, sem nada pessoal) e o servidor confere a cada 10 minutos, avisando mesmo com o app fechado.
+  // Cada alerta toca uma vez: depois fica cinza e para de avisar, até ser reativado ou apagado.
+  const PROD = /bitcoin-hoje/.test(location.hostname), BASE = PROD ? '' : 'https://bitcoin-hoje-inky.vercel.app';
+  const nomeAt = k => (ATIVOS.find(x => x.k === k) || {}).nome || k;
+  const fPa = (k, v) => (k === 'BTC' ? nfp : nf2).format(v);
+  const alSobe = a => a.dir === 'acima';
+  const alTxt = a => `${nomeAt(a.ativo)}: avisa quando ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}`;
+  const quandoAl = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).replace(',', '');
+  const hexAl = n => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); };
+  const AV = {estado: 'carregando', chave: null, reg: null, msg: ''};
+  const temPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const ehIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const doIcone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+  // preço de agora de um ativo, pelas velas que a página já tem
+  const precoDe = k => { if (k === st.ativo) return ultimo(); const r = k === 'BTC' ? dados['1D'].rows : dadosA[k] && dadosA[k]['1D'] && dadosA[k]['1D'].rows; return r && r.length ? r[r.length - 1][4] : 0; };
+  function criaAlerta(p) {
+    const agora = ultimo(); if (!(agora > 0)) { dica('Espere o gráfico carregar o preço de agora e tente de novo.'); return null; }
+    const l = alLista(); if (l.length >= 60) { dica('Já há 60 alertas. Apague algum na lista abaixo do gráfico para criar outro.'); return null; }
+    p = arred(p); const a = {id: hexAl(6), ativo: st.ativo, p, dir: p >= agora ? 'acima' : 'abaixo', criado: Date.now()};
+    l.push(a); alGuarda(l); alMudou(); return a; }
+  const alCriadoTxt = a => `Alerta criado: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.` +
+    (AV.estado === 'ligado' ? ' O aviso chega mesmo com o app fechado.' : ' Por enquanto ele só toca com o app aberto; para o aviso chegar com o app fechado, ligue os avisos na lista de alertas, abaixo do gráfico.');
+  function alMudou() { try { desenha(); } catch (e) {} pintaAlr(); alSincLogo(); }
+
+  function pintaAlr() {
+    const el = $('tvAlr'); if (!el) return;
+    const l = alLista().sort((x, y) => (x.disp ? 1 : 0) - (y.disp ? 1 : 0) || x.ativo.localeCompare(y.ativo) || x.p - y.p);
+    const li = a => `<li${a.disp ? ' class="tocou"' : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, com o preço em ${fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
+      (a.disp ? `<button type="button" data-alr-re="${a.id}">Reativar</button>` : '') + `<button type="button" data-alr-del="${a.id}">Apagar</button></li>`;
+    const b = (k, t, forte) => `<button type="button" data-alr-a="${k}"${forte ? ' class="forte"' : ''}>${t}</button>`;
+    let av = '', bts = '';
+    if (AV.estado === 'artefato') av = 'Aqui os alertas só tocam com esta página aberta. Para receber o aviso com o app fechado, use o Bitcoin hoje pelo ícone da tela de início.';
+    else if (AV.estado === 'sem') av = ehIOS() && !doIcone() ? 'Para receber o aviso com o app fechado, abra o Bitcoin hoje pelo ícone da tela de início e ligue os avisos lá. Aqui os alertas só tocam com a página aberta.'
+      : ehIOS() ? 'Este iPhone não recebe avisos de apps da tela de início (precisa do iOS 16.4 ou mais novo). Os alertas tocam só com o app aberto.' : 'Este navegador não recebe avisos com o app fechado. Os alertas tocam só com o app aberto.';
+    else if (AV.estado === 'bloqueado') { av = 'Os avisos estão bloqueados para o app. Para liberar no iPhone: Ajustes > Notificações > Bitcoin hoje > Permitir Notificações. Depois volte aqui e toque em Ligar avisos.'; bts = b('ativar', 'Ligar avisos', true); }
+    else if (AV.estado === 'desligado') { av = 'Avisos desligados: os alertas só tocam com o app aberto. Ligue os avisos para recebê-los no iPhone mesmo com o app fechado.'; bts = b('ativar', 'Ligar avisos neste aparelho', true); }
+    else if (AV.estado === 'ligado') { av = 'Avisos ligados neste aparelho. Com o app fechado, o servidor confere os preços a cada 10 minutos (às vezes um pouco mais), então o aviso pode chegar alguns minutos depois do toque. Com o app aberto, a conferência é a cada minuto.';
+      bts = b('teste', 'Mandar aviso de teste') + b('desligar', 'Desligar avisos'); }
+    else av = 'Preparando os avisos…';
+    el.innerHTML = `<h3 class="h3">Alertas de preço</h3>` +
+      (l.length ? `<ul>${l.map(li).join('')}</ul>` : `<p class="note">Nenhum alerta ainda. Escolha a ferramenta Alerta (o sino) e marque o preço no gráfico, ou digite o preço acima e toque em Pôr alerta.</p>`) +
+      (AV.msg ? `<p class="note msg" role="status">${esc(AV.msg)}</p>` : '') + `<p class="note">${esc(av)}</p>` + (bts ? `<div class="tvAcoes">${bts}</div>` : '') +
+      `<p class="note">Cada alerta toca uma vez, quando o preço encosta no valor, e depois fica cinza. No Bitcoin vale o preço da OKX; nas ações e no S&P 500, o do pregão normal, sem o pré e o pós-mercado. A lista fica guardada neste aparelho.</p>`;
+  }
+  $('tvAlr').addEventListener('click', ev => {
+    const bt = ev.target.closest('button'); if (!bt) return;
+    if (bt.dataset.alrDel) { const l = alLista().filter(a => a.id !== bt.dataset.alrDel); alGuarda(l); AV.msg = ''; alMudou(); dica('Alerta apagado.'); }
+    else if (bt.dataset.alrRe) { const l = alLista(), a = l.find(x => x.id === bt.dataset.alrRe); if (!a) return; const agora = precoDe(a.ativo);
+      if (!(agora > 0)) { AV.msg = `Abra ${nomeAt(a.ativo)} no gráfico e toque em Reativar de novo, para eu saber o preço de agora.`; return pintaAlr(); }
+      a.dir = a.p >= agora ? 'acima' : 'abaixo'; a.criado = Date.now(); delete a.disp; delete a.dp; alGuarda(l); AV.msg = ''; alMudou(); dica(`Alerta reativado: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.`); }
+    else if (bt.dataset.alrA === 'ativar') ligaAvisos();
+    else if (bt.dataset.alrA === 'teste') testeAviso();
+    else if (bt.dataset.alrA === 'desligar') desligaAvisos();
+  });
+
+  // conversa com o servidor
+  async function posta(corpo) {
+    try { const r = await fetch(BASE + '/api/alertas.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo)});
+      let j = {}; try { j = await r.json(); } catch (e) {} return Object.assign({status: r.status}, j); }
+    catch (e) { return {status: 0, erro: 'sem conexão'}; } }
+  async function buscaChave() { const j = await busca(BASE + '/api/alertas.js?q=chave', 10000); if (j && typeof j.chave === 'string') AV.chave = j.chave; return AV.chave; }
+  const b64u = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+  const mesmaChave = (sub, k) => { try { const a = new Uint8Array(sub.options.applicationServerKey), b = b64u(k); return a.length === b.length && a.every((v, i) => v === b[i]); } catch (e) { return true; } };
+  const devAl = () => { const d = guarda.ler('btc-alerta-dev-v1', null); return d && /^[a-f0-9]{32}$/.test(d.dev) && /^[a-f0-9]{64}$/.test(d.k) ? d : null; };
+  function aplicaDisp(lista) { if (!Array.isArray(lista) || !lista.length) return; const l = alLista(); let n = 0;
+    lista.forEach(x => { const a = l.find(y => y.id === x.id); if (a && !a.disp && nf(x.disp)) { a.disp = x.disp; if (nf(x.dp)) a.dp = x.dp; n++; } });
+    if (n) { alGuarda(l); try { desenha(); } catch (e) {} pintaAlr(); } }
+  let sincT = 0, sincUlt = 0;
+  function alSincLogo() { if (AV.estado !== 'ligado') return; clearTimeout(sincT); sincT = setTimeout(() => alSinc(true), 1200); }
+  async function alSinc(forca, sub) {
+    const d = devAl(); if (!d || !d.ligado || (AV.estado !== 'ligado' && !sub)) return;
+    if (!forca && Date.now() - sincUlt < 300000) return; sincUlt = Date.now();
+    const corpo = {dev: d.dev, k: d.k, alertas: alLista()}; if (sub) corpo.sub = sub.toJSON();
+    const r = await posta(corpo);
+    if (r.ok) { aplicaDisp(r.disparados); if (AV.msg && /^Não consegui guardar/.test(AV.msg)) { AV.msg = ''; pintaAlr(); } }
+    else if (r.status && r.status !== 429) { AV.msg = 'Não consegui guardar os alertas no servidor agora; tento de novo quando o app abrir.'; pintaAlr(); }
+  }
+  async function ligaAvisos() {
+    if (!AV.reg) return;
+    let perm; try { perm = await Notification.requestPermission(); } catch (e) { perm = Notification.permission; }
+    if (perm !== 'granted') { AV.estado = perm === 'denied' ? 'bloqueado' : 'desligado'; AV.msg = perm === 'denied' ? '' : 'Os avisos não foram permitidos. Toque em Ligar avisos de novo e escolha Permitir.'; return pintaAlr(); }
+    AV.msg = 'Ligando os avisos…'; pintaAlr();
+    try {
+      if (!AV.chave) await buscaChave(); if (!AV.chave) throw new Error('o servidor de avisos não respondeu');
+      let sub = await AV.reg.pushManager.getSubscription();
+      if (sub && !mesmaChave(sub, AV.chave)) { await sub.unsubscribe(); sub = null; }
+      if (!sub) sub = await AV.reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(AV.chave)});
+      const d = devAl() || {dev: hexAl(16), k: hexAl(32)};
+      const r = await posta({dev: d.dev, k: d.k, sub: sub.toJSON(), alertas: alLista()});
+      if (!r.ok) throw new Error(r.status === 429 ? 'há aparelhos demais ligados' : r.erro || 'o servidor recusou');
+      d.ligado = true; guarda.por('btc-alerta-dev-v1', d); AV.estado = 'ligado'; AV.msg = 'Avisos ligados. Toque em Mandar aviso de teste para conferir que chegam.'; sincUlt = Date.now(); aplicaDisp(r.disparados);
+    } catch (e) { AV.msg = 'Não consegui ligar os avisos agora (' + String(e && e.message || e).slice(0, 80) + '). Tente de novo daqui a pouco.'; }
+    pintaAlr(); }
+  async function testeAviso() { const d = devAl(); if (!d) return; AV.msg = 'Mandando o aviso de teste…'; pintaAlr();
+    const r = await posta({dev: d.dev, k: d.k, teste: true});
+    if (r.ok) AV.msg = 'Aviso de teste enviado. Feche o app para vê-lo chegar; se não chegar em um minuto, confira Ajustes > Notificações > Bitcoin hoje.';
+    else if (r.status === 410 || r.status === 409) { d.ligado = false; guarda.por('btc-alerta-dev-v1', d); AV.estado = 'desligado'; AV.msg = 'A inscrição de avisos deste aparelho expirou. Toque em Ligar avisos de novo.'; }
+    else AV.msg = 'O aviso de teste não saiu agora. Tente de novo daqui a pouco.';
+    pintaAlr(); }
+  async function desligaAvisos() { const d = devAl();
+    try { const sub = AV.reg && await AV.reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+    if (d) { posta({dev: d.dev, k: d.k, sair: true}); d.ligado = false; guarda.por('btc-alerta-dev-v1', d); }
+    AV.estado = 'desligado'; AV.msg = 'Avisos desligados neste aparelho. Os alertas continuam na lista e tocam com o app aberto.'; pintaAlr(); }
+  async function iniciaAvisos() {
+    if (!PROD) { AV.estado = 'artefato'; return pintaAlr(); }
+    if (!temPush()) { AV.estado = 'sem'; return pintaAlr(); }
+    try { AV.reg = await navigator.serviceWorker.register('/sw.js'); }
+    catch (e) { AV.estado = 'sem'; AV.msg = 'Não consegui preparar os avisos neste aparelho.'; return pintaAlr(); }
+    navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'alerta-aberto') alSinc(true); });
+    let sub = null; try { sub = await AV.reg.pushManager.getSubscription(); } catch (e) {}
+    const d = devAl();
+    if (Notification.permission === 'denied') AV.estado = 'bloqueado';
+    else if (d && d.ligado && sub && Notification.permission === 'granted') { AV.estado = 'ligado'; alSinc(true, sub); }
+    else { AV.estado = 'desligado'; if (d && d.ligado) AV.msg = 'Os avisos deste aparelho foram desligados pelo iPhone. Toque em Ligar avisos de novo.'; }
+    if (AV.estado !== 'ligado') buscaChave();
+    pintaAlr(); }
+
+  // conferência com o app aberto, a cada minuto
+  function toastAl(t, c) { let el = $('alrToast');
+    if (!el) { el = document.createElement('div'); el.id = 'alrToast'; el.setAttribute('role', 'alert'); document.body.appendChild(el); el.addEventListener('click', () => { el.hidden = true; }); }
+    el.innerHTML = `<b>${esc(t)}</b><span>${esc(c)}</span><small>Toque para fechar</small>`; el.hidden = false; clearTimeout(toastAl.tm); toastAl.tm = setTimeout(() => { el.hidden = true; }, 20000); }
+  let checando = false; const ultChecaBTC = {t: 0};
+  async function alChecaApp() {
+    if (document.hidden || checando) return; const at = alLista().filter(a => !a.disp); if (!at.length) return; checando = true;
+    try {
+      const agora = Date.now(), ks = [...new Set(at.map(a => a.ativo))], ex = {};
+      if (ks.includes('BTC')) { const desde = Math.max(Math.min(...at.filter(a => a.ativo === 'BTC').map(a => a.criado)), ultChecaBTC.t - 120000, agora - 100 * 60000);
+        const n = Math.max(2, Math.min(100, Math.ceil((agora - desde) / 60000) + 1));
+        const j = await busca(`https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1m&limit=${n}`);
+        if (j && j.code === '0' && Array.isArray(j.data) && j.data.length) { ex.BTC = {barras: j.data.map(r => [+r[0], +r[2], +r[3]]), ult: +j.data[0][4]}; ultChecaBTC.t = agora; } }
+      const acs = ks.filter(k => k !== 'BTC'), sy = k => (ATIVOS.find(x => x.k === k) || {}).yh || k;
+      if (acs.length) { const j = await busca(BASE + '/api/cotacoes.js?u=' + encodeURIComponent(acs.map(sy).join(',')), 9000);
+        if (j && j.q) acs.forEach(k => { const q = j.q[sy(k)]; if (q && nf(q.p) && q.p > 0) ex[k] = {barras: [], ult: q.p}; }); }
+      const l = alLista(), tocaram = [];
+      l.forEach(a => { const e = ex[a.ativo]; if (a.disp || !e || !(e.ult > 0)) return;
+        const ok = (alSobe(a) ? e.ult >= a.p : e.ult <= a.p) || e.barras.some(b => b[0] >= a.criado && (alSobe(a) ? b[1] >= a.p : b[2] <= a.p));
+        if (ok) { a.disp = Date.now(); a.dp = e.ult; tocaram.push(a); } });
+      if (!tocaram.length) return;
+      alGuarda(l); tocaram.forEach(a => toastAl(`${nomeAt(a.ativo)} ${alSobe(a) ? 'subiu até' : 'caiu até'} ${fPa(a.ativo, a.p)}`, `Seu alerta de preço tocou. Agora: ${fPa(a.ativo, a.dp)}.`));
+      alMudou();
+    } finally { checando = false; } }
+  pintaAlr(); iniciaAvisos();
+  setTimeout(alChecaApp, 5000); setInterval(alChecaApp, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) varVivo(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) aoVivo(st.tf, true); });
 
