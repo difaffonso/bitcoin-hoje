@@ -2680,7 +2680,7 @@ try { velasTV = (() => {
     if (r1 - r0 < 2) return '';
     let lo = Infinity, hi = -Infinity;
     for (let i = r0; i <= r1; i++) { const q = rows[i]; if (!q || !(q[5] > 0)) continue; if (q[3] < lo) lo = q[3]; if (q[2] > hi) hi = q[2]; }
-    if (!isFinite(lo) || !(hi > lo)) return '';
+    if (!isFinite(lo) || !(hi > lo)) return `<span class="vpn" style="top:${Math.max(0, H0 - 40)}px;left:${W - 4}px">Perfil de volume: ${atv().curto} sem volume nestas velas</span>`;
     const NB = Math.max(24, Math.min(70, Math.round(H0 / 6))), passo = (hi - lo) / NB, up = new Float64Array(NB), dn = new Float64Array(NB);
     for (let i = r0; i <= r1; i++) { const q = rows[i]; if (!q) continue; const v = q[5]; if (!(v > 0)) continue;
       const a = q[3], b = q[2], alvo = q[4] >= q[1] ? up : dn;
