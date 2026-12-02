@@ -342,6 +342,8 @@ a.pcL small{display:block;font-size:12.5px;color:var(--mut);line-height:1.4}
 .pcCol.f a.pcL.meio i{background:color-mix(in srgb,var(--up) 40%,transparent)}.pcCol.t a.pcL.meio i{background:color-mix(in srgb,var(--dn) 40%,transparent)}
 a.pcL:hover b{text-decoration:underline}
 .pcLv.f{color:var(--up)}.pcLv.c{color:var(--dn)}
+.pcTd{margin:14px 0 4px}.pcTd .kick{padding-bottom:6px;border-bottom:1px solid var(--rule)}.pcTd a.pcL b{color:var(--ink)}
+.pcTd a.pcL.a i{background:var(--up);border-color:var(--up)}.pcTd a.pcL.b i{background:var(--dn);border-color:var(--dn)}
 .pcG{max-width:560px;margin:10px 0 6px}.pcG .gzT{height:16px;border-radius:8px}
 .pcTag{font-size:13.5px;white-space:nowrap}.pcTag.c{color:var(--dn);font-weight:600}.pcTag.f{color:var(--up);font-weight:600}
 @media(max-width:760px){.pcCols{grid-template-columns:minmax(0,1fr)}.pcCol.t{margin-top:12px}}
@@ -1730,7 +1732,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 59. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 60. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2467,7 +2469,7 @@ try { velasTV = (() => {
     const cola = (rows, sem) => { const t0 = rows.length ? rows[0][0] : Infinity; return (sem || []).filter(p => p[0] < t0).map(p => [p[0], null, null, null, p[1], null]).concat(rows); };
     const W = cola(w, semW), D = cola(dd, semD); if (W.length < 60 || D.length < 210) return null;
     const cw = W.map(r => r[4]), cd = D.map(r => r[4]), n = cw.length, i = n - 1, nd = cd.length;
-    const RW = rsi(cw, 14), RD = rsi(cd, 14), s21 = sma(cw, 21), s50 = sma(cw, 50), s200 = sma(cw, 200), d200 = sma(cd, 200);
+    const RW = rsi(cw, 14), RD = rsi(cd, 14), s21 = sma(cw, 21), s50 = sma(cw, 50), s200 = sma(cw, 200), s300 = sma(cw, 300), d200 = sma(cd, 200);
     const p = cw[i], lo52 = Math.min(...cw.slice(Math.max(0, n - 53))), hi26 = Math.max(...cw.slice(Math.max(0, n - 27)));
     const E = {may: cd[nd - 1] / d200[nd - 1], d21: (p / s21[i] - 1) * 100, d50: (p / s50[i] - 1) * 100, rsiW: RW[i], rsiD: RD[nd - 1], sobe: (p / lo52 - 1) * 100, cai: (p / hi26 - 1) * 100};
     const nv = {}; Object.keys(PC_T).forEach(k => nv[k] = pcNiv(E[k], PC_T[k]));
@@ -2493,7 +2495,11 @@ try { velasTV = (() => {
           if (!prev.length || (paraBaixo ? Math.max(...prev) >= antes : Math.min(...prev) <= antes)) return {q, ha: n - 1 - q}; return null; } }
       return null; };
     const relP = cw.map((v, q) => s50[q] == null ? null : v / s50[q]);
-    const R = {rsiW: RW[i], s50: s50[i], s200: s200[i], p,
+    // de que lado do limite a série está e desde quando (último cruzamento, sem condição)
+    const lado = (serie, lim) => { const v = serie[n - 1]; if (v == null) return null; const acima = v >= lim;
+      for (let q = n - 1; q > 0; q--) { const a = serie[q - 1]; if (a != null && (a >= lim) !== acima) return {q, ha: n - 1 - q, acima}; } return {q: 0, ha: n - 1, acima}; };
+    const R = {rsiW: RW[i], s50: s50[i], s200: s200[i], s300: s300[i], p, ladoP: lado(relP, 1), ladoR: lado(RW, 50),
+      lat: {hi: Math.max(...cw.slice(-3)), lo: Math.min(...cw.slice(-3))},
       perde50: cruza(relP, 1, true, 1.05), recupera50: cruza(relP, 1, false, 0.95),
       rsiPerde: cruza(RW, 50, true, 60), rsiVolta: cruza(RW, 50, false, 40),
       topoConf: rompe(false), fundoConf: rompe(true), data: q => quando(Math.round(W[q][0] / 1000))};
@@ -2505,6 +2511,7 @@ try { velasTV = (() => {
     R.volCap = null; for (let q = on - 1; q >= Math.max(0, on - 4); q--) if (vm[q] && vol[q] >= 1.8 * vm[q] && ow[q][4] < ow[q][1]) { R.volCap = {q, x: vol[q] / vm[q]}; break; }
     const v4 = vol.slice(-4).reduce((a, b) => a + b, 0) / 4, hi52 = Math.max(...ow.slice(-53).map(r => r[2]));
     R.volFraco = {perto: p >= hi52 * 0.9, x: vm[on - 1] ? v4 / vm[on - 1] : null, hi52};
+    if (R.ladoP && !R.ladoP.acima) { let k = R.ladoP.q; for (let q = Math.max(0, R.ladoP.q - 26); q <= R.ladoP.q; q++) if (cw[q] > cw[k]) k = q; R.pico = {q: k, v: cw[k]}; }
     return {E, nv, nota, R, CM: CMx || {}, LG: LGx || null, mv: mvx || null, ofs};
   };
   // [semana do pico, fechamento, semana do fundo, queda % no fechamento semanal, nota no pico, maior nota nas 8 semanas antes]
@@ -2524,6 +2531,7 @@ try { velasTV = (() => {
     const temMv = mvx && isFinite(mvx.z);
     F.push({on: temMv && mvx.z < 0, nome: 'MVRV Z-score abaixo de 0', txt: temMv ? `Hoje ${f2(mvx.z)}. Abaixo de 0 o preço fica abaixo do custo médio de quem tem Bitcoin, como nos fundos de 2015, 2018 e 2022.` : 'Carregando o dado da Coin Metrics.', ir: 'cenario', alvo: 'mvTit'});
     if (R.s200) F.push({on: R.p <= R.s200 * 1.05, nome: 'Preço na média de 200 semanas', txt: `Preço ${pc((R.p / R.s200 - 1) * 100)} da média (${fB(R.s200)}). Conta até 5% acima dela.`, ir: 'capitulacao'});
+    if (R.s300) F.push({on: R.p <= R.s300 * 1.05, nome: 'Preço na média de 300 semanas', txt: `Preço ${pc((R.p / R.s300 - 1) * 100)} da média (${fB(R.s300)}). Conta até 5% acima dela. Só o fundo de 2022 chegou nela, fechando 9% abaixo; em 2018 e 2020 o fundo parou na de 200.`, tf: '1W'});
     if (LGx && LGx.lei && LGx.lei.hoje) { const fs = LGx.lei.fundos.map(f => f.razao), fz = Math.max(...fs);
       F.push({on: LGx.lei.hoje.razao <= fz, nome: 'Lei de potência na faixa dos fundos', txt: `Preço a ${f2(LGx.lei.hoje.razao)}× da curva. Os fundos anteriores ficaram entre ${f2(Math.min(...fs))}× e ${f2(fz)}×.`, ir: 'ciclos'}); }
     if (LGx && LGx.pi && LGx.pi.hoje) F.push({on: LGx.pi.hoje.ligado || LGx.pi.hoje.distancia_pct <= 0, nome: 'Pi Cycle de fundo', txt: LGx.pi.hoje.ligado ? 'Ligado.' : `Desligado. Liga quando a distância chega a 0; hoje está em ${pc(LGx.pi.hoje.distancia_pct)}.`, ir: 'capitulacao'});
@@ -2534,14 +2542,8 @@ try { velasTV = (() => {
     F.push({on: !!fc, nome: 'Virada para cima confirmada', txt: fc ? `Fundo mais alto em ${od(fc.k2)} e fechamento acima da última máxima (${fB(fc.ref)}) em ${od(fc.q)}.` : 'Falta o preço fazer um fundo mais alto e fechar a semana acima da última máxima.', tf: '1W'});
     const rv = R.rsiVolta && R.rsiVolta.ha <= 26 && R.rsiW > 50 ? R.rsiVolta : null;
     F.push({on: !!rv, nome: 'RSI semanal de volta acima de 50', txt: rv ? `Passou de 50 em ${R.data(rv.q)}, depois de ter ficado abaixo de 40. Hoje ${f1(R.rsiW)}.` : `Hoje ${f1(R.rsiW)}. Liga quando passar de 50 depois de ter ficado abaixo de 40.`, tf: '1W'});
-    // ---- sinais de topo ou de virada para baixo
+    // ---- sinais de topo do ciclo (só os que aparecem perto de topos)
     T.push({on: !!R.dvB, meio: R.dvB && R.dvB.prov, nome: 'Divergência de baixa no RSI semanal', txt: R.dvB ? dvTxt(R.dvB, false) : 'Nenhuma nas últimas 10 semanas. Sozinha não marca topo: em 2021 apareceu várias vezes antes da virada.', tf: '1W'});
-    const tc = R.topoConf && R.topoConf.ha <= 13 ? R.topoConf : null;
-    T.push({on: !!tc, nome: 'Virada para baixo confirmada', txt: tc ? `Topo mais baixo em ${od(tc.k2)} e fechamento abaixo do último fundo (${fB(tc.ref)}) em ${od(tc.q)}.` : 'Nenhum fechamento semanal abaixo do último fundo depois de um topo mais baixo nas últimas 13 semanas.', tf: '1W'});
-    const rp = R.rsiPerde && R.rsiPerde.ha <= 13 ? R.rsiPerde : null;
-    T.push({on: !!rp, nome: 'RSI semanal perdeu 50', txt: rp ? `Caiu abaixo de 50 em ${R.data(rp.q)}, depois de passar de 60. Hoje ${f1(R.rsiW)}.` : R.rsiW < 50 && R.rsiPerde ? `Abaixo de 50 desde ${R.data(R.rsiPerde.q)} (hoje ${f1(R.rsiW)}); já não é sinal novo.` : `Hoje ${f1(R.rsiW)}.`, tf: '1W'});
-    const pp = R.perde50 && R.perde50.ha <= 13 ? R.perde50 : null;
-    T.push({on: !!pp, nome: 'Perdeu a média de 50 semanas', txt: pp ? `Fechou a semana abaixo da média (${fB(R.s50)}) em ${R.data(pp.q)}.` : R.p < R.s50 && R.perde50 ? `Abaixo da média (${fB(R.s50)}) desde ${R.data(R.perde50.q)}; já não é sinal novo.` : `Preço ${pc((R.p / R.s50 - 1) * 100)} da média (${fB(R.s50)}).`, tf: '1W'});
     const vf = R.volFraco;
     T.push({on: vf.perto && vf.x != null && vf.x < 0.8, nome: 'Volume fraco perto das máximas', txt: vf.perto ? `Preço a menos de 10% da máxima de 52 semanas, com volume das últimas 4 semanas em ${f1(vf.x)}× a média de 21.` : `Só conta com o preço a menos de 10% da máxima de 52 semanas (${fB(vf.hi52)}).`, tf: '1W'});
     T.push({on: temMv && mvx.z >= 7, nome: 'MVRV Z-score 7 ou mais', txt: temMv ? `Hoje ${f2(mvx.z)}.${mvx.pico ? ` O máximo deste ciclo foi ${f1(mvx.pico.z)}, em ${pcDia(mvx.pico.d)}: a régua dos topos antigos não ligou.` : ''}` : 'Carregando o dado da Coin Metrics.', ir: 'cenario', alvo: 'mvTit'});
@@ -2551,10 +2553,27 @@ try { velasTV = (() => {
     T.push({on: nota >= 1.4, nome: 'Muito esticado no médio prazo', txt: `Medidor abaixo: ${pcNome(nota)}.`, alvo: 'pcEst', ir: 'inicio'});
     const nF = F.filter(s => s.on).length, nT = T.filter(s => s.on).length;
     const linha = s => `<a class="pcL${s.on ? ' on' : ''}${s.meio ? ' meio' : ''}" href="#${s.tf ? 'tecnica' : s.ir}" data-ir="${s.tf ? 'tecnica' : s.ir}"${s.tf ? ` data-pctf="${s.tf}"` : ''}${s.alvo ? ` data-alvo="${s.alvo}"` : ''}><i></i><span><b>${esc(s.nome)}${s.meio ? ' <em>em formação</em>' : ''}</b><small>${esc(s.txt)}</small></span></a>`;
-    const leitura = nF >= 3 && nT >= 1 ? 'Sinais misturados: o preço está em zona de fundo do ciclo, mas a tendência semanal ainda é de baixa. Nos ciclos anteriores o fundo só se confirmou quando o preço fez um fundo mais alto e rompeu a última máxima.'
-      : nF >= 3 ? 'Vários sinais de fundo juntos. Nos ciclos anteriores essa zona durou semanas ou meses antes da virada.'
-      : nT >= 3 ? 'Vários sinais de topo ou de virada para baixo juntos.'
-      : 'Poucos sinais ligados dos dois lados.';
+    // ---- tendência semanal: fica fora da contagem. "Virada" é só o momento em que perde ou recupera o nível; depois disso é tendência em andamento
+    const lP = R.ladoP, lR = R.ladoR, est = lP && lR ? (!lP.acima && !lR.acima ? 'baixa' : lP.acima && lR.acima ? 'alta' : 'mista') : 'mista';
+    const desde = est !== 'mista' ? (lP.ha <= lR.ha ? lP : lR) : null, virando = desde && desde.ha <= 2;
+    const lateral = R.lat.hi / R.lat.lo <= 1.10;
+    const tdTit = est === 'mista' ? 'sem direção clara' : virando ? `virando para ${est === 'baixa' ? 'baixo' : 'cima'} agora` : `de ${est} desde ${R.data(desde.q)}`;
+    const tdRes = est === 'mista' ? 'A tendência semanal está sem direção clara.' : virando ? `A tendência semanal está virando para ${est === 'baixa' ? 'baixo' : 'cima'} agora.`
+      : `A tendência semanal segue de ${est} desde ${R.data(desde.q)}${lateral ? ', com o preço de lado nas últimas 3 semanas' : ''}.`;
+    const TD = [];
+    if (lP) TD.push({d: lP.acima ? 'a' : 'b', nome: 'Média de 50 semanas', txt: `Preço ${lP.acima ? 'acima' : 'abaixo'} da média (${fB(R.s50)}) desde ${R.data(lP.q)}.` +
+      (!lP.acima && R.pico && R.pico.v > R.s50 * 1.05 ? ` A virada para baixo foi nesse fechamento, depois do pico de ${fB(R.pico.v)} em ${R.data(R.pico.q)}.` : '')});
+    if (lR) TD.push({d: lR.acima ? 'a' : 'b', nome: 'RSI semanal', txt: `Hoje ${f1(R.rsiW)}, ${lR.acima ? 'acima' : 'abaixo'} de 50 desde ${R.data(lR.q)}.`});
+    const vc = R.fundoConf, vb = R.topoConf, ult = vc && (!vb || vc.q > vb.q) ? vc : vb;
+    TD.push({d: ult === vc && vc ? 'a' : vb ? 'b' : '', nome: 'Topos e fundos', txt: ult === vc && vc ? `Fundo mais alto em ${od(vc.k2)} e fechamento acima da máxima (${fB(vc.ref)}) em ${od(vc.q)}: estrutura de alta.`
+      : vb ? `Topo mais baixo em ${od(vb.k2)} e fechamento abaixo do fundo (${fB(vb.ref)}) em ${od(vb.q)}. Para virar para cima falta um fundo mais alto e fechar a semana acima da última máxima.`
+      : 'Ainda sem fundo mais alto. Para virar para cima falta um fundo mais alto e fechar a semana acima da última máxima.'});
+    if (lateral) TD.push({d: '', nome: 'De lado', txt: `Os últimos 3 fechamentos semanais ficaram entre ${fB(R.lat.lo)} e ${fB(R.lat.hi)}.`});
+    const tdLinha = s => `<a class="pcL on ${s.d}" href="#tecnica" data-ir="tecnica" data-pctf="1W"><i></i><span><b>${esc(s.nome)}</b><small>${esc(s.txt)}</small></span></a>`;
+    const leitura = nF >= 3 && nT === 0 && est === 'baixa' ? `O preço está em zona de fundo do ciclo e nenhum sinal de topo está ligado. ${tdRes} Nos ciclos anteriores o fundo só se confirmou quando o preço fez um fundo mais alto e rompeu a última máxima.`
+      : nF >= 3 ? `Vários sinais de fundo juntos. ${tdRes} Nos ciclos anteriores essa zona durou semanas ou meses antes da virada.`
+      : nT >= 3 ? `Vários sinais de topo do ciclo juntos. ${tdRes}`
+      : `Poucos sinais ligados dos dois lados. ${tdRes}`;
     // ---- medidor de esticado (curto e médio prazo)
     const lin = (a, b) => v => (v - a) / (b - a), lgs = (a, b) => v => (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)), cl = v => Math.max(0, Math.min(100, v * 100));
     const sc = nv.sobe ? 'sobe' : 'cai';
@@ -2576,9 +2595,10 @@ try { velasTV = (() => {
     const hist = PC_HIST.map(h => `<tr><td>${pcDia(h[0])}<br><span class="note">${fB(h[1])}</span></td><td class="n" data-l="Queda">${h[3]}%</td><td data-l="Medidor antes"><span class="pcTag${pcCls(h[5])}">${pcNome(h[5])}</span></td></tr>`).join('');
     el.hidden = false;
     el.innerHTML = `<h2 class="pcH">Placar de confluência</h2>` +
-      `<p class="rzTop">Hoje ${nF} de ${F.length} sinais de fundo estão ligados, e ${nT} de ${T.length} de topo ou de virada para baixo. ${leitura}</p>` +
+      `<p class="rzTop">Hoje ${nF} de ${F.length} sinais de fundo do ciclo estão ligados, e ${nT} de ${T.length} de topo do ciclo. ${leitura}</p>` +
       `<div class="pcCols"><div class="pcCol f"><p class="kick">Fundo do ciclo · ${nF} de ${F.length}</p>${F.map(linha).join('')}</div>` +
-      `<div class="pcCol t"><p class="kick">Topo ou virada para baixo · ${nT} de ${T.length}</p>${T.map(linha).join('')}</div></div>` +
+      `<div class="pcCol t"><p class="kick">Topo do ciclo · ${nT} de ${T.length}</p>${T.map(linha).join('')}</div></div>` +
+      `<div class="pcTd"><p class="kick">Tendência semanal · ${tdTit}</p>${TD.map(tdLinha).join('')}<p class="note">Fica fora da contagem: diz a direção, não se é fundo ou topo do ciclo. Virada é só a semana em que o preço perde ou recupera a média de 50 e o RSI 50; depois disso é tendência em andamento.</p></div>` +
       `<h2 class="pcH" id="pcEst">Quanto está esticado agora</h2>` +
       `<p class="rzTop">Curto e médio prazo, separado do ciclo: <b class="pcLv${pcCls(nota)}">${pcNome(nota)}</b>.</p>` +
       `<div class="pcG"><span class="gzT"><span class="f" style="width:32.5%"></span><span class="c" style="width:32.5%"></span><span class="m" style="left:${xm.toFixed(1)}%"></span></span>` +
