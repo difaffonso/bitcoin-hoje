@@ -2959,7 +2959,7 @@ try { velasTV = (() => {
       else { miraA = alvoT(toque, pt); camada(); }
       return; }
     // as posições na tela são lidas antes de redesenhar: logo depois de redesenhar, a biblioteca ainda devolve a janela antiga
-    let novo = false; if (sel == null) { if (st.trav || st.oculto) return; const i = acha(pt); if (i == null) return;
+    let novo = false; if (sel == null) { if (st.trav || st.oculto) return; const i = acha(pt); if (i == null || alertaPerto(pt, distDe(des[i], pt))) return;
       // antes o 1º toque arrastava o gráfico, e a linha só era selecionada se o dedo não mexesse nada
       ev.preventDefault(); sel = i; novo = true; semClique = Date.now() + 600; }
     if (sel != null && des[sel]) { const a = alca(pt), q0 = a && a.k !== 'tudo' ? pontosTela(des[sel])[a.k] : pt, mf0 = novo ? fixaMapa() : null;
