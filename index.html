@@ -3259,7 +3259,7 @@ try { velasTV = (() => {
   async function iniciaAvisos() {
     if (!PROD) { AV.estado = 'artefato'; return pintaAlr(); }
     if (!temPush()) { AV.estado = 'sem'; return pintaAlr(); }
-    try { AV.reg = await navigator.serviceWorker.register('/sw.js'); }
+    try { AV.reg = await navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}); AV.reg.update().catch(() => {}); }
     catch (e) { AV.estado = 'sem'; AV.msg = 'Não consegui preparar os avisos neste aparelho.'; return pintaAlr(); }
     navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'alerta-aberto') alSinc(true); });
     let sub = null; try { sub = await AV.reg.pushManager.getSubscription(); } catch (e) {}
@@ -3297,7 +3297,9 @@ try { velasTV = (() => {
   pintaAlr(); iniciaAvisos();
   setTimeout(alChecaApp, 5000); setInterval(alChecaApp, 60000);
   // ao abrir o app, some o número vermelho do ícone e os avisos já vistos saem da Central de Notificações
-  function zeraBadge() { try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {}
+  function zeraBadge() {
+    try { if (AV.reg) AV.reg.update().catch(() => {}); } catch (e) {}
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {}
     try { if (AV.reg && AV.reg.getNotifications) AV.reg.getNotifications().then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
   setTimeout(zeraBadge, 1500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); zeraBadge(); } });
