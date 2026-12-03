@@ -135,8 +135,14 @@ footer{font-size:14px;color:var(--mut)}
 .ferrs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ferrs button.ima[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--ink);font-weight:600}
 .tvCam{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
-.tvCam .vl{position:absolute;top:0;width:0;border-left:2px solid var(--s1);transform:translateX(-1px)}
-.tvCam .vl.marc{border-left-width:4px;transform:translateX(-2px)}
+.tvCam .vl{position:absolute;top:0;width:0;border-left:var(--vlw,2px) solid var(--s1);transform:translateX(calc(var(--vlw,2px) / -2))}
+.tvCam .vl.marc{border-left-width:var(--vlwM,4px);transform:translateX(calc(var(--vlwM,4px) / -2))}
+.espB{margin:2px 0 8px}.espB summary{font-size:14px;color:var(--mut);cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}
+#tvBloco.cheio .espB{display:none}
+.espR{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;margin:6px 0;flex-wrap:wrap}
+.espR>span{font-size:14px;color:var(--ink)}
+.espR .seg button{min-height:40px;padding:5px 13px}
+.espR .seg button i{display:inline-block;width:16px;border-radius:3px;background:currentColor}
 .tvCam .alca{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--bg);border:2.5px solid var(--s1);box-sizing:border-box}
 .tvCam .alca.pend{border-style:dashed}
 @media(pointer:coarse){.tvCam .alca:not(.mira){width:22px;height:22px;margin:-11px 0 0 -11px}}
@@ -466,6 +472,7 @@ a.pcL:hover b{text-decoration:underline}
       <div class="pn" data-p="ind"><div class="chips" id="tvInd" role="group" aria-label="Indicadores"></div></div>
       <button type="button" class="cheiaBt" id="tvCheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
     </div>
+    <details class="espB" id="tvEspB"><summary>Espessura das linhas</summary><div id="tvEsp" role="group" aria-label="Espessura das linhas"></div></details>
     <div class="pn ferr" data-p="desenho" role="toolbar" aria-label="Desenhar no gráfico">
       <div class="ferrs" id="tvModo" role="group" aria-label="Ferramentas de desenho"></div>
       <form class="tvPreco" id="tvPrecoF"><label for="tvPreco">Preço</label><input id="tvPreco" inputmode="decimal" autocomplete="off" placeholder="ex.: 62.000"><button type="submit" value="linha">Pôr linha</button><button type="submit" value="alerta">Pôr alerta</button></form>
@@ -476,7 +483,7 @@ a.pcL:hover b{text-decoration:underline}
       <div class="tvLado" id="tvLado" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas de desenho"></div>
       <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div><div id="alrEd" hidden></div></div>
       <div class="tvFly" id="tvFly" hidden></div>
-      <div class="tvFx" id="tvFx" hidden role="dialog" aria-label="Indicadores e médias"><p class="rot">Indicadores</p><div class="lst" id="tvIndC" role="group" aria-label="Indicadores"></div><p class="rot">Médias móveis</p><div class="chips" id="tvMmC" role="group" aria-label="Médias móveis exponenciais"></div><button type="button" class="ok" id="tvFxOk">Pronto</button></div>
+      <div class="tvFx" id="tvFx" hidden role="dialog" aria-label="Indicadores e médias"><p class="rot">Indicadores</p><div class="lst" id="tvIndC" role="group" aria-label="Indicadores"></div><p class="rot">Médias móveis</p><div class="chips" id="tvMmC" role="group" aria-label="Médias móveis exponenciais"></div><p class="rot">Espessura das linhas</p><div id="tvEspC" role="group" aria-label="Espessura das linhas"></div><button type="button" class="ok" id="tvFxOk">Pronto</button></div>
     </div>
     <p class="note" id="tvFonte"></p>
     <div id="tvDes"></div>
@@ -1799,7 +1806,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 62. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 63. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2287,6 +2294,10 @@ try { velasTV = (() => {
   des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; }); return des; };
   let des = lerDes();
   const salvaDes = () => guarda.por(chaveDes(), des), salvaSt = () => guarda.por('btc-grafico-v1', st);
+  // espessura das linhas: 0 fina (como era), 1 média (padrão), 2 grossa; cada grupo pode ter a sua, senão segue a geral. Fica salva só neste aparelho
+  const ESP_G = [['geral', 'Todas as linhas'], ['mm', 'Médias móveis'], ['bb', 'Bollinger e Gaussian'], ['ind', 'RSI, Estocástico e MACD'], ['des', 'Marcações e alertas']], ESP_N = ['Fina', 'Média', 'Grossa'];
+  const espN = g => { const e = st.esp || {}, v = g !== 'geral' && e[g] != null ? e[g] : e.geral != null ? e.geral : 1; return Math.max(0, Math.min(2, +v || 0)); };
+  const esW = (g, b) => Math.max(1, Math.min(4, b + espN(g))), esF = g => 1 + .6 * espN(g);
   // alertas de preço: ficam neste aparelho (btc-alertas-v1), todos os ativos numa lista só; o resto do código está mais abaixo, em "alertas de preço"
   function alValido(a) { return !!a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && ATIVOS.some(x => x.k === a.ativo) && nf(a.p) && a.p > 0
     && (a.dir === 'acima' || a.dir === 'abaixo') && nf(a.criado); }
@@ -2497,8 +2508,8 @@ try { velasTV = (() => {
     dvVivos.forEach(s => { try { chart.removeSeries(s); } catch (e) {} }); dvVivos = [];
     const on = st.ind.div !== false && A && A.div, mk = [], mkR = [], cr = DVC();
     if (on) A.div.forEach(d => { const c = cr[d.tipo], est = d.prov ? LW.LineStyle.Dashed : LW.LineStyle.Solid, alta = d.tipo === 'alta';
-      const a = lin(0, {color: c, lineWidth: 2, lineStyle: est, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); a.setData([{time: vis[d.i], value: d.p1}, {time: vis[d.j], value: d.p2}]); dvVivos.push(a);
-      if (st.ind.rsi !== false) { const b = lin(1, {color: c, lineWidth: 2, lineStyle: est, autoscaleInfoProvider: () => null}); b.setData([{time: vis[d.i], value: d.r1}, {time: vis[d.j], value: d.r2}]); dvVivos.push(b); }
+      const a = lin(0, {color: c, lineWidth: esW('ind', 2), lineStyle: est, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); a.setData([{time: vis[d.i], value: d.p1}, {time: vis[d.j], value: d.p2}]); dvVivos.push(a);
+      if (st.ind.rsi !== false) { const b = lin(1, {color: c, lineWidth: esW('ind', 2), lineStyle: est, autoscaleInfoProvider: () => null}); b.setData([{time: vis[d.i], value: d.r1}, {time: vis[d.j], value: d.r2}]); dvVivos.push(b); }
       const txt = alta ? 'Div. alta' : 'Div. baixa';
       mk.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: alta ? 'arrowUp' : 'arrowDown', size: 0.6, text: txt});
       mkR.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: 'circle', size: 0.4}); });
@@ -2780,16 +2791,16 @@ try { velasTV = (() => {
     des.forEach((d, i) => { if (d.tipo !== 'regua' && d.tipo !== 'fib') return; const [a, b] = pontosTela(d); if ([a.x, a.y, b.x, b.y].some(v => v == null || !isFinite(v))) return;
       const marc = i === sel, x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x);
       if (d.tipo === 'regua') { const sobe = d.p2 >= d.p1, c = sobe ? 'var(--up)' : 'var(--dn)', y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), mx = (a.x + b.x) / 2, m = medTxt(d);
-        sv += `<rect x="${x0}" y="${y0}" width="${Math.max(1, x1 - x0)}" height="${Math.max(1, y1 - y0)}" fill="${c}" fill-opacity="${marc ? .24 : .15}" stroke="${c}" stroke-width="${marc ? 2 : 1}"/>`
-          + `<line x1="${mx}" y1="${a.y}" x2="${mx}" y2="${b.y}" stroke="${c}" stroke-width="1.5"/><line x1="${x0}" y1="${b.y}" x2="${x1}" y2="${b.y}" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+        sv += `<rect x="${x0}" y="${y0}" width="${Math.max(1, x1 - x0)}" height="${Math.max(1, y1 - y0)}" fill="${c}" fill-opacity="${marc ? .24 : .15}" stroke="${c}" stroke-width="${(marc ? 2 : 1) * esF('des')}"/>`
+          + `<line x1="${mx}" y1="${a.y}" x2="${mx}" y2="${b.y}" stroke="${c}" stroke-width="${1.5 * esF('des')}"/><line x1="${x0}" y1="${b.y}" x2="${x1}" y2="${b.y}" stroke="${c}" stroke-width="${1.5 * esF('des')}" stroke-dasharray="3 3"/>`;
         const lx = Math.max(78, Math.min(W - 78, mx)), emCima = sobe ? y0 > 44 : y1 > H0 - 44, ly = emCima ? y0 - 40 : y1 + 6;
         tx += `<span class="med" style="left:${lx}px;top:${Math.max(0, Math.min(H0 - 36, ly))}px;border-color:${c}">${esc(m.preco)}<br>${esc(m.tempo)}</span>`; }
       else { let usados = [];
-        sv += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="4 4"/>`;
+        sv += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--mut)" stroke-width="${esF('des')}" stroke-dasharray="4 4"/>`;
         const y5 = yDe(fibP(d, .5)), y6 = yDe(fibP(d, .618));
         if (y5 != null && y6 != null) sv += `<rect x="${x0}" y="${Math.min(y5, y6)}" width="${Math.max(1, W - x0)}" height="${Math.abs(y6 - y5)}" fill="var(--s4)" fill-opacity="${marc ? .22 : .14}"/>`;
         FIB.forEach(r => { const p = fibP(d, r), y = yDe(p); if (y == null || !isFinite(y)) return; const c = r === 0 || r === 1 ? 'var(--mut)' : r === .5 || r === .618 ? 'var(--s4)' : 'var(--s1)';
-          sv += `<line x1="${x0}" y1="${y}" x2="${W}" y2="${y}" stroke="${c}" stroke-width="${marc ? 2 : 1.2}"/>`; });
+          sv += `<line x1="${x0}" y1="${y}" x2="${W}" y2="${y}" stroke="${c}" stroke-width="${(marc ? 2 : 1.2) * esF('des')}"/>`; });
         [.618, .5, .382, 0, 1, .236, .786].forEach(r => { const p = fibP(d, r), y = yDe(p); if (y == null || !isFinite(y)) return; const c = r === 0 || r === 1 ? 'var(--mut)' : r === .5 || r === .618 ? 'var(--s4)' : 'var(--s1)';
           if (y < 12 || y > H0 + 2 || usados.some(u => Math.abs(u - y) < 13)) return; usados.push(y);
           tx += `<span class="fbl" style="left:${Math.max(2, Math.min(W - 120, x0 + 3))}px;top:${y}px;color:${c}">${esc(r.toLocaleString('pt-BR', {maximumFractionDigits: 1, style: 'percent'}).replace(/\s/g, ''))} · ${esc(fP(p))}</span>`; }); } });
@@ -2956,27 +2967,27 @@ try { velasTV = (() => {
     if (realT.length && st.ind.zonas !== false && (ehBTC() ? CN && CN.zonas : zAcao.length)) (ehBTC() ? CN.zonas : zAcao).forEach(z => { const c = z.tipo === 'r' ? C.zr : C.zs, ac = !ehBTC(),
         f = ac ? (z.forca === 'grande' ? .22 : .13) : (z.forca === 'grande' ? .11 : .05), lc = alfa(c, ac ? .9 : .55), ls = ac ? LW.LineStyle.Solid : LW.LineStyle.Dotted;
       const s = chart.addSeries(LW.BaselineSeries, {baseValue: {type: 'price', price: z.lo}, topLineColor: lc, topFillColor1: alfa(c, f), topFillColor2: alfa(c, f),
-        bottomLineColor: 'rgba(0,0,0,0)', bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)', lineWidth: 1, lineStyle: ls, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null}, 0);
+        bottomLineColor: 'rgba(0,0,0,0)', bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)', lineWidth: esW('des', 1), lineStyle: ls, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null}, 0);
       s.setData(visF.map(t => ({time: t, value: z.hi}))); vivos.push({s});
-      vivos.push({pl: velas.createPriceLine({price: z.lo, color: lc, lineWidth: 1, lineStyle: ls, axisLabelVisible: false, title: ac ? (z.tipo === 'r' ? 'resistência' : 'suporte') : ''})}); });
-    if (realT.length && !st.oculto) des.forEach((d, i) => { const marc = i === sel, w = marc ? 4 : 2;
+      vivos.push({pl: velas.createPriceLine({price: z.lo, color: lc, lineWidth: esW('des', 1), lineStyle: ls, axisLabelVisible: false, title: ac ? (z.tipo === 'r' ? 'resistência' : 'suporte') : ''})}); });
+    if (realT.length && !st.oculto) des.forEach((d, i) => { const marc = i === sel, w0 = esW('des', 2), w = marc ? Math.min(4, w0 + 2) : w0;
       if (d.tipo === 'linha') vivos.push({pl: velas.createPriceLine({price: d.p, color: corPapel(d.p), lineWidth: w, lineStyle: marc ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: ''})});
       else if (d.tipo === 'zona') { const hi = Math.max(d.a, d.b), lo = Math.min(d.a, d.b), c = corPapel((lo + hi) / 2), f = marc ? .3 : .14;
         const s = chart.addSeries(LW.BaselineSeries, {baseValue: {type: 'price', price: lo}, topLineColor: alfa(c, 0), topFillColor1: alfa(c, f), topFillColor2: alfa(c, f),
           bottomLineColor: 'rgba(0,0,0,0)', bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null}, 0);
         s.setData(visF.map(t => ({time: t, value: hi}))); vivos.push({s});
-        vivos.push({pl: velas.createPriceLine({price: hi, color: c, lineWidth: marc ? 3 : 1, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: ''})});
-        vivos.push({pl: velas.createPriceLine({price: lo, color: c, lineWidth: marc ? 3 : 1, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: ''})}); }
+        vivos.push({pl: velas.createPriceLine({price: hi, color: c, lineWidth: marc ? Math.min(4, esW('des', 1) + 2) : esW('des', 1), lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: ''})});
+        vivos.push({pl: velas.createPriceLine({price: lo, color: c, lineWidth: marc ? Math.min(4, esW('des', 1) + 2) : esW('des', 1), lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: ''})}); }
       else if (d.tipo === 'tend' || d.tipo === 'seg') { const g = geo(d); if (g) { const s = lin(0, {color: C.ten, lineWidth: w, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); s.setData(g); vivos.push({s, di: i}); } }
       else if (d.tipo === 'hraio') { const n = tF.length; if (n && d.t <= tF[n - 1]) { const ii = idxAcima(d.t);
         const s = lin(0, {color: corPapel(d.p), lineWidth: w, priceFormat: pf(fP), lastValueVisible: true, autoscaleInfoProvider: () => null});
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
     });
-    if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: 2, lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
+    if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: esW('des', 2), lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
     if (realT.length) alLista().forEach(a => { if (a.ativo !== st.ativo) return;
-      vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: a.id === alrSel ? 3 : 2, lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
+      vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: Math.min(4, esW('des', 2) + (a.id === alrSel ? 1 : 0)), lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
         axisLabelVisible: true, title: a.disp ? '🔔 tocou' : a.dir === 'acima' ? '🔔 ↑' : '🔔 ↓'})}); });
-    if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : '1º ponto'})});
+    if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: esW('des', 1), lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : '1º ponto'})});
     poeR(r0);
     lista(); acoes(); agenda();
   }
@@ -3455,6 +3466,23 @@ try { velasTV = (() => {
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join(''); };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
+
+  // espessura das linhas: as séries fixas mudam na hora; marcações, alertas e divergências são redesenhados
+  function aplicaEsp() {
+    EMAS.forEach(([n]) => emaS[n].applyOptions({lineWidth: esW('mm', n >= 300 ? 2 : 1)}));
+    [bbAS, bbMS, bbBS, gcAS, gcBS].forEach(x => x.applyOptions({lineWidth: esW('bb', 1)})); gcS.applyOptions({lineWidth: esW('bb', 3)});
+    [rsiS, rsiMaS, kS, dS, macdS, sinS].forEach(x => x.applyOptions({lineWidth: esW('ind', 1)})); volMaS.applyOptions({lineWidth: esW('ind', 2)});
+    refs.forEach(r => { try { r.l.applyOptions({lineWidth: esW('ind', 1)}); } catch (e) {} });
+    const v = esW('des', 2); cam.style.setProperty('--vlw', v + 'px'); cam.style.setProperty('--vlwM', (v + 2) + 'px'); }
+  const pintaEsp = () => { const h = ESP_G.map(([g, nome]) => `<div class="espR"><span>${nome}</span><div class="seg" role="group" aria-label="${nome}">`
+      + ESP_N.map((t, k) => `<button type="button" data-g="${g}" data-k="${k}" aria-pressed="${espN(g) === k}"><i style="height:${k + 1}px" aria-hidden="true"></i>${t}</button>`).join('') + '</div></div>').join('');
+    $('tvEsp').innerHTML = $('tvEspC').innerHTML = h; };
+  const trocaEsp = ev => { const b = ev.target.closest('button'); if (!b || !b.dataset.g) return; const g = b.dataset.g, k = +b.dataset.k;
+    // mudar a geral vale para todas; mudar um grupo vale só para ele
+    st.esp = g === 'geral' ? {geral: k} : Object.assign({}, st.esp, {[g]: k}); salvaSt(); pintaEsp(); aplicaEsp();
+    try { desenha(); } catch (e) {} try { divDesenha(); } catch (e) {} try { camada(); legenda(); } catch (e) {} };
+  ['tvEsp', 'tvEspC'].forEach(id => $(id).addEventListener('click', trocaEsp));
+  pintaEsp(); aplicaEsp();
 
   // tela cheia: tempos e fx no topo, ferramentas numa barra de ícones à esquerda
   const bloco = $('tvBloco'); let fly = null, fxAberto = false;
