@@ -430,7 +430,7 @@ a.pcL:hover b{text-decoration:underline}
 .plG .tf{fill:var(--up)}.plG .tc{fill:var(--dn)}.plG .tz{fill:var(--mut)}.plG .ax{fill:var(--mut)}.plG .gr{stroke:var(--rule);stroke-width:1}.plG .pt{fill:var(--ink)}.plG .cn{stroke:var(--rule);stroke-width:1}
 .plG .note{margin:4px 0 0}
 .plE{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--rule);font-size:15px;font-variant-numeric:tabular-nums}
-.plE>span:last-child{text-align:right;white-space:nowrap}.plE small{color:var(--mut);font-size:13px}.plE .st{display:inline-block;margin-top:2px;font-size:13.5px;color:var(--mut)}
+.plE>span:first-child{flex:1;min-width:0}.plE>span:last-child{text-align:right;white-space:nowrap;flex-shrink:0}.plE small{color:var(--mut);font-size:13px}.plE .st{display:inline-block;margin-top:2px;font-size:13.5px;color:var(--mut)}
 .plE.ok .st{color:var(--dn);font-weight:600}.plE.meio .st{color:var(--dn)}.plE.feito{opacity:.6}.plE.feito .st{color:var(--mut)}
 .escR{display:grid;grid-template-columns:2.6em minmax(0,1fr) minmax(0,.7fr) auto;gap:8px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--rule)}
 .escR .nm{font-weight:700;padding-bottom:10px}.escR label.ck{flex-direction:row;align-items:center;gap:6px;padding-bottom:10px;color:var(--ink);font-size:14px}.escR label.ck input{width:20px;height:20px;padding:0}
@@ -3860,7 +3860,9 @@ try { (() => {
   const escada = I => {
     // candidatos acima do fundo desde a máxima (assim um degrau que o preço passou não some da lista); níveis a menos de 6% um do outro viram uma zona só
     const ref = Math.max(I.loC || 0, 1) * 1.1, C = (I.cand || []).filter(x => x[1] > ref && x[1] > I.p * 0.6).sort((a, b) => a[1] - b[1]);
-    const Z = []; C.forEach(x => { const z = Z[Z.length - 1]; if (z && x[1] <= z.v * 1.06) { z.nomes.push(x[0]); z.hi = x[1]; } else Z.push({v: x[1], hi: x[1], nomes: [x[0]]}); });
+    const Z0 = []; C.forEach(x => { const z = Z0[Z0.length - 1]; if (z && x[1] <= z.v * 1.08) { z.nomes.push(x[0]); z.hi = x[1]; } else Z0.push({v: x[1], hi: x[1], nomes: [x[0]]}); });
+    // degraus espaçados: a zona seguinte só entra se chegar a pelo menos 12% acima do degrau anterior
+    const Z = []; Z0.forEach(z => { const a = Z[Z.length - 1]; if (!a || z.hi >= a.v * 1.12) Z.push(z); });
     return [0, 1, 2, 3].map(k => { const u = E0.deg[k] || {}, uv = num(u.v), up = num(u.pct), z = Z[k];
       const v = uv > 0 ? uv : z ? z.v : null; if (!(v > 0)) return null;
       const forte = k >= 2, conf = forte ? (I.nota >= 1.4 || I.nT >= 3) : (I.nota >= 0.7 || I.nT >= 1);
@@ -3944,7 +3946,7 @@ try { (() => {
     const escBloco = !D.length ? '' : `<details class="sanf" id="planoEsc"${escAb ? ' open' : ''}><summary><b class="rot">Escada de vendas</b><span class="res">${esc(escRes)}</span></summary><div>` +
       `<p class="note" style="margin-top:0">Pelo seu plano: vendas parciais crescentes na subida, em % do seu Bitcoin de hoje, somando ${pc1(somaE)}${temCx ? '' : ' (anote o caixa em Minha posição para o caixa depois de cada degrau sair certo; aqui conta caixa 0)'}. Cada degrau pede o preço no nível e uma confirmação do placar de topo ou do medidor de esticado; sem ela, metade agora e o resto se confirmar.</p>` +
       escH + `<a class="plD" href="#posicao" data-ir="posicao" data-alvo="escEd" style="margin-top:8px"><b>Ajustar níveis e %</b> em Minha posição →</a>` +
-      `<p class="note">Os níveis automáticos se movem com as médias e o preço: médias de 50 semanas e de 200 dias, Fibonacci da queda desde a máxima, topos semanais, máxima histórica e Mayer 1,4 e 1,7. Níveis a menos de 6% um do outro viram uma zona só. É uma leitura do seu plano com os sinais do app, não uma ordem de venda.</p></div></details>`;
+      `<p class="note">Os níveis automáticos se movem com as médias e o preço: médias de 50 semanas e de 200 dias, Fibonacci da queda desde a máxima, topos semanais, máxima histórica e Mayer 1,4 e 1,7. Níveis a menos de 8% um do outro viram uma zona só, e cada degrau fica uns 12% acima do anterior. É uma leitura do seu plano com os sinais do app, não uma ordem de venda.</p></div></details>`;
     try { pintaEscEd(D, I); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
