@@ -1900,7 +1900,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 75. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 76. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2361,7 +2361,7 @@ try { velasTV = (() => {
   const API = /bitcoin-hoje/.test(location.hostname) ? '/api/velas.js' : 'https://bitcoin-hoje-inky.vercel.app/api/velas.js';
   const TFS = [['4h', '4h', '4H', '4 horas'], ['1D', 'D', '1Dutc', '1 dia'], ['3D', '3D', '3Dutc', '3 dias'], ['1W', 'S', '1Wutc', '1 semana'], ['1M', 'M', '1Mutc', '1 mês']];
   // médias do gráfico: [período, cor, tipo]; a MA 300 é simples, a EMA 400 é longa; as duas começam desligadas
-  // EMA 400 (tipo 'emaL'): no semanal começa em 14 ago 2017, a primeira semana da Binance BTC/USDT, para bater com o TradingView
+  // EMA 400 (tipo 'emaL'): com o histórico da Bitstamp, começa em agosto de 2011; sem ele, completa com o histórico desde 14 ago 2017 (primeira semana da Binance BTC/USDT)
   const EMAS = [[9, '--s2', 'ema'], [21, '--s3', 'ema'], [50, '--s4', 'ema'], [200, '--s5', 'ema'], [300, '--s6', 'sma'], [400, '--s7', 'emaL']];
   const EMA_L_INI = {'1W': Date.UTC(2017, 7, 14)};
   const nomeM = n => (EMAS.find(x => x[0] === n) || [])[2] === 'sma' ? 'MA ' + n : 'EMA ' + n;
@@ -2400,6 +2400,27 @@ try { velasTV = (() => {
   function alLista() { const v = guarda.ler('btc-alertas-v1', []); return Array.isArray(v) ? v.filter(alValido) : []; }
   function alGuarda(l) { guarda.por('btc-alertas-v1', l); }
   const dados = {}; TFS.forEach(([tf]) => { dados[tf] = {rows: ((VELAS[tf] && VELAS[tf].velas) || []).map(r => r.slice(0, 6)), vivo: 0, tentou: false}; });
+  // histórico longo do Bitcoin: velas diárias BTC/USD da Bitstamp desde 18 ago 2011 (via /api/hist), usadas só antes da primeira vela da OKX
+  // de cada tempo gráfico, para as médias longas (EMA 400, MA 300, RSI mensal) usarem o histórico inteiro. Velas do histórico levam r[6] = 1.
+  const HIST_URL = /bitcoin-hoje/.test(location.hostname) ? '/api/hist' : 'https://bitcoin-hoje-inky.vercel.app/api/hist', HIST_K = 'btc-hist-v1';
+  let histD = null, histFonte = '';
+  const histTF = (tf, t0) => { if (!histD || tf === '4h') return [];
+    const dia0 = Math.floor(t0 / 864e5);
+    const chave = tf === '1D' ? d => d : tf === '3D' ? d => dia0 - 3 * Math.ceil((dia0 - d) / 3) : tf === '1W' ? d => d - ((d + 3) % 7)
+      : d => { const x = new Date(d * 864e5); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), 1) / 864e5; };
+    const out = []; let k0 = null, cur = null;
+    for (const q of histD) { if (q[0] >= dia0) break; const k = chave(q[0]);
+      if (k !== k0) { if (cur) out.push(cur); k0 = k; cur = [k * 864e5, q[1], q[2], q[3], q[4], q[5], 1]; }
+      else { if (q[2] > cur[2]) cur[2] = q[2]; if (q[3] < cur[3]) cur[3] = q[3]; cur[4] = q[4]; cur[5] += q[5]; } }
+    if (cur) out.push(cur);
+    return out.filter(r => r[0] < t0); };
+  const emenda = tf => { const D = dados[tf]; if (!histD || tf === '4h') return 0; const nat = D.rows.filter(r => !r[6]); if (!nat.length) return 0;
+    const pre = histTF(tf, nat[0][0]), antes = D.rows.length - nat.length; if (pre.length === antes && (!antes || D.rows[0][0] === pre[0][0])) return 0;
+    D.rows = pre.concat(nat); return pre.length - antes; };
+  const usaHist = (j) => { if (!j || !Array.isArray(j.d) || j.d.length < 1000) return false;
+    histD = j.d.filter(q => Array.isArray(q) && q.length >= 6 && q.slice(0, 6).every(v => typeof v === 'number' && isFinite(v))).sort((a, b) => a[0] - b[0]); histFonte = j.fonte || 'Bitstamp BTC/USD';
+    return histD.length >= 1000; };
+  try { const g = JSON.parse(localStorage.getItem(HIST_K) || 'null'); if (g && usaHist(g)) TFS.forEach(([tf]) => emenda(tf)); } catch (e) {}
   const OFF = -new Date().getTimezoneOffset() * 60; // 4h em horário do aparelho
   // velas das ações, por ativo e tempo gráfico; DA() devolve as do ativo aberto no gráfico (o Início usa sempre dados, do Bitcoin)
   const dadosA = {}, vazioA = () => { const o = {}; TFS.forEach(([tf]) => { o[tf] = {rows: [], vivo: 0}; }); return o; };
@@ -2597,7 +2618,7 @@ try { velasTV = (() => {
 
   let vistaOk = false;
   const ajustaVista = () => { const n = DA()[st.tf].rows.length; vistaOk = box.clientWidth > 0;
-    const w = st.tf === '1M' ? 100 : box.clientWidth < 600 ? 90 : 150; poeR({from: Math.max(0, n - w), to: n + Math.round(w * .25)}); };
+    const w = st.tf === '1M' ? 200 : box.clientWidth < 600 ? 90 : 150; poeR({from: Math.max(0, n - w), to: n + Math.round(w * .25)}); };
   const DVC = () => ({alta: C.gc, baixa: C.dn});
   function divDesenha() {
     const r0 = leR();
@@ -2701,8 +2722,8 @@ try { velasTV = (() => {
   const pcDia = s => { const [a, m, d] = s.split('-'); return `${+d} ${MES[+m - 1]} ${a.slice(2)}`; };
   function placar() { const el = $('placar'); if (!el) return;
     const CMx = (window.__CM || {}).hoje || {}, LGx = window.__LG || null, mvx = window.__mvZ || null;
-    const o = pcCalc(dados['1W'].rows, dados['1D'].rows, SEM300['1W'], SEM300['1D'], CMx, LGx, mvx); if (!o) { el.hidden = true; return; }
-    const {E, nv, nota, R} = o, od = q => R.data(q + o.ofs), qW = q => quando(Math.round(dados['1W'].rows[q][0] / 1000)), on1 = dados['1W'].rows.length;
+    const wOk = dados['1W'].rows.filter(r => !r[6]), o = pcCalc(wOk, dados['1D'].rows.filter(r => !r[6]), SEM300['1W'], SEM300['1D'], CMx, LGx, mvx); if (!o) { el.hidden = true; return; }
+    const {E, nv, nota, R} = o, od = q => R.data(q + o.ofs), qW = q => quando(Math.round(wOk[q][0] / 1000)), on1 = wOk.length;
     const n2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), f2 = v => n2.format(v), pc = v => (v > 0 ? '+' : '') + (Math.abs(v) >= 10 ? fB(v) : f1(v)) + '%';
     // ---- sinais de fundo do ciclo
     const SNr = [['Mayer < 0,8', CMx.mayer < 0.8], ['queda 70%+', CMx.queda <= -70], ['RSI sem. < 30', CMx.rsi_sem < 30], ['medo ≤ 10', CMx.medo <= 10]], nL = SNr.filter(x => x[1]).length;
@@ -3353,8 +3374,11 @@ try { velasTV = (() => {
         ` No topo, a porcentagem de cada tempo vai da abertura da vela atual até o último preço. ${zTxt()} O mapa de liquidação é só do Bitcoin e não aparece aqui; o seu preço médio desta ação, se estiver na tela Minha posição, aparece como linha. Suas marcações ficam separadas por ativo.${atv().k === 'SPX' ? ' O S&P 500 aqui é o próprio índice, que não tem volume.' : ''}`;
       return; }
     $('tvFonte').textContent = (v ? `Velas da ${dados[st.tf].src || 'OKX'} (BTC/USDT), atualizadas às ${hora(new Date(v))}; a página busca de novo a cada minuto enquanto está aberta.` : `Velas da OKX (BTC/USDT), retrato de ${cap ? hora(cap) : 'quando o app foi gerado'}; a atualização ao vivo não respondeu neste aparelho.`) +
-      ` A última vela ainda está em formação.${st.tf === '4h' ? ' Horários no fuso do seu aparelho.' : ' Velas diárias e maiores fecham à meia-noite UTC (21h em Brasília).'} No topo, a porcentagem de cada tempo vai da abertura da vela atual até o preço agora: verde subiu, vermelho caiu. Gráfico feito com TradingView Lightweight Charts, de código aberto.`;
+      ` A última vela ainda está em formação.${st.tf === '4h' ? ' Horários no fuso do seu aparelho.' : ' Velas diárias e maiores fecham à meia-noite UTC (21h em Brasília).'} No topo, a porcentagem de cada tempo vai da abertura da vela atual até o preço agora: verde subiu, vermelho caiu.${histNota()} Gráfico feito com TradingView Lightweight Charts, de código aberto.`;
   }
+  const histNota = () => { if (st.tf === '4h') return ''; const r = dados[st.tf].rows, nat = r.find(q => !q[6]);
+    if (!histD || !r.length || !r[0][6] || !nat) return ' O histórico desde 2011 (Bitstamp) ainda não carregou neste aparelho; até lá, as médias longas completam com o histórico guardado no app.';
+    const d = new Date(nat[0]); return ` Antes de ${d.getUTCDate()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}, as velas são da ${histFonte} desde agosto de 2011, para as médias longas (EMA 400, MA 300, RSI) usarem o histórico inteiro.`; };
   const zTxt = () => { const no = atv().idx ? 'do índice ' + atv().nome : 'desta ação';
     if (!zAcao.length) return `As zonas grandes ${no} saem dos topos e fundos que mais se repetem no semanal e no mensal desde 2015; ainda não há velas suficientes para calcular.`;
     return `As zonas grandes ${no} saem dos topos e fundos que mais se repetem no semanal e no mensal desde 2015 (o mensal pesa o dobro): ` +
@@ -3374,7 +3398,7 @@ try { velasTV = (() => {
       if (!novas.length) return;
       const m = new Map(D.rows.map(x => [x[0], x])), alinha = src === 'OKX' || novas.some(r => m.has(r[0]));
       if (alinha) novas.forEach(r => m.set(r[0], r));
-      D.rows = (alinha ? [...m.values()] : novas).sort((x, y) => x[0] - y[0]); D.vivo = Date.now(); D.src = src;
+      D.rows = (alinha ? [...m.values()] : novas).sort((x, y) => x[0] - y[0]); D.vivo = Date.now(); D.src = src; emenda(tf);
       if (st.tf === tf && !pend && ehBTC()) monta(true); else if (tf === '1D' || tf === '1W') divAviso();
     } finally { D.buscando = false; }
   }
@@ -3733,6 +3757,14 @@ try { velasTV = (() => {
   $('tvModo').addEventListener('click', () => pintaAbas());
 
   aplicaCores(); pintaAtv(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf); ['1D', '1W'].forEach(tf => { if (tf !== st.tf) aoVivo(tf); }); pintaVar(); varVivo();
+  // histórico longo: busca se não houver cópia guardada de menos de 3 dias; ao chegar, emenda sem mexer na parte do gráfico que está na tela
+  (async () => { let g = null; try { g = JSON.parse(localStorage.getItem(HIST_K) || 'null'); } catch (e) {}
+    if (histD && g && Date.now() - (g.t || 0) < 3 * 864e5) return;
+    const j = await busca(HIST_URL, 30000); if (!j || !usaHist(j)) return;
+    try { localStorage.setItem(HIST_K, JSON.stringify({fonte: j.fonte, t: j.t || Date.now(), d: j.d})); } catch (e) {}
+    const r = leR(), add = {}; TFS.forEach(([tf]) => { add[tf] = emenda(tf); });
+    if (ehBTC() && add[st.tf]) { monta(true); if (r) poeR({from: r.from + add[st.tf], to: r.to + add[st.tf]}); }
+    try { divAviso(); } catch (e) {} })();
   const d1 = calc(dados['1D'].rows, '1D'), c1 = d1.c[d1.c.length - 1];
   return {abaixo: EMAS.filter(([n, , tp]) => tp === 'ema' && d1.ema[n][d1.c.length - 1] != null && c1 < d1.ema[n][d1.c.length - 1]).length, fech: c1};
 })(); } catch (e) { velasTV = null; }
@@ -4471,7 +4503,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 75; let ult = 0;
+(() => { const VERSAO = 76; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

@@ -17,6 +17,9 @@
   "functions": {
     "api/hl.js": {
       "maxDuration": 60
+    },
+    "api/hist.js": {
+      "maxDuration": 60
     }
   }
 }
