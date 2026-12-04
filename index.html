@@ -435,6 +435,7 @@ a.pcL:hover b{text-decoration:underline}
 .plE.rc .st{color:var(--up);font-weight:600}.plE.feito{opacity:.6}.plE.feito .st{color:var(--mut)}
 .escR{display:grid;grid-template-columns:2.6em minmax(0,1fr) minmax(0,.7fr) auto;gap:8px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--rule)}
 .escR .nm{font-weight:700;padding-bottom:10px}.escR label.ck{flex-direction:row;align-items:center;gap:6px;padding-bottom:10px;color:var(--ink);font-size:14px}.escR label.ck input{width:20px;height:20px;padding:0}
+.escG label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);max-width:260px}.escG input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:inherit}
 .escR .alv{font-size:13px;color:var(--mut);padding-bottom:10px}.escR small.au{grid-column:2/-1;font-size:12.5px;color:var(--mut);margin-top:-4px}
 .plD{display:block;font-size:14px;color:var(--mut);margin:0 0 8px;text-decoration:none}.plD b{color:var(--ink);font-weight:600}
 .posMsg{font-size:14px;margin:6px 0 0}.posMsg.ok{color:var(--up)}.posMsg.erro{color:var(--dn)}
@@ -854,10 +855,12 @@ a.pcL:hover b{text-decoration:underline}
   </div>
   <div class="posSec" id="escEd">
     <h2>Escada de vendas</h2>
-    <p class="note">Nível em branco usa o automático, tirado das resistências e médias acima do preço (ao vivo). A % é do seu Bitcoin de hoje; em branco fica a sugestão, que cresce com a força da resistência. Marque vendi quando vender e recomprei quando recomprar; a recompra fica uns 30% abaixo do nível, ou o que você puser. Se a semana fechar acima do nível vendido sem dar a queda, o Início avisa a reentrada. Fica só neste aparelho.</p>
+    <p class="note">Só com o Bitcoin que você já tem. Cada topo intermediário do ciclo é um giro: vende o total do giro em partes nas resistências, quando esticar, e recompra com esse caixa na queda. Nível em branco usa o automático (resistências e médias acima do preço, ao vivo). A % é do seu Bitcoin de hoje; em branco, o total do giro se divide pela força das resistências. Marque vendi e recomprei; a recompra vai até uns 30% abaixo do nível, ou o que você puser. Fica só neste aparelho.</p>
+    <div class="escG"><label>Total por giro (% do seu Bitcoin)<input id="escTotG" inputmode="decimal" autocomplete="off" placeholder="20"></label></div>
+    <p class="note" id="escGiro"></p>
     <div class="posOr escWrap" id="escL" style="display:block;border:0;padding:0"></div>
     <p class="note" id="escTot"></p>
-    <div class="posBtns"><button type="button" class="posBtn sec" id="escAuto">Voltar ao automático</button></div>
+    <div class="posBtns"><button type="button" class="posBtn sec" id="escAuto">Voltar ao automático</button><button type="button" class="posBtn" id="escFecha" hidden>Fechar o giro e começar o próximo</button><button type="button" class="posBtn sec" id="escVolta" hidden>Desfazer o último fechamento</button></div>
   </div>
   <div class="posSec diario" id="diario">
     <h2>Diário de decisões</h2>
@@ -1890,7 +1893,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 72. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 73. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3858,6 +3861,9 @@ try { (() => {
   const KE = 'btc-escada-v1', PCT0 = [5, 5, 7, 8], ORD = ['1º', '2º', '3º', '4º'];
   const leE = () => { try { const v = JSON.parse(localStorage.getItem(KE) || 'null'); if (v && Array.isArray(v.deg)) return v; } catch (e) {} return {deg: []}; };
   let E0 = leE(); const gravaE = () => { try { localStorage.setItem(KE, JSON.stringify(E0)); } catch (e) {} };
+  // giro: cada topo intermediário do ciclo (uns 5 em 4 anos) é um giro; vende o total do giro em partes e recompra com esse caixa
+  const GI = () => { const g = E0.giro || {}, t = num(g.tot); return {n: num(g.n) > 0 ? num(g.n) : 1, tot: t > 0 && t <= 50 ? t : 20, hist: Array.isArray(E0.hist) ? E0.hist : []}; };
+  let Dult = [];
   // força da resistência: zonas do mapa do Cenário (estudo de 27/11) + quantos níveis ao vivo caem juntos; a % cresce com a força (pedido do Diego, 04/12)
   const ZM = (() => { try { return typeof CN !== 'undefined' && CN.zonas ? CN.zonas : []; } catch (e) { return []; } })(), PF = {grande: 2, 'média': 1, fraca: 0.5};
   const forcaR = (v, hi, nViv) => { const zs = ZM.filter(z => hi >= z.lo * 0.98 && v <= z.hi * 1.02), m = zs.reduce((a, z) => Math.max(a, PF[z.forca] || 0), 0);
@@ -3883,16 +3889,21 @@ try { (() => {
       const ref = Math.max(I.loC || 0, 1) * 1.1;
       junta(C.filter(x => x[1] > ref)).map(comF).filter(boa).forEach(z => { const a = Z[Z.length - 1]; if (Z.length < 4 && (!a || z.hi >= a.v * 1.12)) Z.push(z); });
     }
-    // % pela força, nunca menor que a do degrau de baixo (vendas crescentes do plano)
+    // força dá o peso de cada degrau (nunca menor que o de baixo); os pesos dividem o total do giro (padrão 20%)
     let pa = 0; Z.forEach(z => { z.pct = Math.max(PCTF[z.f.rot] || 5, pa); pa = z.pct; });
+    const G = GI(), muito = I.nota >= 1.4 || I.rsiW >= 80 || I.nT >= 3, est = muito || I.nota >= 0.7 || I.rsiW >= 70 || I.nT >= 2;
     let pu = 0;
-    return [0, 1, 2, 3].map(k => { const u = E0.deg[k] || {}, uv = num(u.v), up = num(u.pct), z = Z[k];
+    const L = [0, 1, 2, 3].map(k => { const u = E0.deg[k] || {}, uv = num(u.v), up = num(u.pct), z = Z[k];
       const v = uv > 0 ? uv : z ? z.v : null; if (!(v > 0)) return null;
-      // nos dois primeiros o placar é só aviso; nos de cima a confirmação decide entre vender tudo ou metade
-      const uq = num(u.q), q = uq > 0 && uq < 90 ? uq : 30, aviso = k < 2, forte = !aviso, conf = forte ? (I.nota >= 1.4 || I.nT >= 3) : (I.nota >= 0.7 || I.nT >= 1);
-      const pAuto = z ? z.pct : Math.max(pu, PCT0[k]); pu = pAuto;
-      return {k, v, hi: uv > 0 || !z ? null : z.hi, nomes: uv > 0 ? ['seu nível'] : z.nomes, zv: z ? z.v : null, pAuto, forca: uv > 0 || !z ? null : z.f,
-        pct: up != null && up >= 0 ? up : pAuto, feito: !!u.feito, tv: num(u.tv) || 0, q, qU: uq > 0 && uq < 90, alvo: v * (1 - q / 100), rec: !!u.rec, forte, aviso, conf, chegou: I.p >= v}; }).filter(Boolean);
+      const uq = num(u.q), q = uq > 0 && uq < 90 ? uq : 30, w = z ? z.pct : Math.max(pu, PCT0[k]); pu = w;
+      return {k, v, hi: uv > 0 || !z ? null : z.hi, nomes: uv > 0 ? ['seu nível'] : z.nomes, zv: z ? z.v : null, w, forca: uv > 0 || !z ? null : z.f,
+        up: up != null && up >= 0 ? up : null, feito: !!u.feito, tv: num(u.tv) || 0, q, qU: uq > 0 && uq < 90, alvo: v * (1 - q / 100), rec: !!u.rec,
+        est, muito, chegou: I.p >= v, perto: I.p < v && I.p >= v * 0.93}; }).filter(Boolean);
+    const sw = L.reduce((x, d) => x + d.w, 0) || 1;
+    L.forEach(d => { d.pAuto = Math.round(d.w / sw * G.tot * 2) / 2; });
+    if (L.length) { const ul = L[L.length - 1]; ul.pAuto = Math.max(0, Math.round((G.tot - L.slice(0, -1).reduce((x, d) => x + d.pAuto, 0)) * 2) / 2); }
+    L.forEach(d => { d.pct = d.up != null ? d.up : d.pAuto; });
+    return L;
   };
   const mil = v => nf(v / 1000, v < 100000 ? 1 : 0) + ' mil', pc1 = v => nf(v, v % 1 ? 1 : 0) + '%';
   // gráfico simples: fechamento semanal (escala log), níveis de recompra em azul, degraus de venda em vermelho tracejado
@@ -3933,13 +3944,31 @@ try { (() => {
         E0.deg[k] = Object.assign({}, E0.deg[k] || {}, o); for (let i = 0; i < 4; i++) if (!E0.deg[i]) E0.deg[i] = {};
         gravaE(); if (window.__plano) window.__plano(); });
       const b = $('escAuto'); if (b) b.addEventListener('click', () => { E0.deg = E0.deg.map(u => u ? {feito: !!u.feito, tv: u.tv || 0, rec: !!u.rec, tr: u.tr || 0} : {}); gravaE(); enche(); if (window.__plano) window.__plano(); });
+      const tg = $('escTotG'); if (tg) { const g0 = E0.giro || {}; tg.value = g0.tot == null ? '' : g0.tot;
+        tg.addEventListener('input', () => { E0.giro = Object.assign({}, E0.giro || {}, {tot: tg.value}); gravaE(); if (window.__plano) window.__plano(); }); }
+      // fechar o giro: guarda o resumo e a escada como estava (para desfazer), soma 1 no giro e limpa níveis e marcas; a recompra (% abaixo) fica
+      const bf = $('escFecha'); if (bf) bf.addEventListener('click', () => {
+        if (!bf.dataset.cf) { bf.dataset.cf = 1; bf.textContent = 'Toque de novo para fechar o giro'; setTimeout(() => { delete bf.dataset.cf; bf.textContent = 'Fechar o giro e começar o próximo'; }, 5000); return; }
+        delete bf.dataset.cf; bf.textContent = 'Fechar o giro e começar o próximo';
+        const G = GI(), vd = Dult.filter(x => x.feito), vend = vd.reduce((x, d) => x + d.pct, 0), g = vd.reduce((x, d) => x + d.pct / (1 - d.q / 100) - d.pct, 0);
+        E0.hist = G.hist.concat([{n: G.n, t: Date.now(), vend, g, deg: JSON.parse(JSON.stringify(E0.deg))}]);
+        E0.giro = Object.assign({}, E0.giro || {}, {n: G.n + 1}); E0.deg = E0.deg.map(u => u && u.q != null && u.q !== '' ? {q: u.q} : {});
+        gravaE(); enche(); if (window.__plano) window.__plano(); });
+      const bv = $('escVolta'); if (bv) bv.addEventListener('click', () => { const G = GI(); if (!G.hist.length) return; const h = G.hist[G.hist.length - 1];
+        E0.hist = G.hist.slice(0, -1); E0.giro = Object.assign({}, E0.giro || {}, {n: h.n}); E0.deg = h.deg || []; gravaE(); enche(); if (window.__plano) window.__plano(); });
     }
+    Dult = D;
     el.querySelectorAll('.escR').forEach(r => { const k = +r.dataset.k, dd = D.find(x => x.k === k);
       r.querySelector('[data-f="v"]').placeholder = dd && dd.zv ? 'auto: ' + nf(dd.zv) : 'auto: sem nível';
       r.querySelector('[data-f="pct"]').placeholder = dd ? String(dd.pAuto) : String(PCT0[k]);
       r.querySelector('.alv').textContent = dd ? `em ${mil(dd.alvo)}` : '';
-      r.querySelector('.au').textContent = dd ? `${dd.forca ? 'resistência ' + dd.forca.rot + ': ' : ''}${dd.nomes.join(' + ')} · ${dd.aviso ? 'placar só de aviso' : 'confirma com medidor muito esticado ou topo do ciclo 3 de 6'}` : ''; });
-    const t = $('escTot'); if (t) { const s = D.reduce((a, x) => a + x.pct, 0); t.textContent = D.length ? `Somando os ${D.length} degraus: ${pc1(s)} do seu Bitcoin.${s > 30 ? ' Passa do máximo de caixa do plano (25 a 30%).' : ''}` : ''; }
+      r.querySelector('.au').textContent = dd ? `${dd.forca ? 'resistência ' + dd.forca.rot + ': ' : ''}${dd.nomes.join(' + ')} · vende quando chegar e esticar; muito esticado pode antecipar` : ''; });
+    const G = GI(), t = $('escTot'); if (t) { const s = D.reduce((a, x) => a + x.pct, 0); t.textContent = D.length ? `Somando os ${D.length} degraus: ${pc1(s)} do seu Bitcoin neste giro.${s > G.tot + 0.5 ? ` Passa do total por giro (${pc1(G.tot)}).` : ''}${s > 30 ? ' Passa do máximo de caixa do plano (25 a 30%).' : ''}` : ''; }
+    const vd = D.filter(x => x.feito), vend = vd.reduce((a, x) => a + x.pct, 0), rec = vd.filter(x => x.rec).reduce((a, x) => a + x.pct, 0);
+    const gl = $('escGiro'); if (gl) { const h = G.hist; gl.textContent = `Giro ${G.n} do ciclo. ` + (!vd.length ? 'Nada vendido ainda neste giro.' : `Vendido ${pc1(vend)} de ${pc1(G.tot)}, recomprado ${pc1(rec)}.`) +
+      (h.length ? ` Giros fechados: ${h.length} (último: vendeu ${pc1(h[h.length - 1].vend)}, ~+${nf(h[h.length - 1].g, 1)}% de BTC se recomprou no alvo).` : ''); }
+    const bf = $('escFecha'); if (bf) bf.hidden = !(vd.length && vd.every(x => x.rec));
+    const bv = $('escVolta'); if (bv) bv.hidden = !G.hist.length;
   };
   window.__plano = () => { const el = $('plano'), I = window.__planoIn; if (!el || !I || !(I.p > 0)) return;
     const c = conta(), pcx = c.tot > 0 ? c.cx / c.tot * 100 : null, temCx = c.tem && c.tot > 0;
@@ -3948,10 +3977,14 @@ try { (() => {
     const ehPerto = x => I.p >= x[1] * 0.95 && I.p <= x[1] * 1.05, perto = NIV.filter(ehPerto), abaixo = NIV.filter(x => x[1] < I.p), prox = abaixo[0] || null;
     const venda = I.nota >= 0.7 || I.nT >= 2, forte = I.nota >= 1.4 || I.nT >= 3, compra = I.nota <= -0.7 || I.nF >= 3 || perto.length > 0;
     let tit, cls = '', txt;
+    // escada e giro calculados antes, porque o caixa das vendas do giro é o que recompra na queda
+    const D = escada(I), G = GI(), ab = D.filter(d => d.feito && !d.rec), cxV = ab.reduce((a, d) => a + d.pct, 0), btcT = c.L + c.Q;
+    const usV = btcT > 0 ? ab.reduce((a, d) => a + btcT * d.pct / 100 * d.v, 0) : 0;
     const cxTxt = !temCx ? 'Anote o caixa em Minha posição para eu mostrar quanto dele está livre.' : `Seu caixa está em ${f1(pcx)}% (${us(c.cx)}); o máximo do plano é 25 a 30%.`;
-    if (compra && !venda) { tit = 'Zona de recompra, em partes'; cls = 'f';
-      txt = 'Pelo seu plano, queda assim é para recomprar em partes, não de uma vez. ' +
-        (!temCx ? cxTxt : c.cx <= 0 ? 'Seu caixa está em 0%, então a recompra exigiria trazer dinheiro de fora.' : `Você tem ${f1(pcx)}% em caixa (${us(c.cx)}) para dividir pelos níveis abaixo.`) +
+    if (compra && !venda) { const segura = !cxV && temCx && c.cx <= 0; tit = segura ? 'Zona de fundo: segurar, sem caixa' : 'Zona de recompra, em partes'; cls = 'f';
+      txt = (segura ? 'Pelo seu plano, queda assim é zona de recompra, mas o plano não traz dinheiro de fora. ' : 'Pelo seu plano, queda assim é para recomprar em partes, não de uma vez. ') +
+        (cxV > 0 ? `Você tem o caixa das vendas do giro ${G.n} (${pc1(cxV)} do seu Bitcoin${usV > 0 ? ', ~' + us(usV) : ''}) para recomprar em partes conforme o fundo local marcar, sem trazer dinheiro de fora.`
+          : !temCx ? cxTxt : segura ? 'Seu caixa está em 0%: aqui é segurar. A recompra vem do caixa das vendas da escada no próximo topo intermediário.' : `Você tem ${f1(pcx)}% em caixa (${us(c.cx)}) para dividir pelos níveis abaixo.`) +
         (I.est === 'baixa' ? ' A tendência semanal segue de baixa: nos ciclos passados essa zona durou semanas ou meses, por isso em partes.' : ''); }
     else if (venda && !compra) { tit = forte ? 'Muito esticado: venda parcial, um pouco maior' : 'Esticado: venda parcial pequena'; cls = 'c';
       txt = `Pelo seu plano, ${forte ? 'esticou mais, então a venda parcial pode ser um pouco maior que a anterior, ainda em partes' : 'é hora de uma venda parcial pequena; as próximas crescem se esticar mais'}. ` +
@@ -3965,32 +3998,43 @@ try { (() => {
     const nivH = NIV.map(x => `<div class="plN${ehPerto(x) ? ' on' : ''}"><span><b>${esc(x[0])}</b><br><small>${ehPerto(x) ? 'preço a menos de 5% do nível' : x[1] < I.p ? 'abaixo do preço: suporte para recompra' : 'acima do preço: o preço perdeu esse nível'}</small></span><span>${us(x[1])}<br><small>${pct(dist(x[1]), 1)}</small></span></div>`).join('');
     window.__planoOut = {tit, cls: cls || 'n'};
     const dRes = window.__diaResumo ? window.__diaResumo() : '';
-    // escada de vendas: caixa aproximado depois de cada degrau, contando o caixa de hoje (ou 0, sem números anotados)
-    const D = escada(I), nC = n => `topo do ciclo ${I.nT} de ${I.T}, medidor ${I.notaNome}`;
+    // escada de vendas do giro: caixa aproximado depois de cada degrau, contando o caixa de hoje (ou 0, sem números anotados)
+    const hoje = `RSI semanal ${f1(I.rsiW)}, medidor ${I.notaNome}, topo do ciclo ${I.nT} de ${I.T}`;
     let cxA = temCx ? pcx : 0;
-    // giro: o que foi vendido volta na queda de uns 30% abaixo da venda; se a semana fechar acima do nível vendido sem a queda, aviso de reentrada
+    // recompra: o caixa das vendas volta quando marca fundo local (depois de cair uns 15%) ou no alvo de uns 30% abaixo; semana fechando acima do nível vendido = reentrada
     const fech = (I.serie || []).slice(0, -1), volta = d => d.pct / (1 - d.q / 100), ganho = d => volta(d) - d.pct;
-    const reent = d => d.tv > 0 && fech.some(([t, c]) => t + 6048e5 > d.tv && c > d.v), noAlvo = d => I.p <= d.alvo;
-    const escH = D.map(d => { if (!d.feito) cxA += d.pct; const meio = d.pct / 2, gir = d.feito && !d.rec;
+    const reent = d => d.tv > 0 && fech.some(([t, c]) => t + 6048e5 > d.tv && c > d.v), noAlvo = d => I.p <= d.alvo, qd = d => (1 - I.p / d.v) * 100;
+    const fundoP = [I.rsiW <= 35 ? `RSI semanal ${f1(I.rsiW)}` : null, I.nota <= -0.7 ? `medidor ${I.notaNome}` : null, I.nF >= 3 ? `fundo do ciclo ${I.nF} de ${I.F}` : null, perto.length ? `perto da ${perto[0][2]}` : null].filter(Boolean);
+    const fundoL = d => qd(d) >= 15 && fundoP.length > 0;
+    const escH = D.map(d => { if (!d.feito) cxA += d.pct; const gir = d.feito && !d.rec;
       const st = d.feito ? (d.rec ? `girou: vendeu ${pc1(d.pct)} em ${us(d.v)} e recomprou; no alvo, isso dá +${nf(ganho(d), 1)}% de BTC`
-          : noAlvo(d) ? `preço no alvo de recompra: pelo plano, recomprar o que vendeu (volta ~${nf(volta(d), 1)}% do seu BTC)`
+          : noAlvo(d) ? `preço no alvo de recompra (${d.q}% abaixo da venda): pelo plano, recomprar o resto do que vendeu`
           : reent(d) ? `a semana fechou acima de ${us(d.v)} sem dar a queda: sinal de reentrada; pelo plano, recomprar para não ficar de fora (volta menos BTC do que vendeu)`
-          : `vendido; recompra em ${us(d.alvo)} (${pct(dist(d.alvo), 1)})`)
-        : d.aviso ? (!d.chegou ? `faltam ${pct(dist(d.v), 1)}; o placar aqui é só aviso (hoje: ${nC()})`
-          : `preço no nível: pelo plano, vender ${pc1(d.pct)}${d.conf ? '; o placar também marca esticado' : `; o placar ainda não marca topo (${nC()}), fica só de aviso`}`)
-        : !d.chegou ? `faltam ${pct(dist(d.v), 1)}; confirma com medidor muito esticado ou topo do ciclo 3 de 6 (hoje: ${nC()})`
-        : d.conf ? `preço no nível e confirmado: pelo plano, vender ${pc1(d.pct)}` : `preço no nível sem confirmação (${nC()}): pelo plano, metade agora (${pc1(meio)}) e o resto se confirmar`;
-      const k = d.feito ? (d.rec ? ' feito' : noAlvo(d) || reent(d) ? ' rc' : '') : d.chegou ? (d.conf || d.aviso ? ' ok' : ' meio') : '';
-      const rc = gir ? '' : `<br><small>recompra em ${us(d.alvo)} (${d.q}% abaixo): volta ~${nf(volta(d), 1)}% do seu BTC, +${nf(ganho(d), 1)}%</small>`;
+          : fundoL(d) ? `caiu ${f1(qd(d))}% desde a venda e marca fundo local (${fundoP.join(', ')}): pelo plano, recomprar uma parte agora e o resto mais embaixo, até ${us(d.alvo)}`
+          : `vendido; recompra quando marcar fundo local, ou em ${us(d.alvo)} (${pct(dist(d.alvo), 1)})`)
+        : d.chegou ? (d.est ? `preço no nível e esticado (${hoje}): pelo plano, vender ${pc1(d.pct)}, em partes se quiser` : `preço no nível, mas ainda não esticado (${hoje}): pelo plano, esperar esticar`)
+        : d.perto && d.muito ? `faltam ${pct(dist(d.v), 1)} e já está muito esticado (${hoje}): pelo plano, pode antecipar parte da venda`
+        : `faltam ${pct(dist(d.v), 1)}; vende quando chegar e esticar (hoje: ${hoje})`;
+      const k = d.feito ? (d.rec ? ' feito' : noAlvo(d) || reent(d) || fundoL(d) ? ' rc' : '') : d.chegou ? (d.est ? ' ok' : '') : d.perto && d.muito ? ' meio' : '';
+      const rc = gir ? '' : `<br><small>recompra até ${us(d.alvo)} (${d.q}% abaixo): volta ~${nf(volta(d), 1)}% do seu BTC, +${nf(ganho(d), 1)}%</small>`;
       return `<div class="plE${k}"><span><b>${ORD[d.k]} degrau · vender ${pc1(d.pct)}</b><br><small>${d.forca ? `<b>resistência ${esc(d.forca.rot)}</b>: ` : ''}${esc(d.nomes.join(' + '))}${d.forca && d.forca.mapa.length ? ' · ' + esc(d.forca.mapa.join(', ')) : ''}${d.hi && d.hi > d.v * 1.005 ? ` (zona até ${us(d.hi)})` : ''}</small>${rc}<br><span class="st">${esc(st)}</span></span>` +
         `<span>${us(d.v)}<br><small>${pct(dist(d.v), 1)}</small><br><small>caixa ~${nf(Math.min(cxA, 100), 0)}%</small></span></div>`; }).join('');
-    const prxE = D.find(d => !d.feito), somaE = D.reduce((a, x) => a + x.pct, 0);
-    const ab = D.filter(d => d.feito && !d.rec), abA = ab.find(noAlvo), abR = ab.find(reent);
-    const escRes = abA ? `recomprar o ${ORD[abA.k]} degrau: preço no alvo` : abR ? `reentrada no ${ORD[abR.k]} degrau: semana fechou acima` : ab.length ? `recompra em aberto em ${us(ab[0].alvo)}` : !D.length ? 'sem nível acima do preço' : !prxE ? 'todos os degraus feitos' : prxE.chegou ? `${ORD[prxE.k]} degrau no preço: ${prxE.conf || prxE.aviso ? 'vender ' + pc1(prxE.pct) : 'falta confirmação'}` : `próximo: ${us(prxE.v)} (${pct(dist(prxE.v), 0)}), vender ${pc1(prxE.pct)}`;
+    const prxE = D.find(d => !d.feito), somaE = D.reduce((a, x) => a + x.pct, 0), vendG = D.filter(d => d.feito).reduce((a, x) => a + x.pct, 0);
+    const abA = ab.find(noAlvo), abR = ab.find(reent), abF = ab.find(fundoL);
+    const escRes = `Giro ${G.n}: ` + (abA ? `recomprar o resto do ${ORD[abA.k]} degrau, preço no alvo` : abR ? `reentrada no ${ORD[abR.k]} degrau, semana fechou acima` : abF ? `fundo local, recomprar parte do ${ORD[abF.k]} degrau`
+      : ab.length ? `caixa das vendas ${pc1(cxV)}, recompra até ${us(ab[0].alvo)}` : !D.length ? 'sem nível acima do preço' : !prxE ? 'giro completo, feche em Minha posição'
+      : prxE.chegou ? (prxE.est ? `vender ${pc1(prxE.pct)} em ${us(prxE.v)}` : `${ORD[prxE.k]} degrau no preço, esperar esticar`)
+      : prxE.perto && prxE.muito ? `muito esticado, pode antecipar o ${ORD[prxE.k]} degrau` : `próximo ${us(prxE.v)} (${pct(dist(prxE.v), 0)}), vender ${pc1(prxE.pct)}`);
+    const giroE = !D.length ? '' : ab.length ? `vendeu ${pc1(vendG)} de ${pc1(G.tot)}; caixa das vendas aberto: ${pc1(cxV)} do seu Bitcoin${usV > 0 ? ' (~' + us(usV) + ')' : ''}, para recomprar quando marcar fundo local.`
+      : vendG > 0 && !prxE ? 'vendeu e recomprou tudo deste giro; feche o giro em Minha posição para a escada recomeçar no próximo topo.'
+      : vendG > 0 ? `vendeu ${pc1(vendG)} de ${pc1(G.tot)} e já recomprou; falta o resto na subida.`
+      : D.some(d => d.est && (d.chegou || d.perto)) ? 'esticado perto de uma resistência: começa a venda em partes.' : 'esperando o preço chegar às resistências e esticar.';
+    const hG = G.hist, hTxt = hG.length ? ` Giros fechados: ${hG.length}; no último vendeu ${pc1(hG[hG.length - 1].vend)}, ~+${nf(hG[hG.length - 1].g, 1)}% de BTC se recomprou no alvo.` : '';
     const escBloco = !D.length ? '' : `<details class="sanf" id="planoEsc"${escAb ? ' open' : ''}><summary><b class="rot">Escada de vendas</b><span class="res">${esc(escRes)}</span></summary><div>` +
-      `<p class="note" style="margin-top:0">Pelo seu plano: vender um pouco em cada resistência na subida e recomprar na queda seguinte, uns 30% abaixo da venda, para chegar ao topo do ciclo com mais Bitcoin. Em % do seu Bitcoin de hoje, somando ${pc1(somaE)}${temCx ? '' : ' (anote o caixa em Minha posição para o caixa depois de cada degrau sair certo; aqui conta caixa 0)'}. Só vende em resistência, e quanto mais forte a resistência, maior a %. Os dois primeiros ficam uns 10% abaixo do último topo e no próprio topo, e ali o placar é só aviso. Os de cima ficam nas resistências grandes acima do último topo e pedem confirmação do placar de topo ou do medidor; sem ela, metade agora e o resto se confirmar.</p>` +
+      `<p class="plW" style="margin-top:0"><b>Giro ${G.n} do ciclo:</b> ${esc(giroE + hTxt)}</p>` +
+      `<p class="note">Só com o Bitcoin que você já tem, sem dinheiro de fora. Cada topo intermediário do ciclo (uns 5 em 4 anos, não o topo do ciclo) é um giro: vender uns ${pc1(G.tot)} em partes nas resistências grandes quando o RSI semanal e o medidor estiverem esticados, mesmo antes do topo exato, e usar esse caixa para recomprar na queda, quando marcar fundo local, até uns 30% abaixo da venda. Neste giro, somando ${pc1(somaE)} do seu Bitcoin de hoje${temCx ? '' : ' (anote o caixa em Minha posição para o caixa depois de cada degrau sair certo; aqui conta caixa 0)'}. Fechado o giro, a escada recomeça no próximo topo.</p>` +
       escH + `<a class="plD" href="#posicao" data-ir="posicao" data-alvo="escEd" style="margin-top:8px"><b>Ajustar níveis e %</b> em Minha posição →</a>` +
-      `<p class="note">Os níveis se movem com o preço: último topo semanal, Fibonacci da queda desde a máxima, topos semanais, médias, máxima histórica e Mayer 1,4 e 1,7. A força soma a zona do mapa do Cenário (estudo de 27/11) com quantos desses níveis caem juntos: boa 5%, forte 6%, muito forte 8%, sem nunca ficar menor que o degrau de baixo. É uma leitura do seu plano com os sinais do app, não uma ordem de venda.</p></div></details>`;
+      `<p class="note">Os níveis se movem com o preço: último topo semanal, Fibonacci da queda desde a máxima, topos semanais, médias, máxima histórica e Mayer 1,4 e 1,7. A força soma a zona do mapa do Cenário (estudo de 27/11) com quantos desses níveis caem juntos e divide o total do giro: resistência mais forte leva mais, sem nunca ficar menor que o degrau de baixo. Esticado: RSI semanal 70 ou mais, medidor esticado ou topo do ciclo 2 de 6. Muito esticado (RSI 80 ou mais, medidor muito esticado ou topo 3 de 6) pode antecipar a venda até 7% antes do nível. Fundo local: RSI semanal 35 ou menos, medidor esticado para baixo, fundo do ciclo 3 de 6 ou preço numa média longa. É uma leitura do seu plano com os sinais do app, não uma ordem.</p></div></details>`;
     try { pintaEscEd(D, I); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
@@ -4343,5 +4387,15 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   $('cqNovo').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); poe(); } });
   $('cqPadrao').addEventListener('click', () => { lista = PADRAO.slice(); muda(); msg('Lista padrão de volta.', true); busca(true); });
 })();
+</script>
+<script>
+// atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
+(() => { const VERSAO = 73; let ult = 0;
+  const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
+    try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
+      if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') confere(); });
+  window.addEventListener('pageshow', ev => { if (ev.persisted) confere(); });
+  setInterval(() => { if (document.visibilityState === 'visible') confere(); }, 9e5); })();
 </script>
 </body></html>
