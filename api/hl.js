@@ -1,8 +1,8 @@
 // Mapa de liquidação do BTC na Hyperliquid, só com as maiores contas (a API pública não tem consulta de todas as posições).
-// Lê a lista pública de contas (leaderboard), pega as N de maior saldo e consulta a posição de cada uma (clearinghouseState, peso 2).
-// N = 250 → 500 de peso, abaixo do limite de 1200 por minuto por IP. A resposta fica em cache na Vercel por 10 minutos.
+// Lê a lista pública de contas (leaderboard), pega as de maior saldo e as de maior volume no mês e consulta a posição de cada uma (clearinghouseState, peso 2).
+// N = 350 → 700 de peso, abaixo do limite de 1200 por minuto por IP. A resposta fica em cache na Vercel por 10 minutos.
 // GET /api/hl → {t, px, contas, lidas, com_btc, passo, faixas: [[nível, compradas US$, vendidas US$]], ...}
-const N = 250, LOTE = 25;
+const N = 350, N_SALDO = 150, LOTE = 25;
 const INFO = 'https://api.hyperliquid.xyz/info', LISTA = 'https://stats-data.hyperliquid.xyz/Mainnet/leaderboard';
 let cacheLista = null; // {t, end: [...]} guardado enquanto a função fica quente
 
@@ -14,8 +14,12 @@ async function maiores() {
   if (cacheLista && Date.now() - cacheLista.t < 3600e3) return cacheLista.end;
   const j = await comTempo(LISTA, {headers: {Accept: 'application/json'}}, 20000);
   const rows = (j && (j.leaderboardRows || j.rows)) || [];
-  const end = rows.map(r => [r.ethAddress || r.user, +r.accountValue || 0]).filter(r => /^0x[0-9a-fA-F]{40}$/.test(r[0]))
-    .sort((a, b) => b[1] - a[1]).slice(0, N).map(r => r[0]);
+  // metade pelo saldo (as baleias) e o resto pelo volume do mês (quem opera mais, que costuma ter perpétuo de BTC aberto)
+  const vlm = r => { const w = (r.windowPerformances || []).find(x => x && x[0] === 'month'); return w ? +w[1].vlm || 0 : 0; };
+  const ok = rows.map(r => ({u: r.ethAddress || r.user, v: +r.accountValue || 0, m: vlm(r)})).filter(r => /^0x[0-9a-fA-F]{40}$/.test(r.u));
+  const set = new Set(ok.slice().sort((a, b) => b.v - a.v).slice(0, N_SALDO).map(r => r.u));
+  for (const r of ok.slice().sort((a, b) => b.m - a.m)) { if (set.size >= N) break; set.add(r.u); }
+  const end = [...set];
   if (!end.length) throw new Error('lista vazia');
   cacheLista = {t: Date.now(), end};
   return end;
