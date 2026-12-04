@@ -3948,7 +3948,7 @@ try { (() => {
         tg.addEventListener('input', () => { E0.giro = Object.assign({}, E0.giro || {}, {tot: tg.value}); gravaE(); if (window.__plano) window.__plano(); }); }
       // fechar o giro: guarda o resumo e a escada como estava (para desfazer), soma 1 no giro e limpa níveis e marcas; a recompra (% abaixo) fica
       const bf = $('escFecha'); if (bf) bf.addEventListener('click', () => {
-        if (!bf.dataset.cf) { bf.dataset.cf = 1; bf.textContent = 'Toque de novo para fechar o giro'; setTimeout(() => { delete bf.dataset.cf; bf.textContent = 'Fechar o giro e começar o próximo'; }, 5000); return; }
+        if (!bf.dataset.cf) { bf.dataset.cf = 1; bf.textContent = 'Toque de novo para fechar o giro'; setTimeout(() => { delete bf.dataset.cf; bf.textContent = 'Fechar o giro e começar o próximo'; }, 15000); return; }
         delete bf.dataset.cf; bf.textContent = 'Fechar o giro e começar o próximo';
         const G = GI(), vd = Dult.filter(x => x.feito), vend = vd.reduce((x, d) => x + d.pct, 0), g = vd.reduce((x, d) => x + d.pct / (1 - d.q / 100) - d.pct, 0);
         E0.hist = G.hist.concat([{n: G.n, t: Date.now(), vend, g, deg: JSON.parse(JSON.stringify(E0.deg))}]);
@@ -3960,7 +3960,7 @@ try { (() => {
     Dult = D;
     el.querySelectorAll('.escR').forEach(r => { const k = +r.dataset.k, dd = D.find(x => x.k === k);
       r.querySelector('[data-f="v"]').placeholder = dd && dd.zv ? 'auto: ' + nf(dd.zv) : 'auto: sem nível';
-      r.querySelector('[data-f="pct"]').placeholder = dd ? String(dd.pAuto) : String(PCT0[k]);
+      r.querySelector('[data-f="pct"]').placeholder = String(dd ? dd.pAuto : PCT0[k]).replace('.', ',');
       r.querySelector('.alv').textContent = dd ? `em ${mil(dd.alvo)}` : '';
       r.querySelector('.au').textContent = dd ? `${dd.forca ? 'resistência ' + dd.forca.rot + ': ' : ''}${dd.nomes.join(' + ')} · vende quando chegar e esticar; muito esticado pode antecipar` : ''; });
     const G = GI(), t = $('escTot'); if (t) { const s = D.reduce((a, x) => a + x.pct, 0); t.textContent = D.length ? `Somando os ${D.length} degraus: ${pc1(s)} do seu Bitcoin neste giro.${s > G.tot + 0.5 ? ` Passa do total por giro (${pc1(G.tot)}).` : ''}${s > 30 ? ' Passa do máximo de caixa do plano (25 a 30%).' : ''}` : ''; }
@@ -4034,7 +4034,7 @@ try { (() => {
       `<p class="plW" style="margin-top:0"><b>Giro ${G.n} do ciclo:</b> ${esc(giroE + hTxt)}</p>` +
       `<p class="note">Só com o Bitcoin que você já tem, sem dinheiro de fora. Cada topo intermediário do ciclo (uns 5 em 4 anos, não o topo do ciclo) é um giro: vender uns ${pc1(G.tot)} em partes nas resistências grandes quando o RSI semanal e o medidor estiverem esticados, mesmo antes do topo exato, e usar esse caixa para recomprar na queda, quando marcar fundo local, até uns 30% abaixo da venda. Neste giro, somando ${pc1(somaE)} do seu Bitcoin de hoje${temCx ? '' : ' (anote o caixa em Minha posição para o caixa depois de cada degrau sair certo; aqui conta caixa 0)'}. Fechado o giro, a escada recomeça no próximo topo.</p>` +
       escH + `<a class="plD" href="#posicao" data-ir="posicao" data-alvo="escEd" style="margin-top:8px"><b>Ajustar níveis e %</b> em Minha posição →</a>` +
-      `<p class="note">Os níveis se movem com o preço: último topo semanal, Fibonacci da queda desde a máxima, topos semanais, médias, máxima histórica e Mayer 1,4 e 1,7. A força soma a zona do mapa do Cenário (estudo de 27/11) com quantos desses níveis caem juntos e divide o total do giro: resistência mais forte leva mais, sem nunca ficar menor que o degrau de baixo. Esticado: RSI semanal 70 ou mais, medidor esticado ou topo do ciclo 2 de 6. Muito esticado (RSI 80 ou mais, medidor muito esticado ou topo 3 de 6) pode antecipar a venda até 7% antes do nível. Fundo local: RSI semanal 35 ou menos, medidor esticado para baixo, fundo do ciclo 3 de 6 ou preço numa média longa. É uma leitura do seu plano com os sinais do app, não uma ordem.</p></div></details>`;
+      `<p class="note">Os níveis se movem com o preço: último topo semanal, Fibonacci da queda desde a máxima, topos semanais, médias, máxima histórica e Mayer 1,4 e 1,7. A força soma a zona do mapa do Cenário (estudo de 27/11) com quantos desses níveis caem juntos e divide o total do giro: resistência mais forte leva mais, sem nunca ficar menor que o degrau de baixo. Esticado: RSI semanal 70 ou mais, medidor esticado ou topo do ciclo 2 de 6. Muito esticado (RSI 80 ou mais, medidor muito esticado ou topo 3 de 6) pode antecipar a venda até 7% antes do nível. Fundo local: RSI semanal 35 ou menos, medidor esticado para baixo, placar de fundo do ciclo em 3 ou mais, ou preço numa média longa. É uma leitura do seu plano com os sinais do app, não uma ordem.</p></div></details>`;
     try { pintaEscEd(D, I); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
