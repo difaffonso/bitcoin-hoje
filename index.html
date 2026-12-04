@@ -2781,7 +2781,7 @@ try { velasTV = (() => {
     let e400 = null; try { const wr = dados['1W'].rows, ini = Date.UTC(2017, 7, 14), sl = (SEM300['1W'] || []).filter(q => wr.length && q[0] < wr[0][0] && q[0] >= ini).map(q => q[1]);
       const ea = ema(sl.concat(wr.map(r => r[4])), 400); e400 = ea[ea.length - 1]; } catch (e) {}
     // ---- série semanal para o gráfico do plano e candidatos a degrau da escada de vendas (resistências e médias, tudo ao vivo)
-    let serie = [], cand = [], loC = null, ult = null;
+    let serie = [], cand = [], loC = null, ultT = null;
     try { const wr = dados['1W'].rows, nw = wr.length; serie = wr.slice(-160).map(r => [r[0], r[4]]); if (serie.length) serie[serie.length - 1] = [serie[serie.length - 1][0], R.p];
       const mA = t => { const d = new Date(t); return `${MES[d.getUTCMonth()]}/${String(d.getUTCFullYear()).slice(2)}`; };
       let ia = 0; wr.forEach((r, k) => { if (r[2] > wr[ia][2]) ia = k; });
@@ -2789,11 +2789,11 @@ try { velasTV = (() => {
       cand.push(['Máxima histórica', ath, `máxima de ${mA(wr[ia][0])}`]);
       if (ath > loC * 1.2) [[0.382, '38,2'], [0.5, '50'], [0.618, '61,8']].forEach(([f, t]) => cand.push([`Fibonacci ${t}%`, loC + (ath - loC) * f, `da queda de ${mA(wr[ia][0])} a ${mA(wr[il][0])}`]));
       for (let k = Math.max(ia + 1, 3); k < nw - 3; k++) { let top = true; for (let q = k - 3; q <= k + 3; q++) if (q !== k && wr[q][2] >= wr[k][2]) top = false;
-        if (top) { cand.push([`Topo de ${mA(wr[k][0])}`, wr[k][2], 'máxima semanal']); if (wr[k][2] >= loC * 1.3) ult = [`Topo de ${mA(wr[k][0])}`, wr[k][2]]; } }
+        if (top) { cand.push([`Topo de ${mA(wr[k][0])}`, wr[k][2], 'máxima semanal']); if (wr[k][2] >= loC * 1.3) ultT = [`Topo de ${mA(wr[k][0])}`, wr[k][2]]; } }
       if (R.s50) cand.push(['Média de 50 semanas', R.s50, '']);
       if (R.d200) { cand.push(['Média de 200 dias', R.d200, 'Mayer 1,0']); cand.push(['Mayer 1,4', R.d200 * 1.4, 'medidor esticado']); cand.push(['Mayer 1,7', R.d200 * 1.7, 'medidor muito esticado']); }
     } catch (e) { console.error(e); }
-    window.__planoIn = {serie, cand, loC, ult, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
+    window.__planoIn = {serie, cand, loC, ult: ultT, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
       s200: R.s200, s300: R.s300, e400, m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
     if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); } }
   window.__placar = () => { try { placar(); } catch (e) { console.error(e); } };
