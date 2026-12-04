@@ -3029,7 +3029,10 @@ try { velasTV = (() => {
     if (!el) { el = document.createElement('i'); el.style.display = 'none'; document.body.appendChild(el); }
     el.style.color = `var(${v})`; return (m[v] = getComputedStyle(el).color || '#888'); }; })();
   const liqP = (() => {
-    let req = null, R = [], T = [];
+    let req = null, R = [], T = [], escala = '';
+    // quando só a escala de preço muda (arrastar o eixo, escala automática), refaz também as marcações em HTML (Fibonacci, réguas, perfil de volume)
+    const olhaEscala = () => { let k = ''; try { k = [velas.priceToCoordinate(1e4), velas.priceToCoordinate(1e5), larg(), alt0()].map(v => v == null ? '' : Math.round(v * 10)).join(','); } catch (e) { return; }
+      if (k !== escala) { const antes = escala; escala = k; if (antes) try { agenda(); } catch (e) {} } };
     const us = v => v >= 1e9 ? 'US$ ' + nfx(v / 1e9, 1) + ' bi' : v >= 1e6 ? 'US$ ' + nfx(v / 1e6, 0) + ' mi' : 'US$ ' + nfx(v / 1e3, 0) + ' mil';
     const calc = () => { R = []; T = [];
       let H0 = 0, W = 0; try { H0 = alt0(); W = larg(); } catch (e) {} if (!(H0 > 0 && W > 0) || !ehBTC()) return;
@@ -3066,7 +3069,7 @@ try { velasTV = (() => {
         c.globalAlpha = 1; c.fillStyle = ink; c.textBaseline = 'middle'; c.fillText(s, x + 4, yy + .5); }); };
     const vista = (z, fn) => ({zOrder: () => z, renderer: () => ({draw: alvo => alvo.useMediaCoordinateSpace(({context: c}) => { c.save(); try { fn(c); } finally { c.restore(); } })})});
     const vistas = [vista('bottom', barras), vista('top', textos)];
-    return {attached: p => { req = p.requestUpdate; }, detached: () => { req = null; }, updateAllViews: () => { try { calc(); } catch (e) { R = []; T = []; } },
+    return {attached: p => { req = p.requestUpdate; }, detached: () => { req = null; }, updateAllViews: () => { try { calc(); } catch (e) { R = []; T = []; } olhaEscala(); },
       paneViews: () => vistas, pede: () => { if (req) req(); }};
   })();
   try { velas.attachPrimitive(liqP); } catch (e) {}
