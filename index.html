@@ -3784,9 +3784,9 @@ try { (() => {
   let planoAb = false;
   window.__plano = () => { const el = $('plano'), I = window.__planoIn; if (!el || !I || !(I.p > 0)) return;
     const c = conta(), pcx = c.tot > 0 ? c.cx / c.tot * 100 : null, temCx = c.tem && c.tot > 0;
-    const f1 = v => nf(v, 1), dist = v => (v / I.p - 1) * 100;
-    const NIV = [['Média de 200 semanas', I.s200], ['Média de 300 semanas', I.s300], ['EMA 400 semanas', I.e400], ['Mayer 0,8', I.m08]].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-    const perto = NIV.filter(x => I.p <= x[1] * 1.05), abaixo = NIV.filter(x => x[1] < I.p), prox = abaixo[0] || null;
+    const f1 = v => nf(v, 1), dist = v => (v / I.p - 1) * 100, x2 = x => `${x[2]} a ${us(x[1])} (${pct(dist(x[1]), 1)})`;
+    const NIV = [['Média de 200 semanas', I.s200, 'média de 200 semanas'], ['Média de 300 semanas', I.s300, 'média de 300 semanas'], ['EMA 400 semanas', I.e400, 'EMA 400 semanas'], ['Mayer 0,8', I.m08, 'Mayer 0,8']].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    const ehPerto = x => I.p >= x[1] * 0.95 && I.p <= x[1] * 1.05, perto = NIV.filter(ehPerto), abaixo = NIV.filter(x => x[1] < I.p), prox = abaixo[0] || null;
     const venda = I.nota >= 0.7 || I.nT >= 2, forte = I.nota >= 1.4 || I.nT >= 3, compra = I.nota <= -0.7 || I.nF >= 3 || perto.length > 0;
     let tit, cls = '', txt;
     const cxTxt = !temCx ? 'Anote o caixa em Minha posição para eu mostrar quanto dele está livre.' : `Seu caixa está em ${f1(pcx)}% (${us(c.cx)}); o máximo do plano é 25 a 30%.`;
@@ -3801,14 +3801,14 @@ try { (() => {
       txt = (venda && compra ? 'Há sinal de venda e de recompra ao mesmo tempo; pelo seu plano, esperar ficar claro. ' : 'O preço não está esticado nem em zona de recompra; pelo seu plano é esperar. ') + cxTxt; }
     const por = [`fundo do ciclo ${I.nF} de ${I.F}`, `topo do ciclo ${I.nT} de ${I.T}`, `medidor ${I.notaNome}`, `RSI semanal ${f1(I.rsiW)}`];
     if (I.medo != null) por.push(`medo ${I.medo}`);
-    if (perto.length) por.push(perto.map(x => `${x[0].toLowerCase()} a ${pct(dist(x[1]), 1)}`).join(', '));
-    else if (prox) por.push(`próximo nível: ${prox[0].toLowerCase()} a ${pct(dist(prox[1]), 1)}`);
-    const nivH = NIV.map(x => `<div class="plN${I.p <= x[1] * 1.05 ? ' on' : ''}"><span><b>${esc(x[0])}</b><br><small>${x[1] < I.p ? 'abaixo do preço' : 'acima do preço'}${I.p <= x[1] * 1.05 ? ' · preço perto ou abaixo' : ''}</small></span><span>${us(x[1])}<br><small>${pct(dist(x[1]), 1)}</small></span></div>`).join('');
+    if (perto.length) por.push('perto de ' + perto.map(x => `${x[2]} (${pct(dist(x[1]), 1)})`).join(' e '));
+    else if (prox) por.push(`próximo nível abaixo: ${x2(prox)}`);
+    const nivH = NIV.map(x => `<div class="plN${ehPerto(x) ? ' on' : ''}"><span><b>${esc(x[0])}</b><br><small>${ehPerto(x) ? 'preço a menos de 5% do nível' : x[1] < I.p ? 'abaixo do preço: suporte para recompra' : 'acima do preço: o preço perdeu esse nível'}</small></span><span>${us(x[1])}<br><small>${pct(dist(x[1]), 1)}</small></span></div>`).join('');
     el.hidden = false;
     el.innerHTML = `<p class="kick">Plano em ação · pelo seu plano</p><h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
       `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` +
       `<details class="sanf" id="planoNiv"${planoAb ? ' open' : ''}><summary><b class="rot">Níveis do plano</b><span class="res">${prox ? esc(`próximo: ${prox[0]} a ${us(prox[1])}`) : 'preço abaixo de todos'}</span></summary><div>${nivH}` +
-      `<p class="note">Faixa de recompra: preço até 5% acima de um nível. É uma leitura do seu plano com os sinais do app, não uma ordem de compra ou venda.</p></div></details>`;
+      `<p class="note">Conta como perto quando o preço está a menos de 5% do nível, acima ou abaixo. É uma leitura do seu plano com os sinais do app, não uma ordem de compra ou venda.</p></div></details>`;
     const dd = $('planoNiv'); if (dd) dd.addEventListener('toggle', () => { planoAb = dd.open; }); };
 
   // linhas no gráfico de velas: no Bitcoin, preço médio da Quantfury, da Ledger e ordens de BTC; numa ação, o preço médio e as ordens dela
