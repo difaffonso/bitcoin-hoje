@@ -1900,7 +1900,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 76. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 77. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2602,8 +2602,8 @@ try { velasTV = (() => {
     const pt = arr => arr.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v});
     velas.setData(rows.map((r, i) => ({time: vis[i], open: r[1], high: r[2], low: r[3], close: r[4]})));
     EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n)}); });
-    bbAS.setData(pt(A.bbA)); bbMS.setData(pt(A.bbM)); bbBS.setData(pt(A.bbB));
-    const ptGc = (arr, k) => arr.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.gc, k)});
+    bbAS.setData(pt(A.bbA)); bbMS.setData(pt(A.bbM)); bbBS.setData(pt(A.bbB.map(v => v > 0 ? v : null))); // com o histórico de 2011 a banda de baixo pode ficar negativa e esticar o eixo
+    const ptGc = (arr, k) => arr.map((v, i) => !(v > 0) ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.gc, k)});
     gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7));
     volS.setData(A.vol.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(rows[i][4] >= rows[i][1] ? C.up : C.dn, .45)})); volMaS.setData(pt(A.volMa));
     rsiS.setData(pt(A.rsi)); rsiMaS.setData(pt(A.rsiMa)); kS.setData(pt(A.k)); dS.setData(pt(A.d)); macdS.setData(pt(A.macd)); sinS.setData(pt(A.sinal));
@@ -4503,7 +4503,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 76; let ult = 0;
+(() => { const VERSAO = 77; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
