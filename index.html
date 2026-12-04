@@ -3866,7 +3866,7 @@ try { (() => {
   const escada = I => {
     const C = (I.cand || []).filter(x => x[1] > I.p * 0.6).sort((a, b) => a[1] - b[1]);
     const junta = L => { const Z0 = []; L.forEach(x => { const z = Z0[Z0.length - 1]; if (z && x[1] <= z.v * 1.08) { z.nomes.push(x[0]); z.hi = x[1]; } else Z0.push({v: x[1], hi: x[1], nomes: [x[0]]}); }); return Z0; };
-    const comF = z => Object.assign(z, {f: forcaR(z.v, z.hi, z.nomes.filter(n => !/abaixo do último topo/.test(n)).length)}), boa = z => z.f.sc >= 0.5;
+    const comF = z => Object.assign(z, {f: forcaR(z.v, z.hi, z.nomes.filter(n => !/abaixo do último topo|do Cenário/.test(n)).length)}), boa = z => z.f.sc >= 0.5;
     let Z = []; const T = I.ult;
     if (T && T[1] > I.p * 0.6) {
       // 1º: uns 10% abaixo do último topo, só se ali houver resistência; 2º: o último topo. Nada nos primeiros repiques nem em qualquer topinho
@@ -3876,7 +3876,7 @@ try { (() => {
       if (b1) Z.push(b1);
       Z.push(comF({v: T[1], hi: T[1], nomes: [`Último topo (${T[0].replace('Topo de ', '')})`].concat(perto(T[1], 0.02, T[0]))}));
       // acima do último topo: resistências grandes; níveis a menos de 8% um do outro viram uma zona só
-      junta(C.filter(x => x[1] >= T[1] * 1.08)).map(comF).filter(boa).forEach(z => { const a = Z[Z.length - 1]; if (Z.length < 4 && z.v >= a.hi * 1.03) Z.push(z); });
+      junta(C.concat(ZM.filter(z => z.lo >= T[1] * 1.08).map(z => [`zona de ${mil(z.lo)} a ${mil(z.hi)} do Cenário`, z.lo])).filter(x => x[1] >= T[1] * 1.08).sort((a, b) => a[1] - b[1])).map(comF).filter(boa).forEach(z => { const a = Z[Z.length - 1]; if (Z.length < 4 && z.v >= a.hi * 1.03) Z.push(z); });
     } else {
       // sem topo recente: resistências acima do fundo desde a máxima, degraus uns 12% acima do anterior
       const ref = Math.max(I.loC || 0, 1) * 1.1;
