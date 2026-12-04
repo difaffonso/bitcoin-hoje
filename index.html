@@ -3411,7 +3411,7 @@ try { velasTV = (() => {
   // preço de agora em destaque no alto, como no TradingView: variação contra o fechamento da vela anterior do tempo aberto
   function pintaPreco() {
     const el = $('tvPreco'); if (!el) return; const r = DA()[st.tf].rows, v = VAR[st.tf], tfN = (TFS.find(t => t[0] === st.tf) || [])[3] || '';
-    const c = v && ehBTC() ? v.c : r.length ? r[r.length - 1][4] : null, ant = r.length > 1 ? r[r.length - 2][4] : null;
+    const c = r.length ? r[r.length - 1][4] : v && ehBTC() ? v.c : null, ant = r.length > 1 ? r[r.length - 2][4] : null;
     if (!(c > 0)) { el.innerHTML = ''; return; }
     const d = ant > 0 ? c - ant : null, pc = ant > 0 ? (c / ant - 1) * 100 : null, sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
     const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
