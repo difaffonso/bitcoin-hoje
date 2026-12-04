@@ -39,7 +39,8 @@ th{text-align:left;font-weight:600;font-size:13.5px;color:var(--mut);border-bott
 td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap}
 tr.base td{color:var(--mut);font-style:italic}
-.pos{color:var(--up);font-weight:600}.neg{color:var(--dn);font-weight:600}
+/* regra do app: ganho ou alta em azul, perda ou queda em vermelho, zero neutro; vale em todas as telas e vence a cor cinza das legendas */
+.pos,.posUp,small.pos,small.posUp,span.pos,span.posUp,b.posUp{color:var(--up)!important;font-weight:600}.neg,.posDn,small.neg,small.posDn,span.neg,span.posDn,b.posDn{color:var(--dn)!important;font-weight:600}
 .verdict{border-left:3px solid var(--dn);padding:4px 0 4px 14px;margin:14px 0 18px;font-size:17px}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:start}
 .hist{height:300px}
@@ -163,10 +164,10 @@ footer{font-size:14px;color:var(--mut)}
 .tvVar>div{border:1px solid var(--rule);border-radius:8px;padding:3px 2px;text-align:center;line-height:1.15;min-width:0}
 .tvVar span{display:block;font-size:11px;color:var(--mut);white-space:nowrap}
 .tvVar b{display:block;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
-.tvVar .pos b{color:var(--gc)}.tvVar .neg b{color:var(--dn)}
+.tvVar .pos b{color:var(--up)}.tvVar .neg b{color:var(--dn)}
 .tvVar .at{border-color:var(--ink)}
 .tvPreco{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1.15}
-.tvPreco b{font-size:22px;color:var(--ink)}.tvPreco .vr{font-size:15px;font-weight:600;color:var(--mut)}.tvPreco .vr.pos{color:var(--gc)}.tvPreco .vr.neg{color:var(--dn)}.tvPreco small{font-size:12px;color:var(--mut)}
+.tvPreco b{font-size:22px;color:var(--ink)}.tvPreco .vr{font-size:15px;font-weight:600;color:var(--mut)}.tvPreco .vr.pos{color:var(--up)}.tvPreco .vr.neg{color:var(--dn)}.tvPreco small{font-size:12px;color:var(--mut)}
 #tvBloco.cheio .tvPreco{margin:2px 0 0}#tvBloco.cheio .tvPreco b{font-size:20px}
 #tvBloco.cheio .tvVarL{margin:0}
 #tvBloco.cheio .tvTopo .tvAtv{width:auto;min-height:36px;display:inline-flex;align-items:center;padding:4px 10px;background:var(--bg)}
@@ -459,7 +460,7 @@ a.pcL:hover b{text-decoration:underline}
 .cqHr{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .cqV{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0 6px;font-variant-numeric:tabular-nums;font-size:14.5px;line-height:1.25}
 .cqV b{font-weight:700}
-.cqV .s{color:var(--gc);font-weight:600}.cqV .d{color:var(--dn);font-weight:600}.cqV .z{color:var(--mut);font-weight:600}
+.cqV .s{color:var(--up);font-weight:600}.cqV .d{color:var(--dn);font-weight:600}.cqV .z{color:var(--mut);font-weight:600}
 .cqX{grid-column:2/4;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .cqI.velho .cqV b{color:var(--mut)}
 .cqEd{margin-top:14px;border:1px solid var(--rule);border-radius:14px;padding:12px 14px}
@@ -1190,11 +1191,11 @@ $('lede').textContent = `Nos ${P7.n_dias} dias desde 2012 mais parecidos com ${d
 
 $('figs').innerHTML = [
   [nf(H.price) + ' USD', 'preço em ' + dt(R.data_ultimo_preco)],
-  [pct(H.drawdown_pct), 'abaixo do topo de ' + nf(H.ath) + ' (' + dt(R.data_ath) + ')'],
+  [pct(H.drawdown_pct), 'abaixo do topo de ' + nf(H.ath) + ' (' + dt(R.data_ath) + ')', H.drawdown_pct],
   [nf(H.mayer, 2), 'preço ÷ média de 200 dias'],
   [nf(H.rsi14), 'RSI 14 (abaixo de 30 = sobrevendido)'],
-  [pct(H.ret30_pct), 'nos últimos 30 dias']
-].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  [pct(H.ret30_pct), 'nos últimos 30 dias', H.ret30_pct]
+].map(([b, s, v]) => `<div><b${v > 0 ? ' class="posUp"' : v < 0 ? ' class="posDn"' : ''}>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 
 function panel(h, P, B) {
   return `<div class="panel"><h3>${h} dias depois</h3>
@@ -1904,7 +1905,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 79. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 80. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4427,7 +4428,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('cqL').innerHTML = lista.map(c => {
       const x = tipo(c), q = ult[c], [cor, mk] = icone(x), g = GRAF[c];
       const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
-      const ext = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? `<span class="cqX">${EXT[q.ext.tipo] || 'fora do pregão'}: ${nf(q.ext.p, casas(x, q.ext.p))}${q.ext.ch != null ? ' ' + pct(q.ext.ch) : ''}${q.ext.tm ? ' · ' + hora(q.ext.tm) : ''}</span>` : '';
+      const ext = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? `<span class="cqX">${EXT[q.ext.tipo] || 'fora do pregão'}: ${nf(q.ext.p, casas(x, q.ext.p))}${q.ext.ch != null ? ` <span class="${cls(q.ext.ch)}">${pct(q.ext.ch)}</span>` : ''}${q.ext.tm ? ' · ' + hora(q.ext.tm) : ''}</span>` : '';
       return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}${q && q.nome ? ` title="${esc(q.nome)}"` : ''}>
         <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 15 : [...mk].length === 3 ? 11 : 9}px">${esc(mk)}</span>
         <span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
@@ -4519,7 +4520,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 79; let ult = 0;
+(() => { const VERSAO = 80; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
