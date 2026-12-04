@@ -411,6 +411,15 @@ a.pcL:hover b{text-decoration:underline}
 .cxE{position:relative;display:block;height:18px;font-size:11.5px;color:var(--mut);margin-top:4px}.cxE span{position:absolute;transform:translateX(-50%);white-space:nowrap}.cxE span:first-child{transform:none}.cxE span:last-child{transform:translateX(-100%)}
 .cxV{font-size:clamp(22px,2.6vw,28px);font-weight:700;font-variant-numeric:tabular-nums}
 .posCola textarea{min-height:7.5em;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.diario .sanf>summary .rot{font-size:15.5px}
+.diaR{font-size:14.5px;color:var(--mut);margin:4px 0 6px;max-width:62ch}
+.posF select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%;min-height:42px}
+.posF .diNota{grid-column:1/-1}
+.diH{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.diH>span{border:1px solid var(--rule);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.diH small{font-size:12px;color:var(--mut)}.diH b{font-size:16px;font-variant-numeric:tabular-nums}
+.diE p{margin:6px 0;font-size:14.5px;max-width:62ch}.diE .x{font:inherit;font-size:13.5px;color:var(--dn);background:none;border:0;padding:8px 0;cursor:pointer}
+.plD{display:block;font-size:14px;color:var(--mut);margin:0 0 8px;text-decoration:none}.plD b{color:var(--ink);font-weight:600}
 .posMsg{font-size:14px;margin:6px 0 0}.posMsg.ok{color:var(--up)}.posMsg.erro{color:var(--dn)}
 @media(max-width:700px){.posOr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.posOr label.pr{grid-column:1}.posOr label.q{grid-column:2}.posOr label.vl{grid-column:1/3}.posOr .x{grid-column:3;grid-row:1}}
 /* ---- aba Cotações */
@@ -819,6 +828,24 @@ a.pcL:hover b{text-decoration:underline}
     <p class="posGr">Ordens limitadas</p>
     <div id="posOrd"></div>
     <div class="posBtns"><button type="button" class="posBtn sec" id="posAddO">Adicionar ordem</button></div>
+  </div>
+  <div class="posSec diario" id="diario">
+    <h2>Diário de decisões</h2>
+    <p class="diaR" id="diaRes"></p>
+    <details class="sanf" id="diaNovo"><summary><b class="rot">Anotar compra ou venda</b><span class="res" id="diaNovoRes">com a foto dos sinais de hoje</span></summary><div>
+      <div class="posF">
+        <label>Data<input id="dData" type="date" autocomplete="off"></label>
+        <label>Tipo<select id="dTipo"><option value="compra">Compra</option><option value="venda">Venda</option></select></label>
+        <label>Preço<input id="dPreco" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
+        <label>Quantidade<input id="dQtd" inputmode="decimal" autocomplete="off" placeholder="BTC"></label>
+        <label class="diNota">Nota (opcional)<input id="dNota" autocomplete="off" maxlength="300" placeholder="por que comprou ou vendeu"></label>
+      </div>
+      <p class="note" id="dDica"></p>
+      <div class="posBtns"><button type="button" class="posBtn" id="dSalva">Salvar anotação</button></div>
+    </div></details>
+    <div id="diaLista"></div>
+    <div class="posBtns"><button type="button" class="posBtn sec" id="diaExp">Exportar arquivo</button><button type="button" class="posBtn sec" id="diaImp">Importar arquivo</button><input type="file" id="diaArq" accept=".json,application/json" hidden></div>
+    <p class="posMsg" id="diaMsg" role="status"></p>
   </div>
   <div class="posSec posCola">
     <h2>Colar números prontos</h2>
@@ -1833,7 +1860,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 66. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 67. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3745,6 +3772,7 @@ try { (() => {
   };
 
   const pinta = () => {
+    if (window.__diario) try { window.__diario(); } catch (e) { console.error(e); }
     if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); }
     const c = conta(), res = $('posRes'), cxEl = $('posCx');
     // atalho no Início e no menu
@@ -3804,12 +3832,106 @@ try { (() => {
     if (perto.length) por.push('perto de ' + perto.map(x => `${x[2]} (${pct(dist(x[1]), 1)})`).join(' e '));
     else if (prox) por.push(`próximo nível abaixo: ${x2(prox)}`);
     const nivH = NIV.map(x => `<div class="plN${ehPerto(x) ? ' on' : ''}"><span><b>${esc(x[0])}</b><br><small>${ehPerto(x) ? 'preço a menos de 5% do nível' : x[1] < I.p ? 'abaixo do preço: suporte para recompra' : 'acima do preço: o preço perdeu esse nível'}</small></span><span>${us(x[1])}<br><small>${pct(dist(x[1]), 1)}</small></span></div>`).join('');
+    window.__planoOut = {tit, cls: cls || 'n'};
+    const dRes = window.__diaResumo ? window.__diaResumo() : '';
     el.hidden = false;
     el.innerHTML = `<p class="kick">Plano em ação · pelo seu plano</p><h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
-      `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` +
+      `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` + (dRes ? `<a class="plD" href="#posicao" data-ir="posicao"><b>Diário:</b> ${esc(dRes)} →</a>` : '') +
       `<details class="sanf" id="planoNiv"${planoAb ? ' open' : ''}><summary><b class="rot">Níveis do plano</b><span class="res">${prox ? esc(`próximo: ${prox[0]} a ${us(prox[1])}`) : 'preço abaixo de todos'}</span></summary><div>${nivH}` +
       `<p class="note">Conta como perto quando o preço está a menos de 5% do nível, acima ou abaixo. É uma leitura do seu plano com os sinais do app, não uma ordem de compra ou venda.</p></div></details>`;
     const dd = $('planoNiv'); if (dd) dd.addEventListener('toggle', () => { planoAb = dd.open; }); };
+
+  // ---------- diário de decisões: compras e vendas que o Diego anota, com a foto dos sinais do dia; fica só no localStorage deste aparelho
+  // Depois mostra quanto o preço andou em 7, 30 e 90 dias (fechamentos diários de CN.fech, ao vivo) e quais sinais daquele dia acertaram.
+  const KD = 'btc-diario-v1', HZ = [7, 30, 90];
+  const leD = () => { try { const v = JSON.parse(localStorage.getItem(KD) || 'null'); if (v && Array.isArray(v.itens)) return v.itens; } catch (e) {} return []; };
+  let dia = leD().map(limpaD).filter(Boolean); const diaAb = new Set(); let diaApaga = null, diaApagaT = 0;
+  function limpaD(o) { if (!o || typeof o !== 'object') return null;
+    const data = String(o.data || ''), p = num(o.p), q = num(o.q), t = o.t === 'venda' ? 'venda' : o.t === 'compra' ? 'compra' : null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !t || !(p > 0)) return null;
+    const f = o.foto && typeof o.foto === 'object' ? o.foto : null, n = v => typeof v === 'number' && isFinite(v) ? v : null;
+    const foto = f ? {tit: String(f.tit || '').slice(0, 80), cls: ['f', 'c', 'n'].includes(f.cls) ? f.cls : 'n', nF: n(f.nF), F: n(f.F), nT: n(f.nT), T: n(f.T), nota: n(f.nota),
+      notaNome: String(f.notaNome || '').slice(0, 60), rsiW: n(f.rsiW), medo: n(f.medo), est: String(f.est || '').slice(0, 20), p: n(f.p)} : null;
+    return {id: String(o.id || (data + '-' + Math.random().toString(36).slice(2, 8))).slice(0, 40), data, t, p, q: q > 0 ? q : null, nota: String(o.nota || '').slice(0, 300), foto, em: n(o.em) || Date.now()}; }
+  const gravaD = () => { try { localStorage.setItem(KD, JSON.stringify({v: 1, itens: dia})); return true; } catch (e) { return false; } };
+  const msgD = (t, k) => { const m = $('diaMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); };
+  const hojeL = () => { const d0 = new Date(); return `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`; };
+  const somaD = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const difD = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+  const dtB = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(2, 4);
+  // preço N dias depois: o primeiro fechamento diário a partir dessa data; se a data já chegou e ainda não fechou, o preço ao vivo
+  const precoEm = (iso, n) => { const alvo = somaD(iso, n), h = hojeL(); if (alvo > h) return {falta: difD(h, alvo)};
+    const F = CN.fech; let lo = 0, hi = F.length; while (lo < hi) { const m = (lo + hi) >> 1; if (F[m][0] < alvo) lo = m + 1; else hi = m; }
+    if (lo < F.length) return {p: F[lo][1], d: F[lo][0]}; return preco > 0 ? {p: preco, d: h, vivo: true} : {falta: 0}; };
+  // o que cada sinal da foto esperava: +1 alta, -1 queda
+  const esperas = f => { const o = [];
+    if (f.cls === 'f') o.push([f.tit, 1]); else if (f.cls === 'c') o.push([f.tit, -1]);
+    if (f.nF >= 3) o.push([`fundo do ciclo ${f.nF} de ${f.F}`, 1]);
+    if (f.nT >= 2) o.push([`topo do ciclo ${f.nT} de ${f.T}`, -1]);
+    if (f.medo != null && f.medo <= 20) o.push([`medo ${f.medo}`, 1]); else if (f.medo != null && f.medo >= 80) o.push([`ganância ${f.medo}`, -1]);
+    if (f.rsiW != null && f.rsiW < 30) o.push([`RSI semanal ${nf(f.rsiW, 1)}`, 1]); else if (f.rsiW != null && f.rsiW > 70) o.push([`RSI semanal ${nf(f.rsiW, 1)}`, -1]);
+    if (f.nota != null && f.nota <= -0.7) o.push([`medidor ${f.notaNome}`, 1]); else if (f.nota != null && f.nota >= 0.7) o.push([`medidor ${f.notaNome}`, -1]);
+    return o; };
+  const favor = (e, mov) => e.t === 'compra' ? mov > 0 : mov < 0;
+  const contaD = () => { const z = dia.map(e => ({e, r: precoEm(e.data, 30)})).filter(x => x.r.p > 0 && !x.r.vivo);
+    return {n: z.length, ok: z.filter(x => favor(x.e, x.r.p / x.e.p - 1)).length}; };
+  window.__diaResumo = () => { if (!dia.length) return ''; const u = dia[0], mv = preco > 0 ? (preco / u.p - 1) * 100 : null, c = contaD();
+    return `${dia.length} ${dia.length === 1 ? 'anotação' : 'anotações'}; a última, ${u.t} em ${dtB(u.data)} a ${us(u.p)}${mv != null ? ', está ' + pct(mv, 1) : ''}` +
+      (c.n ? `; com 30 dias, ${c.ok} de ${c.n} a favor` : ''); };
+  window.__diario = () => { const L = $('diaLista'); if (!L) return;
+    dia.sort((a, b) => a.data < b.data ? 1 : a.data > b.data ? -1 : b.em - a.em);
+    const c = contaD();
+    $('diaRes').textContent = !dia.length ? 'Anote cada compra ou venda. Se for de hoje, o app guarda a foto dos sinais do dia; depois mostra quanto o preço andou em 7, 30 e 90 dias e quais sinais acertaram. Fica só neste aparelho; use Exportar para guardar uma cópia.'
+      : `${dia.length} ${dia.length === 1 ? 'anotação' : 'anotações'}.` + (c.n ? ` Das que já fizeram 30 dias, ${c.ok} de ${c.n} andaram a favor (compra que subiu, venda que caiu).` : ' Ainda nenhuma fez 30 dias.');
+    const pv = $('dPreco'); if (pv) pv.placeholder = preco > 0 ? `US$ (agora ${nf(preco)})` : 'US$';
+    L.innerHTML = dia.map(e => { const mv = preco > 0 ? (preco / e.p - 1) * 100 : null;
+      const hz = HZ.map(n => { const r = precoEm(e.data, n); if (!(r.p > 0)) return `<span><small>${n} dias</small><b>–</b><small>faltam ${r.falta} ${r.falta === 1 ? 'dia' : 'dias'}</small></span>`;
+        const m = (r.p / e.p - 1) * 100; return `<span><small>${n} dias${r.vivo ? ' (ao vivo)' : ''}</small><b class="${favor(e, m) ? 'posUp' : 'posDn'}">${pct(m, 1)}</b><small>${favor(e, m) ? 'a favor' : 'contra'}</small></span>`; }).join('') +
+        `<span><small>hoje</small><b class="${mv == null ? '' : favor(e, mv) ? 'posUp' : 'posDn'}">${mv == null ? '–' : pct(mv, 1)}</b><small>${mv == null ? '' : favor(e, mv) ? 'a favor' : 'contra'}</small></span>`;
+      let sin;
+      if (!e.foto) sin = '<p class="note">Sem foto dos sinais: a anotação não é do dia em que foi feita.</p>';
+      else { const f = e.foto, por = [f.tit, f.nF != null && `fundo do ciclo ${f.nF} de ${f.F}`, f.nT != null && `topo do ciclo ${f.nT} de ${f.T}`, f.notaNome && `medidor ${f.notaNome}`,
+          f.rsiW != null && `RSI semanal ${nf(f.rsiW, 1)}`, f.medo != null && `medo ${f.medo}`].filter(Boolean);
+        sin = `<p><b>Sinais daquele dia:</b> ${esc(por.join(' · '))}.</p>`;
+        const n = [90, 30, 7].find(k => precoEm(e.data, k).p > 0 && !precoEm(e.data, k).vivo), es = esperas(f);
+        if (!es.length) sin += '<p class="note">Nenhum sinal apontava para um lado naquele dia.</p>';
+        else if (!n) sin += '<p class="note">Depois de 7 dias aparece quais sinais acertaram.</p>';
+        else { const m = precoEm(e.data, n).p / (f.p > 0 ? f.p : e.p) - 1, ac = es.filter(x => x[1] * m > 0).map(x => x[0]), er = es.filter(x => x[1] * m <= 0).map(x => x[0]);
+          sin += `<p>Em ${n} dias o preço andou ${pct(m * 100, 1)}. ${ac.length ? `<b class="posUp">Acertaram:</b> ${esc(ac.join(', '))}. ` : ''}${er.length ? `<b class="posDn">Erraram:</b> ${esc(er.join(', '))}.` : ''}</p>`; } }
+      return `<details class="sanf diE" data-id="${esc(e.id)}"${diaAb.has(e.id) ? ' open' : ''}><summary><b class="rot">${dtB(e.data)} · ${e.t === 'compra' ? 'Compra' : 'Venda'}</b>` +
+        `<span class="res">${us(e.p)}${mv != null ? ' · hoje ' + pct(mv, 1) : ''}</span></summary><div>` +
+        `<p>${e.q ? `${mostra(e.q, 8)} BTC (${us(e.q * e.p)}) a ${us(e.p)}` : `A ${us(e.p)}`}.${e.nota ? ' Nota: ' + esc(e.nota) : ''}</p><div class="diH">${hz}</div>${sin}` +
+        `<button type="button" class="x" data-tira="${esc(e.id)}">${diaApaga === e.id ? 'Toque de novo para tirar' : 'Tirar esta anotação'}</button></div></details>`; }).join('');
+    L.querySelectorAll('details.diE').forEach(x => x.addEventListener('toggle', () => { x.open ? diaAb.add(x.dataset.id) : diaAb.delete(x.dataset.id); })); };
+  const dicaD = () => { const h = hojeL(), dt = $('dData').value || h;
+    $('dDica').textContent = dt === h ? 'É de hoje: vou guardar a foto dos sinais de agora junto. Sem preço, uso o preço ao vivo.' : dt > h ? 'Essa data ainda não chegou.' : 'Data passada: fica sem a foto dos sinais, que só dá para tirar no dia.'; };
+  $('dData').value = hojeL(); $('dData').max = hojeL(); dicaD(); $('dData').addEventListener('input', dicaD);
+  $('dSalva').addEventListener('click', () => { const h = hojeL(), data = $('dData').value || h;
+    if (data > h) { msgD('Essa data ainda não chegou.', 'erro'); return; }
+    let p = num($('dPreco').value); if (!(p > 0) && data === h && preco > 0) p = Math.round(preco);
+    if (!(p > 0)) { msgD('Falta o preço.', 'erro'); return; }
+    const I = window.__planoIn, O = window.__planoOut || {};
+    const foto = data === h && I ? {tit: O.tit || '', cls: O.cls || 'n', nF: I.nF, F: I.F, nT: I.nT, T: I.T, nota: I.nota, notaNome: I.notaNome, rsiW: I.rsiW, medo: I.medo, est: I.est, p: I.p} : null;
+    const e = limpaD({id: Date.now().toString(36), data, t: $('dTipo').value, p, q: $('dQtd').value, nota: $('dNota').value.trim(), foto, em: Date.now()});
+    if (!e) { msgD('Não consegui ler esses números.', 'erro'); return; }
+    dia.unshift(e); diaAb.add(e.id); const ok = gravaD(); ['dPreco', 'dQtd', 'dNota'].forEach(id => { $(id).value = ''; }); $('dData').value = h; dicaD(); $('diaNovo').open = false;
+    pinta(); msgD(ok ? `Anotei: ${e.t} a ${us(e.p)} em ${dtB(e.data)}${foto ? ', com a foto dos sinais de hoje' : ''}.` : 'Este navegador não deixou salvar (talvez esteja em janela privada).', ok ? 'ok' : 'erro'); });
+  $('diaLista').addEventListener('click', ev => { const b = ev.target.closest('[data-tira]'); if (!b) return; const id = b.dataset.tira;
+    if (diaApaga !== id) { diaApaga = id; clearTimeout(diaApagaT); diaApagaT = setTimeout(() => { diaApaga = null; window.__diario(); }, 4000); window.__diario(); return; }
+    clearTimeout(diaApagaT); diaApaga = null; dia = dia.filter(e => e.id !== id); diaAb.delete(id); gravaD(); pinta(); msgD('Tirei a anotação.', 'ok'); });
+  // exportar: no iPhone abre o menu de compartilhar (Salvar em Arquivos); no computador baixa o arquivo
+  $('diaExp').addEventListener('click', async () => { if (!dia.length) { msgD('Ainda não há anotações para exportar.', 'erro'); return; }
+    const txt = JSON.stringify({app: 'bitcoin-hoje', tipo: 'diario', versao: 1, exportado: new Date().toISOString(), itens: dia}, null, 1), nome = `diario-bitcoin-${hojeL()}.json`;
+    try { const f = new File([txt], nome, {type: 'application/json'}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: nome}); msgD('Pronto. Escolha Salvar em Arquivos para guardar a cópia.', 'ok'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); a.download = nome; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); msgD(`Baixei ${nome}.`, 'ok'); });
+  $('diaImp').addEventListener('click', () => $('diaArq').click());
+  $('diaArq').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    try { const j = JSON.parse(await f.text()), arr = (Array.isArray(j) ? j : j && j.itens || []).map(limpaD).filter(Boolean);
+      if (!arr.length) { msgD('O arquivo não tinha anotações que eu reconheça.', 'erro'); return; }
+      const ids = new Set(dia.map(e => e.id)), novos = arr.filter(e => !ids.has(e.id)); dia = dia.concat(novos); gravaD(); pinta();
+      msgD(`Importei ${novos.length} ${novos.length === 1 ? 'anotação' : 'anotações'}${arr.length > novos.length ? `; ${arr.length - novos.length} já estavam aqui` : ''}.`, 'ok');
+    } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // linhas no gráfico de velas: no Bitcoin, preço médio da Quantfury, da Ledger e ordens de BTC; numa ação, o preço médio e as ordens dela
   window.__posLinhas = (ativo = 'BTC') => { const c = conta(), out = [];
