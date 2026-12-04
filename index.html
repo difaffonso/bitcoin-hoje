@@ -1900,7 +1900,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 74. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 75. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3020,6 +3020,57 @@ try { velasTV = (() => {
       `<span class="vpn" style="top:${Math.max(0, H0 - 40)}px;left:${W - 4}px">Perfil de volume · ${r1 - r0 + 1} velas</span>`;
   }
 
+  // mapas de liquidação (OKX e Hyperliquid) desenhados no próprio gráfico, pelo eixo de preço:
+  // acompanham zoom, rolagem e mudança de escala no mesmo quadro em que as velas se mexem
+  const corCss = (() => { let chave = '', m = {}, el = null; return v => {
+    let k = ''; try { k = (document.documentElement.dataset.theme || '') + (matchMedia('(prefers-color-scheme: dark)').matches ? 'e' : 'c'); } catch (e) {}
+    if (k !== chave) { chave = k; m = {}; }
+    if (m[v]) return m[v];
+    if (!el) { el = document.createElement('i'); el.style.display = 'none'; document.body.appendChild(el); }
+    el.style.color = `var(${v})`; return (m[v] = getComputedStyle(el).color || '#888'); }; })();
+  const liqP = (() => {
+    let req = null, R = [], T = [];
+    const us = v => v >= 1e9 ? 'US$ ' + nfx(v / 1e9, 1) + ' bi' : v >= 1e6 ? 'US$ ' + nfx(v / 1e6, 0) + ' mi' : 'US$ ' + nfx(v / 1e3, 0) + ' mil';
+    const calc = () => { R = []; T = [];
+      let H0 = 0, W = 0; try { H0 = alt0(); W = larg(); } catch (e) {} if (!(H0 > 0 && W > 0) || !ehBTC()) return;
+      const y = p => velas.priceToCoordinate(p), dn = corCss('--dn'), up = corCss('--up');
+      const LQ = window.__LQ;
+      if (st.ind.liq !== false && LQ && LQ.faixas) {
+        const F = LQ.faixas, ps = LQ.passo_usd, vmax = Math.max(1, ...F.map(f => f[1] + f[2]));
+        F.forEach(f => { const v = f[1] + f[2]; if (!v) return; const a = y(f[0] + ps), b = y(f[0]); if (a == null || b == null) return;
+          const t = Math.max(0, Math.min(a, b)), bt = Math.min(H0, Math.max(a, b)); if (bt - t < .5) return;
+          R.push([0, t, W, Math.max(1, bt - t - .5), f[1] >= f[2] ? dn : up, .07 + .5 * Math.sqrt(v / vmax)]); });
+        const naTela = f => { const yy = y(f[0] + ps / 2); return yy != null && yy >= 8 && yy <= H0 - 26; };
+        const top = k => F.filter(f => f[k] > 0 && naTela(f)).sort((p, q) => q[k] - p[k]).slice(0, 3);
+        const usados = []; top(2).concat(top(1)).forEach(f => { const yy = y(f[0] + ps / 2); if (usados.some(u => Math.abs(u - yy) < 15)) return; usados.push(yy);
+          T.push([6, yy, `${nfx((f[0] + ps / 2) / 1000, 2)} mil · ${us(f[1] + f[2])}`, 11.5]); });
+      }
+      const HL = window.__HL;
+      if (st.ind.hlq !== false && HL && HL.faixas && HL.faixas.length) {
+        const F = HL.faixas, ps = HL.passo, vmax = Math.max(1, ...F.map(f => Math.max(f[1], f[2]))), bw = Math.min(W * 0.3, 160);
+        const larB = v => Math.max(2, bw * Math.sqrt(v / vmax));
+        F.forEach(f => { const a = y(f[0] + ps), b = y(f[0]); if (a == null || b == null) return;
+          const t = Math.max(0, Math.min(a, b)), bt = Math.min(H0, Math.max(a, b)); if (bt <= 0 || t >= H0) return;
+          const alt = Math.max(2, bt - t - .5), meio = (t + bt) / 2;
+          [[1, dn], [2, up]].forEach(([i, cor]) => { if (f[i]) R.push([0, meio - alt / 2, larB(f[i]), alt, cor, .6]); }); });
+        const naTela = f => { const yy = y(f[0] + ps / 2); return yy != null && yy >= 8 && yy <= H0 - 42; };
+        const top = k => F.filter(f => f[k] > 0 && naTela(f)).sort((p, q) => q[k] - p[k]).slice(0, 2).map(f => [f, k]);
+        const usados = []; top(1).concat(top(2)).forEach(([f, k]) => { const yy = y(f[0] + ps / 2); if (usados.some(u => Math.abs(u - yy) < 14)) return; usados.push(yy);
+          T.push([larB(f[k]) + 4, yy, `HL ${nfx((f[0] + ps / 2) / 1000, 1)} mil · ${us(f[k])}`, 11]); });
+      }
+    };
+    const barras = c => { R.forEach(([x, yy, w, hh, cor, a]) => { c.globalAlpha = a; c.fillStyle = cor; c.fillRect(x, yy, w, hh); }); c.globalAlpha = 1; };
+    const textos = c => { if (!T.length) return; const ink = corCss('--ink'), bg = corCss('--bg');
+      T.forEach(([x, yy, s, fs]) => { c.font = `600 ${fs}px system-ui, -apple-system, sans-serif`; const w = c.measureText(s).width + 8, hh = fs + 5;
+        c.globalAlpha = .82; c.fillStyle = bg; c.beginPath(); if (c.roundRect) c.roundRect(x, yy - hh / 2, w, hh, 3); else c.rect(x, yy - hh / 2, w, hh); c.fill();
+        c.globalAlpha = 1; c.fillStyle = ink; c.textBaseline = 'middle'; c.fillText(s, x + 4, yy + .5); }); };
+    const vista = (z, fn) => ({zOrder: () => z, renderer: () => ({draw: alvo => alvo.useMediaCoordinateSpace(({context: c}) => { c.save(); try { fn(c); } finally { c.restore(); } })})});
+    const vistas = [vista('bottom', barras), vista('top', textos)];
+    return {attached: p => { req = p.requestUpdate; }, detached: () => { req = null; }, updateAllViews: () => { try { calc(); } catch (e) { R = []; T = []; } },
+      paneViews: () => vistas, pede: () => { if (req) req(); }};
+  })();
+  try { velas.attachPrimitive(liqP); } catch (e) {}
+
   // camada HTML: linhas verticais, bolinhas de ajuste e a cruz
   const cam = document.createElement('div'); cam.className = 'tvCam'; cam.setAttribute('aria-hidden', 'true'); box.parentNode.appendChild(cam);
   function camada() { mapaFixo = toque && toque.k === 'arraste' ? toque.mf : null; try { camada0(); } finally { mapaFixo = null; } }
@@ -3043,40 +3094,18 @@ try { velasTV = (() => {
     if (st.ind.vp) { const vp = perfilVol(W, H0); if (vp) h = vp + h; }
     { const md = medidas(W, H0); if (md) h = md + h; }
     { const dz = divZonas(W, H0); if (dz) h = dz + h; }
+    // as faixas e barras de liquidação são desenhadas dentro do gráfico (liqP); aqui ficam só as notas fixas do rodapé
+    try { liqP.pede(); } catch (e) {}
     const LQ = window.__LQ;
-    if (ehBTC() && st.ind.liq !== false && LQ && LQ.faixas) {
-      const F = LQ.faixas, ps = LQ.passo_usd, vmax = Math.max(1, ...F.map(f => f[1] + f[2]));
-      const us = v => v >= 1e9 ? 'US$ ' + nfx(v / 1e9, 1) + ' bi' : 'US$ ' + nfx(v / 1e6, 0) + ' mi';
-      let lq = '';
-      F.forEach(f => { const v = f[1] + f[2]; if (!v) return; const a = yDe(f[0] + ps), b = yDe(f[0]); if (a == null || b == null) return;
-        const t = Math.max(0, Math.min(a, b)), bt = Math.min(H0, Math.max(a, b)); if (bt - t < .5) return;
-        lq += `<i class="lq" style="top:${t.toFixed(1)}px;height:${Math.max(1, bt - t - .5).toFixed(1)}px;width:${W}px;background:${f[1] >= f[2] ? 'var(--dn)' : 'var(--up)'};opacity:${(.07 + .5 * Math.sqrt(v / vmax)).toFixed(2)}"></i>`; });
-      // rótulos: os 3 maiores de cada lado entre as faixas que estão na tela agora
-      const naTela = f => { const yy = yDe(f[0] + ps / 2); return yy != null && yy >= 8 && yy <= H0 - 26; };
-      const top = (k) => F.filter(f => f[k] > 0 && naTela(f)).sort((p, q) => q[k] - p[k]).slice(0, 3);
-      const usados = []; const lab = top(2).concat(top(1)).map(f => { const yy = yDe(f[0] + ps / 2); if (yy == null || yy < 8 || yy > H0 - 26 || usados.some(u => Math.abs(u - yy) < 15)) return ''; usados.push(yy); return `<span class="lqt" style="top:${yy.toFixed(1)}px">${nfx((f[0] + ps / 2) / 1000, 2)} mil · ${us(f[1] + f[2])}</span>`; }).join('');
-      h = lq + lab + `<span class="lqn" style="top:${Math.max(0, H0 - 20)}px">Liquidação estimada · US$ em posições · só OKX · ${qd0(LQ.data)}</span>` + h;
-    }
+    if (ehBTC() && st.ind.liq !== false && LQ && LQ.faixas) h = `<span class="lqn" style="top:${Math.max(0, H0 - 20)}px">Liquidação estimada · US$ em posições · só OKX · ${qd0(LQ.data)}</span>` + h;
     const HL = window.__HL;
     if (ehBTC() && st.ind.hlq !== false && HL && HL.faixas && HL.faixas.length) {
-      const F = HL.faixas, ps = HL.passo, vmax = Math.max(1, ...F.map(f => Math.max(f[1], f[2]))), bw = Math.min(W * 0.3, 160);
-      const us = v => v >= 1e9 ? 'US$ ' + nfx(v / 1e9, 1) + ' bi' : v >= 1e6 ? 'US$ ' + nfx(v / 1e6, 0) + ' mi' : 'US$ ' + nfx(v / 1e3, 0) + ' mil';
-      let hb = '';
-      F.forEach(f => { const a = yDe(f[0] + ps), b = yDe(f[0]); if (a == null || b == null) return;
-        const t = Math.max(0, Math.min(a, b)), bt = Math.min(H0, Math.max(a, b)); if (bt <= 0 || t >= H0) return; const alt = Math.max(2, bt - t - .5), meio = (t + bt) / 2;
-        [[1, 'var(--dn)'], [2, 'var(--up)']].forEach(([i, cor]) => { if (!f[i]) return; const w = Math.max(2, bw * Math.sqrt(f[i] / vmax));
-          hb += `<i class="hlb" style="top:${(meio - alt / 2).toFixed(1)}px;height:${alt.toFixed(1)}px;width:${w.toFixed(1)}px;background:${cor}"></i>`; }); });
-      // rótulos: os 2 maiores de cada lado que estão na tela
-      const naTela = f => { const yy = yDe(f[0] + ps / 2); return yy != null && yy >= 8 && yy <= H0 - 42; };
-      const top = k => F.filter(f => f[k] > 0 && naTela(f)).sort((p, q) => q[k] - p[k]).slice(0, 2).map(f => [f, k]);
-      const usados = [], lab = top(1).concat(top(2)).map(([f, k]) => { const yy = yDe(f[0] + ps / 2); if (usados.some(u => Math.abs(u - yy) < 14)) return ''; usados.push(yy);
-        const w = Math.max(2, bw * Math.sqrt(f[k] / vmax)); return `<span class="hlt" style="top:${yy.toFixed(1)}px;left:${(w + 4).toFixed(0)}px">HL ${nfx((f[0] + ps / 2) / 1000, 1)} mil · ${us(f[k])}</span>`; }).join('');
       const hh = new Date(HL.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
-      h = hb + lab + `<span class="lqn" style="top:${Math.max(0, H0 - 38)}px">Liquidação na Hyperliquid · só ${HL.contas} contas grandes · ${hh}</span>` + h;
+      h = `<span class="lqn" style="top:${Math.max(0, H0 - 38)}px">Liquidação na Hyperliquid · só ${HL.contas} contas grandes · ${hh}</span>` + h;
     }
     cam.innerHTML = h;
   }
-  window.addEventListener('hl-pronto', () => { try { agenda(); } catch (e) {} });
+  window.addEventListener('hl-pronto', () => { try { liqP.pede(); agenda(); } catch (e) {} });
   const nfx = (v, d) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
   const qd0 = s => s.split('-').reverse().slice(0, 2).join('/');
   let rafC = 0, rafD = 0;
@@ -4439,7 +4468,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 74; let ult = 0;
+(() => { const VERSAO = 75; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
