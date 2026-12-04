@@ -3897,7 +3897,7 @@ try { (() => {
       medidores: () => { const t = tx($('resumo').querySelector('.rzTop')), m = t.match(/Hoje (\d+) de (\d+) medidores/), c = t.match(/e (\d+) na vermelha/), l = tx($('resumo').querySelector('.luzes b')).match(/(\d) de 4/);
         return m ? `${m[1]} de ${m[2]} na zona de fundo${c ? `, ${c[1]} na de topo` : ''}${l ? ` · capitulação ${l[1]} de 4` : ''}` : ''; },
       diverg: () => { const a = $('divAv'); if (!a || a.hidden) return ''; return [...a.querySelectorAll('.dvL')].map(x => { const t = tx(x);
-        return /nenhuma divergência/.test(t) ? t.replace(/:.*/, ': nenhuma') : t.replace(/^(\w+): divergência de (alta|baixa)( em formação)?.*/, '$1: de $2$3'); }).join(' · '); },
+        return /nenhuma divergência/.test(t) ? t.replace(/:.*/, ': nenhuma') : t.replace(/^([^:]+): divergência de (alta|baixa)( em formação)?.*/, '$1: de $2$3'); }).join(' · '); },
       placar: () => { const t = tx($('placar').querySelector('.rzTop')), m = t.match(/Hoje (\d+) de (\d+) sinais de fundo do ciclo estão ligados, e (\d+) de (\d+)/), td = tx($('placar').querySelector('.pcTd .kick')).match(/·\s*(de \w+|\w+)/);
         return m ? `fundo ${m[1]} de ${m[2]} · topo ${m[3]} de ${m[4]}${td ? ` · tendência ${td[1]}` : ''}` : ''; },
       esticado: () => tx($('esticado').querySelector('.rzTop b')),
