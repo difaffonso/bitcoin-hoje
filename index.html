@@ -349,7 +349,12 @@ details.mais[open]>summary{margin-bottom:4px}
 .placar{margin:26px 0 6px}
 .plano{border:1px solid var(--ink);border-radius:12px;padding:14px 16px 6px;margin:14px 0 6px;max-width:680px}
 .plano .kick{border:0;padding:0}
-.mudou{max-width:680px;font-size:15px;line-height:1.45;margin:6px 0 10px;padding:8px 12px;border-left:3px solid var(--ink);background:var(--bg2,rgba(127,127,127,.08));border-radius:0 8px 8px 0}.mudou b{font-weight:600}.mudou.zero{color:var(--mut);border-left-color:var(--mut)}
+.mudou{max-width:680px;font-size:16px;line-height:1.45;margin:8px 0 12px;padding:10px 14px;border-left:4px solid var(--up);background:color-mix(in srgb,var(--up) 10%,transparent);border-radius:0 10px 10px 0}.mudou b{font-weight:700;color:var(--up)}.mudou.zero{color:var(--mut);border-left-color:var(--mut);background:var(--soft);font-size:15px}
+.iniS{max-width:760px;margin:14px 0 6px;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.iniS .sanf.ini{border-top:1px solid var(--rule)}.iniS .sanf.ini:first-of-type{border-top:0}
+.ini>summary{min-height:54px}.ini>summary .rot{font-size:17.5px;font-weight:700}.ini>summary .res{font-size:14px}
+.ini>div{padding:2px 0 12px}.ini .plano{border:0;padding:0;margin:0}.ini .resumo{margin:0;border-top:0}.ini .placar{margin:0}.ini a.divAv{padding-top:0;border-bottom:0}.ini a.divAv>b{display:none}.ini .concl{margin:4px 0 0}
+.ini[data-k=plano]>summary .res.f{color:var(--up)}.ini[data-k=plano]>summary .res.c{color:var(--dn)}
 .plano h2{font-size:clamp(21px,2.4vw,26px);margin:4px 0 6px}
 .plano h2.c{color:var(--dn)}.plano h2.f{color:var(--up)}
 .plano .plT{margin:0 0 8px;font-size:16px;max-width:62ch}
@@ -466,10 +471,13 @@ a.pcL:hover b{text-decoration:underline}
   <p class="lede" id="iniLede"></p>
   <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
   <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
-  <section class="plano" id="plano" hidden></section>
-  <div class="resumo" id="resumo"></div>
-  <div id="divAv" hidden></div>
-  <div class="placar" id="placar" hidden></div>
+  <div class="iniS" id="iniS">
+  <details class="sanf ini" data-k="plano" hidden><summary><b class="rot">Plano em ação</b><span class="res"></span></summary><div><section class="plano" id="plano" hidden></section></div></details>
+  <details class="sanf ini" data-k="medidores"><summary><b class="rot">Medidores</b><span class="res"></span></summary><div><div class="resumo" id="resumo"></div></div></details>
+  <details class="sanf ini" data-k="diverg" hidden><summary><b class="rot">Divergência</b><span class="res"></span></summary><div><div id="divAv" hidden></div></div></details>
+  <details class="sanf ini" data-k="placar" hidden><summary><b class="rot">Placar de confluência</b><span class="res"></span></summary><div><div class="placar" id="placar" hidden></div></div></details>
+  <details class="sanf ini" data-k="esticado" id="pcEst" hidden><summary><b class="rot">Quanto está esticado</b><span class="res"></span></summary><div><div class="placar" id="esticado"></div></div></details>
+  <details class="sanf ini" data-k="horiz"><summary><b class="rot">Curto e longo prazo</b><span class="res"></span></summary><div>
   <div class="concl">
     <article class="card">
       <p class="kick">Curto prazo · 7 a 30 dias</p>
@@ -481,6 +489,8 @@ a.pcL:hover b{text-decoration:underline}
       <h2 id="longoTit"></h2>
       <details class="mais"><summary>Ver os pontos</summary><ul class="pontos" id="longoPontos"></ul></details>
     </article>
+  </div>
+  </div></details>
   </div>
   <p class="note" id="iniAviso"></p>
   <p class="fresco" id="fresco"></p>
@@ -1862,7 +1872,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 68. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 69. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2190,6 +2200,7 @@ function mostrar(id) {
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir]'); if (!a) return;
   ev.preventDefault(); const id = a.dataset.ir; mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {}
   const alvo = a.dataset.alvo && document.getElementById(a.dataset.alvo);
+  if (alvo) { for (let d = alvo.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; }
   if (alvo) setTimeout(() => { try { const topo = [...document.querySelectorAll('header, #lado, .barra')].reduce((m, e) => { const ps = getComputedStyle(e).position; return ps === 'sticky' || ps === 'fixed' ? Math.max(m, e.getBoundingClientRect().bottom) : m; }, 0);
     window.scrollTo({top: alvo.getBoundingClientRect().top + window.scrollY - topo - 12, behavior: 'smooth'}); } catch (e) {} }, 60); });
 window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').slice(1)));
@@ -2734,12 +2745,12 @@ try { velasTV = (() => {
     const xm = cl((nota + 2) / 4);
     const hist = PC_HIST.map(h => `<tr><td>${pcDia(h[0])}<br><span class="note">${fB(h[1])}</span></td><td class="n" data-l="Queda">${h[3]}%</td><td data-l="Medidor antes"><span class="pcTag${pcCls(h[5])}">${pcNome(h[5])}</span></td></tr>`).join('');
     el.hidden = false;
-    el.innerHTML = `<h2 class="pcH">Placar de confluência</h2>` +
+    el.innerHTML = 
       `<p class="rzTop">Hoje ${nF} de ${F.length} sinais de fundo do ciclo estão ligados, e ${nT} de ${T.length} de topo do ciclo. ${leitura}</p>` +
       `<div class="pcCols"><div class="pcCol f"><p class="kick">Fundo do ciclo · ${nF} de ${F.length}</p>${F.map(linha).join('')}</div>` +
       `<div class="pcCol t"><p class="kick">Topo do ciclo · ${nT} de ${T.length}</p>${T.map(linha).join('')}</div></div>` +
       `<div class="pcTd"><p class="kick">Tendência semanal · ${tdTit}</p>${TD.map(tdLinha).join('')}<p class="note">Fica fora da contagem: diz a direção, não se é fundo ou topo do ciclo. Virada é só a semana em que o preço perde ou recupera a média de 50 e o RSI 50; depois disso é tendência em andamento.</p></div>` +
-      `<h2 class="pcH" id="pcEst">Quanto está esticado agora</h2>` +
+      ''; const elE = $('esticado'); if (elE) elE.innerHTML =
       `<p class="rzTop">Curto e médio prazo, separado do ciclo: <b class="pcLv${pcCls(nota)}">${pcNome(nota)}</b>.</p>` +
       `<div class="pcG"><span class="gzT"><span class="f" style="width:32.5%"></span><span class="c" style="width:32.5%"></span><span class="m" style="left:${xm.toFixed(1)}%"></span></span>` +
       `<span class="gzE"><span>muito para baixo</span><span>normal</span><span>muito para cima</span></span></div>` +
@@ -3837,7 +3848,7 @@ try { (() => {
     window.__planoOut = {tit, cls: cls || 'n'};
     const dRes = window.__diaResumo ? window.__diaResumo() : '';
     el.hidden = false;
-    el.innerHTML = `<p class="kick">Plano em ação · pelo seu plano</p><h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
+    el.innerHTML = `<h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
       `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` + (dRes ? `<a class="plD" href="#posicao" data-ir="posicao"><b>Diário:</b> ${esc(dRes)} →</a>` : '') +
       `<details class="sanf" id="planoNiv"${planoAb ? ' open' : ''}><summary><b class="rot">Níveis do plano</b><span class="res">${prox ? esc(`próximo: ${prox[0]} a ${us(prox[1])}`) : 'preço abaixo de todos'}</span></summary><div>${nivH}` +
       `<p class="note">Conta como perto quando o preço está a menos de 5% do nível, acima ou abaixo. É uma leitura do seu plano com os sinais do app, não uma ordem de compra ou venda.</p></div></details>`;
@@ -3873,6 +3884,30 @@ try { (() => {
     if (!ch.length) { el.className = 'mudou zero'; el.textContent = `${rot}, nada mudou nos níveis, no medo, nas luzes de capitulação e no placar.`; return; }
     const t = ch.join('; '); el.className = 'mudou';
     el.innerHTML = `<b>${esc(rot)}:</b> ${esc(t.charAt(0).toUpperCase() + t.slice(1))}.`; }
+
+  // ---------- Início em sanfona: cada bloco abre ao tocar; o resumo no título vem do próprio bloco; aberto/fechado fica no localStorage
+  (() => { const W = $('iniS'); if (!W) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
+    let E = {}; try { E = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
+    const DS = [...W.querySelectorAll('details.ini')];
+    DS.forEach(d => { const k = d.dataset.k; d.open = k in E ? !!E[k] : !!PAD[k];
+      d.addEventListener('toggle', () => { E[k] = d.open; try { localStorage.setItem(KS, JSON.stringify(E)); } catch (e) {} }); });
+    const tx = el => el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    const R = {
+      plano: () => { const h = $('plano').querySelector('h2'); return h ? [tx(h), h.className] : ''; },
+      medidores: () => { const t = tx($('resumo').querySelector('.rzTop')), m = t.match(/Hoje (\d+) de (\d+) medidores/), c = t.match(/e (\d+) na vermelha/), l = tx($('resumo').querySelector('.luzes b')).match(/(\d) de 4/);
+        return m ? `${m[1]} de ${m[2]} na zona de fundo${c ? `, ${c[1]} na de topo` : ''}${l ? ` · capitulação ${l[1]} de 4` : ''}` : ''; },
+      diverg: () => { const a = $('divAv'); if (!a || a.hidden) return ''; return [...a.querySelectorAll('.dvL')].map(x => { const t = tx(x);
+        return /nenhuma divergência/.test(t) ? t.replace(/:.*/, ': nenhuma') : t.replace(/^(\w+): divergência de (alta|baixa)( em formação)?.*/, '$1: de $2$3'); }).join(' · '); },
+      placar: () => { const t = tx($('placar').querySelector('.rzTop')), m = t.match(/Hoje (\d+) de (\d+) sinais de fundo do ciclo estão ligados, e (\d+) de (\d+)/), td = tx($('placar').querySelector('.pcTd .kick')).match(/·\s*(de \w+|\w+)/);
+        return m ? `fundo ${m[1]} de ${m[2]} · topo ${m[3]} de ${m[4]}${td ? ` · tendência ${td[1]}` : ''}` : ''; },
+      esticado: () => tx($('esticado').querySelector('.rzTop b')),
+      horiz: () => { const c = tx($('curtoTit')), l = tx($('longoTit')); return c || l ? `curto: ${c} · longo: ${l}` : ''; } };
+    let pend = 0; const atu = () => { pend = 0; DS.forEach(d => { const f = R[d.dataset.k]; let v = ''; try { v = f ? f() : ''; } catch (e) {}
+      const cls = Array.isArray(v) ? v[1] : ''; if (Array.isArray(v)) v = v[0];
+      const r = d.querySelector('summary .res'); if (r && r.textContent !== v) r.textContent = v; if (r) r.className = 'res' + (cls ? ' ' + cls : '');
+      const corpo = d.querySelector(':scope>div'), vazio = !v && !tx(corpo); if (d.hidden !== vazio) d.hidden = vazio; }); };
+    new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(atu); }).observe(W, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden']});
+    atu(); })();
 
   // ---------- diário de decisões: compras e vendas que o Diego anota, com a foto dos sinais do dia; fica só no localStorage deste aparelho
   // Depois mostra quanto o preço andou em 7, 30 e 90 dias (fechamentos diários de CN.fech, ao vivo) e quais sinais daquele dia acertaram.
