@@ -349,6 +349,7 @@ details.mais[open]>summary{margin-bottom:4px}
 .placar{margin:26px 0 6px}
 .plano{border:1px solid var(--ink);border-radius:12px;padding:14px 16px 6px;margin:14px 0 6px;max-width:680px}
 .plano .kick{border:0;padding:0}
+.mudou{max-width:680px;font-size:15px;line-height:1.45;margin:6px 0 10px;padding:8px 12px;border-left:3px solid var(--ink);background:var(--bg2,rgba(127,127,127,.08));border-radius:0 8px 8px 0}.mudou b{font-weight:600}.mudou.zero{color:var(--mut);border-left-color:var(--mut)}
 .plano h2{font-size:clamp(21px,2.4vw,26px);margin:4px 0 6px}
 .plano h2.c{color:var(--dn)}.plano h2.f{color:var(--up)}
 .plano .plT{margin:0 0 8px;font-size:16px;max-width:62ch}
@@ -461,6 +462,7 @@ a.pcL:hover b{text-decoration:underline}
 <main class="tela" data-tela="inicio">
 <section class="band"><div class="wrap">
   <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
+  <p class="mudou" id="mudou" hidden></p>
   <p class="lede" id="iniLede"></p>
   <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
   <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
@@ -1860,7 +1862,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 67. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 68. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3839,7 +3841,38 @@ try { (() => {
       `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` + (dRes ? `<a class="plD" href="#posicao" data-ir="posicao"><b>Diário:</b> ${esc(dRes)} →</a>` : '') +
       `<details class="sanf" id="planoNiv"${planoAb ? ' open' : ''}><summary><b class="rot">Níveis do plano</b><span class="res">${prox ? esc(`próximo: ${prox[0]} a ${us(prox[1])}`) : 'preço abaixo de todos'}</span></summary><div>${nivH}` +
       `<p class="note">Conta como perto quando o preço está a menos de 5% do nível, acima ou abaixo. É uma leitura do seu plano com os sinais do app, não uma ordem de compra ou venda.</p></div></details>`;
-    const dd = $('planoNiv'); if (dd) dd.addEventListener('toggle', () => { planoAb = dd.open; }); };
+    const dd = $('planoNiv'); if (dd) dd.addEventListener('toggle', () => { planoAb = dd.open; });
+    try { mudou(I, tit); } catch (e) { console.error(e); } };
+
+  // ---------- o que mudou desde o dia anterior em que o app foi aberto (só mudanças de estado; fica no localStorage)
+  // 'btc-mudou-v1' = {base: {dia, s}, hoje: {dia, s}}: hoje é o último estado do dia; quando o dia vira, ele passa a ser a base.
+  function mudou(I, tit) { const el = $('mudou'); if (!el) return;
+    const d0 = new Date(), dIso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const hoje = dIso(d0), ontem = dIso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - 1));
+    const faixa = m => m == null ? null : m <= 24 ? 'medo extremo' : m <= 44 ? 'medo' : m <= 55 ? 'neutro' : m <= 75 ? 'ganância' : 'ganância extrema';
+    const NV = [['s200', 'média de 200 semanas'], ['s300', 'média de 300 semanas'], ['e400', 'EMA 400 semanas'], ['m08', 'Mayer 0,8']];
+    const S = {niv: {}, medo: I.medo, faixa: faixa(I.medo), luzes: I.luzes, nF: I.nF, F: I.F, nT: I.nT, T: I.T, tit};
+    NV.forEach(([k]) => { if (I[k] > 0) S.niv[k] = I.p >= I[k]; });
+    let M = null; try { M = JSON.parse(localStorage.getItem('btc-mudou-v1') || 'null'); } catch (e) {}
+    if (!M || typeof M !== 'object') M = {};
+    if (M.hoje && M.hoje.dia && M.hoje.dia < hoje) M.base = M.hoje;
+    M.hoje = {dia: hoje, s: S};
+    try { localStorage.setItem('btc-mudou-v1', JSON.stringify(M)); } catch (e) {}
+    const B = M.base && M.base.s && M.base.dia < hoje ? M.base : null;
+    el.hidden = false;
+    if (!B) { el.className = 'mudou zero'; el.textContent = 'A partir do próximo dia, aqui aparece só o que mudou desde a última vez que você abriu: níveis, faixa do medo, luzes de capitulação e placar.'; return; }
+    const b = B.s, ch = [];
+    NV.forEach(([k, nome]) => { const a = b.niv && b.niv[k], n = S.niv[k]; if (a == null || n == null || a === n) return;
+      ch.push(`o preço ${n ? 'recuperou' : 'perdeu'} a ${nome} (${us(I[k])})`); });
+    if (b.faixa && S.faixa && b.faixa !== S.faixa) ch.push(`o índice de medo passou da faixa ${b.faixa} para ${S.faixa} (${S.medo})`);
+    if (b.luzes != null && S.luzes != null && b.luzes !== S.luzes) ch.push(`luzes de capitulação de ${b.luzes} para ${S.luzes} de 4`);
+    if (b.nF != null && b.nF !== S.nF) ch.push(`fundo do ciclo de ${b.nF} para ${S.nF} de ${S.F}`);
+    if (b.nT != null && b.nT !== S.nT) ch.push(`topo do ciclo de ${b.nT} para ${S.nT} de ${S.T}`);
+    if (b.tit && b.tit !== S.tit) ch.push(`o plano passou de "${b.tit}" para "${S.tit}"`);
+    const dm = B.dia.slice(8, 10) + '/' + B.dia.slice(5, 7), rot = B.dia === ontem ? 'Desde ontem' : `Desde ${dm}, a última vez que você abriu`;
+    if (!ch.length) { el.className = 'mudou zero'; el.textContent = `${rot}, nada mudou nos níveis, no medo, nas luzes de capitulação e no placar.`; return; }
+    const t = ch.join('; '); el.className = 'mudou';
+    el.innerHTML = `<b>${esc(rot)}:</b> ${esc(t.charAt(0).toUpperCase() + t.slice(1))}.`; }
 
   // ---------- diário de decisões: compras e vendas que o Diego anota, com a foto dos sinais do dia; fica só no localStorage deste aparelho
   // Depois mostra quanto o preço andou em 7, 30 e 90 dias (fechamentos diários de CN.fech, ao vivo) e quais sinais daquele dia acertaram.
