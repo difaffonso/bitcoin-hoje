@@ -60,7 +60,7 @@ footer{font-size:14px;color:var(--mut)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin:4px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .lim{border-left:3px solid var(--rule);padding:2px 0 2px 14px;margin:10px 0}
-:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#7a52cc,#a487f0);--s7:light-dark(#8a5a2b,#d29a62)}
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#7a52cc,#a487f0);--s7:light-dark(#8a5a2b,#d29a62);--s8:light-dark(#4f6b1f,#a9c95a)}
 [hidden]{display:none!important}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .barin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;min-height:52px}
@@ -1904,7 +1904,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 78. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 79. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2364,9 +2364,9 @@ try { velasTV = (() => {
     .map(([k, nome, curto, yh]) => ({k, nome, curto, yh: yh || k, idx: /^\./.test(yh || ''), br: /-BR$|^\.(SMLL|BVSP)$/.test(yh || '')}));
   const API = /bitcoin-hoje/.test(location.hostname) ? '/api/velas.js' : 'https://bitcoin-hoje-inky.vercel.app/api/velas.js';
   const TFS = [['4h', '4h', '4H', '4 horas'], ['1D', 'D', '1Dutc', '1 dia'], ['3D', '3D', '3Dutc', '3 dias'], ['1W', 'S', '1Wutc', '1 semana'], ['1M', 'M', '1Mutc', '1 mês']];
-  // médias do gráfico: [período, cor, tipo]; a MA 300 é simples, a EMA 400 é longa; as duas começam desligadas
+  // médias do gráfico: [período, cor, tipo]; a MA 300 é simples, as EMAs 400 e 500 são longas; a 500 entra ligada uma vez (versão 79), depois segue a escolha dele
   // EMA 400 (tipo 'emaL'): com o histórico da Bitstamp, começa em agosto de 2011; sem ele, completa com o histórico desde 14 ago 2017 (primeira semana da Binance BTC/USDT)
-  const EMAS = [[9, '--s2', 'ema'], [21, '--s3', 'ema'], [50, '--s4', 'ema'], [200, '--s5', 'ema'], [300, '--s6', 'sma'], [400, '--s7', 'emaL']];
+  const EMAS = [[9, '--s2', 'ema'], [21, '--s3', 'ema'], [50, '--s4', 'ema'], [200, '--s5', 'ema'], [300, '--s6', 'sma'], [400, '--s7', 'emaL'], [500, '--s8', 'emaL']];
   const EMA_L_INI = {'1W': Date.UTC(2017, 7, 14)};
   const nomeM = n => (EMAS.find(x => x[0] === n) || [])[2] === 'sma' ? 'MA ' + n : 'EMA ' + n;
   const SEM300 = VELAS._semente300 || {};
@@ -2375,6 +2375,7 @@ try { velasTV = (() => {
   const st = Object.assign({tf: '1D', ema: [9, 21, 50, 200]}, guarda.ler('btc-grafico-v1', {}));
   if (!st.ind || typeof st.ind !== 'object') st.ind = {rsi: true, stoch: true, macd: true};
   if (typeof st.ind.bb !== 'boolean') st.ind.bb = true;
+  if (!st.m500) { st.m500 = 1; if (Array.isArray(st.ema) && !st.ema.includes(500)) st.ema = [...st.ema, 500]; }
   if (typeof st.ind.liq !== 'boolean') st.ind.liq = true;
   if (typeof st.ind.hlq !== 'boolean') st.ind.hlq = true;
   if (typeof st.ind.zonas !== 'boolean') st.ind.zonas = true;
@@ -3382,7 +3383,7 @@ try { velasTV = (() => {
   }
   const histNota = () => { if (st.tf === '4h') return ''; const r = dados[st.tf].rows, nat = r.find(q => !q[6]);
     if (!histD || !r.length || !r[0][6] || !nat) return ' O histórico desde 2011 (Bitstamp) ainda não carregou neste aparelho; até lá, as médias longas completam com o histórico guardado no app.';
-    const d = new Date(nat[0]); return ` Antes de ${d.getUTCDate()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}, as velas são da ${histFonte} desde agosto de 2011, para as médias longas (EMA 400, MA 300, RSI) usarem o histórico inteiro.`; };
+    const d = new Date(nat[0]); return ` Antes de ${d.getUTCDate()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}, as velas são da ${histFonte} desde agosto de 2011, para as médias longas (EMA 400, EMA 500, MA 300, RSI) usarem o histórico inteiro.`; };
   const zTxt = () => { const no = atv().idx ? 'do índice ' + atv().nome : 'desta ação';
     if (!zAcao.length) return `As zonas grandes ${no} saem dos topos e fundos que mais se repetem no semanal e no mensal desde 2015; ainda não há velas suficientes para calcular.`;
     return `As zonas grandes ${no} saem dos topos e fundos que mais se repetem no semanal e no mensal desde 2015 (o mensal pesa o dobro): ` +
@@ -4518,7 +4519,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 78; let ult = 0;
+(() => { const VERSAO = 79; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
