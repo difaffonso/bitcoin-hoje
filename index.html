@@ -431,7 +431,8 @@ a.pcL:hover b{text-decoration:underline}
 .plG .note{margin:4px 0 0}
 .plE{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--rule);font-size:15px;font-variant-numeric:tabular-nums}
 .plE>span:first-child{flex:1;min-width:0}.plE>span:last-child{text-align:right;white-space:nowrap;flex-shrink:0}.plE small{color:var(--mut);font-size:13px}.plE .st{display:inline-block;margin-top:2px;font-size:13.5px;color:var(--mut)}
-.plE.ok .st{color:var(--dn);font-weight:600}.plE.meio .st{color:var(--dn)}.plE.feito{opacity:.6}.plE.feito .st{color:var(--mut)}
+.plE.ok .st{color:var(--dn);font-weight:600}.plE.meio .st{color:var(--dn)}
+.plE.rc .st{color:var(--up);font-weight:600}.plE.feito{opacity:.6}.plE.feito .st{color:var(--mut)}
 .escR{display:grid;grid-template-columns:2.6em minmax(0,1fr) minmax(0,.7fr) auto;gap:8px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--rule)}
 .escR .nm{font-weight:700;padding-bottom:10px}.escR label.ck{flex-direction:row;align-items:center;gap:6px;padding-bottom:10px;color:var(--ink);font-size:14px}.escR label.ck input{width:20px;height:20px;padding:0}
 .escR .alv{font-size:13px;color:var(--mut);padding-bottom:10px}.escR small.au{grid-column:2/-1;font-size:12.5px;color:var(--mut);margin-top:-4px}
@@ -3979,7 +3980,7 @@ try { (() => {
           : `preço no nível: pelo plano, vender ${pc1(d.pct)}${d.conf ? '; o placar também marca esticado' : `; o placar ainda não marca topo (${nC()}), fica só de aviso`}`)
         : !d.chegou ? `faltam ${pct(dist(d.v), 1)}; confirma com medidor muito esticado ou topo do ciclo 3 de 6 (hoje: ${nC()})`
         : d.conf ? `preço no nível e confirmado: pelo plano, vender ${pc1(d.pct)}` : `preço no nível sem confirmação (${nC()}): pelo plano, metade agora (${pc1(meio)}) e o resto se confirmar`;
-      const k = d.feito ? (d.rec ? ' feito' : noAlvo(d) ? ' ok' : reent(d) ? ' meio' : '') : d.chegou ? (d.conf || d.aviso ? ' ok' : ' meio') : '';
+      const k = d.feito ? (d.rec ? ' feito' : noAlvo(d) || reent(d) ? ' rc' : '') : d.chegou ? (d.conf || d.aviso ? ' ok' : ' meio') : '';
       const rc = gir ? '' : `<br><small>recompra em ${us(d.alvo)} (${d.q}% abaixo): volta ~${nf(volta(d), 1)}% do seu BTC, +${nf(ganho(d), 1)}%</small>`;
       return `<div class="plE${k}"><span><b>${ORD[d.k]} degrau · vender ${pc1(d.pct)}</b><br><small>${d.forca ? `<b>resistência ${esc(d.forca.rot)}</b>: ` : ''}${esc(d.nomes.join(' + '))}${d.forca && d.forca.mapa.length ? ' · ' + esc(d.forca.mapa.join(', ')) : ''}${d.hi && d.hi > d.v * 1.005 ? ` (zona até ${us(d.hi)})` : ''}</small>${rc}<br><span class="st">${esc(st)}</span></span>` +
         `<span>${us(d.v)}<br><small>${pct(dist(d.v), 1)}</small><br><small>caixa ~${nf(Math.min(cxA, 100), 0)}%</small></span></div>`; }).join('');
