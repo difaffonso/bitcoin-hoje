@@ -28,6 +28,7 @@ p{margin:0 0 12px;max-width:68ch}
 .big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 2px}
 .big b{font-size:clamp(48px,6vw,68px);line-height:1;font-weight:700;letter-spacing:-.03em}
 .big span{color:var(--mut);font-size:15px}
+.fgHoje{margin:14px 0 6px}.fgHoje .fgRot{color:var(--ink);font-size:20px;font-weight:600}
 .fig{position:relative;height:200px;margin:8px 0}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .note{font-size:14px;color:var(--mut)}
@@ -599,7 +600,8 @@ a.pcL:hover b{text-decoration:underline}
 <section class="band"><div class="wrap">
   <h1 class="h1s" id="fgTitulo">Medo e ganância</h1>
   <p class="lede" id="fgLede"></p>
-  <p class="note">Média semanal do índice desde 2018. Faixas: abaixo de 25 é medo extremo, acima de 75 é ganância extrema.</p>
+  <div class="big fgHoje" id="fgHoje"></div>
+  <p class="note">Média semanal do índice desde 2018 (semana de segunda a domingo). Faixas: abaixo de 25 é medo extremo, acima de 75 é ganância extrema.</p>
   <div class="chart" id="fgChart"></div>
   <div class="scroll"><table class="stack" id="fgTab"></table></div>
   <p class="note" id="fgNota"></p>
@@ -1263,7 +1265,11 @@ $('fgTitulo').textContent = `Medo e ganância em ${MG.hoje.valor}: pânico foi o
 $('fgLede').textContent = `Desde 2018, nos dias com o índice em 10 ou menos o preço estava mais alto 30 dias depois em ${nf(F10['30d'].pct_alta)}% das vezes, contra ${nf(F10['30d'].base_pct_alta)}% em qualquer dia. Isso valeu antes e depois de ${MG.corte_consistencia.slice(0, 4)}, mas vem de só ${F10['30d'].episodios} episódios, então a faixa provável vai de ${nf(F10['30d'].ic95[0])}% a ${nf(F10['30d'].ic95[1])}%.`;
 lineChart($('fgChart'), MG.semanal, {ymin: 0, ymax: 100, yticks: [0, 25, 50, 75, 100], yfmt: v => String(v),
   bands: [[0, 25, 'var(--dn)'], [75, 100, 'var(--up)']], xticks: anos(2018, 2026),
-  lastLabel: p => 'hoje ' + MG.hoje.valor, tip: p => `semana de ${dt(p[0])}<br><b>${nf(p[1])}</b>`});
+  lastLabel: p => 'hoje ' + MG.hoje.valor, tip: p => { const ini = new Date(Date.parse(p[0] + 'T00:00:00Z') - 6 * 864e5).toISOString().slice(0, 10), parc = p[0] > MG.hoje.data;
+    return `semana de ${dt(ini).slice(0, 5)} a ${dt(p[0])}${parc ? `<br>parcial, até ${dt(MG.hoje.data).slice(0, 5)}` : ''}<br><b>${nf(p[1])}</b>`; }});
+{ const v = MG.hoje.valor, cl = {'Extreme Fear': 'medo extremo', 'Fear': 'medo', 'Neutral': 'neutro', 'Greed': 'ganância', 'Extreme Greed': 'ganância extrema'}[MG.hoje.classe] || '';
+  const faixa = v <= 10 ? 'faixa de pânico (10 ou menos)' : v <= 20 ? 'medo extremo (20 ou menos)' : v >= 80 ? 'ganância extrema (80 ou mais)' : '';
+  $('fgHoje').innerHTML = `<span class="fgRot">Medo hoje</span><b style="color:${v <= 25 ? 'var(--dn)' : v >= 75 ? 'var(--up)' : 'var(--ink)'}">${v}</span><span>${esc([cl, faixa].filter(Boolean).join(', '))}<br>índice de ${dt(MG.hoje.data)}, de 0 a 100</span>`; }
 $('fgTab').innerHTML = `<thead><tr><th>Quando o índice estava</th><th class="n">Sobe em 30 dias</th><th class="n">Base</th><th class="n">Antes de 2022</th><th class="n">Depois</th><th class="n">Episódios</th><th class="n">Repetiu?</th></tr></thead><tbody>` +
   MG.sinais.map(s => { const r = s['30d'];
     return `<tr><td>${esc(s.nome)}${s.id !== 'fng_80' && MG.hoje.valor <= (s.id === 'fng_10' ? 10 : 20) ? ' <b>(hoje)</b>' : ''}</td><td class="n" data-l="Sobe em 30 dias">${nf(r.pct_alta)}%</td><td class="n" data-l="Base">${nf(r.base_pct_alta)}%</td><td class="n" data-l="Antes de 2022">${nf(r.antes.pct_alta)}% <span class="note">(${r.antes.episodios} ep.)</span></td><td class="n" data-l="Depois">${nf(r.depois.pct_alta)}% <span class="note">(${r.depois.episodios} ep.)</span></td><td class="n" data-l="Episódios">${r.episodios}</td><td class="n" data-l="Repetiu?">${r.consistente ? 'Sim' : 'Não'}</td></tr>`; }).join('') + '</tbody>';
@@ -1816,7 +1822,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 64. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 65. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
