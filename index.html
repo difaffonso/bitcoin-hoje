@@ -285,6 +285,8 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .luz b{font-size:14.5px}.luz strong{grid-column:2;font-size:18px;font-variant-numeric:tabular-nums}.luz span{grid-column:2;font-size:12.5px;color:var(--mut)}
 .cvC{height:clamp(300px,44vw,420px);touch-action:pan-y}
 .tvCam .lq{position:absolute;left:0}
+.tvCam .hlb{position:absolute;left:0;border-radius:0 2px 2px 0;opacity:.6}
+.tvCam .hlt{position:absolute;transform:translateY(-50%);font:600 11px/1.2 system-ui,sans-serif;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 4px;border-radius:3px;color:var(--ink);white-space:nowrap}
 .tvCam .vpt{position:absolute;transform:translate(-100%,-50%);font:600 11.5px/1.2 system-ui,sans-serif;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;color:var(--ink);white-space:nowrap}
 .tvCam .vpt.va{font-weight:500;color:var(--mut)}
 .tvCam .vpn{position:absolute;transform:translateX(-100%);font:11px/1.2 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;white-space:nowrap}
@@ -673,6 +675,11 @@ a.pcL:hover b{text-decoration:underline}
       <p class="note" id="liqComo"></p>
     </div>
   </div>
+</div></section>
+<section class="band alt"><div class="wrap">
+  <h2>Hyperliquid ao vivo, só as maiores contas</h2>
+  <p id="hlTexto">Buscando as posições na Hyperliquid…</p>
+  <p class="note" id="hlComo">Aqui são posições de verdade, com o preço de liquidação que a própria Hyperliquid calcula, mas é só uma fatia: as contas de maior saldo da lista pública, numa corretora só. A API grátis não mostra todas as posições. Atualiza a cada uns 10 minutos. No Gráfico aparece como barras na esquerda (Indicadores &gt; Liquidação Hyperliquid).</p>
 </div></section>
 </main>
 
@@ -1893,7 +1900,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 73. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 74. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2365,6 +2372,7 @@ try { velasTV = (() => {
   if (!st.ind || typeof st.ind !== 'object') st.ind = {rsi: true, stoch: true, macd: true};
   if (typeof st.ind.bb !== 'boolean') st.ind.bb = true;
   if (typeof st.ind.liq !== 'boolean') st.ind.liq = true;
+  if (typeof st.ind.hlq !== 'boolean') st.ind.hlq = true;
   if (typeof st.ind.zonas !== 'boolean') st.ind.zonas = true;
   if (typeof st.ind.gc !== 'boolean') st.ind.gc = true;
   if (typeof st.ind.vol !== 'boolean') st.ind.vol = false;
@@ -3049,8 +3057,26 @@ try { velasTV = (() => {
       const usados = []; const lab = top(2).concat(top(1)).map(f => { const yy = yDe(f[0] + ps / 2); if (yy == null || yy < 8 || yy > H0 - 26 || usados.some(u => Math.abs(u - yy) < 15)) return ''; usados.push(yy); return `<span class="lqt" style="top:${yy.toFixed(1)}px">${nfx((f[0] + ps / 2) / 1000, 2)} mil · ${us(f[1] + f[2])}</span>`; }).join('');
       h = lq + lab + `<span class="lqn" style="top:${Math.max(0, H0 - 20)}px">Liquidação estimada · US$ em posições · só OKX · ${qd0(LQ.data)}</span>` + h;
     }
+    const HL = window.__HL;
+    if (ehBTC() && st.ind.hlq !== false && HL && HL.faixas && HL.faixas.length) {
+      const F = HL.faixas, ps = HL.passo, vmax = Math.max(1, ...F.map(f => Math.max(f[1], f[2]))), bw = Math.min(W * 0.3, 160);
+      const us = v => v >= 1e9 ? 'US$ ' + nfx(v / 1e9, 1) + ' bi' : v >= 1e6 ? 'US$ ' + nfx(v / 1e6, 0) + ' mi' : 'US$ ' + nfx(v / 1e3, 0) + ' mil';
+      let hb = '';
+      F.forEach(f => { const a = yDe(f[0] + ps), b = yDe(f[0]); if (a == null || b == null) return;
+        const t = Math.max(0, Math.min(a, b)), bt = Math.min(H0, Math.max(a, b)); if (bt <= 0 || t >= H0) return; const alt = Math.max(2, bt - t - .5), meio = (t + bt) / 2;
+        [[1, 'var(--dn)'], [2, 'var(--up)']].forEach(([i, cor]) => { if (!f[i]) return; const w = Math.max(2, bw * Math.sqrt(f[i] / vmax));
+          hb += `<i class="hlb" style="top:${(meio - alt / 2).toFixed(1)}px;height:${alt.toFixed(1)}px;width:${w.toFixed(1)}px;background:${cor}"></i>`; }); });
+      // rótulos: os 2 maiores de cada lado que estão na tela
+      const naTela = f => { const yy = yDe(f[0] + ps / 2); return yy != null && yy >= 8 && yy <= H0 - 42; };
+      const top = k => F.filter(f => f[k] > 0 && naTela(f)).sort((p, q) => q[k] - p[k]).slice(0, 2).map(f => [f, k]);
+      const usados = [], lab = top(1).concat(top(2)).map(([f, k]) => { const yy = yDe(f[0] + ps / 2); if (usados.some(u => Math.abs(u - yy) < 14)) return ''; usados.push(yy);
+        const w = Math.max(2, bw * Math.sqrt(f[k] / vmax)); return `<span class="hlt" style="top:${yy.toFixed(1)}px;left:${(w + 4).toFixed(0)}px">HL ${nfx((f[0] + ps / 2) / 1000, 1)} mil · ${us(f[k])}</span>`; }).join('');
+      const hh = new Date(HL.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+      h = hb + lab + `<span class="lqn" style="top:${Math.max(0, H0 - 38)}px">Liquidação na Hyperliquid · só as ${HL.contas} maiores contas · ${hh}</span>` + h;
+    }
     cam.innerHTML = h;
   }
+  window.addEventListener('hl-pronto', () => { try { agenda(); } catch (e) {} });
   const nfx = (v, d) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
   const qd0 = s => s.split('-').reverse().slice(0, 2).join('/');
   let rafC = 0, rafD = 0;
@@ -3563,14 +3589,14 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Mapa de liquidação', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {}
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false; ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral direita com o volume negociado em cada faixa de preço das velas que estão na tela (compra e venda somadas, estimado espalhando o volume de cada vela entre a mínima e a máxima). Barra escura e linha tracejada (POC): preço com mais volume; linhas pontilhadas: faixa com 70% do volume; barras contornadas: outros nós de volume alto', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
+  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral direita com o volume negociado em cada faixa de preço das velas que estão na tela (compra e venda somadas, estimado espalhando o volume de cada vela entre a mínima e a máxima). Barra escura e linha tracejada (POC): preço com mais volume; linhas pontilhadas: faixa com 70% do volume; barras contornadas: outros nós de volume alto', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'vol', 'vp', 'liq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
@@ -4389,8 +4415,31 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 })();
 </script>
 <script>
+// mapa de liquidação da Hyperliquid (só as maiores contas), pela função do próprio projeto; guarda 10 minutos neste aparelho
+(async () => {
+  const K = 'btc-hl-v1', BASE = /bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app';
+  const nf = (v, d = 0) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const us = v => v >= 1e9 ? 'US$ ' + nf(v / 1e9, 1) + ' bi' : v >= 1e6 ? 'US$ ' + nf(v / 1e6, 0) + ' mi' : 'US$ ' + nf(v / 1e3, 0) + ' mil';
+  const pinta = (H, velho) => { const el = document.getElementById('hlTexto'); if (!el) return;
+    if (!H) { el.textContent = 'A Hyperliquid não respondeu agora. Tento de novo quando você abrir o app.'; return; }
+    const P = H.px, F = H.faixas || [], mx = (arr, i) => arr.reduce((m, x) => !m || x[i] > m[i] ? x : m, null);
+    const ab = mx(F.filter(x => x[0] < P && x[1] > 0), 1), ac = mx(F.filter(x => x[0] >= P && x[2] > 0), 2), hh = new Date(H.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+    el.textContent = `Às ${hh}${velho ? ' (guardado, a Hyperliquid não respondeu agora)' : ''}, nas ${H.contas} maiores contas da Hyperliquid, ${H.com_btc} posições em BTC: ${us(H.compradas_usd)} compradas e ${us(H.vendidas_usd)} vendidas. ` +
+      `Até 10% abaixo do preço, ${us(H.compradas_10_abaixo)} de compradas seriam liquidadas; até 10% acima, ${us(H.vendidas_10_acima)} de vendidas.` +
+      (ab ? ` Maior bolsão abaixo: ${nf((ab[0] + H.passo / 2) / 1000, 1)} mil (${us(ab[1])}).` : '') + (ac ? ` Maior bolsão acima: ${nf((ac[0] + H.passo / 2) / 1000, 1)} mil (${us(ac[2])}).` : '') +
+      (H.lidas < H.contas ? ` Leu ${H.lidas} de ${H.contas} contas.` : ''); };
+  let g = null; try { g = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+  const usa = (H, velho) => { window.__HL = H; pinta(H, velho); try { window.dispatchEvent(new Event('hl-pronto')); } catch (e) {} };
+  if (g && g.faixas && Date.now() - g.t < 600e3) return usa(g, false);
+  const c = new AbortController(), to = setTimeout(() => c.abort(), 60000);
+  try { const r = await fetch(BASE + '/api/hl', {cache: 'no-store', signal: c.signal}); const j = await r.json(); if (!r.ok || !j.faixas) throw new Error('sem dados');
+    try { localStorage.setItem(K, JSON.stringify(j)); } catch (e) {} usa(j, false); }
+  catch (e) { if (g && g.faixas) usa(g, true); else pinta(null); } finally { clearTimeout(to); }
+})();
+</script>
+<script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 73; let ult = 0;
+(() => { const VERSAO = 74; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
