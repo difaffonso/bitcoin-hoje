@@ -3873,6 +3873,8 @@ try { (() => {
     if (f.nota != null && f.nota <= -0.7) o.push([`medidor ${f.notaNome}`, 1]); else if (f.nota != null && f.nota >= 0.7) o.push([`medidor ${f.notaNome}`, -1]);
     return o; };
   const favor = (e, mov) => e.t === 'compra' ? mov > 0 : mov < 0;
+  // célula de resultado: a favor, contra ou igual (menos de 0,05%)
+  const cel = (rot, e, m) => { const z = Math.abs(m) < 0.05, ok = favor(e, m); return `<span><small>${rot}</small><b class="${z ? '' : ok ? 'posUp' : 'posDn'}">${pct(m, 1)}</b><small>${z ? 'igual' : ok ? 'a favor' : 'contra'}</small></span>`; };
   const contaD = () => { const z = dia.map(e => ({e, r: precoEm(e.data, 30)})).filter(x => x.r.p > 0 && !x.r.vivo);
     return {n: z.length, ok: z.filter(x => favor(x.e, x.r.p / x.e.p - 1)).length}; };
   window.__diaResumo = () => { if (!dia.length) return ''; const u = dia[0], mv = preco > 0 ? (preco / u.p - 1) * 100 : null, c = contaD();
@@ -3882,12 +3884,12 @@ try { (() => {
     dia.sort((a, b) => a.data < b.data ? 1 : a.data > b.data ? -1 : b.em - a.em);
     const c = contaD();
     $('diaRes').textContent = !dia.length ? 'Anote cada compra ou venda. Se for de hoje, o app guarda a foto dos sinais do dia; depois mostra quanto o preço andou em 7, 30 e 90 dias e quais sinais acertaram. Fica só neste aparelho; use Exportar para guardar uma cópia.'
-      : `${dia.length} ${dia.length === 1 ? 'anotação' : 'anotações'}.` + (c.n ? ` Das que já fizeram 30 dias, ${c.ok} de ${c.n} andaram a favor (compra que subiu, venda que caiu).` : ' Ainda nenhuma fez 30 dias.');
+      : `${dia.length} ${dia.length === 1 ? 'anotação' : 'anotações'}.` + (c.n ? ` Das que já fizeram 30 dias, ${c.ok} de ${c.n} ${c.n === 1 ? 'andou' : 'andaram'} a favor (compra que subiu, venda que caiu).` : ' Ainda nenhuma fez 30 dias.');
     const pv = $('dPreco'); if (pv) pv.placeholder = preco > 0 ? `US$ (agora ${nf(preco)})` : 'US$';
     L.innerHTML = dia.map(e => { const mv = preco > 0 ? (preco / e.p - 1) * 100 : null;
       const hz = HZ.map(n => { const r = precoEm(e.data, n); if (!(r.p > 0)) return `<span><small>${n} dias</small><b>–</b><small>faltam ${r.falta} ${r.falta === 1 ? 'dia' : 'dias'}</small></span>`;
-        const m = (r.p / e.p - 1) * 100; return `<span><small>${n} dias${r.vivo ? ' (ao vivo)' : ''}</small><b class="${favor(e, m) ? 'posUp' : 'posDn'}">${pct(m, 1)}</b><small>${favor(e, m) ? 'a favor' : 'contra'}</small></span>`; }).join('') +
-        `<span><small>hoje</small><b class="${mv == null ? '' : favor(e, mv) ? 'posUp' : 'posDn'}">${mv == null ? '–' : pct(mv, 1)}</b><small>${mv == null ? '' : favor(e, mv) ? 'a favor' : 'contra'}</small></span>`;
+        return cel(`${n} dias${r.vivo ? ' (ao vivo)' : ''}`, e, (r.p / e.p - 1) * 100); }).join('') +
+        (mv == null ? '<span><small>hoje</small><b>–</b><small></small></span>' : cel('hoje', e, mv));
       let sin;
       if (!e.foto) sin = '<p class="note">Sem foto dos sinais: a anotação não é do dia em que foi feita.</p>';
       else { const f = e.foto, por = [f.tit, f.nF != null && `fundo do ciclo ${f.nF} de ${f.F}`, f.nT != null && `topo do ciclo ${f.nT} de ${f.T}`, f.notaNome && `medidor ${f.notaNome}`,
