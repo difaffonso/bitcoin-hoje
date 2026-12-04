@@ -165,6 +165,9 @@ footer{font-size:14px;color:var(--mut)}
 .tvVar b{display:block;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
 .tvVar .pos b{color:var(--gc)}.tvVar .neg b{color:var(--dn)}
 .tvVar .at{border-color:var(--ink)}
+.tvPreco{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1.15}
+.tvPreco b{font-size:22px;color:var(--ink)}.tvPreco .vr{font-size:15px;font-weight:600;color:var(--mut)}.tvPreco .vr.pos{color:var(--gc)}.tvPreco .vr.neg{color:var(--dn)}.tvPreco small{font-size:12px;color:var(--mut)}
+#tvBloco.cheio .tvPreco{margin:2px 0 0}#tvBloco.cheio .tvPreco b{font-size:20px}
 #tvBloco.cheio .tvVarL{margin:0}
 #tvBloco.cheio .tvTopo .tvAtv{width:auto;min-height:36px;display:inline-flex;align-items:center;padding:4px 10px;background:var(--bg)}
 #tvBloco.cheio .tvTopo .tvAtv span{display:none}
@@ -522,6 +525,7 @@ a.pcL:hover b{text-decoration:underline}
       <button type="button" class="fxBt" id="tvFxBt" aria-expanded="false" aria-controls="tvFx" aria-haspopup="dialog"></button>
       <button type="button" class="fechar" id="tvFechar" aria-label="Sair da tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Fechar</span></button>
     </div>
+    <div class="tvPreco" id="tvPreco" aria-live="off"></div>
     <div class="tvVarL"><label class="tvAtv" title="Trocar o ativo do gráfico"><span>Ativo ▾</span><b id="tvAtvT">BTC</b><select id="tvAtv" aria-label="Ativo do gráfico"></select></label><div class="tvVar" id="tvVar" aria-label="Variação da vela atual em cada tempo"></div></div>
     <div class="ctrls">
       <div class="pn" data-p="tempo"><div class="seg" id="tvTf" role="group" aria-label="Tempo de cada vela"></div></div>
@@ -1900,7 +1904,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 77. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 78. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3404,7 +3408,18 @@ try { velasTV = (() => {
   }
   // faixa do topo: variação da vela atual de cada tempo, da abertura até agora
   const VAR = {};
+  // preço de agora em destaque no alto, como no TradingView: variação contra o fechamento da vela anterior do tempo aberto
+  function pintaPreco() {
+    const el = $('tvPreco'); if (!el) return; const r = DA()[st.tf].rows, v = VAR[st.tf], tfN = (TFS.find(t => t[0] === st.tf) || [])[3] || '';
+    const c = v && ehBTC() ? v.c : r.length ? r[r.length - 1][4] : null, ant = r.length > 1 ? r[r.length - 2][4] : null;
+    if (!(c > 0)) { el.innerHTML = ''; return; }
+    const d = ant > 0 ? c - ant : null, pc = ant > 0 ? (c / ant - 1) * 100 : null, sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
+    const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
+    const vr = pc == null ? '' : `<span class="vr ${cls}">${sg(d)}${fP(Math.abs(d))} (${sg(pc)}${Math.abs(pc).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}%)</span>`;
+    el.innerHTML = `<b>${fP(c)}</b>${vr}<small>${esc(atv().curto)} agora · contra o fechamento da vela anterior de ${esc(tfN)}</small>`;
+  }
   function pintaVar() {
+    try { pintaPreco(); } catch (e) {}
     const el = $('tvVar'); if (!el) return;
     el.innerHTML = TFS.map(([k, t, , nome]) => {
       let o = null, c = null; const v = VAR[k];
@@ -4503,7 +4518,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 77; let ult = 0;
+(() => { const VERSAO = 78; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
