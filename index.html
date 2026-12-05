@@ -1375,7 +1375,7 @@ $('fgSeqNota').textContent = `A sequência atual tem ${seqHoje} dias. Nas ${s90.
 const MA = LQ.maior_abaixo, MC = LQ.maior_acima;
 const bolTxt = (c, lado) => c.preco == null ? `nenhum ${lado}` : `${nf(c.preco)} ${lado}`;
 $('liqTitulo').textContent = !MA.longe && !MC.longe ? `Os maiores bolsões estimados estão perto de ${nf(MA.preco)} abaixo e ${nf(MC.preco)} acima`
-  : MA.longe && MC.longe ? `A queda limpou as posições estimadas perto do preço; os bolsões mais próximos ficam em ${bolTxt(MA, 'abaixo')} e ${bolTxt(MC, 'acima')}`
+  : MA.longe && MC.longe ? (MA.preco == null || MC.preco == null ? `A queda limpou as posições estimadas perto do preço; ${MA.preco == null ? `abaixo não sobrou nenhuma, e o bolsão mais próximo acima fica em ${nf(MC.preco)}` : `acima não sobrou nenhuma, e o bolsão mais próximo abaixo fica em ${nf(MA.preco)}`}` : `A queda limpou as posições estimadas perto do preço; os bolsões mais próximos ficam em ${bolTxt(MA, 'abaixo')} e ${bolTxt(MC, 'acima')}`)
   : `Até 10% ${MA.longe ? 'abaixo' : 'acima'} não sobrou posição estimada; os maiores bolsões ficam em ${bolTxt(MA, 'abaixo')} e ${bolTxt(MC, 'acima')}`;
 $('liqLede').textContent = `Não existe mapa de liquidações real e gratuito: só as corretoras veem as posições. Este é uma estimativa feita com o open interest diário da OKX desde ${dt(DV.open_interest.serie[0][0])}, o preço de cada dia e uma suposição de alavancagem. Ele mostra onde há mais posições alavancadas que seriam fechadas à força, não para onde o preço vai.`;
 (() => {
@@ -1405,7 +1405,7 @@ $('liqLede').textContent = `Não existe mapa de liquidações real e gratuito: s
 })();
 $('liqTexto').textContent = (LQ.compradas_ate_10pct_abaixo_usd + LQ.vendidas_ate_10pct_acima_usd === 0
   ? `Pela estimativa, não sobrou posição alavancada para liquidar até 10% de cada lado do preço: a queda${LQ.minima_recente ? ` até ${nf(LQ.minima_recente)}` : ''} já passou pelo nível de liquidação das compradas abertas nas últimas semanas, e as vendidas abertas antes da queda só seriam liquidadas mais acima${MC.preco != null ? `, a partir de ${nf(MC.preco)}` : ''}. Isso sai do modelo, que supõe alavancagem de 5x a 100x: quem está com 2x ou 3x não aparece, e a Hyperliquid, mais abaixo, mostra posições de verdade. `
-  : '') + `Pela estimativa, até 5% abaixo do preço há ${usd(LQ.compradas_ate_5pct_abaixo_usd)} em posições compradas que seriam liquidadas, e até 5% acima há ${usd(LQ.vendidas_ate_5pct_acima_usd)} em vendidas. Até 10%, ${(() => { const ab = LQ.compradas_ate_10pct_abaixo_usd, ac = LQ.vendidas_ate_10pct_acima_usd, r = Math.max(ab, ac) / Math.max(1, Math.min(ab, ac)); return r < 1.5 ? 'os dois lados ficam parecidos' : r > 50 ? `quase tudo fica do lado de ${ab > ac ? 'baixo' : 'cima'}` : `o lado de ${ab > ac ? 'baixo' : 'cima'} pesa ${nf(r, 1)} vezes mais`; })()} (${usd(LQ.compradas_ate_10pct_abaixo_usd)} abaixo, ${usd(LQ.vendidas_ate_10pct_acima_usd)} acima). ${(() => { const L = DV.liquidacoes_recentes, h = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+  : '') + (LQ.compradas_ate_10pct_abaixo_usd + LQ.vendidas_ate_10pct_acima_usd === 0 ? '' : `Pela estimativa, até 5% abaixo do preço há ${usd(LQ.compradas_ate_5pct_abaixo_usd)} em posições compradas que seriam liquidadas, e até 5% acima há ${usd(LQ.vendidas_ate_5pct_acima_usd)} em vendidas. Até 10%, ${(() => { const ab = LQ.compradas_ate_10pct_abaixo_usd, ac = LQ.vendidas_ate_10pct_acima_usd, r = Math.max(ab, ac) / Math.max(1, Math.min(ab, ac)); return r < 1.5 ? 'os dois lados ficam parecidos' : r > 50 ? `quase tudo fica do lado de ${ab > ac ? 'baixo' : 'cima'}` : `o lado de ${ab > ac ? 'baixo' : 'cima'} pesa ${nf(r, 1)} vezes mais`; })()} (${usd(LQ.compradas_ate_10pct_abaixo_usd)} abaixo, ${usd(LQ.vendidas_ate_10pct_acima_usd)} acima). `) + `${(() => { const L = DV.liquidacoes_recentes, h = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
   return L.vivo ? `Nas últimas ${L.n} liquidações de verdade da OKX, de ${h(L.de_ms)} a ${h(L.ate_ms)}, saíram ${nf(L.compradas_btc, 1)} BTC de compradas e ${nf(L.vendidas_btc, 1)} BTC de vendidas, entre ${nf(L.faixa_precos[0])} e ${nf(L.faixa_precos[1])}.`
     : `No retrato de ${dt(L.ate.slice(0, 10))}, a OKX tinha liquidado ${nf(L.compradas_btc, 1)} BTC de compradas e ${nf(L.vendidas_btc, 1)} BTC de vendidas entre ${nf(L.faixa_precos[0])} e ${nf(L.faixa_precos[1])}.`; })()} ${VIVO.est.mapa ? `Mapa refeito às ${new Date(VIVO.est.mapa.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})} com o preço de agora.` : `Mapa do retrato de ${dt(LQ.data)}, porque a OKX não respondeu.`}`;
 const TI = LQ.teste_ima;
@@ -1920,7 +1920,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 82. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 83. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4535,7 +4535,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 82; let ult = 0;
+(() => { const VERSAO = 83; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
