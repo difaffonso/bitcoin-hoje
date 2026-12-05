@@ -610,6 +610,9 @@ code{border-radius:6px}
 .ini>summary .res.up{color:var(--up)}.ini>summary .res.dn{color:var(--dn)}
 .posL.at>span:first-child>b{color:var(--accI);font-weight:700}
 .posS .diario .sanf>summary{min-height:44px}
+/* v90: quanto já caiu do topo, no alto do gráfico */
+.tvTopo{flex-basis:100%;font-family:var(--ui);font-size:13.5px;color:var(--mut);margin-top:1px}
+.tvTopo b{font-size:14.5px;font-weight:700}.tvTopo.neg b{color:var(--dn)}.tvTopo.pos b{color:var(--up)}
 </style>
 
 <header class="bar"><div class="barin">
@@ -2077,7 +2080,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 89. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 90. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3642,8 +3645,18 @@ try { velasTV = (() => {
     const d = ant > 0 ? c - ant : null, pc = ant > 0 ? (c / ant - 1) * 100 : null, sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
     const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
     const vr = pc == null ? '' : `<span class="vr ${cls}">${sg(d)}${fP(Math.abs(d))} (${sg(pc)}${Math.abs(pc).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}%)</span>`;
-    el.innerHTML = `<b>${fP(c)}</b>${vr}<small>${esc(atv().curto)} agora · contra o fechamento da vela anterior de ${esc(tfN)}</small>`;
+    el.innerHTML = `<b>${fP(c)}</b>${vr}<small>${esc(atv().curto)} agora · contra o fechamento da vela anterior de ${esc(tfN)}</small>` + topoTxt(c);
   }
+  // quanto o ativo já caiu do topo (pedido do Diego, 05/12): maior máxima de todo o histórico carregado, contra o preço de agora.
+  // O Bitcoin tem histórico desde 2011, então é o topo histórico; as ações vêm desde 2015, então é o topo desde o primeiro ano carregado.
+  function topoTxt(c) { const D = DA(); let tp = null, ini = Infinity;
+    ['1D', '1W', '3D', '1M', '4h'].forEach(tf => (D[tf] && D[tf].rows || []).forEach(r => { if (r[0] < ini) ini = r[0]; if (r[2] > 0 && (!tp || r[2] > tp.h * 1.001)) tp = {h: r[2], t: r[0], tf}; }));
+    if (!tp || !(c > 0)) return '';
+    const h = Math.max(tp.h, c), q = (c / h - 1) * 100, dt0 = new Date(tp.t), dd = n => String(n).padStart(2, '0');
+    const quando = tp.tf === '1M' ? `${dd(dt0.getUTCMonth() + 1)}/${dt0.getUTCFullYear()}` : `${dd(dt0.getUTCDate())}/${dd(dt0.getUTCMonth() + 1)}/${dt0.getUTCFullYear()}`;
+    const qual = ehBTC() ? 'do topo histórico' : `do topo desde ${new Date(ini).getUTCFullYear()}`;
+    if (q > -0.5) return `<span class="tvTopo pos"><b>No topo</b> ${qual}${c < tp.h ? ` (${fP(tp.h)} em ${quando})` : ''}</span>`;
+    return `<span class="tvTopo neg"><b>−${Math.abs(q).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}%</b> ${qual} (${fP(tp.h)} em ${quando})</span>`; }
   function pintaVar() {
     try { pintaPreco(); } catch (e) {}
     const el = $('tvVar'); if (!el) return;
@@ -4773,7 +4786,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 89; let ult = 0;
+(() => { const VERSAO = 90; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
