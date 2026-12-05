@@ -624,6 +624,10 @@ code{border-radius:6px}
 .lgMt{font-size:12px;color:var(--mut)}.lgM.f b{color:var(--up)}.lgM.c b{color:var(--dn)}
 .lgD{margin-top:8px;font-family:var(--ui);font-size:13.5px}.lgD summary{cursor:pointer;color:var(--accI);font-weight:600}
 .lgD ul{margin:6px 0 4px;padding-left:18px;color:var(--mut)}.lgD li{margin:3px 0}.lgD li b{color:var(--ink)}
+/* v92: suporte e resistência na leitura geral */
+.lgSR{display:grid;grid-template-columns:5.6em auto auto 1fr;align-items:baseline;gap:0 8px;padding:2px 0}
+.lgSR span{color:var(--mut);font-size:13.5px}.lgSR b{font-size:15px}.lgSR b.f{color:var(--up)}.lgSR b.c{color:var(--dn)}
+.lgSR em{font-style:normal;font-size:13.5px;color:var(--mut)}.lgSR small{font-size:12.5px;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 <header class="bar"><div class="barin">
@@ -2092,7 +2096,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 91. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 92. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3072,7 +3076,7 @@ try { velasTV = (() => {
       if (R.d200) { cand.push(['Média de 200 dias', R.d200, 'Mayer 1,0']); cand.push(['Mayer 1,4', R.d200 * 1.4, 'medidor esticado']); cand.push(['Mayer 1,7', R.d200 * 1.7, 'medidor muito esticado']); }
     } catch (e) { console.error(e); }
     window.__planoIn = {serie, cand, loC, ult: ultT, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
-      s200: R.s200, s300: R.s300, s50: R.s50, e400, e500, ath: (() => { try { return Math.max(...dados['1W'].rows.map(r => r[2])); } catch (e) { return null; } })(), m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
+      s200: R.s200, s300: R.s300, s50: R.s50, e400, e500, d1: dados['1D'].rows, w1: dados['1W'].rows, ath: (() => { try { return Math.max(...dados['1W'].rows.map(r => r[2])); } catch (e) { return null; } })(), m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
     if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); } }
   window.__placar = () => { try { placar(); } catch (e) { console.error(e); } };
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pctf]'); if (!a || !dados[a.dataset.pctf]) return;
@@ -4149,12 +4153,25 @@ try { (() => {
     const m = MG && MG.hoje ? MG.hoje.valor : I.medo, md = MG && MG.hoje ? MG.hoje.data : '';
     if (m != null) { const sm = m <= 24 ? ['Medo extremo', 'f'] : m <= 44 ? ['Medo', 'f'] : m <= 55 ? ['Neutro', ''] : m <= 75 ? ['Ganância', 'c'] : ['Ganância extrema', 'c'];
       B.push({n: 'Sentimento', s: `${sm[0]} (${m})`, k: sm[1], ir: 'sentimento', d: `índice de medo e ganância ${m}${md ? `, dado de ${dd(md)}` : ''}${MG && MG.hoje && MG.hoje.dias_seguidos_medo_extremo > 1 && m <= 24 ? ` · ${MG.hoje.dias_seguidos_medo_extremo} dias seguidos em medo extremo` : ''}`}); }
-    // 4. alavancagem e ETFs
-    try { const fr = DV.funding.ultimo_anual_pct, ls = DV.long_short_contas, lev = fr >= 10 || ls.percentil_180d >= 90 ? -1 : fr < 0 ? 1 : 0;
-      const eS = EF.dias_negativos * 2 >= EF.n_dias ? -1 : 1, sc = lev + eS, ult = EF.dias && EF.dias.length ? EF.dias[EF.dias.length - 1][0] : '';
-      const t1 = lev < 0 ? 'Comprados demais' : lev > 0 ? 'Vendidos demais' : 'Alavancagem normal', t2 = eS < 0 ? 'ETFs saindo' : 'ETFs entrando';
-      B.push({n: 'Alavancagem e ETFs', s: `${t1}, ${t2}`, k: sc < 0 ? 'c' : sc > 0 ? 'f' : '', ir: 'alavancagem',
-        d: `funding ${nf(fr, 1)}% ao ano, ${nf(ls.hoje, 2)} contas compradas por vendida (percentil ${ls.percentil_180d}) na OKX${DV.vivo ? '' : `, dado de ${dd((DV.open_interest || {}).data)}`} · ETFs ${EF.soma_musd < 0 ? 'saíram' : 'entraram'} US$ ${nf(Math.abs(EF.soma_musd) / 1000, 1)} bi em ${EF.n_dias} pregões${typeof ult === 'string' && ult ? `, até ${dd(ult)}` : ''}`}); } catch (e) {}
+    // 4. alavancagem: o que o open interest (OKX) faz junto com o preço, + funding; ETFs vão para os números
+    try { const oi = DER.oi, px = DER.px, ult = oi[oi.length - 1], t = ult[0];
+      const ant = (S, d) => { const alvo = t - d * 864e5; let r = null; for (const q of S) { if (q[0] <= alvo + 432e5) r = q; else break; } return r; };
+      const oiA = DER.oiAgora || ult[1], o7 = ant(oi, 7), o30 = ant(oi, 30), p7 = ant(px, 7);
+      const dO = o7 ? (oiA / o7[1] - 1) * 100 : null, dO30 = o30 ? (oiA / o30[1] - 1) * 100 : null, dP = p7 ? (p / p7[1] - 1) * 100 : null;
+      const mx = Math.max(...oi.filter(q => q[0] >= t - 180 * 864e5).map(q => q[1])), fr = DER.frAgora;
+      let s = 'Estável', k = '';
+      if (dO != null && dP != null) {
+        if (dO <= -5 && dP <= -3) { s = 'Limpeza: alavancagem saindo'; k = 'f'; }
+        else if (dO >= 5 && dP <= -3) { s = 'Vendidos entrando na queda'; k = 'c'; }
+        else if (dO >= 5 && dP >= 3) { s = 'Alta com alavancagem nova'; k = fr >= 10 ? 'c' : ''; }
+        else if (dO <= -5 && dP >= 3) { s = 'Alta com vendidos fechando'; k = ''; }
+        else if (dO >= 5) { s = 'Alavancagem subindo'; k = 'c'; }
+        else if (dO <= -5) { s = 'Alavancagem caindo'; k = 'f'; } }
+      if (fr >= 10) { s += ', funding alto'; k = 'c'; } else if (fr < 0) s += ', funding negativo';
+      const eu = EF.dias && EF.dias.length ? EF.dias[EF.dias.length - 1][0] : '';
+      B.push({n: 'Alavancagem', s, k, ir: 'alavancagem',
+        d: `open interest ${dO != null ? pct(dO) : '?'} em 7 dias com o preço ${dP != null ? pct(dP) : '?'}; ${dO30 != null ? pct(dO30) : '?'} em 30 dias, ${pct((oiA / mx - 1) * 100)} do máximo de 180 dias · funding ${nf(fr, 1)}% ao ano · OKX, ${DER.vivo ? `ao vivo (${DER.hora})` : `dado de ${dms(t)}`}` +
+          ` · ETFs ${EF.soma_musd < 0 ? 'saíram' : 'entraram'} US$ ${nf(Math.abs(EF.soma_musd) / 1000, 1)} bi em ${EF.n_dias} pregões${typeof eu === 'string' && eu ? `, até ${dd(eu)}` : ''}`}); } catch (e) { console.error(e); }
     // 5. seu plano (a escada que ele mesmo definiu)
     const PO = window.__planoOut, E = (window.__escadaD || []).find(x => !x.feito);
     if (PO) B.push({n: 'Seu plano', s: PO.tit, k: PO.cls === 'n' ? '' : PO.cls, ir: 'inicio', alvo: 'plano', d: E ? `próximo degrau da escada em ${mil(E.v)} (${pct((E.v / p - 1) * 100)}), vender ${nf(E.pct, 1)}%` : 'sem degrau da escada acima do preço'});
@@ -4163,14 +4180,27 @@ try { (() => {
     const sin = v === 'b' ? (I.est === 'baixa' ? 'Barato no ciclo, mas a tendência ainda é de baixa.' : I.est === 'alta' ? 'Barato no ciclo e com tendência de alta.' : 'Barato no ciclo, tendência sem direção.')
       : v === 'c' ? (I.est === 'alta' ? 'Caro no ciclo, tendência ainda de alta.' : 'Caro no ciclo e tendência fraca.')
       : I.est === 'baixa' ? 'Sem extremo no ciclo; tendência de baixa.' : I.est === 'alta' ? 'Sem extremo no ciclo; tendência de alta.' : 'Sem extremo no ciclo e sem tendência clara.';
-    // o que mudaria a leitura: nível semanal mais perto acima (fechar acima) e abaixo (perder)
-    const NV = [['EMA 500 semanas', I.e500], ['EMA 400 semanas', I.e400], ['média de 300 semanas', I.s300], ['média de 200 semanas', I.s200], ['média de 50 semanas', I.s50], ['fundo desde o topo', I.loC]].filter(x => x[1] > 0);
-    const ac = NV.filter(x => x[1] > p * 1.003).sort((a, b) => a[1] - b[1])[0], ab = NV.filter(x => x[1] < p * 0.997).sort((a, b) => b[1] - a[1])[0];
-    const mu = [ac ? `<span class="lgM f">↑ semana fechar acima de <b>${mil(ac[1])}</b> (${esc(ac[0])})</span>` : '', ab ? `<span class="lgM c">↓ perder <b>${mil(ab[1])}</b> (${esc(ab[0])})</span>` : ''].filter(Boolean).join('');
+    // suporte e resistência ao vivo: topos e fundos das velas semanais (desde 2017) e diárias (último ano), médias longas e o fundo desde o topo
+    const NV = [], MESC = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], mes = ms => { const d = new Date(ms); return MESC[d.getUTCMonth()] + '/' + String(d.getUTCFullYear()).slice(2); };
+    const piv = (R, k, desde, w, rot) => { if (!R || R.length < 2 * k + 1) return; for (let q = k; q < R.length - k; q++) { if (R[q][0] < desde) continue; let lo = true, hi = true;
+      for (let j = q - k; j <= q + k; j++) { if (j === q) continue; if (R[j][3] < R[q][3]) lo = false; if (R[j][2] > R[q][2]) hi = false; }
+      if (lo) NV.push({v: R[q][3], w, n: `fundo de ${rot(R[q][0])}`}); if (hi) NV.push({v: R[q][2], w, n: `topo de ${rot(R[q][0])}`}); } };
+    const dmc = ms => { const d = new Date(ms); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+    piv(I.w1, 4, Date.UTC(2017, 0, 1), 2, mes); piv(I.d1, 8, Date.now() - 400 * 864e5, 1, dmc);
+    [['EMA 500 semanas', I.e500], ['EMA 400 semanas', I.e400], ['média de 300 semanas', I.s300], ['média de 200 semanas', I.s200], ['média de 50 semanas', I.s50]].forEach(x => x[1] > 0 && NV.push({v: x[1], w: 3, n: x[0]}));
+    if (I.loC > 0) NV.push({v: I.loC, w: 3, n: 'mínima desde o topo'});
+    const pa = (I.d1 && I.d1.length ? I.d1[I.d1.length - 1][4] : 0) || p;
+    // junta níveis a menos de 1,5% um do outro; fica o de maior peso (médias e mínima pesam mais, depois semanal)
+    const grupo = L => { const o = L.slice().sort((a, b) => a.v - b.v), G = []; o.forEach(x => { const g = G[G.length - 1]; if (g && x.v <= g.lo * 1.015) { g.it.push(x); } else G.push({lo: x.v, it: [x]}); });
+      return G.map(g => { const r = g.it.slice().sort((a, b) => b.w - a.w || b.v - a.v)[0], outros = g.it.filter(x => x !== r && x.n !== r.n).length; return {v: r.v, n: r.n + (outros ? ` e mais ${outros}` : ''), forte: g.it.length >= 3 || g.it.some(x => x.w >= 2)}; }); };
+    const acima = grupo(NV.filter(x => x.v > pa * 1.004)), abaixo = grupo(NV.filter(x => x.v < pa * 0.996)).reverse();
+    const SR = [acima[0] ? ['Resistência', acima[0], 'c'] : null, abaixo[0] ? ['Suporte', abaixo[0], 'f'] : null, abaixo[1] ? ['Se perder', abaixo[1], 'f'] : null].filter(Boolean);
+    const mu = SR.map(([r, x, c]) => `<div class="lgSR"><span>${r}</span><b class="${c}">${mil(x.v)}</b><em>${pct((x.v / pa - 1) * 100)}</em><small>${esc(x.n)}</small></div>`).join('');
+    if (SR.length) B.push({n: 'Suporte e resistência', d: SR.map(([r, x]) => `${r.toLowerCase()} ${mil(x.v)} (${x.n})`).join(' · ') + '. Vêm dos topos e fundos semanais desde 2017, dos diários do último ano, das médias longas e da mínima desde o topo; níveis a menos de 1,5% um do outro contam como um só.', so: 1});
     el.hidden = false;
     el.innerHTML = `<p class="lgK">Leitura geral</p>` +
-      B.map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></a>`).join('') +
-      `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs"><span class="lgMt">Muda a leitura se</span>${mu}</div>` : '') +
+      B.filter(b => !b.so).map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></a>`).join('') +
+      `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`;
     const dl = el.querySelector('details'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; }); };
@@ -4847,7 +4877,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 91; let ult = 0;
+(() => { const VERSAO = 92; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
