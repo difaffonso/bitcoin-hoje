@@ -465,12 +465,8 @@ a.pcL:hover b{text-decoration:underline}
 .cqP b{font-size:16px;font-weight:700;white-space:nowrap}
 .cqP>span{font-size:14px;font-weight:600;white-space:nowrap}
 .cqP .s{color:var(--up)}.cqP .d{color:var(--dn)}.cqP .z{color:var(--mut)}
-.cqE{background:#fdf3e1;border-radius:9px;padding:4px 7px}
-:root[data-theme="dark"] .cqE{background:#3a2f1c}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cqE{background:#3a2f1c}}
-.cqE b svg{width:12px;height:12px;fill:#d97706;margin-right:4px;vertical-align:-1px}
 .cqI.velho .cqP b{color:var(--mut)}
-@media(max-width:380px){.cqL{padding:2px 12px}.cqI{gap:10px}.cqIc{flex-basis:34px;width:34px;height:34px}.cqI+.cqI::before{left:44px}.cqTk,.cqP b{font-size:15px}.cqE{padding:3px 5px}}
+@media(max-width:380px){.cqL{padding:2px 12px}.cqI{gap:10px}.cqIc{flex-basis:34px;width:34px;height:34px}.cqI+.cqI::before{left:44px}.cqTk,.cqP b{font-size:15px}}
 .cqEd{margin-top:14px;border:1px solid var(--rule);border-radius:14px;padding:12px 14px}
 .cqEd ul{list-style:none;margin:0 0 10px;padding:0}
 .cqEd li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule)}
@@ -2121,7 +2117,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 99. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 100. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4839,10 +4835,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const pct = v => v == null || !isFinite(v) ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), 2) + '%';
   const cls = v => v > 0 ? 's' : v < 0 ? 'd' : 'z';
   const hoje = t => new Date(t).toDateString() === new Date().toDateString();
-  const hora = t => !t ? '' : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+  // fechamento sem hora vem como meia-noite UTC: mostra a data do pregão em UTC (senão no Brasil cai no dia anterior)
+  const hora = t => !t ? '' : t % 864e5 === 0 ? new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'}) : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-  const icSol = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#d97706" stroke-width="2" stroke-linecap="round"/></svg>';
-  const icLua = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
   const icGraf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/></svg>';
   const EXT = {pre: 'antes da abertura', pos: 'depois do fechamento'};
 
@@ -4851,12 +4846,11 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('cqL').innerHTML = lista.map(c => {
       const x = tipo(c), q = ult[c], [cor, mk] = icone(x), g = GRAF[c];
       const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
-      const e = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? q.ext : null, nm = nomeDe(x, q);
-      const ext = e ? `<span class="cqP cqE" title="${EXT[e.tipo] || 'fora do pregão'}${e.tm ? ' · ' + hora(e.tm) : ''}"><b>${e.tipo === 'pos' ? icLua : icSol}${nf(e.p, casas(x, e.p))}</b><span class="${cls(e.ch)}">${pct(e.ch)}</span></span>` : '';
+      const nm = nomeDe(x, q);
       return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}>
         <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 16 : [...mk].length === 3 ? 12 : 10}px">${esc(mk)}</span>
         <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
-        <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>${ext}
+        <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>
         <span class="cqP">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação</span>'}</span></div>`;
     }).join('');
     const lidos = lista.map(c => ult[c] && ult[c].lido).filter(Boolean), t = lidos.length ? Math.max(...lidos) : 0;
@@ -4965,7 +4959,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 99; let ult = 0;
+(() => { const VERSAO = 100; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

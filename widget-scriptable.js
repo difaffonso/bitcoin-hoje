@@ -14,7 +14,7 @@ const MAX = {small: 3, medium: 3, large: 8, extraLarge: 8};
 const cor = (claro, escuro) => Color.dynamic(new Color(claro), new Color(escuro));
 const C = {fundo: cor('#ffffff', '#15181f'), tinta: cor('#10131a', '#eceef2'), mudo: cor('#566070', '#a3abb8'),
   sobe: cor('#0b4f8a', '#5aa9f0'), cai: cor('#c1121f', '#ff6b72'), nome: cor('#b35900', '#ffaa4a'), atraso: new Color('#d97706'),
-  linha: cor('#e3e5ea', '#2c323d'), ext: cor('#fdf3e1', '#3a2f1c')};
+  linha: cor('#e3e5ea', '#2c323d')};
 
 // o que é cada código (igual à tela Cotações do app)
 const CRIPTO = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'DOGE', 'LTC', 'LINK', 'DOT', 'AVAX', 'TRX', 'TON', 'SUI', 'BCH', 'XLM', 'UNI', 'AAVE', 'NEAR', 'HBAR', 'PEPE', 'SHIB'];
@@ -71,7 +71,7 @@ async function busca(lista) {
     try {
       const j = await json(`${APP}/api/cotacoes.js?u=${encodeURIComponent(cn.map(x => x.id).join(','))}${b3.length ? '&b=' + encodeURIComponent(b3.join(',')) : ''}`);
       const q = (j && j.q) || {};
-      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, mkt: v.mkt || null, ext: v.ext || null, nome: v.nome || null}; });
+      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, nome: v.nome || null}; });
     } catch (e) {}
   })());
   await Promise.all(tarefas);
@@ -90,14 +90,11 @@ function nomeDe(x, q) {
   if (x.fx) return (MOEDA[x.c.slice(0, 3)] || x.c.slice(0, 3)) + ' / ' + (MOEDA[x.c.slice(3)] || x.c.slice(3));
   return NOMES[x.c] || (q && q.nome) || x.c;
 }
-const EXT = q => q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? q.ext : null;  // preço antes da abertura ou depois do fechamento
 
 // bloco de preço com a variação embaixo, alinhado à direita
-function preco(r, x, v, larg, tam, ext) {
+function preco(r, x, v, larg, tam) {
   const b = r.addStack(); b.layoutVertically(); b.size = new Size(larg, 0);
-  if (ext) { b.backgroundColor = C.ext; b.cornerRadius = 7; b.setPadding(1, 4, 1, 5); }
   const a = b.addStack(); a.layoutHorizontally(); a.centerAlignContent(); a.addSpacer();
-  if (ext) { const ic = a.addImage(SFSymbol.named(ext === 'pre' ? 'sun.max.fill' : 'moon.fill').image); ic.imageSize = new Size(10, 10); ic.tintColor = C.atraso; a.addSpacer(3); }
   const pr = a.addText(nf(v.p, casas(x, v.p))); pr.font = Font.semiboldSystemFont(tam); pr.textColor = C.tinta; pr.lineLimit = 1; pr.minimumScaleFactor = 0.6;
   const d = b.addStack(); d.layoutHorizontally(); d.addSpacer();
   const vr = d.addText(pct(v.ch)); vr.font = Font.semiboldSystemFont(tam - 2); vr.textColor = v.ch > 0 ? C.sobe : v.ch < 0 ? C.cai : C.mudo; vr.lineLimit = 1; vr.minimumScaleFactor = 0.6;
@@ -118,11 +115,9 @@ function linha(w, c, q, area, fam) {
   if (q && q.atraso) { l1.addSpacer(3); const d = l1.addText('D'); d.font = Font.boldSystemFont(10); d.textColor = C.atraso; }
   const sub = t.addText(peq ? (q ? hora(q.tm) : '') : nomeDe(x, q) + (q && q.tm ? ' · ' + hora(q.tm) : ''));
   sub.font = Font.systemFont(peq ? 11 : 12); sub.textColor = C.mudo; sub.lineLimit = 1;
-  r.addSpacer(6);
-  if (!q) { r.addSpacer(); const s = r.addText('sem cotação'); s.font = Font.systemFont(12); s.textColor = C.mudo; return; }
-  const ext = !peq && EXT(q), lp = peq ? 72 : 84;
-  if (ext) { preco(r, x, ext, lp + 6, tam - 1, ext.tipo === 'pre' ? 'pre' : 'pos'); r.addSpacer(6); }
-  preco(r, x, q, lp, tam, null);
+  r.addSpacer();  // empurra o preço para a direita: todas as linhas com a mesma largura
+  if (!q) { const s = r.addText('sem cotação'); s.font = Font.systemFont(12); s.textColor = C.mudo; return; }
+  preco(r, x, q, peq ? 72 : 96, tam);
 }
 
 function divisoria(w, area, ic) {
@@ -141,7 +136,8 @@ async function monta(fam) {
   const area = (fam === 'small' ? Math.min(170, Math.round(tela * 0.41)) : Math.min(364, Math.round(tela * 0.867))) - 2 * pad - 2;
   const ic = fam === 'small' ? 0 : fam === 'medium' ? 32 : 34;
   w.addSpacer();
-  lista.forEach((c, j) => { if (j) { w.addSpacer(4); divisoria(w, area, ic); w.addSpacer(4); } linha(w, c, ult[c], area, fam); });
+  const lst = w.addStack(); lst.layoutVertically(); lst.size = new Size(area, 0);
+  lista.forEach((c, j) => { if (j) { lst.addSpacer(4); divisoria(lst, area, ic); lst.addSpacer(4); } linha(lst, c, ult[c], area, fam); });
   w.addSpacer();
   return w;
 }
