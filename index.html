@@ -2454,7 +2454,7 @@ try { (() => {
 // Volume só de dias fechados (a vela de hoje ainda está em formação e teria volume menor); preço e CVD contam o dia de hoje.
 try { (() => {
   const URL = 'https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=150';
-  let V = null, em = 0, buscando = false;
+  let V = null, em = 0, buscando = false, OK = null; // OK: ordens a mercado nos derivativos da OKX, [dia, venda, compra]
   const med = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
   const kBTC = v => (v < 0 ? '−' : '+') + nf(Math.abs(v) / 1000, 1) + ' mil BTC';
   const rsi = c => { const r = new Array(c.length).fill(null); let g = 0, l = 0;
@@ -2463,7 +2463,9 @@ try { (() => {
       else { g = (g * 13 + up) / 14; l = (l * 13 + dn) / 14; r[i] = l ? 100 - 100 / (1 + g / l) : 100; } } return r; };
   const busca = async () => { if (buscando) return; buscando = true; const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
     try { const r = await fetch(URL, {signal: c.signal}); if (!r.ok) return; const j = await r.json(); if (!Array.isArray(j) || j.length < 60) return;
-      V = j.map(a => ({t: +a[0], d: new Date(+a[0]).toISOString().slice(0, 10), o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5], cvd: 2 * +a[9] - +a[5]})); em = Date.now(); pinta(); }
+      V = j.map(a => ({t: +a[0], d: new Date(+a[0]).toISOString().slice(0, 10), o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5], cvd: 2 * +a[9] - +a[5]})); em = Date.now(); pinta();
+      try { const r2 = await fetch('https://www.okx.com/api/v5/rubik/stat/taker-volume?ccy=BTC&instType=CONTRACTS&period=1D', {signal: c.signal}); const k = r2.ok ? await r2.json() : null;
+        if (k && k.code === '0' && Array.isArray(k.data) && k.data.length >= 14) { OK = k.data.map(a => [+a[0], +a[1], +a[2]]).filter(a => a.every(isFinite)).sort((x, y) => x[0] - y[0]); pinta(); } } catch (e) {} }
     catch (e) {} finally { clearTimeout(t); buscando = false; if (!V) $('exLede').innerHTML = '<li>Não consegui buscar as velas da Binance agora. Tento de novo em alguns minutos.</li>'; } };
   const pinta = () => { if (!V) return; const n = V.length, h = n - 1, F = V.slice(0, h), nf_ = F.length; // F: só dias fechados
     const C = V.map(x => x.c), R = rsi(C), sma21 = med(C.slice(-21)), queda = V[h].c < sma21, s = queda ? 1 : -1;
@@ -2491,9 +2493,15 @@ try { (() => {
     L.push({n: 'Absorção', v: `CVD 5 dias ${kBTC(cv5)}`, on: abs,
       t: `Preço ${pct(m5, 1)} em 5 dias. Acende com ${queda ? 'venda' : 'compra'} a mercado acima do normal e o preço ${queda ? 'parando de cair' : 'parando de subir'} (menos de 1,5% no período).`});
     // 4. CVD: a venda (compra) a mercado da semana contra a da semana anterior
-    const c7 = V.slice(-7).reduce((a, x) => a + x.cvd, 0), c7a = V.slice(-14, -7).reduce((a, x) => a + x.cvd, 0), cOn = c7 * s > c7a * s;
-    L.push({n: queda ? 'Venda a mercado (CVD)' : 'Compra a mercado (CVD)', v: `${kBTC(c7)} em 7 dias`, on: cOn,
-      t: `Antes, ${kBTC(c7a)}. ${cOn ? (queda ? 'A venda a mercado diminuiu' : 'A compra a mercado diminuiu') : (queda ? 'A venda a mercado não diminuiu' : 'A compra a mercado não diminuiu')}.`});
+    const c7 = V.slice(-7).reduce((a, x) => a + x.cvd, 0), c7a = V.slice(-14, -7).reduce((a, x) => a + x.cvd, 0), spOn = c7 * s > c7a * s;
+    // derivativos (OKX): fatia das ordens a mercado que foi de venda, 7 dias contra os 7 anteriores (vale em qualquer unidade)
+    const fv = a => { const sv = a.reduce((x, r) => x + r[1], 0), by = a.reduce((x, r) => x + r[2], 0); return sv + by > 0 ? sv / (sv + by) * 100 : null; };
+    const dv7 = OK ? fv(OK.slice(-7)) : null, dv7a = OK ? fv(OK.slice(-14, -7)) : null, dvOn = dv7 != null && dv7a != null ? (queda ? dv7 < dv7a - 1 : dv7 > dv7a + 1) : null;
+    const cOn = dvOn == null ? spOn : spOn && dvOn;
+    L.push({n: queda ? 'Venda a mercado (CVD)' : 'Compra a mercado (CVD)', v: `à vista ${kBTC(c7)} em 7 dias` + (dv7 != null ? ` · derivativos ${nf(dv7)}% venda` : ''), on: cOn,
+      t: `À vista (Binance), antes ${kBTC(c7a)}${queda && c7 > 0 ? ': há quem compre a queda' : !queda && c7 < 0 ? ': há quem venda na alta' : ''}.` +
+        (dv7 != null ? ` Derivativos (OKX): ${nf(dv7)}% das ordens a mercado foram de venda, contra ${nf(dv7a)}% na semana anterior.` : ' Derivativos da OKX não responderam agora.') +
+        ` ${cOn ? (queda ? 'A venda a mercado perdeu força.' : 'A compra a mercado perdeu força.') : (queda ? 'A venda a mercado ainda não perdeu força.' : 'A compra a mercado ainda não perdeu força.')}`});
     // 5. divergência do RSI diário
     const div = novo && R[iA] != null && R[iB] != null && (queda ? R[iA] > R[iB] + 2 : R[iA] < R[iB] - 2);
     L.push({n: 'Divergência do RSI', v: novo ? `RSI ${nf(R[iA])} contra ${nf(R[iB])}` : `RSI ${nf(R[h])}`, on: div,
@@ -2510,7 +2518,7 @@ try { (() => {
       queda ? 'Sinal aceso: quem vende está perdendo força. Vários juntos pesam mais.' : 'Sinal aceso: quem compra está perdendo força. Vários juntos pesam mais.',
       'Não marca o dia exato do ' + (queda ? 'fundo' : 'topo') + ' e não é recomendação.'].map(t => `<li>${t}</li>`).join('');
     $('exLuz').innerHTML = L.map(x => `<div class="luz${x.on ? ' on' + (queda ? ' az' : '') : ''}"><i aria-hidden="true"></i><b>${esc(x.n)}</b><strong style="font-size:15px">${esc(x.v)}</strong><span>${esc(x.t)}</span></div>`).join('');
-    $('exNota').textContent = `Velas diárias da Binance (BTC/USDT à vista), buscadas às ${new Date(em).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}; a busca se repete a cada 5 minutos com o app aberto. CVD = volume comprado a mercado menos vendido a mercado. O volume conta só dias fechados (fecham às 21h de Brasília); preço e CVD incluem o dia de hoje. Alavancagem da OKX.`; };
+    $('exNota').textContent = `Velas diárias da Binance (BTC/USDT à vista), buscadas às ${new Date(em).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}; a busca se repete a cada 5 minutos com o app aberto. CVD = volume comprado a mercado menos vendido a mercado. O volume conta só dias fechados (fecham às 21h de Brasília); preço e CVD incluem o dia de hoje. Derivativos e alavancagem da OKX.`; };
   busca(); setInterval(() => { if (!document.hidden && Date.now() - em > 4.5 * 6e4) busca(); }, 6e4);
   const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); pinta(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - em > 4.5 * 6e4) busca(); });
