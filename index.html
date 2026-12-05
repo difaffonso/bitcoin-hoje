@@ -3061,7 +3061,10 @@ try { velasTV = (() => {
       `<p class="note">Referência histórica, não recomendação de compra ou venda. Toque em um sinal para abrir o gráfico dele.</p>`;
     // ---- entradas do bloco "Plano em ação" (Início) e do retrato dos sinais (diário, o que mudou)
     let e400 = null, e500 = null; try { const wr = dados['1W'].rows, ini = Date.UTC(2017, 7, 14), sl = (SEM300['1W'] || []).filter(q => wr.length && q[0] < wr[0][0] && q[0] >= ini).map(q => q[1]);
-      const ea = ema(sl.concat(wr.map(r => r[4])), 400); e400 = ea[ea.length - 1]; const eb = ema(sl.concat(wr.map(r => r[4])), 500); e500 = eb[eb.length - 1]; } catch (e) {}
+      const ea = ema(sl.concat(wr.map(r => r[4])), 400); e400 = ea[ea.length - 1]; } catch (e) {}
+    // semanal longo para a leitura geral: velas da OKX e, antes delas, o histórico guardado (só fechamentos, desde 2015) quando a Bitstamp não está emendada
+    let wL = null; try { const wr = dados['1W'].rows, ant = wr.length >= 500 ? [] : (SEM300['1W'] || []).filter(q => wr.length && q[0] < wr[0][0]).map(q => [q[0], q[1], q[1], q[1], q[1], 0]);
+      wL = ant.concat(wr); const eb = ema(wL.map(r => r[4]), 500); e500 = eb[eb.length - 1]; if (!(e500 > 0)) e500 = null; } catch (e) {}
     // ---- série semanal para o gráfico do plano e candidatos a degrau da escada de vendas (resistências e médias, tudo ao vivo)
     let serie = [], cand = [], loC = null, ultT = null;
     try { const wr = dados['1W'].rows, nw = wr.length; serie = wr.slice(-160).map(r => [r[0], r[4]]); if (serie.length) serie[serie.length - 1] = [serie[serie.length - 1][0], R.p];
@@ -3076,7 +3079,7 @@ try { velasTV = (() => {
       if (R.d200) { cand.push(['Média de 200 dias', R.d200, 'Mayer 1,0']); cand.push(['Mayer 1,4', R.d200 * 1.4, 'medidor esticado']); cand.push(['Mayer 1,7', R.d200 * 1.7, 'medidor muito esticado']); }
     } catch (e) { console.error(e); }
     window.__planoIn = {serie, cand, loC, ult: ultT, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
-      s200: R.s200, s300: R.s300, s50: R.s50, e400, e500, d1: dados['1D'].rows, w1: dados['1W'].rows, ath: (() => { try { return Math.max(...dados['1W'].rows.map(r => r[2])); } catch (e) { return null; } })(), m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
+      s200: R.s200, s300: R.s300, s50: R.s50, e400, e500, d1: dados['1D'].rows, w1: wL, ath: (() => { try { return Math.max(...dados['1W'].rows.map(r => r[2])); } catch (e) { return null; } })(), m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
     if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); } }
   window.__placar = () => { try { placar(); } catch (e) { console.error(e); } };
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pctf]'); if (!a || !dados[a.dataset.pctf]) return;
