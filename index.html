@@ -2115,7 +2115,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 96. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 97. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2648,6 +2648,11 @@ try { velasTV = (() => {
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
+  // aberto pelo widget da tela de início (?g=) no Safari, que não tem as escolhas do app: na 1ª vez o gráfico vem limpo, só velas;
+  // o que ele ligar depois fica guardado neste navegador. O atalho da tela de início não recebe ?g, então não muda.
+  try { if (new URLSearchParams(location.search).get('g') && !navigator.standalone && !localStorage.getItem('btc-grafico-widget-v1')) {
+    st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false};
+    st.ema = []; st.m500 = 1; guarda.por('btc-grafico-v1', st); localStorage.setItem('btc-grafico-widget-v1', '1'); } } catch (e) {}
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
   const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
   const nf = v => typeof v === 'number' && isFinite(v);
@@ -4941,7 +4946,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 96; let ult = 0;
+(() => { const VERSAO = 97; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
