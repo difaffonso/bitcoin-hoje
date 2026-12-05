@@ -613,6 +613,17 @@ code{border-radius:6px}
 /* v90: quanto já caiu do topo, no alto do gráfico */
 .tvTopo{flex-basis:100%;font-family:var(--ui);font-size:13.5px;color:var(--mut);margin-top:1px}
 .tvTopo b{font-size:14.5px;font-weight:700}.tvTopo.tBaixo b{color:var(--dn)}.tvTopo.tAlto b{color:var(--up)}
+/* v91: leitura geral no Início */
+.lgC{margin:14px 0 16px;padding:12px 14px 10px;border:1px solid var(--rule);border-radius:14px;background:var(--soft)}
+.lgK{margin:0 0 6px;font:600 12px/1.2 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--accI)}
+.lgL{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui);font-size:15px}
+.lgL:last-of-type{border-bottom:0}
+.lgS{font-weight:700;text-align:right;color:var(--mut)}.lgS.f{color:var(--up)}.lgS.c{color:var(--dn)}
+.lgX{margin:8px 0 6px;font:600 15.5px/1.35 var(--ui);color:var(--ink)}
+.lgMs{display:flex;flex-direction:column;gap:3px;font-family:var(--ui);font-size:14px;color:var(--ink)}
+.lgMt{font-size:12px;color:var(--mut)}.lgM.f b{color:var(--up)}.lgM.c b{color:var(--dn)}
+.lgD{margin-top:8px;font-family:var(--ui);font-size:13.5px}.lgD summary{cursor:pointer;color:var(--accI);font-weight:600}
+.lgD ul{margin:6px 0 4px;padding-left:18px;color:var(--mut)}.lgD li{margin:3px 0}.lgD li b{color:var(--ink)}
 </style>
 
 <header class="bar"><div class="barin">
@@ -647,6 +658,7 @@ code{border-radius:6px}
   <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
   <p class="mudou" id="mudou" hidden></p>
   <p class="lede" id="iniLede"></p>
+  <section class="lgC" id="lgC" hidden aria-label="Leitura geral"></section>
   <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
   <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
   <div class="iniS" id="iniS">
@@ -2080,7 +2092,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 90. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 91. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3044,8 +3056,8 @@ try { velasTV = (() => {
       `<p class="note">Queda medida no fechamento semanal, por isso menor que a queda dentro da semana. O medidor avisou antes das correções do meio do ciclo em 2019, 2021 e 2024. Não avisou no choque da covid em 2020, nem no repique de 2026. No topo de 2021 chegou só a esticado e no de 2025 ficou normal: os topos vieram cada vez menos esticados. Entre novembro de 2020 e abril de 2021 ficou muito esticado por 21 semanas, e o preço ainda subiu 226% depois do primeiro aviso.</p></details>` +
       `<p class="note">Referência histórica, não recomendação de compra ou venda. Toque em um sinal para abrir o gráfico dele.</p>`;
     // ---- entradas do bloco "Plano em ação" (Início) e do retrato dos sinais (diário, o que mudou)
-    let e400 = null; try { const wr = dados['1W'].rows, ini = Date.UTC(2017, 7, 14), sl = (SEM300['1W'] || []).filter(q => wr.length && q[0] < wr[0][0] && q[0] >= ini).map(q => q[1]);
-      const ea = ema(sl.concat(wr.map(r => r[4])), 400); e400 = ea[ea.length - 1]; } catch (e) {}
+    let e400 = null, e500 = null; try { const wr = dados['1W'].rows, ini = Date.UTC(2017, 7, 14), sl = (SEM300['1W'] || []).filter(q => wr.length && q[0] < wr[0][0] && q[0] >= ini).map(q => q[1]);
+      const ea = ema(sl.concat(wr.map(r => r[4])), 400); e400 = ea[ea.length - 1]; const eb = ema(sl.concat(wr.map(r => r[4])), 500); e500 = eb[eb.length - 1]; } catch (e) {}
     // ---- série semanal para o gráfico do plano e candidatos a degrau da escada de vendas (resistências e médias, tudo ao vivo)
     let serie = [], cand = [], loC = null, ultT = null;
     try { const wr = dados['1W'].rows, nw = wr.length; serie = wr.slice(-160).map(r => [r[0], r[4]]); if (serie.length) serie[serie.length - 1] = [serie[serie.length - 1][0], R.p];
@@ -3060,7 +3072,7 @@ try { velasTV = (() => {
       if (R.d200) { cand.push(['Média de 200 dias', R.d200, 'Mayer 1,0']); cand.push(['Mayer 1,4', R.d200 * 1.4, 'medidor esticado']); cand.push(['Mayer 1,7', R.d200 * 1.7, 'medidor muito esticado']); }
     } catch (e) { console.error(e); }
     window.__planoIn = {serie, cand, loC, ult: ultT, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
-      s200: R.s200, s300: R.s300, e400, m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
+      s200: R.s200, s300: R.s300, s50: R.s50, e400, e500, ath: (() => { try { return Math.max(...dados['1W'].rows.map(r => r[2])); } catch (e) { return null; } })(), m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
     if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); } }
   window.__placar = () => { try { placar(); } catch (e) { console.error(e); } };
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pctf]'); if (!a || !dados[a.dataset.pctf]) return;
@@ -4117,6 +4129,54 @@ try { (() => {
   window.__rzPreco = p => { if (!(p > 0)) return; PV = p; if (window.__cmPreco) window.__cmPreco(p); rend(); };
 })(); } catch (e) {}
 
+// ---------- leitura geral (Início): junta ciclo, tendência, medo, alavancagem/ETFs e o plano em poucas linhas (pedido do Diego, 05/12)
+// Só leitura, não recomendação. Tendência de baixa em andamento não é chamada de topo nem de virada.
+try { (() => {
+  const el = $('lgC'); if (!el) return;
+  const mil = v => v >= 1e6 ? nf(v / 1e6, 2) + ' mi' : v >= 1e5 ? nf(v / 1000) + ' mil' : nf(v / 1000, 1) + ' mil';
+  const dd = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+  const hojeIso = () => new Date().toISOString().slice(0, 10), velho = s => s && s < new Date(Date.now() - 1.5 * 864e5).toISOString().slice(0, 10);
+  let abre = false;
+  const faz = () => { const I = window.__planoIn; if (!I || !(I.p > 0)) return; const p = I.p, B = [];
+    // 1. ciclo: sinais de fundo e de topo do ciclo do placar
+    const mv = window.__mvZ, cb = window.__cbbi, ddTopo = I.ath ? (p / I.ath - 1) * 100 : null;
+    const ci = I.nT >= 2 ? ['Caro', 'c'] : I.nF >= 3 ? ['Barato', 'f'] : I.nF >= 2 ? ['Perto do barato', 'f'] : ['Neutro', ''];
+    B.push({n: 'Ciclo', s: ci[0], k: ci[1], ir: 'capitulacao', d: `${I.nF} de ${I.F} sinais de fundo, ${I.nT} de ${I.T} de topo` + (ddTopo != null ? ` · ${pct(ddTopo)} do topo` : '') + (mv && isFinite(mv.z) ? ` · MVRV ${nf(mv.z, 2)}` : '') + (cb ? ` · CBBI ${cb.v} (dado de ${cb.d})` : '')});
+    // 2. tendência semanal + curto prazo
+    const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
+    B.push({n: 'Tendência', s: td[0], k: td[1], ir: 'tecnica', d: `semanal ${I.tdTit} · RSI semanal ${nf(I.rsiW, 1)} · curto prazo ${I.notaNome}`});
+    // 3. sentimento
+    const m = MG && MG.hoje ? MG.hoje.valor : I.medo, md = MG && MG.hoje ? MG.hoje.data : '';
+    if (m != null) { const sm = m <= 24 ? ['Medo extremo', 'f'] : m <= 44 ? ['Medo', 'f'] : m <= 55 ? ['Neutro', ''] : m <= 75 ? ['Ganância', 'c'] : ['Ganância extrema', 'c'];
+      B.push({n: 'Sentimento', s: `${sm[0]} (${m})`, k: sm[1], ir: 'sentimento', d: `índice de medo e ganância ${m}${md ? `, dado de ${dd(md)}` : ''}${MG && MG.hoje && MG.hoje.dias_seguidos_medo_extremo > 1 && m <= 24 ? ` · ${MG.hoje.dias_seguidos_medo_extremo} dias seguidos em medo extremo` : ''}`}); }
+    // 4. alavancagem e ETFs
+    try { const fr = DV.funding.ultimo_anual_pct, ls = DV.long_short_contas, lev = fr >= 10 || ls.percentil_180d >= 90 ? -1 : fr < 0 ? 1 : 0;
+      const eS = EF.dias_negativos * 2 >= EF.n_dias ? -1 : 1, sc = lev + eS, ult = EF.dias && EF.dias.length ? EF.dias[EF.dias.length - 1][0] : '';
+      const t1 = lev < 0 ? 'Comprados demais' : lev > 0 ? 'Vendidos demais' : 'Alavancagem normal', t2 = eS < 0 ? 'ETFs saindo' : 'ETFs entrando';
+      B.push({n: 'Alavancagem e ETFs', s: `${t1}, ${t2.charAt(0).toLowerCase() + t2.slice(1)}`, k: sc < 0 ? 'c' : sc > 0 ? 'f' : '', ir: 'alavancagem',
+        d: `funding ${nf(fr, 1)}% ao ano, ${nf(ls.hoje, 2)} contas compradas por vendida (percentil ${ls.percentil_180d}) na OKX${DV.vivo ? '' : `, dado de ${dd((DV.open_interest || {}).data)}`} · ETFs ${EF.soma_musd < 0 ? 'saíram' : 'entraram'} US$ ${nf(Math.abs(EF.soma_musd) / 1000, 1)} bi em ${EF.n_dias} pregões${typeof ult === 'string' && ult ? `, até ${dd(ult)}` : ''}`}); } catch (e) {}
+    // 5. seu plano (a escada que ele mesmo definiu)
+    const PO = window.__planoOut, E = (window.__escadaD || []).find(x => !x.feito);
+    if (PO) B.push({n: 'Seu plano', s: PO.tit, k: PO.cls === 'n' ? '' : PO.cls, ir: 'inicio', alvo: 'plano', d: E ? `próximo degrau da escada em ${mil(E.v)} (${pct((E.v / p - 1) * 100)}), vender ${nf(E.pct, 1)}%` : 'sem degrau da escada acima do preço'});
+    // síntese: onde os blocos concordam ou discordam
+    const v = ci[0] === 'Barato' || ci[0] === 'Perto do barato' ? 'b' : ci[0] === 'Caro' ? 'c' : 'n';
+    const sin = v === 'b' ? (I.est === 'baixa' ? 'Barato no ciclo, mas a tendência ainda é de baixa.' : I.est === 'alta' ? 'Barato no ciclo e com tendência de alta.' : 'Barato no ciclo, tendência sem direção.')
+      : v === 'c' ? (I.est === 'alta' ? 'Caro no ciclo, tendência ainda de alta.' : 'Caro no ciclo e tendência fraca.')
+      : I.est === 'baixa' ? 'Sem extremo no ciclo; tendência de baixa.' : I.est === 'alta' ? 'Sem extremo no ciclo; tendência de alta.' : 'Sem extremo no ciclo e sem tendência clara.';
+    // o que mudaria a leitura: nível semanal mais perto acima (fechar acima) e abaixo (perder)
+    const NV = [['EMA 500 semanas', I.e500], ['EMA 400 semanas', I.e400], ['média de 300 semanas', I.s300], ['média de 200 semanas', I.s200], ['média de 50 semanas', I.s50], ['fundo desde o topo', I.loC]].filter(x => x[1] > 0);
+    const ac = NV.filter(x => x[1] > p * 1.003).sort((a, b) => a[1] - b[1])[0], ab = NV.filter(x => x[1] < p * 0.997).sort((a, b) => b[1] - a[1])[0];
+    const mu = [ac ? `<span class="lgM f">↑ semana fechar acima de <b>${mil(ac[1])}</b> (${esc(ac[0])})</span>` : '', ab ? `<span class="lgM c">↓ perder <b>${mil(ab[1])}</b> (${esc(ab[0])})</span>` : ''].filter(Boolean).join('');
+    el.hidden = false;
+    el.innerHTML = `<p class="lgK">Leitura geral · ${mil(p)}</p>` +
+      B.map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></a>`).join('') +
+      `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs"><span class="lgMt">Muda a leitura se</span>${mu}</div>` : '') +
+      `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
+      `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`;
+    const dl = el.querySelector('details'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; }); };
+  window.__leitura = faz; faz(); setInterval(() => { try { faz(); } catch (e) {} }, 60000);
+})(); } catch (e) { console.error(e); }
+
 // ---------- minha posição: BTC, ações, caixa e ordens; fica só no localStorage deste aparelho
 try { (() => {
   const K = 'btc-posicao-v1';
@@ -4407,7 +4467,8 @@ try { (() => {
       `<p class="note">Conta como perto quando o preço está a menos de 5% do nível, acima ou abaixo. É uma leitura do seu plano com os sinais do app, não uma ordem de compra ou venda.</p></div></details>`;
     const dd = $('planoNiv'); if (dd) dd.addEventListener('toggle', () => { planoAb = dd.open; });
     const de = $('planoEsc'); if (de) de.addEventListener('toggle', () => { escAb = de.open; });
-    try { mudou(I, tit); } catch (e) { console.error(e); } };
+    try { mudou(I, tit); } catch (e) { console.error(e); }
+    if (window.__leitura) try { window.__leitura(); } catch (e) { console.error(e); } };
 
   // ---------- o que mudou desde o dia anterior em que o app foi aberto (só mudanças de estado; fica no localStorage)
   // 'btc-mudou-v1' = {base: {dia, s}, hoje: {dia, s}}: hoje é o último estado do dia; quando o dia vira, ele passa a ser a base.
@@ -4786,7 +4847,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 90; let ult = 0;
+(() => { const VERSAO = 91; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
