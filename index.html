@@ -2121,7 +2121,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 106. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 107. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3143,6 +3143,17 @@ try { velasTV = (() => {
   // desenhos do usuário
   let vivos = [], modo = null, pend = null, sel = null, miraA = null, alrSel = null; const hist = [];
   const ts = chart.timeScale();
+  // Arco-íris: tempo de qualquer índice da janela, também à direita da última vela (as faixas seguem até a borda, como no original)
+  const arcoT = i => { const n = realT.length - 1; if (n < 0) return null; if (i <= n) return realT[Math.max(0, i)] * 1000;
+    const pas = n > 0 ? realT[n] - realT[n - 1] : 86400; return (realT[n] + (i - n) * pas) * 1000; };
+  // com o Arco-íris ligado a escala inclui as faixas da janela, como no original (senão o teto some acima do gráfico)
+  velas.applyOptions({autoscaleInfoProvider: base => { const b = base(); if (!(st.ind.arco && ehBTC()) || !realT.length) return b; const M = arco(); if (!M) return b;
+    let r = null; try { r = ts.getVisibleLogicalRange(); } catch (e) {} if (!r) return b;
+    const lo = M.borda(arcoT(Math.max(0, Math.floor(r.from))), 0), hi = M.borda(arcoT(Math.ceil(r.to)), ARCO.n); if (!(lo > 0 && hi > 0)) return b;
+    const pr = b && b.priceRange; return {priceRange: {minValue: Math.min(lo, pr ? pr.minValue : lo), maxValue: Math.max(hi, pr ? pr.maxValue : hi)}, margins: b && b.margins}; }});
+  // ao ligar o Arco-íris: semanal, de 2017 a meados de 2030, a mesma janela do gráfico original
+  const janelaArco = () => { if (!realT.length) return; const n = realT.length - 1, pas = realT[n] - realT[n - 1] || 604800, a = Date.UTC(2017, 0, 1) / 1000;
+    let i0 = realT.findIndex(t => t >= a); if (i0 < 0) i0 = 0; autoEscala(); poeR({from: i0, to: n + Math.round((Date.UTC(2030, 5, 1) / 1000 - realT[n]) / pas)}); };
   const ultimo = () => A && A.c.length ? A.c[A.c.length - 1] : 0;
   const papel = p => p < ultimo() ? 'suporte' : 'resistência';
   const corPapel = p => p < ultimo() ? C.up : C.dn;
@@ -3423,8 +3434,8 @@ try { velasTV = (() => {
       for (let i = r0; i <= r1; i++) { if (A.gcA[i] == null) { fecha(); dir = null; continue; } const x = ts.logicalToCoordinate(i), ya = yDe(A.gcA[i]), yb = yDe(A.gcB[i]); if (x == null || ya == null || yb == null) continue;
         const d = A.gcD[i] < 0 ? -1 : 1; if (dir != null && d !== dir) { const ult = seg[seg.length - 1]; fecha(); if (ult) seg.push(ult); } dir = d; seg.push([x.toFixed(1), ya.toFixed(1), yb.toFixed(1)]); }
       fecha(); if (gp) h = `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${gp}</svg>` + h; }
-    if (st.ind.arco && ehBTC()) { const M = arco(); if (M) { let r0 = 0, r1 = realT.length - 1; try { const r = ts.getVisibleLogicalRange(); if (r) { r0 = Math.max(0, Math.floor(r.from) - 1); r1 = Math.min(realT.length - 1, Math.ceil(r.to) + 1); } } catch (e) {}
-      const P = []; for (let i = r0; i <= r1; i++) { const x = ts.logicalToCoordinate(i); if (x == null) continue; const t = realT[i] * 1000, ys = [];
+    if (st.ind.arco && ehBTC()) { const M = arco(); if (M) { let r0 = 0, r1 = realT.length - 1; try { const r = ts.getVisibleLogicalRange(); if (r) { r0 = Math.max(0, Math.floor(r.from) - 1); r1 = Math.min(realT.length + 600, Math.ceil(r.to) + 1); } } catch (e) {}
+      const P = []; for (let i = r0; i <= r1; i++) { const x = ts.logicalToCoordinate(i); if (x == null) continue; const t = arcoT(i), ys = [];
         for (let j = 0; j <= ARCO.n; j++) { const y = yDe(M.borda(t, j)); if (y == null) break; ys.push(Math.max(-4000, Math.min(H0 + 4000, y)).toFixed(1)); }
         if (ys.length === ARCO.n + 1) P.push([x.toFixed(1), ys]); }
       if (P.length > 1) { let ap = '';
@@ -4003,7 +4014,8 @@ try { velasTV = (() => {
     $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
-  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
+  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
+    if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
 
   // espessura das linhas: as séries fixas mudam na hora; marcações, alertas e divergências são redesenhados
@@ -5019,7 +5031,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 106; let ult = 0;
+(() => { const VERSAO = 107; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
