@@ -950,7 +950,7 @@ code{border-radius:6px}
 </div></section>
 <section class="band alt"><div class="wrap">
   <h2 id="nuTit">NUPL: lucro ou prejuízo de quem tem Bitcoin</h2>
-  <ul class="lede" id="nuLede" style="margin:0 0 10px;padding-left:18px"><li>Carregando os dados on-chain…</li></ul>
+  <ul id="nuLede" style="margin:0 0 12px;padding-left:18px;font-size:15px;line-height:1.5;color:var(--ink)"><li>Carregando os dados on-chain…</li></ul>
   <div class="legend" id="nuLeg"></div>
   <div class="chart cenMapa" id="nuGraf" role="img" aria-label="NUPL do Bitcoin desde 2012, colorido pela zona, com o preço ao fundo"></div>
   <p class="note" id="nuNota"></p>
@@ -2429,8 +2429,9 @@ try { (() => {
       if (l && Date.parse(r.d) - Date.parse(l.b) < 90 * 864e5) l.b = r.d; else ep.push({a: r.d, b: r.d}); });
     const anos = ep.map(e => e.a.slice(0, 4) === e.b.slice(0, 4) ? e.a.slice(0, 4) : e.a.slice(0, 4) + '–' + e.b.slice(2, 4));
     const rp = u.rc * u.pr / u.mc, L = [];
-    L.push(h.v < 0 ? `Hoje o preço (${nf(preco > 0 ? preco : u.pr)}) está abaixo do custo médio de quem tem Bitcoin (${nf(rp)}): na média, o mercado está no prejuízo.` : `Hoje ${nf(h.v * 100)}% do valor de mercado é lucro não realizado; custo médio de quem tem Bitcoin: ${nf(rp)}.`);
-    L.push(`Abaixo de 0 (capitulação) desde 2012: ${anos.join(', ') || 'nunca'}.${h.v < 0 && ep.length ? ` Nesta vez, desde ${dt(ep[ep.length - 1].a)}.` : ''}`);
+    L.push(h.v < 0 ? `Preço ${nf(preco > 0 ? preco : u.pr)}, abaixo do custo médio de quem tem Bitcoin (${nf(rp)}): na média, o mercado está no prejuízo.` : `${nf(h.v * 100)}% do valor de mercado é lucro não realizado. Custo médio de quem tem Bitcoin: ${nf(rp)}.`);
+    const agora = h.v < 0 && ep.length && Date.parse(u.d) - Date.parse(ep[ep.length - 1].b) < 90 * 864e5, ant = agora ? anos.slice(0, -1) : anos;
+    L.push(`Capitulação (abaixo de 0) antes: ${ant.join(', ') || 'nenhuma desde 2012'}.${agora ? ` Agora, desde ${dt(ep[ep.length - 1].a)}.` : ''}`);
     L.push(h.v < 0 ? 'Nos ciclos passados foi a região dos fundos, mas o preço chegou a ficar meses ali.' : h.v < .25 ? 'Perto de 0: nos ciclos passados foi região de fundo ou de começo de alta.' : h.v < .75 ? 'Faixa do meio: longe tanto da capitulação quanto da euforia.' : 'Euforia: nos ciclos passados foi a região dos topos.');
     $('nuLede').innerHTML = L.map(t => `<li>${t}</li>`).join('');
     $('nuNota').textContent = `NUPL = 1 − 1/MVRV, com o mesmo dado on-chain gratuito da Coin Metrics (até ${dt(u.d)})${h.vivo ? '; o valor de hoje usa o preço ao vivo com o custo médio do último dia' : ''}. Pode diferir um pouco de outros sites. É leitura, não recomendação.`;
