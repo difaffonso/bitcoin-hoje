@@ -2121,7 +2121,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 105. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 106. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2701,15 +2701,15 @@ try { velasTV = (() => {
     histD = j.d.filter(q => Array.isArray(q) && q.length >= 6 && q.slice(0, 6).every(v => typeof v === 'number' && isFinite(v))).sort((a, b) => a[0] - b[0]); histFonte = j.fonte || 'Bitstamp BTC/USD';
     return histD.length >= 1000; };
   try { const g = JSON.parse(localStorage.getItem(HIST_K) || 'null'); if (g && usaHist(g)) TFS.forEach(([tf]) => emenda(tf)); } catch (e) {}
-  // faixas do arco-íris, aproximação do indicador "Bitcoin Rainbow Wave" pelas fórmulas das notas públicas do autor (o código em si não é público):
+  // faixas do arco-íris, aproximação do indicador "Bitcoin Rainbow Wave" na forma das notas públicas do autor, com os números ajustados para bater com o gráfico original (print de 05/10/26, linhas de 2017 a 2030):
   // h = ciclos de halving desde o bloco gênese (bloco ÷ 210 mil; aqui pelas datas dos halvings, 1 ciclo ≈ 1.440 dias depois do último);
   // centro em log10: 1,47 + 5,42·log10(h); linhas em centro + (k/3)·0,79^(h+1), k de -3 (roxo, baixo) a 5 (vermelho, teto): 9 linhas, 8 faixas
   // que estreitam a cada ciclo. Topo de cada ciclo = maior fechamento diário até 2 anos depois do halving, só marcado. Sem projeção para frente.
-  const ARCO = {hv: [Date.UTC(2009, 0, 3), Date.UTC(2012, 10, 28), Date.UTC(2016, 6, 9), Date.UTC(2020, 4, 11), Date.UTC(2024, 3, 20)], a: 1.47, b: 5.42, dec: 0.79, k0: -3, k1: 5, n: 8,
+  const ARCO = {hv: [Date.UTC(2009, 0, 3), Date.UTC(2012, 10, 28), Date.UTC(2016, 6, 9), Date.UTC(2020, 4, 11), Date.UTC(2024, 3, 20)], a: 2.588, b: 4.331, dec: 0.786, k0: -7.774, st: 0.3412, n: 8,
     cores: ['#7b3fb5', '#4f5fd6', '#2b8fd6', '#1fa79b', '#43a047', '#c0ca33', '#f5a623', '#e53935']};
   const arcoH = t => { const H = ARCO.hv; for (let c = H.length - 1; c >= 1; c--) if (t >= H[c]) return c + (t - H[c]) / (c < H.length - 1 ? H[c + 1] - H[c] : 1440 * 864e5);
     return Math.max(0.02, (t - H[0]) / (H[1] - H[0])); };
-  const arcoLin = (t, j) => { const h = arcoH(t); return ARCO.a + ARCO.b * Math.log10(h) + (ARCO.k0 + j) / 3 * Math.pow(ARCO.dec, h + 1); };
+  const arcoLin = (t, j) => { const h = arcoH(t); return ARCO.a + ARCO.b * Math.log10(h) + (ARCO.k0 + j) * ARCO.st * Math.pow(ARCO.dec, h + 1); };
   let arcoM = null, arcoK = '';
   const arco = () => { const R = dados['1D'] && dados['1D'].rows; if (!R || !R.length) return null;
     const u = R[R.length - 1], k = R.length + ':' + u[0] + ':' + u[4]; if (k === arcoK) return arcoM; arcoK = k;
@@ -3672,7 +3672,7 @@ try { velasTV = (() => {
       EMAS.filter(([k]) => st.ema.includes(k)).map(([k, v]) => `<span>${sw(cor(v))}${nomeM(k)} <b>${A.ema[k][i] == null ? '–' : fP(A.ema[k][i])}</b></span>`).join('') +
       (st.ind.gc !== false && A.gcM[i] != null ? `<span>${sw(A.gcD[i] < 0 ? C.dn : C.gc)}GC 4 144 1,414 <b>${fP(A.gcM[i])} · ${fP(A.gcA[i])} · ${fP(A.gcB[i])}</b></span>` : '') +
       (st.ind.arco && ehBTC() ? (M => { if (!M) return ''; const t = realT[i] * 1000, f = M.faixa(t, r[4]);
-        return `<span>${sw(arcoCor(f))}Arco-íris <b>${arcoNome(f)} · teto ${fP(M.borda(t, ARCO.n))}</b></span>`; })(arco()) : '') +
+        const lb = M.borda(t, 0), nm = f === 0 && r[4] > 0 ? Math.round((1 - r[4] / lb) * 100) + '% abaixo da linha roxa (' + fP(lb) + ')' : arcoNome(f); return `<span>${sw(arcoCor(f))}Arco-íris <b>${nm} · teto ${fP(M.borda(t, ARCO.n))}</b></span>`; })(arco()) : '') +
       (st.ind.vol && A.semVol ? `<span>Vol <b>–</b> (índice, sem volume)</span>` : '') + (st.ind.vol && !A.semVol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
     const dvU = st.ind.div !== false && A.div && A.div.length ? A.div[A.div.length - 1] : null, nn = A.c.length;
@@ -3996,7 +3996,7 @@ try { velasTV = (() => {
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral direita com o volume negociado em cada faixa de preço das velas que estão na tela (compra e venda somadas, estimado espalhando o volume de cada vela entre a mínima e a máxima). Barra escura e linha tracejada (POC): preço com mais volume; linhas pontilhadas: faixa com 70% do volume; barras contornadas: outros nós de volume alto', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral direita com o volume negociado em cada faixa de preço das velas que estão na tela (compra e venda somadas, estimado espalhando o volume de cada vela entre a mínima e a máxima). Barra escura e linha tracejada (POC): preço com mais volume; linhas pontilhadas: faixa com 70% do volume; barras contornadas: outros nós de volume alto', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
@@ -5019,7 +5019,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 105; let ult = 0;
+(() => { const VERSAO = 106; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
