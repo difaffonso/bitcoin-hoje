@@ -2101,7 +2101,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 93. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 94. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4287,7 +4287,10 @@ try { (() => {
     const pl = (q, pm, px) => { if (!(pm > 0) || !(q > 0)) return ['', '']; const r = q * (px - pm); return [`${sinal(r)} (${pct((px / pm - 1) * 100, 1)})`, cls(r)]; };
     if (c.L > 0) { const [t, k] = pl(c.L, c.Lpm, preco); h += lin('Ledger', `${mostra(c.L, 8)} BTC${c.Lpm > 0 ? ' · preço médio ' + us(c.Lpm) : ''}`, us(c.L * preco), t, k, 1); }
     if (c.Q > 0) { const [t, k] = pl(c.Q, c.Qpm, preco); h += lin('Quantfury · BTC', `${mostra(c.Q, 8)} BTC${c.Qpm > 0 ? ' · preço médio ' + us(c.Qpm) : ''}`, us(c.Q * preco), t, k, 1); }
-    if (c.L > 0 && c.Q > 0) h += lin('Bitcoin somado', `${mostra(c.L + c.Q, 8)} BTC`, us(c.vBtc), c.tot > 0 ? nf(c.vBtc / c.tot * 100) + '% do total' : '', '');
+    if (c.L > 0 && c.Q > 0) { const bt = c.L + c.Q, pt = c.Lpm > 0 && c.Qpm > 0 ? (c.L * c.Lpm + c.Q * c.Qpm) / bt : null, pc = c.tot > 0 ? nf(c.vBtc / c.tot * 100) + '% do total' : '';
+      // preço médio do BTC todo: média dos dois preços médios, pesada pela quantidade de cada lugar
+      if (pt) { const [t, k] = pl(bt, pt, preco); h += lin('Bitcoin somado', `${mostra(bt, 8)} BTC · preço médio ${us(pt)}${pc ? ' · ' + pc : ''}`, us(c.vBtc), t, k); }
+      else h += lin('Bitcoin somado', `${mostra(bt, 8)} BTC`, us(c.vBtc), pc, ''); }
     const comQ = c.ac.filter(a => a.q > 0);
     comQ.forEach(a => { const [t, k] = a.c > 0 ? pl(a.q, a.pm, a.c) : ['', ''];
       h += lin(`${a.s} · ${a.nome}`, `${mostra(a.q, 4)} ações${a.pm > 0 ? ' · preço médio ' + us(a.pm, 2) : ''}${a.c > 0 ? ' · cotação ' + us(a.c, 2) + ' (' + hhmm(a.t) + ')' : ' · sem cotação agora, contei pelo preço médio'}`, us(a.v), t, k, 1); });
@@ -4906,7 +4909,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 93; let ult = 0;
+(() => { const VERSAO = 94; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
