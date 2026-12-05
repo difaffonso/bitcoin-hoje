@@ -2135,7 +2135,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 111. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 112. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2464,7 +2464,7 @@ try { (() => {
   const busca = async () => { if (buscando) return; buscando = true; const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
     try { const r = await fetch(URL, {signal: c.signal}); if (!r.ok) return; const j = await r.json(); if (!Array.isArray(j) || j.length < 60) return;
       V = j.map(a => ({t: +a[0], d: new Date(+a[0]).toISOString().slice(0, 10), o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5], cvd: 2 * +a[9] - +a[5]})); em = Date.now(); pinta();
-      try { const r2 = await fetch('https://www.okx.com/api/v5/rubik/stat/taker-volume?ccy=BTC&instType=CONTRACTS&period=1D', {signal: c.signal}); const k = r2.ok ? await r2.json() : null;
+      try { const r2 = await fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/api/okx?q=tv&period=1D', {signal: c.signal}); const k = r2.ok ? await r2.json() : null;
         if (k && k.code === '0' && Array.isArray(k.data) && k.data.length >= 14) { OK = k.data.map(a => [+a[0], +a[1], +a[2]]).filter(a => a.every(isFinite)).sort((x, y) => x[0] - y[0]); pinta(); } } catch (e) {} }
     catch (e) {} finally { clearTimeout(t); buscando = false; if (!V) $('exLede').innerHTML = '<li>Não consegui buscar as velas da Binance agora. Tento de novo em alguns minutos.</li>'; } };
   const pinta = () => { if (!V) return; const n = V.length, h = n - 1, F = V.slice(0, h), nf_ = F.length; // F: só dias fechados
@@ -5196,7 +5196,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 111; let ult = 0;
+(() => { const VERSAO = 112; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
