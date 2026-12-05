@@ -103,7 +103,9 @@ async function monta(fam) {
   w.refreshAfterDate = new Date(Date.now() + 5 * 60000);
   w.setPadding(12, 12, 12, 12);
   const duas = fam !== 'small', porCol = duas ? Math.ceil(lista.length / 2) : lista.length;
-  const larg = duas ? 150 : 130;
+  // largura de cada coluna pela tela (widget grande ocupa ~87% da largura do iPhone)
+  let tela = 390; try { tela = Device.screenSize().width || 390; } catch (e) {}
+  const area = Math.min(364, Math.round(tela * 0.867)) - 24, larg = duas ? Math.floor((area - 10) / 2) : area;
   const corpo = w.addStack(); corpo.layoutHorizontally(); corpo.topAlignContent();
   [lista.slice(0, porCol), lista.slice(porCol)].filter(p => p.length).forEach((parte, i) => {
     if (i) corpo.addSpacer(10);
