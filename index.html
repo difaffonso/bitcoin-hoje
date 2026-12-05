@@ -612,7 +612,7 @@ code{border-radius:6px}
 .posS .diario .sanf>summary{min-height:44px}
 /* v90: quanto já caiu do topo, no alto do gráfico */
 .tvTopo{flex-basis:100%;font-family:var(--ui);font-size:13.5px;color:var(--mut);margin-top:1px}
-.tvTopo b{font-size:14.5px;font-weight:700}.tvTopo.neg b{color:var(--dn)}.tvTopo.pos b{color:var(--up)}
+.tvTopo b{font-size:14.5px;font-weight:700}.tvTopo.tBaixo b{color:var(--dn)}.tvTopo.tAlto b{color:var(--up)}
 </style>
 
 <header class="bar"><div class="barin">
@@ -3650,13 +3650,13 @@ try { velasTV = (() => {
   // quanto o ativo já caiu do topo (pedido do Diego, 05/12): maior máxima de todo o histórico carregado, contra o preço de agora.
   // O Bitcoin tem histórico desde 2011, então é o topo histórico; as ações vêm desde 2015, então é o topo desde o primeiro ano carregado.
   function topoTxt(c) { const D = DA(); let tp = null, ini = Infinity;
-    ['1D', '1W', '3D', '1M', '4h'].forEach(tf => (D[tf] && D[tf].rows || []).forEach(r => { if (r[0] < ini) ini = r[0]; if (r[2] > 0 && (!tp || r[2] > tp.h * 1.001)) tp = {h: r[2], t: r[0], tf}; }));
-    if (!tp || !(c > 0)) return '';
+    ['1D', '1W', '3D', '1M', '4h'].forEach(tf => (D[tf] && D[tf].rows || []).forEach(r => { if (tf === '1D' && r[0] < ini) ini = r[0]; if (r[2] > 0 && (!tp || r[2] > tp.h * 1.001)) tp = {h: r[2], t: r[0], tf}; }));
+    if (!tp || !(c > 0)) return ''; if (ini === Infinity) ini = tp.t;
     const h = Math.max(tp.h, c), q = (c / h - 1) * 100, dt0 = new Date(tp.t), dd = n => String(n).padStart(2, '0');
     const quando = tp.tf === '1M' ? `${dd(dt0.getUTCMonth() + 1)}/${dt0.getUTCFullYear()}` : `${dd(dt0.getUTCDate())}/${dd(dt0.getUTCMonth() + 1)}/${dt0.getUTCFullYear()}`;
     const qual = ehBTC() ? 'do topo histórico' : `do topo desde ${new Date(ini).getUTCFullYear()}`;
-    if (q > -0.5) return `<span class="tvTopo pos"><b>No topo</b> ${qual}${c < tp.h ? ` (${fP(tp.h)} em ${quando})` : ''}</span>`;
-    return `<span class="tvTopo neg"><b>−${Math.abs(q).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}%</b> ${qual} (${fP(tp.h)} em ${quando})</span>`; }
+    if (q > -0.5) return `<span class="tvTopo tAlto"><b>No topo</b> ${qual}${c < tp.h ? ` (${fP(tp.h)} em ${quando})` : ''}</span>`;
+    return `<span class="tvTopo tBaixo"><b>−${Math.abs(q).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}%</b> ${qual} (${fP(tp.h)} em ${quando})</span>`; }
   function pintaVar() {
     try { pintaPreco(); } catch (e) {}
     const el = $('tvVar'); if (!el) return;
