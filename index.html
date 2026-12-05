@@ -2649,8 +2649,6 @@ try { velasTV = (() => {
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
-  // vindo do widget da tela de início (?g=CÓDIGO): abre já nesse ativo
-  try { const g = window.__gIni || new URLSearchParams(location.search).get('g'), k = g === 'BTCUSDT' ? 'BTC' : g; if (k && ATIVOS.some(a => a.k === k)) st.ativo = k; } catch (e) {}
   const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
   const nf = v => typeof v === 'number' && isFinite(v);
   const lerDes = () => { let des = guarda.ler(chaveDes(), []); if (!Array.isArray(des)) des = [];
@@ -4052,6 +4050,9 @@ try { velasTV = (() => {
   $('tvModo').addEventListener('click', () => pintaAbas());
 
   aplicaCores(); pintaAtv(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf); ['1D', '1W'].forEach(tf => { if (tf !== st.tf) aoVivo(tf); }); pintaVar(); varVivo();
+  // vindo do widget da tela de início (?g=CÓDIGO): troca já para esse ativo, pelo mesmo caminho do botão Ativo
+  (() => { let k = null; try { const g = window.__gIni || new URLSearchParams(location.search).get('g'); k = g === 'BTCUSDT' ? 'BTC' : g; } catch (e) {}
+    if (k && k !== 'BTC' && ATIVOS.some(a => a.k === k)) { poeAtivo(k); monta(); acaoVivo(k, true); setTimeout(preBusca, 1500); } })();
   // histórico longo: busca se não houver cópia guardada de menos de 3 dias; ao chegar, emenda sem mexer na parte do gráfico que está na tela
   (async () => { let g = null; try { g = JSON.parse(localStorage.getItem(HIST_K) || 'null'); } catch (e) {}
     if (histD && g && Date.now() - (g.t || 0) < 3 * 864e5) return;
