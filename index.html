@@ -3997,7 +3997,7 @@ try { velasTV = (() => {
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
   const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral direita com o volume negociado em cada faixa de preço das velas que estão na tela (compra e venda somadas, estimado espalhando o volume de cada vela entre a mínima e a máxima). Barra escura e linha tracejada (POC): preço com mais volume; linhas pontilhadas: faixa com 70% do volume; barras contornadas: outros nós de volume alto', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
-    if (!M) return base;
+    if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
     $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
@@ -4080,7 +4080,7 @@ try { velasTV = (() => {
     if (ev.submitter && ev.submitter.value === 'alerta') { if (alertaDoCampo(inp)) { fly = null; pintaAbas(); } return; }
     if (porPreco(inp)) { fly = null; pintaAbas(); } });
   $('tvFly').addEventListener('focusin', ev => { if (ev.target.tagName === 'INPUT') setTimeout(() => { try { ev.target.select(); } catch (e) {} }, 0); });
-  $('tvFxBt').addEventListener('click', () => { fxAberto = !fxAberto; fly = null; pintaAbas(); });
+  $('tvFxBt').addEventListener('click', () => { fxAberto = !fxAberto; fly = null; if (fxAberto) pintaInd(); pintaAbas(); });
   $('tvFxOk').addEventListener('click', () => { fxAberto = false; pintaAbas(); });
   const ajeita = () => requestAnimationFrame(() => requestAnimationFrame(() => { legenda(); agenda(); }));
   // na tela cheia, o botão Ativo sobe para a barra de cima, ao lado dos tempos; na tela menor, volta para o lado das porcentagens
