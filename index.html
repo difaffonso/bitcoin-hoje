@@ -2649,6 +2649,8 @@ try { velasTV = (() => {
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
+  // vindo do widget da tela de início (?g=CÓDIGO): abre já nesse ativo
+  try { const g = window.__gIni || new URLSearchParams(location.search).get('g'), k = g === 'BTCUSDT' ? 'BTC' : g; if (k && ATIVOS.some(a => a.k === k)) st.ativo = k; } catch (e) {}
   const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
   const nf = v => typeof v === 'number' && isFinite(v);
   const lerDes = () => { let des = guarda.ler(chaveDes(), []); if (!Array.isArray(des)) des = [];
@@ -4872,6 +4874,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     let n = 0; const poe = () => { const s = $('tvAtv'); if (s && [...s.options].some(o => o.value === k)) { if (s.value !== k) { s.value = k; s.dispatchEvent(new Event('change')); } return; } if (++n < 40) setTimeout(poe, 150); }; setTimeout(poe, 150); };
   // vindo do widget da tela de início: ?g=CÓDIGO abre o gráfico desse ativo (ou Cotações, se o gráfico não tiver o ativo)
   (() => { let g = null; try { g = new URLSearchParams(location.search).get('g'); } catch (e) {} if (!g) return;
+    window.__gIni = GRAF[g] || null;
     try { history.replaceState(null, '', location.pathname + (GRAF[g] ? '#tecnica' : '#cotacoes')); } catch (e) {}
     if (GRAF[g]) abreGraf(GRAF[g]); else { const a = document.querySelector('#lado a[data-ir="cotacoes"]'); if (a) a.click(); } })();
   $('cqL').addEventListener('click', ev => { const i = ev.target.closest('[data-graf]'); if (i) abreGraf(i.dataset.graf); });
