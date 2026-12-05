@@ -1905,7 +1905,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 80. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 81. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2154,8 +2154,8 @@ try { (() => {
   const pinta = (j, como) => { J = j; const v = P100(j.nota), pico = j.serie ? maxEm('2024-01-01', j.data) : null;
     window.__cbbi = {v, d: dt(j.data), como, pico: pico ? {v: P100(pico[1]), d: dt(pico[0])} : null}; if (window.__placar) window.__placar();
     const fx = v >= 80 ? 'acima de 80, na faixa onde estiveram os topos de 2013, 2017 e 2021' : v >= 50 ? 'na metade de cima, mas abaixo de 80, a faixa dos topos antigos' : v > 20 ? 'na metade de baixo, longe da faixa dos topos antigos' : 'em 20 ou menos, onde estiveram os fundos dos ciclos passados';
-    $('cbTit').textContent = `CBBI: ${v} de 100`;
-    $('cbLede').textContent = `O CBBI junta 9 indicadores de ciclo numa nota de 0 a 100 que tenta dizer o quanto o Bitcoin está perto de um topo. Hoje está ${fx}.` + (como === 'vivo' ? '' : como === 'guardado' ? ` A fonte não respondeu agora; é a última nota lida, de ${dt(j.data)}.` : ` A fonte não respondeu agora; é o retrato de ${dt(j.data)}.`);
+    $('cbTit').textContent = `CBBI: ${v} de 100, dado de ${dt(j.data).slice(0, 5)}`;
+    $('cbLede').textContent = `O CBBI junta 9 indicadores de ciclo numa nota de 0 a 100 que tenta dizer o quanto o Bitcoin está perto de um topo. Hoje está ${fx}.` + (como === 'vivo' ? ` A fonte publica uma nota por dia, com cerca de 1 a 2 dias de atraso; esta é a última, de ${dt(j.data)}.` : como === 'guardado' ? ` A fonte não respondeu agora; é a última nota lida, de ${dt(j.data)}.` : ` A fonte não respondeu agora; é o retrato de ${dt(j.data)}.`);
     desenha();
     if (j.serie) { const pic = PIC.map(([n, a, b]) => [n, maxEm(a, b)]).filter(q => q[1]);
       barrasH($('cbPicos'), pic.map(([n, r]) => ({rot: n, sub: `${dt(r[0])} · ${nf(r[2])}`, v: P100(r[1]), cls: r[0] >= '2024-01-01' ? '' : 'dn', txt: String(P100(r[1]))})), {min: 0, max: 100, base: 80, fmt: v => nf(v), leg: 'O traço preto marca 80. A barra cinza é o ciclo atual, até hoje.'}); }
@@ -4520,7 +4520,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 80; let ult = 0;
+(() => { const VERSAO = 81; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
