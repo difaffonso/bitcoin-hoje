@@ -1,7 +1,7 @@
 // Bitcoin hoje · widget de cotações para a tela de início do iPhone (app Scriptable)
 // Mostra as cotações da tela Cotações do app, ao vivo, em duas colunas (até 16 ativos no widget grande).
 // Cripto: OKX. Ações, índices, câmbio e B3: a mesma função do app no Vercel (CNBC e B3).
-// Tocar no widget abre o app. Não guarda nenhum dado pessoal: só a lista de códigos abaixo.
+// Tocar num ativo abre o gráfico dele no app (os que não têm gráfico abrem Cotações). Não guarda nenhum dado pessoal: só a lista de códigos abaixo.
 
 // Lista de ativos, na ordem do widget. O botão "Copiar script do widget" do app já põe aqui a sua lista.
 const LISTA = ['ETHBTC', 'BTCUSDT', 'ETHUSDT', 'MSTR', 'SPX', 'CCJ', 'VST', 'NVDA', 'GEV', 'SMLL', 'CEG', 'WEGE3', 'EURUSD', 'FCX', 'ABT', 'SYK'];
@@ -81,6 +81,7 @@ async function busca(lista) {
 function linha(col, c, q, larg) {
   const x = tipo(c), [fundoIc, marca] = icone(x);
   const r = col.addStack(); r.layoutHorizontally(); r.centerAlignContent(); r.size = new Size(larg, 0);
+  r.url = APP + '/?g=' + encodeURIComponent(c);  // tocar na linha abre o gráfico desse ativo no app
   const ic = r.addStack(); ic.size = new Size(26, 26); ic.cornerRadius = 13; ic.backgroundColor = new Color(fundoIc); ic.centerAlignContent();
   const mk = ic.addText(marca); mk.font = Font.boldSystemFont([...marca].length <= 2 ? 13 : [...marca].length === 3 ? 10 : 8); mk.textColor = Color.white(); mk.lineLimit = 1; mk.minimumScaleFactor = 0.6;
   r.addSpacer(7);
