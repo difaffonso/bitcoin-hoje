@@ -2121,7 +2121,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 108. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 109. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2706,7 +2706,8 @@ try { velasTV = (() => {
   // centro em log10: 1,47 + 5,42·log10(h); linhas em centro + (k/3)·0,79^(h+1), k de -3 (roxo, baixo) a 5 (vermelho, teto): 9 linhas, 8 faixas
   // que estreitam a cada ciclo. Topo de cada ciclo = maior fechamento diário até 2 anos depois do halving, só marcado. Sem projeção para frente.
   const ARCO = {hv: [Date.UTC(2009, 0, 3), Date.UTC(2012, 10, 28), Date.UTC(2016, 6, 9), Date.UTC(2020, 4, 11), Date.UTC(2024, 3, 20)], a: 2.588, b: 4.331, dec: 0.786, k0: -7.774, st: 0.3412, n: 8,
-    cores: ['#7b3fb5', '#4f5fd6', '#2b8fd6', '#1fa79b', '#43a047', '#c0ca33', '#f5a623', '#e53935']};
+    cores: ['#7b3fb5', '#4f5fd6', '#2b8fd6', '#1fa79b', '#43a047', '#c0ca33', '#f5a623', '#e53935'],
+    linhas: ['#6a3ad0', '#3f6fe0', '#2a9fd0', '#26a69a', '#5cb85c', '#a5c93a', '#e6c229', '#f29a2e', '#e8524a']};
   const arcoH = t => { const H = ARCO.hv; for (let c = H.length - 1; c >= 1; c--) if (t >= H[c]) return c + (t - H[c]) / (c < H.length - 1 ? H[c + 1] - H[c] : 1440 * 864e5);
     return Math.max(0.02, (t - H[0]) / (H[1] - H[0])); };
   const arcoLin = (t, j) => { const h = arcoH(t); return ARCO.a + ARCO.b * Math.log10(h) + (ARCO.k0 + j) * ARCO.st * Math.pow(ARCO.dec, h + 1); };
@@ -3441,9 +3442,9 @@ try { velasTV = (() => {
         for (let j = 0; j <= ARCO.n; j++) { const y = yDe(M.borda(t, j)); if (y == null) break; ys.push(Math.max(-4000, Math.min(H0 + 4000, y)).toFixed(1)); }
         if (ys.length === ARCO.n + 1) P.push([x.toFixed(1), ys]); }
       if (P.length > 1) { let ap = '';
-        for (let j = 0; j < ARCO.n; j++) ap += `<polygon points="${P.map(q => q[0] + ',' + q[1][j + 1]).join(' ')} ${P.slice().reverse().map(q => q[0] + ',' + q[1][j]).join(' ')}" fill="${ARCO.cores[j]}" opacity=".15"/>`;
-        ap += `<polyline points="${P.map(q => q[0] + ',' + q[1][ARCO.n]).join(' ')}" fill="none" stroke="${ARCO.cores[ARCO.n - 1]}" stroke-width="1.5" opacity=".85"/>`;
-        ap += `<polyline points="${P.map(q => q[0] + ',' + q[1][0]).join(' ')}" fill="none" stroke="${ARCO.cores[0]}" stroke-width="1" opacity=".7"/>`;
+        for (let j = 0; j < ARCO.n; j++) ap += `<polygon points="${P.map(q => q[0] + ',' + q[1][j + 1]).join(' ')} ${P.slice().reverse().map(q => q[0] + ',' + q[1][j]).join(' ')}" fill="${ARCO.cores[j]}" opacity=".06"/>`;
+        // as 9 linhas coloridas, do roxo (baixo) ao vermelho (teto), como no original
+        for (let j = 0; j <= ARCO.n; j++) ap += `<polyline points="${P.map(q => q[0] + ',' + q[1][j]).join(' ')}" fill="none" stroke="${ARCO.linhas[j]}" stroke-width="${j === 0 || j === ARCO.n ? 1.6 : 1.2}" opacity=".9"/>`;
         let mk = '';
         M.topos.forEach(q => { const ts0 = q.t / 1000; let i = realT.length - 1; while (i > 0 && realT[i] > ts0) i--; if (i < r0 || i > r1) return;
           const x = ts.logicalToCoordinate(i), y = yDe(q.p); if (x == null || y == null || x < 0 || x > W || y < 14 || y > H0) return;
@@ -5033,7 +5034,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 108; let ult = 0;
+(() => { const VERSAO = 109; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
