@@ -2,6 +2,7 @@
 // Mostra as cotações da tela Cotações do app, ao vivo, em duas colunas: os 16 primeiros no widget grande, 6 no médio, 3 no pequeno.
 // Cripto: OKX. Ações, índices, câmbio e B3: a mesma função do app no Vercel (CNBC e B3).
 // Tocar num ativo abre o gráfico dele no app (os que não têm gráfico abrem Cotações). Não guarda nenhum dado pessoal: só a lista de códigos abaixo.
+// Mercado fechado: lua (depois do fechamento e fim de semana) ou sol (antes da abertura), com o preço fora do pregão quando houver.
 
 // Lista de ativos, na ordem do widget (o grande mostra os 16 primeiros; o médio, 6; o pequeno, 3).
 // O botão "Copiar script do widget" do app já põe aqui a sua lista, na ordem da tela Cotações.
@@ -14,7 +15,7 @@ const MAX = {small: 3, medium: 6, large: 16, extraLarge: 16};
 const cor = (claro, escuro) => Color.dynamic(new Color(claro), new Color(escuro));
 const C = {fundo: cor('#ffffff', '#15181f'), tinta: cor('#10131a', '#eceef2'), mudo: cor('#566070', '#a3abb8'),
   sobe: cor('#0b4f8a', '#5aa9f0'), cai: cor('#c1121f', '#ff6b72'), nome: cor('#b35900', '#ffaa4a'), atraso: new Color('#d97706'),
-  linha: cor('#e3e5ea', '#2c323d')};
+  linha: cor('#e3e5ea', '#2c323d'), fora: cor('#d97706', '#f5a524')};
 
 // o que é cada código (igual à tela Cotações do app)
 const CRIPTO = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'DOGE', 'LTC', 'LINK', 'DOT', 'AVAX', 'TRX', 'TON', 'SUI', 'BCH', 'XLM', 'UNI', 'AAVE', 'NEAR', 'HBAR', 'PEPE', 'SHIB'];
@@ -51,6 +52,17 @@ const pct = v => v == null || !isFinite(v) ? '' : (v > 0 ? '+' : v < 0 ? '−' :
 const hoje = t => new Date(t).toDateString() === new Date().toDateString();
 // fechamento sem hora vem como meia-noite UTC: mostra a data do pregão em UTC (senão no Brasil cai no dia anterior)
 const soData = t => t % 864e5 === 0;
+// fora do pregão: 'pre' (sol) antes da abertura em dia útil; 'pos' (lua) depois do fechamento e no fim de semana
+const partes = (t, tz) => { const o = {}; new Intl.DateTimeFormat('en-US', {timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date(t)).forEach(x => { o[x.type] = x.value; }); return o; };
+const fds = o => o.weekday === 'Sat' || o.weekday === 'Sun', minDe = o => (+o.hour % 24) * 60 + +o.minute;
+const ladoNY = t => { const o = partes(t, 'America/New_York'); return fds(o) ? 'pos' : minDe(o) < 570 ? 'pre' : 'pos'; };
+function foraDoPregao(x, q) {
+  if (x.t === 'cripto' || !q) return null;
+  if (x.b3) { const o = partes(Date.now(), 'America/Sao_Paulo'), m = minDe(o); return fds(o) ? 'pos' : m < 600 ? 'pre' : m >= 1080 ? 'pos' : null; }
+  if (!q.mkt || q.mkt === 'aberto') return null;
+  if (q.ext && q.ext.p > 0) return q.ext.tm ? ladoNY(q.ext.tm) : q.ext.tipo === 'pre' ? 'pre' : 'pos';
+  return q.mkt === 'pre' ? 'pre' : 'pos';
+}
 const hora = t => !t ? '' : soData(t) ? new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'}) : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
 
 async function json(url) { const r = new Request(url); r.timeoutInterval = 10; return await r.loadJSON(); }
@@ -71,7 +83,7 @@ async function busca(lista) {
     try {
       const j = await json(`${APP}/api/cotacoes.js?u=${encodeURIComponent(cn.map(x => x.id).join(','))}${b3.length ? '&b=' + encodeURIComponent(b3.join(',')) : ''}`);
       const q = (j && j.q) || {};
-      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso}; });
+      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, mkt: v.mkt || null, ext: v.ext && v.ext.p > 0 ? {p: v.ext.p, tm: v.ext.tm, tipo: v.ext.tipo} : null}; });
     } catch (e) {}
   })());
   await Promise.all(tarefas);
@@ -89,49 +101,64 @@ function preco(r, x, v, larg, tam) {
 }
 
 // uma linha: bolinha e código encostados à esquerda, preço e % alinhados à direita (todas com a mesma largura)
-function linha(col, c, q, larg, fam) {
-  const x = tipo(c), [fundoIc, marca] = icone(x), peq = fam === 'small', ic = peq ? 0 : 26;
+function linha(col, c, q, larg, fam, T) {
+  const x = tipo(c), [fundoIc, marca] = icone(x), peq = fam === 'small', ic = peq ? 0 : T.ic;
   const r = col.addStack(); r.layoutHorizontally(); r.centerAlignContent(); r.size = new Size(larg, 0);
   r.url = APP + '/?g=' + encodeURIComponent(c);  // tocar na linha abre o gráfico desse ativo no app
   if (ic) {
     const b = r.addStack(); b.size = new Size(ic, ic); b.cornerRadius = ic / 2; b.backgroundColor = new Color(fundoIc); b.centerAlignContent();
-    const n = [...marca].length, mk = b.addText(marca); mk.font = Font.boldSystemFont(n <= 2 ? 12 : n === 3 ? 9 : 7); mk.textColor = Color.white(); mk.lineLimit = 1; mk.minimumScaleFactor = 0.6;
-    r.addSpacer(7);
+    const n = [...marca].length, mk = b.addText(marca); mk.font = Font.boldSystemFont(Math.round(ic * (n <= 2 ? 0.46 : n === 3 ? 0.35 : 0.28))); mk.textColor = Color.white(); mk.lineLimit = 1; mk.minimumScaleFactor = 0.6;
+    r.addSpacer(T.vao);
   }
   const t = r.addStack(); t.layoutVertically();
   const l1 = t.addStack(); l1.layoutHorizontally(); l1.bottomAlignContent();
-  const nm = l1.addText(c); nm.font = Font.boldSystemFont(13); nm.textColor = C.tinta; nm.lineLimit = 1; nm.minimumScaleFactor = 0.7;
-  if (q && q.atraso) { l1.addSpacer(2); const d = l1.addText('D'); d.font = Font.boldSystemFont(9); d.textColor = C.atraso; }
-  const sub = t.addText(q && q.tm ? hora(q.tm) : ''); sub.font = Font.systemFont(10); sub.textColor = C.mudo; sub.lineLimit = 1;
+  const nm = l1.addText(c); nm.font = Font.boldSystemFont(T.nome); nm.textColor = C.tinta; nm.lineLimit = 1; nm.minimumScaleFactor = 0.7;
+  if (q && q.atraso) { l1.addSpacer(2); const d = l1.addText('D'); d.font = Font.boldSystemFont(T.sub - 1); d.textColor = C.atraso; }
+  // segunda linha: horário ao vivo; fora do pregão, lua ou sol e o preço fora do pregão (ou a data do último pregão)
+  const lado = foraDoPregao(x, q), l2 = t.addStack(); l2.layoutHorizontally(); l2.centerAlignContent();
+  if (lado) {
+    const im = l2.addImage(SFSymbol.named(lado === 'pre' ? 'sun.max.fill' : 'moon.fill').image); im.imageSize = new Size(T.sub - 1, T.sub - 1); im.tintColor = C.fora;
+    l2.addSpacer(3);
+  }
+  const ext = lado && q.ext && q.mkt !== 'aberto' ? q.ext : null;
+  const sub = l2.addText(ext ? nf(ext.p, casas(x, ext.p)) : q && q.tm ? hora(q.tm) : ''); sub.font = ext ? Font.semiboldSystemFont(T.sub) : Font.systemFont(T.sub);
+  sub.textColor = C.mudo; sub.lineLimit = 1; sub.minimumScaleFactor = 0.7;
   r.addSpacer();  // empurra o preço para a direita
   if (!q) { const s = r.addText('sem cotação'); s.font = Font.systemFont(10); s.textColor = C.mudo; return; }
-  preco(r, x, q, peq ? 70 : 64, 13);
+  preco(r, x, q, T.preco, T.num);
 }
 
-function divisoria(col, larg, ic) {
+function divisoria(col, larg, ic, vao) {
   const s = col.addStack(); s.layoutHorizontally(); s.size = new Size(larg, 0.5);
-  if (ic) s.addSpacer(ic + 7);
-  const l = s.addStack(); l.size = new Size(larg - (ic ? ic + 7 : 0), 0.5); l.backgroundColor = C.linha;
+  if (ic) s.addSpacer(ic + vao);
+  const l = s.addStack(); l.size = new Size(larg - (ic ? ic + vao : 0), 0.5); l.backgroundColor = C.linha;
 }
 
 async function monta(fam) {
   const lista = LISTA.slice(0, MAX[fam] || 16), ult = await busca(lista);
   const w = new ListWidget(); w.backgroundColor = C.fundo; w.url = APP + '/#cotacoes';
   w.refreshAfterDate = new Date(Date.now() + 5 * 60000);
-  const pad = 12; w.setPadding(pad, pad, pad, pad);
-  // largura útil pela tela (widget médio e grande ocupam ~87% da largura do iPhone; o pequeno, ~41%)
+  const pad = 10; w.setPadding(pad, pad, pad, pad);
+  // tamanho do widget pela tela do iPhone (tabela da Apple: o grande tem ~87% da largura e altura ~1,05 vez a largura)
   let tela = 390; try { tela = Device.screenSize().width || 390; } catch (e) {}
-  const area = (fam === 'small' ? Math.min(170, Math.round(tela * 0.41)) : Math.min(364, Math.round(tela * 0.867))) - 2 * pad;
-  const duas = fam !== 'small', gap = 14, larg = duas ? Math.floor((area - gap) / 2) : area, ic = fam === 'small' ? 0 : 26;
-  const porCol = duas ? Math.ceil(lista.length / 2) : lista.length, esp = fam === 'large' || fam === 'extraLarge' ? 4 : 3;
-  w.addSpacer();
-  const corpo = w.addStack(); corpo.layoutHorizontally(); corpo.topAlignContent(); corpo.size = new Size(area, 0);
+  const W = fam === 'small' ? Math.min(170, Math.round(tela * 0.405)) : Math.min(364, Math.round(tela * 0.867));
+  const H = fam === 'small' ? W : fam === 'medium' ? Math.round(W * 0.467) : Math.round(W * 1.049);
+  const area = W - 2 * pad, alt = H - 2 * pad - 2;
+  const duas = fam !== 'small', gap = 10, larg = duas ? Math.floor((area - gap) / 2) : area;
+  const porCol = duas ? Math.ceil(lista.length / 2) : lista.length;
+  // letras e bolinhas crescem com a altura que sobra para cada linha
+  const porLinha = alt / Math.max(porCol, 1), k = Math.max(0.85, Math.min(1.1, porLinha / 42));
+  const T = {ic: Math.round(28 * k), vao: 6, nome: Math.round(15 * k * 10) / 10, sub: Math.round(12 * k * 10) / 10, num: Math.round(15 * k * 10) / 10};
+  T.preco = Math.min(Math.round(T.num * 4.2), Math.floor(larg * 0.45));
+  const ic = fam === 'small' ? 0 : T.ic;
+  const corpo = w.addStack(); corpo.layoutHorizontally(); corpo.topAlignContent(); corpo.size = new Size(area, alt);
   [lista.slice(0, porCol), lista.slice(porCol)].filter(p => p.length).forEach((parte, i) => {
     if (i) corpo.addSpacer(gap);
-    const col = corpo.addStack(); col.layoutVertically(); col.size = new Size(larg, 0);
-    parte.forEach((c, j) => { if (j) { col.addSpacer(esp); divisoria(col, larg, ic); col.addSpacer(esp); } linha(col, c, ult[c], larg, fam); });
+    const col = corpo.addStack(); col.layoutVertically(); col.size = new Size(larg, alt);
+    // as linhas se espalham pela altura toda, com divisórias no meio do vão
+    parte.forEach((c, j) => { if (j) { col.addSpacer(); divisoria(col, larg, ic, T.vao); col.addSpacer(); } linha(col, c, ult[c], larg, fam, T); });
+    if (parte.length < porCol) col.addSpacer();
   });
-  w.addSpacer();
   return w;
 }
 
