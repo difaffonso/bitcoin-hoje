@@ -48,7 +48,9 @@ const nf = (v, d) => new Intl.NumberFormat('pt-BR', {minimumFractionDigits: d, m
 const casas = (x, p) => x.t === 'cripto' && x.q !== 'USDT' && x.q !== 'USDC' ? (p < 0.01 ? 7 : 5) : x.fx ? 4 : p < 1 ? 4 : 2;
 const pct = v => v == null || !isFinite(v) ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), 2) + '%';
 const hoje = t => new Date(t).toDateString() === new Date().toDateString();
-const hora = t => !t ? '' : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+// fechamento sem hora vem como meia-noite UTC: mostra a data do pregão em UTC (senão no Brasil cai no dia anterior)
+const soData = t => t % 864e5 === 0;
+const hora = t => !t ? '' : soData(t) ? new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'}) : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
 
 async function json(url) { const r = new Request(url); r.timeoutInterval = 10; return await r.loadJSON(); }
 async function okx(x) {
@@ -106,11 +108,17 @@ async function monta(fam) {
   // largura de cada coluna pela tela (widget grande ocupa ~87% da largura do iPhone)
   let tela = 390; try { tela = Device.screenSize().width || 390; } catch (e) {}
   const area = Math.min(364, Math.round(tela * 0.867)) - 24, larg = duas ? Math.floor((area - 10) / 2) : area;
+  // cabeçalho: nome e hora em que o widget buscou as cotações
+  const cab = w.addStack(); cab.layoutHorizontally(); cab.centerAlignContent();
+  const tt = cab.addText('₿ Cotações'); tt.font = Font.boldSystemFont(13); tt.textColor = C.nome;
+  cab.addSpacer();
+  const at = cab.addText('atualizado ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})); at.font = Font.systemFont(10); at.textColor = C.mudo;
+  w.addSpacer(fam === 'large' || fam === 'extraLarge' ? 10 : 6);
   const corpo = w.addStack(); corpo.layoutHorizontally(); corpo.topAlignContent();
   [lista.slice(0, porCol), lista.slice(porCol)].filter(p => p.length).forEach((parte, i) => {
     if (i) corpo.addSpacer(10);
     const col = corpo.addStack(); col.layoutVertically();
-    parte.forEach((c, j) => { if (j) col.addSpacer(fam === 'large' || fam === 'extraLarge' ? 8 : 6); linha(col, c, ult[c], larg); });
+    parte.forEach((c, j) => { if (j) col.addSpacer(fam === 'large' || fam === 'extraLarge' ? 10 : 6); linha(col, c, ult[c], larg); });
   });
   return w;
 }
