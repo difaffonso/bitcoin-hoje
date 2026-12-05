@@ -949,6 +949,13 @@ code{border-radius:6px}
   <p class="note" id="mvNota"></p>
 </div></section>
 <section class="band alt"><div class="wrap">
+  <h2 id="nuTit">NUPL: lucro ou prejuízo de quem tem Bitcoin</h2>
+  <ul class="lede" id="nuLede" style="margin:0 0 10px;padding-left:18px"><li>Carregando os dados on-chain…</li></ul>
+  <div class="legend" id="nuLeg"></div>
+  <div class="chart cenMapa" id="nuGraf" role="img" aria-label="NUPL do Bitcoin desde 2012, colorido pela zona, com o preço ao fundo"></div>
+  <p class="note" id="nuNota"></p>
+</div></section>
+<section class="band alt"><div class="wrap">
   <h2>Queda em curso</h2>
   <p class="lede" id="cenQLede"></p>
   <div class="bh" id="cenQAgora"></div>
@@ -2121,7 +2128,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 109. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 110. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2378,11 +2385,61 @@ try { (() => {
         return {rot: n + ' depois', sub: `mediana ${pct(med(v))}`, v: up / v.length * 100, cls: up / v.length >= .5 ? 'up' : 'dn', txt: nf(up / v.length * 100) + '% mais alto'}; });
       barrasH($('mvRet'), lin, {min: 0, max: 100, base: 50, fmt: v => nf(v) + '%', leg: `${par.length} dias desde 2013, em ${ep} períodos separados. Dias vizinhos se parecem, então conta mais o número de períodos do que o de dias.`}); }
     $('mvNota').textContent = `Dados on-chain gratuitos da Coin Metrics até ${dt(u.d)}${h.vivo ? '; o valor de hoje usa o preço ao vivo com o custo médio do último dia' : ''}. O desvio padrão usa só os dias até cada data, para não olhar o futuro, então os números podem diferir um pouco de outros sites. Os picos vêm caindo a cada ciclo, então a faixa acima de 7 pode não voltar. É frequência do passado, não previsão.`; };
-  const usa = rows => { D = monta(rows); if (D.length > 1000) pinta(); };
+  // NUPL = 1 − 1/MVRV: quanto do valor de mercado é lucro (ou prejuízo) ainda não realizado; zonas usuais do indicador
+  const ngraf = $('nuGraf'), ntip = tipper(ngraf); let NG = null;
+  const NZ = [[-9, 'Capitulação', '#e53935'], [0, 'Esperança/Medo', '#f29a2e'], [.25, 'Otimismo/Ansiedade', '#d4b106'], [.5, 'Crença/Negação', '#43a047'], [.75, 'Euforia/Ganância', '#3f6fe0']];
+  const nZona = v => { let z = NZ[0]; NZ.forEach(q => { if (v >= q[0]) z = q; }); return z; };
+  const nu = r => 1 - r.rc / r.mc;
+  const nHoje = () => { const u = D[D.length - 1]; if (!(preco > 0)) return {v: nu(u), vivo: false}; const mc = u.mc * preco / u.pr; return {v: 1 - u.rc / mc, vivo: true, rp: u.rc * u.pr / u.mc}; };
+  $('nuLeg').innerHTML = NZ.map(q => `<span><i style="background:${q[2]};height:3px"></i>${q[1]}</span>`).join('') + '<span><i style="background:var(--mut);height:2px;opacity:.6"></i>preço (log)</span>';
+  const nDesenha = () => { ngraf.querySelectorAll('svg').forEach(n => n.remove()); if (!D || !ngraf.clientWidth) return;
+    const W = ngraf.clientWidth, Hh = ngraf.clientHeight, m = {l: 38, r: 8, t: 10, b: 26}, pts = D.filter(r => r.d >= '2012-01-01'), h = nHoje();
+    const ymin = -0.5, ymax = 1, t0 = Date.parse(pts[0].d), t1 = Date.parse(pts[pts.length - 1].d);
+    const x = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), y = v => m.t + (ymax - Math.max(ymin, Math.min(ymax, v))) / (ymax - ymin) * (Hh - m.t - m.b);
+    const lp0 = Math.log10(Math.min(...pts.map(r => r.pr))), lp1 = Math.log10(Math.max(...pts.map(r => r.pr))), yp = p => m.t + (1 - (Math.log10(p) - lp0) / (lp1 - lp0)) * (Hh - m.t - m.b);
+    const bd = NZ.map((q, i) => { const a = Math.max(ymin, q[0]), b = i < NZ.length - 1 ? NZ[i + 1][0] : ymax; return `<rect x="${m.l}" width="${W - m.l - m.r}" y="${y(b)}" height="${y(a) - y(b)}" fill="${q[2]}" opacity=".07"/>`; }).join('');
+    const gy = [-0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"${v === 0 ? ' stroke-width="1.5" style="stroke:var(--ink);opacity:.5"' : ''}/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${nf(v, 2)}</text>`).join('');
+    const anos = []; for (let a = 2012; a <= +pts[pts.length - 1].d.slice(0, 4); a += W < 520 ? 3 : 2) anos.push(a);
+    const gx = anos.map(a => `<text x="${x(Date.parse(a + '-01-01'))}" y="${Hh - 7}" text-anchor="middle">${a}</text>`).join('');
+    const passo = Math.max(1, Math.floor(pts.length / (W * 1.5))), sel = [];
+    for (let i = 0; i < pts.length; i += passo) { const bl = pts.slice(i, i + passo); let lo = bl[0], hi = bl[0]; bl.forEach(r => { if (nu(r) < nu(lo)) lo = r; if (nu(r) > nu(hi)) hi = r; });
+      (lo === hi ? [lo] : lo.d < hi.d ? [lo, hi] : [hi, lo]).forEach(r => sel.push(r)); }
+    if (sel[sel.length - 1] !== pts[pts.length - 1]) sel.push(pts[pts.length - 1]);
+    const pr = sel.map((r, i) => (i ? 'L' : 'M') + x(Date.parse(r.d)).toFixed(1) + ' ' + yp(r.pr).toFixed(1)).join('');
+    // linha do NUPL em trechos, cada um na cor da zona
+    let seg = '', cor = null, d = '', ult = null;
+    sel.forEach(r => { const c = nZona(nu(r))[2], P = x(Date.parse(r.d)).toFixed(1) + ' ' + y(nu(r)).toFixed(1);
+      if (c !== cor) { if (d) seg += `<path d="${d} L${P}" fill="none" stroke="${cor}" stroke-width="1.6" stroke-linejoin="round"/>`; cor = c; d = 'M' + (ult || P); } else d += ' L' + P; ult = P; });
+    if (d) seg += `<path d="${d}" fill="none" stroke="${cor}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    const zc = nZona(h.v)[2], dot = `<circle cx="${x(t1)}" cy="${y(h.v)}" r="5.5" fill="var(--bg)" stroke="${zc}" stroke-width="2.5"/><text x="${x(t1) - 8}" y="${y(h.v) + (h.v < 0 ? 18 : -10)}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:13px">agora ${nf(h.v, 2)}</text>`;
+    ngraf.insertAdjacentHTML('afterbegin', `<svg>${bd}${gy}${gx}<path d="${pr}" fill="none" stroke="var(--mut)" stroke-width="1.1" opacity=".55"/>${seg}${dot}<line id="nuCur" x1="0" x2="0" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" opacity=".4" visibility="hidden"/></svg>`);
+    NG = {m, W, pts, inv: px => t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0)}; };
+  const nEsc = () => { ntip.hide(); const c = ngraf.querySelector('#nuCur'); if (c) c.setAttribute('visibility', 'hidden'); };
+  const nMostra = ev => { if (!NG) return; const px = zx(ngraf, ev); if (px < NG.m.l || px > NG.W - NG.m.r) return nEsc(); const t = NG.inv(px);
+    let lo = 0, hi = NG.pts.length - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (Date.parse(NG.pts[md].d) < t) lo = md + 1; else hi = md; } const r = NG.pts[lo], c = ngraf.querySelector('#nuCur');
+    if (c) { c.setAttribute('x1', px); c.setAttribute('x2', px); c.setAttribute('visibility', 'visible'); }
+    ntip.show(`<b>${dt(r.d)}</b><br>NUPL ${nf(nu(r), 2)} · ${nZona(nu(r))[1]}<br>preço ${nf(r.pr)}`, Math.min(px, NG.W - 170), 40); };
+  ngraf.addEventListener('pointermove', nMostra); ngraf.addEventListener('pointerdown', nMostra); ngraf.addEventListener('pointerleave', nEsc);
+  new ResizeObserver(nDesenha).observe(ngraf);
+  const nPinta = () => { if (!D) return; const h = nHoje(), u = D[D.length - 1], z = nZona(h.v);
+    window.__nupl = {v: h.v, zona: z[1], vivo: h.vivo};
+    $('nuTit').textContent = `NUPL: ${nf(h.v, 2)} ${h.vivo ? 'agora' : 'no último dado'}, ${z[1]}`;
+    // períodos abaixo de 0 desde 2012 (juntando os separados por menos de 90 dias)
+    const ep = []; D.filter(r => r.d >= '2012-01-01').forEach(r => { if (nu(r) >= 0) return; const l = ep[ep.length - 1];
+      if (l && Date.parse(r.d) - Date.parse(l.b) < 90 * 864e5) l.b = r.d; else ep.push({a: r.d, b: r.d}); });
+    const anos = ep.map(e => e.a.slice(0, 4) === e.b.slice(0, 4) ? e.a.slice(0, 4) : e.a.slice(0, 4) + '–' + e.b.slice(2, 4));
+    const rp = u.rc * u.pr / u.mc, L = [];
+    L.push(h.v < 0 ? `Hoje o preço (${nf(preco > 0 ? preco : u.pr)}) está abaixo do custo médio de quem tem Bitcoin (${nf(rp)}): na média, o mercado está no prejuízo.` : `Hoje ${nf(h.v * 100)}% do valor de mercado é lucro não realizado; custo médio de quem tem Bitcoin: ${nf(rp)}.`);
+    L.push(`Abaixo de 0 (capitulação) desde 2012: ${anos.join(', ') || 'nunca'}.${h.v < 0 && ep.length ? ` Nesta vez, desde ${dt(ep[ep.length - 1].a)}.` : ''}`);
+    L.push(h.v < 0 ? 'Nos ciclos passados foi a região dos fundos, mas o preço chegou a ficar meses ali.' : h.v < .25 ? 'Perto de 0: nos ciclos passados foi região de fundo ou de começo de alta.' : h.v < .75 ? 'Faixa do meio: longe tanto da capitulação quanto da euforia.' : 'Euforia: nos ciclos passados foi a região dos topos.');
+    $('nuLede').innerHTML = L.map(t => `<li>${t}</li>`).join('');
+    $('nuNota').textContent = `NUPL = 1 − 1/MVRV, com o mesmo dado on-chain gratuito da Coin Metrics (até ${dt(u.d)})${h.vivo ? '; o valor de hoje usa o preço ao vivo com o custo médio do último dia' : ''}. Pode diferir um pouco de outros sites. É leitura, não recomendação.`;
+    nDesenha(); };
+  const usa = rows => { D = monta(rows); if (D.length > 1000) { pinta(); nPinta(); } };
   const c = leCache(); if (c) usa(c.rows);
   if (!c || Date.now() - c.em > 12 * 36e5) baixa().then(rows => { if (rows && rows.length > 1000) { try { localStorage.setItem(K, JSON.stringify({em: Date.now(), rows: rows.map(r => [r[0], +r[1].toFixed(5), Math.round(r[2] / 1e3), +r[3].toFixed(2)])})); } catch (e) {} usa(rows); }
     else if (!D) $('mvLede').textContent = 'Não consegui baixar os dados on-chain agora (a fonte não respondeu ou o navegador bloqueou). Tento de novo na próxima vez que você abrir.'; });
-  const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; pinta(); } };
+  const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; pinta(); nPinta(); } };
 })(); } catch (e) { console.error(e); }
 // CBBI: nota de 0 a 100 do site colintalkscrypto.com/cbbi, lida pela função do projeto (guardada por 3 horas); se a fonte falhar, fica a última lida ou o retrato abaixo
 try { (() => {
@@ -5034,7 +5091,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 109; let ult = 0;
+(() => { const VERSAO = 110; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
