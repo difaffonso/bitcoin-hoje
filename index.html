@@ -2121,7 +2121,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 107. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 108. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2725,7 +2725,8 @@ try { velasTV = (() => {
   const arcoNome = f => f == null ? '–' : f > ARCO.n ? 'acima do teto' : f < 1 ? 'abaixo da faixa de baixo' : f === ARCO.n ? 'faixa 8 de 8 (a do teto)' : 'faixa ' + f + ' de 8';
   const arcoCor = f => ARCO.cores[Math.max(0, Math.min(ARCO.n - 1, (f || 1) - 1))];
   // escala log no preço enquanto o Arco-íris estiver ligado no Bitcoin, como no original
-  const escalaArco = () => { try { velas.priceScale().applyOptions({mode: st.ind.arco && ehBTC() ? 1 : 0}); } catch (e) {} };
+  const escalaArco = () => { const on = st.ind.arco && ehBTC(); try { velas.priceScale().applyOptions({mode: on ? 1 : 0}); } catch (e) {}
+    try { chart.applyOptions({timeScale: {minBarSpacing: on ? 0.2 : 1.5}}); } catch (e) {} }; // no iPhone o semanal de 2017 a 2030 só cabe com velas bem finas
   const OFF = -new Date().getTimezoneOffset() * 60; // 4h em horário do aparelho
   // velas das ações, por ativo e tempo gráfico; DA() devolve as do ativo aberto no gráfico (o Início usa sempre dados, do Bitcoin)
   const dadosA = {}, vazioA = () => { const o = {}; TFS.forEach(([tf]) => { o[tf] = {rows: [], vivo: 0}; }); return o; };
@@ -2923,6 +2924,7 @@ try { velasTV = (() => {
 
   let vistaOk = false;
   const ajustaVista = () => { const n = DA()[st.tf].rows.length; vistaOk = box.clientWidth > 0;
+    if (st.ind.arco && ehBTC() && (st.tf === '1W' || st.tf === '1M')) { janelaArco(); return; }
     const w = st.tf === '1M' ? 200 : box.clientWidth < 600 ? 90 : 150; poeR({from: Math.max(0, n - w), to: n + Math.round(w * .25)}); };
   const DVC = () => ({alta: C.gc, baixa: C.dn});
   function divDesenha() {
@@ -3152,8 +3154,8 @@ try { velasTV = (() => {
     const lo = M.borda(arcoT(Math.max(0, Math.floor(r.from))), 0), hi = M.borda(arcoT(Math.ceil(r.to)), ARCO.n); if (!(lo > 0 && hi > 0)) return b;
     const pr = b && b.priceRange; return {priceRange: {minValue: Math.min(lo, pr ? pr.minValue : lo), maxValue: Math.max(hi, pr ? pr.maxValue : hi)}, margins: b && b.margins}; }});
   // ao ligar o Arco-íris: semanal, de 2017 a meados de 2030, a mesma janela do gráfico original
-  const janelaArco = () => { if (!realT.length) return; const n = realT.length - 1, pas = realT[n] - realT[n - 1] || 604800, a = Date.UTC(2017, 0, 1) / 1000;
-    let i0 = realT.findIndex(t => t >= a); if (i0 < 0) i0 = 0; autoEscala(); poeR({from: i0, to: n + Math.round((Date.UTC(2030, 5, 1) / 1000 - realT[n]) / pas)}); };
+  function janelaArco() { if (!realT.length) return; const n = realT.length - 1, pas = realT[n] - realT[n - 1] || 604800, a = Date.UTC(2017, 0, 1) / 1000;
+    let i0 = realT.findIndex(t => t >= a); if (i0 < 0) i0 = 0; autoEscala(); poeR({from: i0, to: n + Math.round((Date.UTC(2030, 5, 1) / 1000 - realT[n]) / pas)}); }
   const ultimo = () => A && A.c.length ? A.c[A.c.length - 1] : 0;
   const papel = p => p < ultimo() ? 'suporte' : 'resistência';
   const corPapel = p => p < ultimo() ? C.up : C.dn;
@@ -4015,7 +4017,7 @@ try { velasTV = (() => {
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
-    if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
+    if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
 
   // espessura das linhas: as séries fixas mudam na hora; marcações, alertas e divergências são redesenhados
@@ -5031,7 +5033,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 107; let ult = 0;
+(() => { const VERSAO = 108; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
