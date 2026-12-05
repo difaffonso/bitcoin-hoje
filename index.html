@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("btc-tema");if(t==="escuro")document.documentElement.dataset.theme="dark";else if(t==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script><meta name="theme-color" id="corTopo" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=93"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=93"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>try{window.__gW=new URLSearchParams(location.search).get("g");}catch(e){}try{var t=localStorage.getItem("btc-tema");if(t==="escuro")document.documentElement.dataset.theme="dark";else if(t==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script><meta name="theme-color" id="corTopo" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=93"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=93"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
@@ -2115,7 +2115,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 97. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 98. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2650,7 +2650,7 @@ try { velasTV = (() => {
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
   // aberto pelo widget da tela de início (?g=) no Safari, que não tem as escolhas do app: na 1ª vez o gráfico vem limpo, só velas;
   // o que ele ligar depois fica guardado neste navegador. O atalho da tela de início não recebe ?g, então não muda.
-  try { if (new URLSearchParams(location.search).get('g') && !navigator.standalone && !localStorage.getItem('btc-grafico-widget-v1')) {
+  try { if ((window.__gW || new URLSearchParams(location.search).get('g')) && !navigator.standalone && !localStorage.getItem('btc-grafico-widget-v1')) {
     st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false};
     st.ema = []; st.m500 = 1; guarda.por('btc-grafico-v1', st); localStorage.setItem('btc-grafico-widget-v1', '1'); } } catch (e) {}
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
@@ -4946,7 +4946,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 97; let ult = 0;
+(() => { const VERSAO = 98; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
