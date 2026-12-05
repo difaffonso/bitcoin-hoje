@@ -472,6 +472,134 @@ a.pcL:hover b{text-decoration:underline}
 .cqAdd{display:flex;gap:8px;flex-wrap:wrap}
 .cqAdd input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;flex:1 1 12em;text-transform:uppercase}
 </style>
+<style id="acabamento">
+/* ACABAMENTO (versão 87): mesmo app, com cara de app. Fundo da página levemente cinza e cada bloco num cartão branco
+   (grafite no escuro), laranja do Bitcoin só para marca, abas e links; azul e vermelho continuam só para ganho e perda.
+   Títulos e textos seguem em Literata; números, abas e rótulos em fonte de sistema (SF Pro no iPhone) com algarismos tabulares. */
+:root{--page:light-dark(#f2f3f6,#0c0f14);--bg:light-dark(#ffffff,#161a22);--soft:light-dark(#f4f6f9,#1c212b);--rule:light-dark(#e2e5ea,#272d38);
+  --acc:light-dark(#f7931a,#f7931a);--accI:light-dark(#b35900,#ffaa4a);--accS:light-dark(#fff3e4,#2a2016);
+    --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;--rad:18px}
+:root{--sh:0 1px 2px rgba(16,19,26,.04),0 6px 20px -8px rgba(16,19,26,.10)}
+:root[data-theme=dark]{--sh:0 0 0 1px rgba(255,255,255,.04)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:0 0 0 1px rgba(255,255,255,.04)}}
+html{background:var(--page)}
+body{background:var(--page);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+
+/* topo: marca com o símbolo, preço numa pílula, vidro fosco */
+.bar{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--rule)}
+.marca{display:flex;align-items:center;gap:9px;font-size:17.5px;letter-spacing:-.01em}
+.marca::before{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6.5h4.6a2.6 2.6 0 0 1 0 5.2H9zM9 11.7h5.4a2.9 2.9 0 0 1 0 5.8H9zM9 5v14M11 4.5v2M13.3 4.5v2M11 17.5v2M13.3 17.5v2'/%3E%3C/svg%3E") center/17px no-repeat;box-shadow:0 2px 6px -1px color-mix(in srgb,var(--acc) 55%,transparent)}
+.barpreco{font-family:var(--ui);font-size:13.5px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:5px 11px;letter-spacing:-.005em}
+.barpreco:empty{display:none}
+.temaBt{background:var(--soft);border-color:var(--rule);transition:transform .12s}
+.temaBt:active{transform:scale(.92)}
+
+/* abas: no celular, faixa de pílulas; a da tela aberta em laranja */
+.lado{background:transparent}
+.lado a{transition:background .15s,color .15s}
+.lado b{font-family:var(--ui);letter-spacing:-.005em}
+.lado small{font-family:var(--ui)}
+.lado a[aria-current=page]{background:var(--bg);border-left-color:var(--acc);box-shadow:var(--sh)}
+.lado a[aria-current=page] svg{stroke:var(--accI)}
+@media(max-width:900px){
+  .lado{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);padding:7px 8px;gap:2px}
+  .lado a{min-width:72px;padding:7px 6px 6px;border-radius:12px;border-bottom:0;color:var(--mut)}
+  .lado a svg{width:21px;height:21px}
+  .lado b{font-size:12px;font-weight:600}
+  .lado a[aria-current=page]{background:var(--accS);color:var(--accI);box-shadow:none}
+  .lado a:active{background:var(--soft)}
+}
+
+/* cartões: cada bloco das telas vira um cartão; o Início tem um cartão por seção */
+.conteudo{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.conteudo .band,.conteudo .band.alt{background:var(--bg);border-radius:var(--rad);box-shadow:var(--sh);margin:14px 12px 0;padding-block:22px}
+.conteudo .band+.band{margin-top:12px}
+main[data-tela=inicio] .band{background:transparent;box-shadow:none;border-radius:0;margin:0;padding-block:20px 8px}
+@media(min-width:901px){.conteudo .band,.conteudo .band.alt{margin:18px 24px 0}main[data-tela=inicio] .band{margin:0}.conteudo{padding-bottom:28px}}
+@media(max-width:900px){.conteudo .band,.conteudo .band.alt{padding-left:16px;padding-right:16px;margin-left:10px;margin-right:10px}
+  main[data-tela=inicio] .band{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}}
+
+/* títulos */
+h1{letter-spacing:-.025em}
+.h1s{font-size:clamp(26px,3.6vw,40px);line-height:1.1}
+h2{letter-spacing:-.018em}
+.lede{color:var(--mut);font-size:17px;line-height:1.5}
+@media(max-width:600px){h1{font-size:30px;line-height:1.1}.h1s{font-size:26px}h2{font-size:22px}}
+
+/* Início: cabeçalho, linha do que mudou, posição e as sanfonas como cartões */
+main[data-tela=inicio] h1{max-width:18ch;margin-bottom:12px}
+main[data-tela=inicio] h1::before{content:"Resumo do dia";display:block;font:600 12px/1.2 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--accI);margin-bottom:8px}
+.mudou{border-left:0;border-radius:14px;background:var(--accS);padding:11px 14px 11px 40px;position:relative;font-size:15.5px;max-width:none}
+.mudou::before{content:"";position:absolute;left:14px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 4.5v4l2.5 1.5'/%3E%3C/svg%3E") center/16px no-repeat}
+.mudou b{color:var(--accI)}
+.mudou.zero{background:var(--soft);color:var(--mut)}
+.mudou.zero::before{background-color:var(--mut)}
+.posAt{background:var(--bg);border:0;border-radius:16px;box-shadow:var(--sh);padding:14px 16px;max-width:none;margin:14px 0 4px;transition:transform .12s}
+.posAt:active{transform:scale(.99)}
+.posAt b{font-size:15.5px}.posAt span{font-family:var(--ui);font-size:13.5px}
+.posAt em{color:var(--accI);font-family:var(--ui);font-size:13.5px}
+.alrIni{border-radius:16px;background:var(--bg);box-shadow:var(--sh)}
+.iniS{border:0;max-width:none;display:flex;flex-direction:column;gap:10px;margin:14px 0 8px}
+.iniS .sanf.ini,.iniS .sanf.ini:first-of-type{border-top:0;background:var(--bg);border-radius:var(--rad);box-shadow:var(--sh);padding:0 16px}
+.ini>summary{min-height:58px;gap:10px}
+.ini>summary .rot{font-size:17px;letter-spacing:-.01em}
+.ini>summary .res{font-family:var(--ui);font-size:13px;font-weight:500}
+.ini[open]>summary{border-bottom:1px solid var(--rule);margin-bottom:12px}
+.ini>div{padding:0 0 16px}
+.sanf>summary::after{width:7px;height:7px;border-color:var(--mut)}
+.ini>summary::after{width:28px;height:28px;border:0;border-radius:50%;margin:0 -4px 0 0;transform:none;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808898' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4 4 4-4'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform .2s}
+.ini[open]>summary::after{transform:rotate(180deg);margin:0 -4px 0 0}
+#iniAviso,#fresco{font-size:13.5px}
+.fresco{border-left-width:2px}
+
+/* números: fonte de sistema com algarismos de largura igual */
+.figs b,.gzV,.posL .v,.tile .v,td.n,.mas b,.tvPreco b,.big b,.cqV,.plN b{font-family:var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.figs{border-top:0;border-bottom:0;gap:8px;margin:18px 0 22px}
+.figs div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.figs b{font-size:clamp(21px,2.4vw,27px)}
+.figs span{font-family:var(--ui);font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
+.kick{font-family:var(--ui);font-size:11.5px;font-weight:600;letter-spacing:.09em;color:var(--accI)}
+.card{border-top:0;background:var(--soft);border-radius:14px;padding:14px 14px 6px}
+th{font-family:var(--ui);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--rule)}
+.legend{font-family:var(--ui);font-size:12.5px}
+.gzN small,.gzE,.posL small,.tile .s,.note{font-family:inherit}
+.gzE{font-family:var(--ui);font-size:11px}
+
+/* medidores: trilho mais macio e ponteiro limpo */
+.gzT{height:10px;border-radius:5px;box-shadow:none;background:var(--soft)}
+.gzT .f{border-radius:5px 0 0 5px}.gzT .c{border-radius:0 5px 5px 0}
+.gzT .m{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.pcG .gzT{height:12px;border-radius:6px}
+.medidor i{height:10px;border-radius:5px;border:0}
+a.gz{border-bottom-color:var(--rule)}
+a.gz:last-child{border-bottom:0}
+
+/* botões, chips e segmentos */
+.seg button,.chips button{font-family:var(--ui);font-size:13.5px;font-weight:500;background:var(--bg);transition:background .15s,color .15s,border-color .15s,transform .1s}
+.seg button:active,.chips button:active,.ferrs button:active,.tile:active{transform:scale(.96)}
+.seg button[aria-pressed=true]{font-weight:600}
+.ferrs button{font-family:var(--ui);border-radius:12px}
+.tile{border:0;background:var(--soft);border-radius:16px;transition:transform .12s,background .15s}
+.tile:hover,.tile:focus-visible{background:color-mix(in srgb,var(--soft) 70%,var(--rule))}
+details.mais>summary,.vmais{color:var(--accI)}
+details.mais>summary{font-family:var(--ui);font-size:14px}
+input,select,textarea{border-radius:10px}
+.posF input:focus,.posOr input:focus,.posOr select:focus,.posCola textarea:focus,.posAc input:focus{outline-color:var(--acc);border-color:var(--acc)}
+code{border-radius:6px}
+
+/* gráfico de velas e caixas */
+.tvBox{border-radius:14px;border-color:var(--rule)}
+.tipbox{border-radius:10px;font-family:var(--ui);font-size:12.5px;box-shadow:0 8px 24px -6px rgba(0,0,0,.25);padding:7px 10px}
+.verdict{border-left-color:var(--acc);border-radius:0 10px 10px 0;background:var(--soft);padding:10px 14px}
+.lim{border-left-width:2px}
+
+/* aviso de carregando: pílula com indicador girando */
+#vivoAviso{font:600 13.5px/1.2 var(--ui);padding:9px 16px 9px 38px;box-shadow:0 8px 24px -8px rgba(0,0,0,.35)}
+#vivoAviso::before{content:"";position:absolute;left:15px;top:50%;width:13px;height:13px;margin-top:-7.5px;border-radius:50%;border:2px solid color-mix(in srgb,var(--bg) 35%,transparent);border-top-color:var(--acc);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#vivoAviso::before{animation:none}.seg button,.chips button,.tile,.posAt{transition:none}}
+</style>
 
 <header class="bar"><div class="barin">
   <span class="marca" id="barTitulo">Bitcoin hoje</span>
@@ -1939,7 +2067,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 86. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 87. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4561,7 +4689,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 86; let ult = 0;
+(() => { const VERSAO = 87; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
