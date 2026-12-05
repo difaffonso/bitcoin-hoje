@@ -2121,7 +2121,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 102. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 103. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4918,12 +4918,14 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const pintaEd = () => { $('cqEdL').innerHTML = lista.map((c, i) => `<li><b>${esc(c)}</b><button type="button" data-m="-1" data-i="${i}" aria-label="Subir ${esc(c)}"${i ? '' : ' disabled'}>↑</button><button type="button" data-m="1" data-i="${i}" aria-label="Descer ${esc(c)}"${i < lista.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-x="${i}" aria-label="Tirar ${esc(c)}">×</button></li>`).join(''); };
   const muda = () => { por('cotacoes-lista-v1', lista); pintaEd(); pinta(); };
   // widget do Scriptable: busca o script do site e põe nele a lista atual (só códigos, nenhum número dele)
-  (() => { let scr = null; const m = (t, k) => { $('cqWidMsg').textContent = t; $('cqWidMsg').className = 'posMsg' + (k ? ' ' + k : ''); };
-    const pega = () => scr || (scr = fetch('widget-scriptable.js', {cache: 'no-store'}).then(r => { if (!r.ok) throw 0; return r.text(); }).catch(e => { scr = null; throw e; }));
+  (() => { let scr = null, scrT = 0; const m = (t, k) => { $('cqWidMsg').textContent = t; $('cqWidMsg').className = 'posMsg' + (k ? ' ' + k : ''); };
+    // busca sempre o script mais novo do site (o guardado só vale por 1 minuto, para não copiar um widget antigo)
+    const pega = novo => { if (!scr || novo || Date.now() - scrT > 60000) { scrT = Date.now(); scr = fetch('widget-scriptable.js?t=' + scrT, {cache: 'no-store'}).then(r => { if (!r.ok) throw 0; return r.text(); }).catch(e => { scr = null; throw e; }); } return scr; };
+    const verW = t => { const v = /Versão do widget: (\d+)/.exec(t); return v ? ' (widget versão ' + v[1] + ')' : ''; };
     const monta = t => t.replace(/^const LISTA = \[.*\];$/m, 'const LISTA = ' + JSON.stringify(lista.filter(valido).slice(0, 16)).replace(/","/g, "', '").replace(/^\["/, "['").replace(/"\]$/, "']") + ';');
-    $('cqWid').addEventListener('toggle', () => { if ($('cqWid').open) pega().catch(() => {}); });
+    $('cqWid').addEventListener('toggle', () => { if ($('cqWid').open) pega(true).catch(() => {}); });
     $('cqWidCp').addEventListener('click', async () => { let t; try { t = monta(await pega()); } catch (e) { m('Não consegui buscar o script. Confira a internet e tente de novo.', 'erro'); return; }
-      try { await navigator.clipboard.writeText(t); $('cqWidTx').hidden = true; m(`Copiado. O widget grande mostra os ${Math.min(lista.length, 16)} primeiros da lista. Agora cole no Scriptable.`, 'ok'); return; } catch (e) {}
+      try { await navigator.clipboard.writeText(t); $('cqWidTx').hidden = true; m(`Copiado${verW(t)}. O widget grande mostra os ${Math.min(lista.length, 16)} primeiros da lista. Agora cole no Scriptable.`, 'ok'); return; } catch (e) {}
       const x = $('cqWidTx'); x.value = t; x.hidden = false; x.focus(); x.select(); try { x.setSelectionRange(0, t.length); } catch (e) {}
       m('O iPhone não deixou copiar direto. O script está selecionado acima: toque em Copiar.', 'erro'); });
   })();
@@ -4973,7 +4975,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 102; let ult = 0;
+(() => { const VERSAO = 103; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

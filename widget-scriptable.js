@@ -2,7 +2,8 @@
 // Mostra as cotações da tela Cotações do app, ao vivo, em duas colunas: os 16 primeiros no widget grande, 6 no médio, 3 no pequeno.
 // Cripto: OKX. Ações, índices, câmbio e B3: a mesma função do app no Vercel (CNBC e B3).
 // Tocar num ativo abre o gráfico dele no app (os que não têm gráfico abrem Cotações). Não guarda nenhum dado pessoal: só a lista de códigos abaixo.
-// Mercado fechado: lua (depois do fechamento e fim de semana) ou sol (antes da abertura), com o preço fora do pregão quando houver.
+// Mercado fechado: lua (depois do fechamento e fim de semana) ou sol (antes da abertura). O preço fora do pregão fica só no app.
+// Versão do widget: 4 (app versão 103).
 
 // Lista de ativos, na ordem do widget (o grande mostra os 16 primeiros; o médio, 6; o pequeno, 3).
 // O botão "Copiar script do widget" do app já põe aqui a sua lista, na ordem da tela Cotações.
@@ -60,7 +61,7 @@ function foraDoPregao(x, q) {
   if (x.t === 'cripto' || !q) return null;
   if (x.b3) { const o = partes(Date.now(), 'America/Sao_Paulo'), m = minDe(o); return fds(o) ? 'pos' : m < 600 ? 'pre' : m >= 1080 ? 'pos' : null; }
   if (!q.mkt || q.mkt === 'aberto') return null;
-  if (q.ext && q.ext.p > 0) return q.ext.tm ? ladoNY(q.ext.tm) : q.ext.tipo === 'pre' ? 'pre' : 'pos';
+  if (q.ext) return q.ext.tm ? ladoNY(q.ext.tm) : q.ext.tipo === 'pre' ? 'pre' : 'pos';
   return q.mkt === 'pre' ? 'pre' : 'pos';
 }
 const hora = t => !t ? '' : soData(t) ? new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'}) : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
@@ -83,7 +84,7 @@ async function busca(lista) {
     try {
       const j = await json(`${APP}/api/cotacoes.js?u=${encodeURIComponent(cn.map(x => x.id).join(','))}${b3.length ? '&b=' + encodeURIComponent(b3.join(',')) : ''}`);
       const q = (j && j.q) || {};
-      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, mkt: v.mkt || null, ext: v.ext && v.ext.p > 0 ? {p: v.ext.p, tm: v.ext.tm, tipo: v.ext.tipo} : null}; });
+      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, mkt: v.mkt || null, ext: v.ext && v.ext.p > 0 ? {tm: v.ext.tm, tipo: v.ext.tipo} : null}; });
     } catch (e) {}
   })());
   await Promise.all(tarefas);
@@ -114,14 +115,13 @@ function linha(col, c, q, larg, fam, T) {
   const l1 = t.addStack(); l1.layoutHorizontally(); l1.bottomAlignContent();
   const nm = l1.addText(c); nm.font = Font.boldSystemFont(T.nome); nm.textColor = C.tinta; nm.lineLimit = 1; nm.minimumScaleFactor = 0.7;
   if (q && q.atraso) { l1.addSpacer(2); const d = l1.addText('D'); d.font = Font.boldSystemFont(T.sub - 1); d.textColor = C.atraso; }
-  // segunda linha: horário ao vivo; fora do pregão, lua ou sol e o preço fora do pregão (ou a data do último pregão)
+  // segunda linha: horário ao vivo; fora do pregão, lua ou sol antes da data do último pregão
   const lado = foraDoPregao(x, q), l2 = t.addStack(); l2.layoutHorizontally(); l2.centerAlignContent();
   if (lado) {
     const im = l2.addImage(SFSymbol.named(lado === 'pre' ? 'sun.max.fill' : 'moon.fill').image); im.imageSize = new Size(T.sub - 1, T.sub - 1); im.tintColor = C.fora;
     l2.addSpacer(3);
   }
-  const ext = lado && q.ext && q.mkt !== 'aberto' ? q.ext : null;
-  const sub = l2.addText(ext ? nf(ext.p, casas(x, ext.p)) : q && q.tm ? hora(q.tm) : ''); sub.font = ext ? Font.semiboldSystemFont(T.sub) : Font.systemFont(T.sub);
+  const sub = l2.addText(q && q.tm ? hora(q.tm) : ''); sub.font = Font.systemFont(T.sub);
   sub.textColor = C.mudo; sub.lineLimit = 1; sub.minimumScaleFactor = 0.7;
   r.addSpacer();  // empurra o preço para a direita
   if (!q) { const s = r.addText('sem cotação'); s.font = Font.systemFont(10); s.textColor = C.mudo; return; }
@@ -138,12 +138,13 @@ async function monta(fam) {
   const lista = LISTA.slice(0, MAX[fam] || 16), ult = await busca(lista);
   const w = new ListWidget(); w.backgroundColor = C.fundo; w.url = APP + '/#cotacoes';
   w.refreshAfterDate = new Date(Date.now() + 5 * 60000);
-  const pad = 10; w.setPadding(pad, pad, pad, pad);
+  // embaixo um pouco mais de folga: o Scriptable às vezes põe um botão de atualizar no canto de baixo
+  const pad = 10, padB = fam === 'small' ? 10 : 18; w.setPadding(pad, pad, padB, pad);
   // tamanho do widget pela tela do iPhone (tabela da Apple: o grande tem ~87% da largura e altura ~1,05 vez a largura)
   let tela = 390; try { tela = Device.screenSize().width || 390; } catch (e) {}
   const W = fam === 'small' ? Math.min(170, Math.round(tela * 0.405)) : Math.min(364, Math.round(tela * 0.867));
   const H = fam === 'small' ? W : fam === 'medium' ? Math.round(W * 0.467) : Math.round(W * 1.049);
-  const area = W - 2 * pad, alt = H - 2 * pad - 2;
+  const area = W - 2 * pad, alt = H - pad - padB - 2;
   const duas = fam !== 'small', gap = 10, larg = duas ? Math.floor((area - gap) / 2) : area;
   const porCol = duas ? Math.ceil(lista.length / 2) : lista.length;
   // letras e bolinhas crescem com a altura que sobra para cada linha
