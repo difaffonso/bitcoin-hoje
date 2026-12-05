@@ -451,20 +451,26 @@ a.pcL:hover b{text-decoration:underline}
 /* ---- aba Cotações */
 .cqTopo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 12px}
 .cqTopo .cqSt{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;flex:1 1 14em}
-.cqL{columns:2;column-gap:22px;border:1px solid var(--rule);border-radius:18px;padding:4px 16px;background:var(--bg)}
-@media(max-width:340px){.cqL{columns:1}}
-.cqI{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:1px 9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);break-inside:avoid;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.cqL{max-width:560px;border-radius:22px;padding:4px 18px;background:var(--bg);border:1px solid var(--rule);box-shadow:0 1px 2px rgba(16,19,26,.05),0 8px 24px rgba(16,19,26,.06)}
+.cqI{position:relative;display:flex;align-items:center;gap:12px;padding:13px 0;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.cqI+.cqI::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:var(--rule)}
 .cqI.gr{cursor:pointer}.cqI.gr:active{opacity:.6}
-.cqIc{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;letter-spacing:-.02em;overflow:hidden}
-.cqTk{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqIc{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;letter-spacing:-.02em;overflow:hidden}
+.cqN{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cqTk{font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cqTk i{font-style:normal;font-size:11px;font-weight:700;color:#d97706;margin-left:4px}
 .cqTk svg{width:12px;height:12px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-left:4px;vertical-align:-1px}
-.cqHr{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.cqV{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0 6px;font-variant-numeric:tabular-nums;font-size:14.5px;line-height:1.25}
-.cqV b{font-weight:700}
-.cqV .s{color:var(--up);font-weight:600}.cqX .s{color:var(--up)}.cqX .d{color:var(--dn)}.cqV .d{color:var(--dn);font-weight:600}.cqV .z{color:var(--mut);font-weight:600}
-.cqX{grid-column:2/4;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
-.cqI.velho .cqV b{color:var(--mut)}
+.cqSub{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cqP{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums;line-height:1.2;text-align:right}
+.cqP b{font-size:16px;font-weight:700;white-space:nowrap}
+.cqP>span{font-size:14px;font-weight:600;white-space:nowrap}
+.cqP .s{color:var(--up)}.cqP .d{color:var(--dn)}.cqP .z{color:var(--mut)}
+.cqE{background:#fdf3e1;border-radius:9px;padding:4px 7px}
+:root[data-theme="dark"] .cqE{background:#3a2f1c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cqE{background:#3a2f1c}}
+.cqE b svg{width:12px;height:12px;fill:#d97706;margin-right:4px;vertical-align:-1px}
+.cqI.velho .cqP b{color:var(--mut)}
+@media(max-width:380px){.cqL{padding:2px 12px}.cqI{gap:10px}.cqIc{flex-basis:34px;width:34px;height:34px}.cqI+.cqI::before{left:44px}.cqTk,.cqP b{font-size:15px}.cqE{padding:3px 5px}}
 .cqEd{margin-top:14px;border:1px solid var(--rule);border-radius:14px;padding:12px 14px}
 .cqEd ul{list-style:none;margin:0 0 10px;padding:0}
 .cqEd li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule)}
@@ -558,7 +564,7 @@ main[data-tela=inicio] h1::before{content:"Resumo do dia";display:block;font:600
 .fresco{border-left-width:2px}
 
 /* números: fonte de sistema com algarismos de largura igual */
-.figs b,.gzV,.posL .v,.tile .v,td.n,.mas b,.tvPreco b,.big b,.cqV,.plN b{font-family:var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.figs b,.gzV,.posL .v,.tile .v,td.n,.mas b,.tvPreco b,.big b,.cqP,.plN b{font-family:var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .figs{border-top:0;border-bottom:0;gap:8px;margin:18px 0 22px}
 .figs div{background:var(--soft);border-radius:14px;padding:12px 14px}
 .figs b{font-size:clamp(21px,2.4vw,27px)}
@@ -1096,7 +1102,7 @@ code{border-radius:6px}
   <details class="sanf" id="cqWid"><summary><b class="rot">Widget na tela de início</b><span class="res">estas cotações num widget grande do iPhone</span></summary><div>
     <ol class="cqPassos">
       <li>Instale o app grátis <b>Scriptable</b> na App Store.</li>
-      <li>Toque em <b>Copiar script do widget</b> aqui embaixo. Ele leva a sua lista (até 16 ativos).</li>
+      <li>Toque em <b>Copiar script do widget</b> aqui embaixo. Ele leva a sua lista: o widget grande mostra os 8 primeiros, na ordem desta tela.</li>
       <li>No Scriptable, toque em <b>+</b>, cole e dê o nome <b>Bitcoin hoje</b>.</li>
       <li>Na tela de início, segure num espaço vazio, toque em <b>Editar</b> e depois <b>Adicionar widget</b>. Escolha Scriptable, o tamanho grande, e adicione.</li>
       <li>Toque no widget ainda tremendo e, em <b>Script</b>, escolha Bitcoin hoje.</li>
@@ -1104,7 +1110,7 @@ code{border-radius:6px}
     <div class="posBtns"><button type="button" class="posBtn" id="cqWidCp">Copiar script do widget</button></div>
     <textarea id="cqWidTx" readonly hidden rows="6" aria-label="Script do widget" style="width:100%;font:12px ui-monospace,monospace;margin-top:8px"></textarea>
     <p class="posMsg" id="cqWidMsg" role="status"></p>
-    <p class="note">O widget busca as cotações sozinho, das mesmas fontes do app, e o iPhone o atualiza a cada poucos minutos. Tocar num ativo abre o gráfico dele no Safari. Se mudar a lista aqui, copie e cole o script de novo.</p>
+    <p class="note">O widget busca as cotações sozinho, das mesmas fontes do app, e o iPhone o atualiza a cada poucos minutos. Tocar num ativo abre o gráfico dele no Safari. Para trocar quais aparecem, mude a ordem em Editar lista e copie e cole o script de novo.</p>
   </div></details>
 </div></section>
 </main>
@@ -2115,7 +2121,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 98. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 99. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4806,6 +4812,16 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     return {c, t: 'cnbc', id: c};
   }
   const valido = c => /^[A-Z0-9.]{1,12}$/.test(c);
+  // nome de cada ativo na segunda linha, como numa lista de observação
+  const NOMEC = {BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', XRP: 'XRP', BNB: 'BNB', ADA: 'Cardano', DOGE: 'Dogecoin', LTC: 'Litecoin', LINK: 'Chainlink', DOT: 'Polkadot', AVAX: 'Avalanche', TRX: 'Tron', TON: 'Toncoin', SUI: 'Sui', BCH: 'Bitcoin Cash', XLM: 'Stellar', UNI: 'Uniswap', AAVE: 'Aave', NEAR: 'Near', HBAR: 'Hedera', PEPE: 'Pepe', SHIB: 'Shiba Inu'};
+  const NOMEA = {MSTR: 'Strategy', CCJ: 'Cameco', VST: 'Vistra', NVDA: 'NVIDIA', GEV: 'GE Vernova', CEG: 'Constellation Energy', WEGE3: 'WEG', FCX: 'Freeport-McMoRan', ABT: 'Abbott', SYK: 'Stryker', MRVL: 'Marvell',
+    AAPL: 'Apple', MSFT: 'Microsoft', GOOG: 'Alphabet', GOOGL: 'Alphabet', AMZN: 'Amazon', META: 'Meta', TSLA: 'Tesla', PETR4: 'Petrobras', VALE3: 'Vale', ITUB4: 'Itaú'};
+  const MOEDA = {EUR: 'Euro', GBP: 'Libra', AUD: 'Dólar australiano', NZD: 'Dólar neozelandês', USD: 'Dólar', BRL: 'Real', JPY: 'Iene', CHF: 'Franco suíço', CAD: 'Dólar canadense', MXN: 'Peso mexicano', CNY: 'Yuan', ARS: 'Peso argentino', CLP: 'Peso chileno', COP: 'Peso colombiano'};
+  function nomeDe(x, q) {
+    if (x.t === 'cripto') return (NOMEC[x.base] || x.base) + ' / ' + (x.q === 'BTC' ? 'Bitcoin' : x.q === 'ETH' ? 'Ethereum' : x.q);
+    if (x.fx) return (MOEDA[x.c.slice(0, 3)] || x.c.slice(0, 3)) + ' / ' + (MOEDA[x.c.slice(3)] || x.c.slice(3));
+    return x.nome || NOMEA[x.c] || (q && q.nome) || '';
+  }
 
   // ícone: bolinha colorida com uma marca curta (sem logotipos)
   const COR = {BTC: '#f7931a', ETH: '#627eea', SOL: '#9945ff', XRP: '#23292f', DOGE: '#c2a633'};
@@ -4825,6 +4841,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const hoje = t => new Date(t).toDateString() === new Date().toDateString();
   const hora = t => !t ? '' : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const icSol = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#d97706" stroke-width="2" stroke-linecap="round"/></svg>';
+  const icLua = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
   const icGraf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/></svg>';
   const EXT = {pre: 'antes da abertura', pos: 'depois do fechamento'};
 
@@ -4833,12 +4851,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('cqL').innerHTML = lista.map(c => {
       const x = tipo(c), q = ult[c], [cor, mk] = icone(x), g = GRAF[c];
       const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
-      const ext = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? `<span class="cqX">${EXT[q.ext.tipo] || 'fora do pregão'}: ${nf(q.ext.p, casas(x, q.ext.p))}${q.ext.ch != null ? ` <span class="${cls(q.ext.ch)}">${pct(q.ext.ch)}</span>` : ''}${q.ext.tm ? ' · ' + hora(q.ext.tm) : ''}</span>` : '';
-      return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}${q && q.nome ? ` title="${esc(q.nome)}"` : ''}>
-        <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 15 : [...mk].length === 3 ? 11 : 9}px">${esc(mk)}</span>
-        <span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
-        <span class="cqHr">${q ? hora(q.tm) : ''}</span>
-        <span class="cqV">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação ainda</span>'}</span>${ext}</div>`;
+      const e = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? q.ext : null, nm = nomeDe(x, q);
+      const ext = e ? `<span class="cqP cqE" title="${EXT[e.tipo] || 'fora do pregão'}${e.tm ? ' · ' + hora(e.tm) : ''}"><b>${e.tipo === 'pos' ? icLua : icSol}${nf(e.p, casas(x, e.p))}</b><span class="${cls(e.ch)}">${pct(e.ch)}</span></span>` : '';
+      return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}>
+        <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 16 : [...mk].length === 3 ? 12 : 10}px">${esc(mk)}</span>
+        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
+        <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>${ext}
+        <span class="cqP">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação</span>'}</span></div>`;
     }).join('');
     const lidos = lista.map(c => ult[c] && ult[c].lido).filter(Boolean), t = lidos.length ? Math.max(...lidos) : 0;
     const faltam = lista.filter(c => !ult[c] || Date.now() - (ult[c].lido || 0) > 10 * 60000);
@@ -4896,7 +4915,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const monta = t => t.replace(/^const LISTA = \[.*\];$/m, 'const LISTA = ' + JSON.stringify(lista.filter(valido).slice(0, 16)).replace(/","/g, "', '").replace(/^\["/, "['").replace(/"\]$/, "']") + ';');
     $('cqWid').addEventListener('toggle', () => { if ($('cqWid').open) pega().catch(() => {}); });
     $('cqWidCp').addEventListener('click', async () => { let t; try { t = monta(await pega()); } catch (e) { m('Não consegui buscar o script. Confira a internet e tente de novo.', 'erro'); return; }
-      try { await navigator.clipboard.writeText(t); $('cqWidTx').hidden = true; m(`Copiado, com ${Math.min(lista.length, 16)} ativos. Agora cole no Scriptable.`, 'ok'); return; } catch (e) {}
+      try { await navigator.clipboard.writeText(t); $('cqWidTx').hidden = true; m(`Copiado. O widget grande mostra os ${Math.min(lista.length, 8)} primeiros da lista. Agora cole no Scriptable.`, 'ok'); return; } catch (e) {}
       const x = $('cqWidTx'); x.value = t; x.hidden = false; x.focus(); x.select(); try { x.setSelectionRange(0, t.length); } catch (e) {}
       m('O iPhone não deixou copiar direto. O script está selecionado acima: toque em Copiar.', 'erro'); });
   })();
@@ -4946,7 +4965,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 98; let ult = 0;
+(() => { const VERSAO = 99; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

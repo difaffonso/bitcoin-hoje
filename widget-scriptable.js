@@ -1,19 +1,20 @@
 // Bitcoin hoje · widget de cotações para a tela de início do iPhone (app Scriptable)
-// Mostra as cotações da tela Cotações do app, ao vivo, em duas colunas (até 16 ativos no widget grande).
+// Mostra as cotações da tela Cotações do app, ao vivo, numa lista de uma coluna: os 8 primeiros no widget grande, 3 no médio e no pequeno.
 // Cripto: OKX. Ações, índices, câmbio e B3: a mesma função do app no Vercel (CNBC e B3).
 // Tocar num ativo abre o gráfico dele no app (os que não têm gráfico abrem Cotações). Não guarda nenhum dado pessoal: só a lista de códigos abaixo.
 
-// Lista de ativos, na ordem do widget. O botão "Copiar script do widget" do app já põe aqui a sua lista.
+// Lista de ativos, na ordem do widget (o grande mostra os 8 primeiros; o médio e o pequeno, os 3 primeiros).
+// O botão "Copiar script do widget" do app já põe aqui a sua lista, na ordem da tela Cotações.
 const LISTA = ['ETHBTC', 'BTCUSDT', 'ETHUSDT', 'MSTR', 'SPX', 'CCJ', 'VST', 'NVDA', 'GEV', 'SMLL', 'CEG', 'WEGE3', 'EURUSD', 'FCX', 'ABT', 'SYK'];
 
 const APP = 'https://bitcoin-hoje-inky.vercel.app';
-const MAX = {small: 3, medium: 6, large: 16, extraLarge: 16};
+const MAX = {small: 3, medium: 3, large: 8, extraLarge: 8};
 
 // cores do app: azul = alta, vermelho = queda, nome em laranja; claro e escuro seguem o iPhone
 const cor = (claro, escuro) => Color.dynamic(new Color(claro), new Color(escuro));
 const C = {fundo: cor('#ffffff', '#15181f'), tinta: cor('#10131a', '#eceef2'), mudo: cor('#566070', '#a3abb8'),
   sobe: cor('#0b4f8a', '#5aa9f0'), cai: cor('#c1121f', '#ff6b72'), nome: cor('#b35900', '#ffaa4a'), atraso: new Color('#d97706'),
-  linha: cor('#dcdfe5', '#2c323d')};
+  linha: cor('#e3e5ea', '#2c323d'), ext: cor('#fdf3e1', '#3a2f1c')};
 
 // o que é cada código (igual à tela Cotações do app)
 const CRIPTO = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'DOGE', 'LTC', 'LINK', 'DOT', 'AVAX', 'TRX', 'TON', 'SUI', 'BCH', 'XLM', 'UNI', 'AAVE', 'NEAR', 'HBAR', 'PEPE', 'SHIB'];
@@ -70,7 +71,7 @@ async function busca(lista) {
     try {
       const j = await json(`${APP}/api/cotacoes.js?u=${encodeURIComponent(cn.map(x => x.id).join(','))}${b3.length ? '&b=' + encodeURIComponent(b3.join(',')) : ''}`);
       const q = (j && j.q) || {};
-      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso}; });
+      cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, mkt: v.mkt || null, ext: v.ext || null, nome: v.nome || null}; });
     } catch (e) {}
   })());
   await Promise.all(tarefas);
@@ -78,49 +79,70 @@ async function busca(lista) {
   return ult;
 }
 
-function linha(col, c, q, larg) {
-  const x = tipo(c), [fundoIc, marca] = icone(x);
-  const r = col.addStack(); r.layoutHorizontally(); r.centerAlignContent(); r.size = new Size(larg, 0);
+// nome de cada ativo na segunda linha (como numa lista de observação)
+const NOMEC = {BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', XRP: 'XRP', BNB: 'BNB', ADA: 'Cardano', DOGE: 'Dogecoin', LTC: 'Litecoin', LINK: 'Chainlink', DOT: 'Polkadot', AVAX: 'Avalanche', TRX: 'Tron', TON: 'Toncoin', SUI: 'Sui', BCH: 'Bitcoin Cash', XLM: 'Stellar', UNI: 'Uniswap', AAVE: 'Aave', NEAR: 'Near', HBAR: 'Hedera', PEPE: 'Pepe', SHIB: 'Shiba Inu'};
+const NOMES = {SPX: 'S&P 500', NDX: 'Nasdaq 100', IXIC: 'Nasdaq', DJI: 'Dow Jones', VIX: 'VIX', RUT: 'Russell 2000', IBOV: 'Ibovespa', SMLL: 'Small caps B3', DXY: 'Índice do dólar',
+  MSTR: 'Strategy', CCJ: 'Cameco', VST: 'Vistra', NVDA: 'NVIDIA', GEV: 'GE Vernova', CEG: 'Constellation Energy', WEGE3: 'WEG', FCX: 'Freeport-McMoRan', ABT: 'Abbott', SYK: 'Stryker', MRVL: 'Marvell',
+  AAPL: 'Apple', MSFT: 'Microsoft', GOOG: 'Alphabet', GOOGL: 'Alphabet', AMZN: 'Amazon', META: 'Meta', TSLA: 'Tesla', PETR4: 'Petrobras', VALE3: 'Vale', ITUB4: 'Itaú'};
+const MOEDA = {EUR: 'Euro', GBP: 'Libra', AUD: 'Dólar australiano', NZD: 'Dólar neozelandês', USD: 'Dólar', BRL: 'Real', JPY: 'Iene', CHF: 'Franco suíço', CAD: 'Dólar canadense', MXN: 'Peso mexicano', CNY: 'Yuan', ARS: 'Peso argentino', CLP: 'Peso chileno', COP: 'Peso colombiano'};
+function nomeDe(x, q) {
+  if (x.t === 'cripto') return (NOMEC[x.base] || x.base) + ' / ' + (x.q === 'BTC' ? 'Bitcoin' : x.q === 'ETH' ? 'Ethereum' : x.q);
+  if (x.fx) return (MOEDA[x.c.slice(0, 3)] || x.c.slice(0, 3)) + ' / ' + (MOEDA[x.c.slice(3)] || x.c.slice(3));
+  return NOMES[x.c] || (q && q.nome) || x.c;
+}
+const EXT = q => q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? q.ext : null;  // preço antes da abertura ou depois do fechamento
+
+// bloco de preço com a variação embaixo, alinhado à direita
+function preco(r, x, v, larg, tam, ext) {
+  const b = r.addStack(); b.layoutVertically(); b.size = new Size(larg, 0);
+  if (ext) { b.backgroundColor = C.ext; b.cornerRadius = 7; b.setPadding(1, 4, 1, 5); }
+  const a = b.addStack(); a.layoutHorizontally(); a.centerAlignContent(); a.addSpacer();
+  if (ext) { const ic = a.addImage(SFSymbol.named(ext === 'pre' ? 'sun.max.fill' : 'moon.fill').image); ic.imageSize = new Size(10, 10); ic.tintColor = C.atraso; a.addSpacer(3); }
+  const pr = a.addText(nf(v.p, casas(x, v.p))); pr.font = Font.semiboldSystemFont(tam); pr.textColor = C.tinta; pr.lineLimit = 1; pr.minimumScaleFactor = 0.6;
+  const d = b.addStack(); d.layoutHorizontally(); d.addSpacer();
+  const vr = d.addText(pct(v.ch)); vr.font = Font.semiboldSystemFont(tam - 2); vr.textColor = v.ch > 0 ? C.sobe : v.ch < 0 ? C.cai : C.mudo; vr.lineLimit = 1; vr.minimumScaleFactor = 0.6;
+}
+
+function linha(w, c, q, area, fam) {
+  const x = tipo(c), [fundoIc, marca] = icone(x), peq = fam === 'small', ic = peq ? 0 : fam === 'medium' ? 32 : 34, tam = peq ? 13 : 15;
+  const r = w.addStack(); r.layoutHorizontally(); r.centerAlignContent(); r.size = new Size(area, 0);
   r.url = APP + '/?g=' + encodeURIComponent(c);  // tocar na linha abre o gráfico desse ativo no app
-  const ic = r.addStack(); ic.size = new Size(26, 26); ic.cornerRadius = 13; ic.backgroundColor = new Color(fundoIc); ic.centerAlignContent();
-  const mk = ic.addText(marca); mk.font = Font.boldSystemFont([...marca].length <= 2 ? 13 : [...marca].length === 3 ? 10 : 8); mk.textColor = Color.white(); mk.lineLimit = 1; mk.minimumScaleFactor = 0.6;
-  r.addSpacer(7);
+  if (ic) {
+    const b = r.addStack(); b.size = new Size(ic, ic); b.cornerRadius = ic / 2; b.backgroundColor = new Color(fundoIc); b.centerAlignContent();
+    const n = [...marca].length, mk = b.addText(marca); mk.font = Font.boldSystemFont(n <= 2 ? 15 : n === 3 ? 11 : 9); mk.textColor = Color.white(); mk.lineLimit = 1; mk.minimumScaleFactor = 0.6;
+    r.addSpacer(10);
+  }
   const t = r.addStack(); t.layoutVertically();
   const l1 = t.addStack(); l1.layoutHorizontally(); l1.bottomAlignContent();
-  const nm = l1.addText(c); nm.font = Font.boldSystemFont(13); nm.textColor = C.nome; nm.lineLimit = 1; nm.minimumScaleFactor = 0.7;
+  const nm = l1.addText(c); nm.font = Font.boldSystemFont(tam); nm.textColor = C.tinta; nm.lineLimit = 1; nm.minimumScaleFactor = 0.7;
   if (q && q.atraso) { l1.addSpacer(3); const d = l1.addText('D'); d.font = Font.boldSystemFont(10); d.textColor = C.atraso; }
-  l1.addSpacer();
-  const hr = l1.addText(q ? hora(q.tm) : ''); hr.font = Font.systemFont(10); hr.textColor = C.mudo; hr.lineLimit = 1;
-  const l2 = t.addStack(); l2.layoutHorizontally(); l2.bottomAlignContent();
-  if (q) {
-    const pr = l2.addText(nf(q.p, casas(x, q.p))); pr.font = Font.semiboldSystemFont(13); pr.textColor = C.tinta; pr.lineLimit = 1; pr.minimumScaleFactor = 0.7;
-    l2.addSpacer(5);
-    const vr = l2.addText(pct(q.ch)); vr.font = Font.semiboldSystemFont(12); vr.textColor = q.ch > 0 ? C.sobe : q.ch < 0 ? C.cai : C.mudo; vr.lineLimit = 1; vr.minimumScaleFactor = 0.7;
-  } else { const s = l2.addText('sem cotação'); s.font = Font.systemFont(12); s.textColor = C.mudo; }
-  l2.addSpacer();
+  const sub = t.addText(peq ? (q ? hora(q.tm) : '') : nomeDe(x, q) + (q && q.tm ? ' · ' + hora(q.tm) : ''));
+  sub.font = Font.systemFont(peq ? 11 : 12); sub.textColor = C.mudo; sub.lineLimit = 1;
+  r.addSpacer(6);
+  if (!q) { r.addSpacer(); const s = r.addText('sem cotação'); s.font = Font.systemFont(12); s.textColor = C.mudo; return; }
+  const ext = !peq && EXT(q), lp = peq ? 72 : 84;
+  if (ext) { preco(r, x, ext, lp + 6, tam - 1, ext.tipo === 'pre' ? 'pre' : 'pos'); r.addSpacer(6); }
+  preco(r, x, q, lp, tam, null);
+}
+
+function divisoria(w, area, ic) {
+  const s = w.addStack(); s.layoutHorizontally(); s.size = new Size(area, 0.5);
+  if (ic) s.addSpacer(ic + 10);
+  const l = s.addStack(); l.size = new Size(area - (ic ? ic + 10 : 0), 0.5); l.backgroundColor = C.linha;
 }
 
 async function monta(fam) {
-  const lista = LISTA.slice(0, MAX[fam] || 16), ult = await busca(lista);
+  const lista = LISTA.slice(0, MAX[fam] || 8), ult = await busca(lista);
   const w = new ListWidget(); w.backgroundColor = C.fundo; w.url = APP + '/#cotacoes';
   w.refreshAfterDate = new Date(Date.now() + 5 * 60000);
-  w.setPadding(12, 12, 12, 12);
-  const duas = fam !== 'small', porCol = duas ? Math.ceil(lista.length / 2) : lista.length;
-  // largura de cada coluna pela tela (widget grande ocupa ~87% da largura do iPhone)
+  const pad = fam === 'small' ? 12 : 14; w.setPadding(pad - 2, pad + 2, pad - 2, pad);
+  // largura útil pela tela (widget médio e grande ocupam ~87% da largura do iPhone; o pequeno, ~41%)
   let tela = 390; try { tela = Device.screenSize().width || 390; } catch (e) {}
-  const area = Math.min(364, Math.round(tela * 0.867)) - 24, larg = duas ? Math.floor((area - 10) / 2) : area;
-  // cabeçalho: nome e hora em que o widget buscou as cotações
-  const cab = w.addStack(); cab.layoutHorizontally(); cab.centerAlignContent();
-  const tt = cab.addText('₿ Cotações'); tt.font = Font.boldSystemFont(13); tt.textColor = C.nome;
-  cab.addSpacer();
-  const at = cab.addText('atualizado ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})); at.font = Font.systemFont(10); at.textColor = C.mudo;
-  w.addSpacer(fam === 'large' || fam === 'extraLarge' ? 10 : 6);
-  const corpo = w.addStack(); corpo.layoutHorizontally(); corpo.topAlignContent();
-  [lista.slice(0, porCol), lista.slice(porCol)].filter(p => p.length).forEach((parte, i) => {
-    if (i) corpo.addSpacer(10);
-    const col = corpo.addStack(); col.layoutVertically();
-    parte.forEach((c, j) => { if (j) col.addSpacer(fam === 'large' || fam === 'extraLarge' ? 10 : 6); linha(col, c, ult[c], larg); });
-  });
+  const area = (fam === 'small' ? Math.min(170, Math.round(tela * 0.41)) : Math.min(364, Math.round(tela * 0.867))) - 2 * pad - 2;
+  const ic = fam === 'small' ? 0 : fam === 'medium' ? 32 : 34;
+  w.addSpacer();
+  lista.forEach((c, j) => { if (j) { w.addSpacer(4); divisoria(w, area, ic); w.addSpacer(4); } linha(w, c, ult[c], area, fam); });
+  w.addSpacer();
   return w;
 }
 
