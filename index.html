@@ -602,6 +602,14 @@ code{border-radius:6px}
 #vivoAviso::before{content:"";position:absolute;left:15px;top:50%;width:13px;height:13px;margin-top:-7.5px;border-radius:50%;border:2px solid color-mix(in srgb,var(--bg) 35%,transparent);border-top-color:var(--acc);animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#vivoAviso::before{animation:none}.seg button,.chips button,.tile,.posAt{transition:none}}
+
+/* v89: Minha posição em sanfona, nomes dos ativos com cor própria */
+.posS{margin-top:16px}
+.posS .ini>div>.note:first-child,.posS .ini>div>.posGr:first-child{margin-top:0}
+.posS .posTot{margin-top:2px}
+.ini>summary .res.up{color:var(--up)}.ini>summary .res.dn{color:var(--dn)}
+.posL.at>span:first-child>b{color:var(--accI);font-weight:700}
+.posS .diario .sanf>summary{min-height:44px}
 </style>
 
 <header class="bar"><div class="barin">
@@ -990,13 +998,10 @@ code{border-radius:6px}
 <section class="band"><div class="wrap">
   <h1 class="h1s" id="posTitulo">Minha posição</h1>
   <p class="lede" style="font-size:16px">Fica salvo só neste aparelho. Nada vai para o site, o GitHub ou outro servidor.</p>
-  <div id="posRes"></div>
-  <div class="posSec">
-    <h2>Caixa contra o plano</h2>
-    <div id="posCx"></div>
-  </div>
-  <div class="posSec">
-    <h2>Seus números</h2>
+  <div class="iniS posS" id="posS">
+  <details class="sanf ini" data-k="posicoes"><summary><b class="rot">Posições</b><span class="res" id="posSR"></span></summary><div><div id="posRes"></div></div></details>
+  <details class="sanf ini" data-k="caixa"><summary><b class="rot">Caixa contra o plano</b><span class="res" id="posCxR"></span></summary><div><div id="posCx"></div></div></details>
+  <details class="sanf ini" data-k="numeros"><summary><b class="rot">Seus números</b><span class="res">adicionar ou mudar BTC, ações, caixa e ordens</span></summary><div>
     <p class="posGr">Bitcoin</p>
     <div class="posF">
       <label>BTC na Ledger<input id="pLedger" inputmode="decimal" autocomplete="off" placeholder="0,000"></label>
@@ -1014,18 +1019,16 @@ code{border-radius:6px}
     <p class="posGr">Ordens limitadas</p>
     <div id="posOrd"></div>
     <div class="posBtns"><button type="button" class="posBtn sec" id="posAddO">Adicionar ordem</button></div>
-  </div>
-  <div class="posSec" id="escEd">
-    <h2>Escada de vendas</h2>
+  </div></details>
+  <details class="sanf ini" data-k="escada" id="escEd"><summary><b class="rot">Escada de vendas</b><span class="res" id="escR"></span></summary><div>
     <p class="note">Só com o Bitcoin que você já tem. Cada topo intermediário do ciclo é um giro: vende o total do giro em partes nas resistências, quando esticar, e recompra com esse caixa na queda. Nível em branco usa o automático (resistências e médias acima do preço, ao vivo). A % é do seu Bitcoin de hoje; em branco, o total do giro se divide pela força das resistências. Marque vendi e recomprei; a recompra vai até uns 30% abaixo do nível, ou o que você puser. Fica só neste aparelho.</p>
     <div class="escG"><label>Total por giro (% do seu Bitcoin)<input id="escTotG" inputmode="decimal" autocomplete="off" placeholder="20"></label></div>
     <p class="note" id="escGiro"></p>
     <div class="posOr escWrap" id="escL" style="display:block;border:0;padding:0"></div>
     <p class="note" id="escTot"></p>
     <div class="posBtns"><button type="button" class="posBtn sec" id="escAuto">Voltar ao automático</button><button type="button" class="posBtn" id="escFecha" hidden>Fechar o giro e começar o próximo</button><button type="button" class="posBtn sec" id="escVolta" hidden>Desfazer o último fechamento</button></div>
-  </div>
-  <div class="posSec diario" id="diario">
-    <h2>Diário de decisões</h2>
+  </div></details>
+  <details class="sanf ini diario" data-k="diario" id="diario"><summary><b class="rot">Diário de decisões</b><span class="res" id="diaR2"></span></summary><div>
     <p class="diaR" id="diaRes"></p>
     <details class="sanf" id="diaNovo"><summary><b class="rot">Anotar compra ou venda</b><span class="res" id="diaNovoRes">com a foto dos sinais de hoje</span></summary><div>
       <div class="posF">
@@ -1041,13 +1044,13 @@ code{border-radius:6px}
     <div id="diaLista"></div>
     <div class="posBtns"><button type="button" class="posBtn sec" id="diaExp">Exportar arquivo</button><button type="button" class="posBtn sec" id="diaImp">Importar arquivo</button><input type="file" id="diaArq" accept=".json,application/json" hidden></div>
     <p class="posMsg" id="diaMsg" role="status"></p>
-  </div>
-  <div class="posSec posCola">
-    <h2>Colar números prontos</h2>
+  </div></details>
+  <details class="sanf ini posCola" data-k="colar"><summary><b class="rot">Colar números prontos</b><span class="res">do bloco que eu te mandar</span></summary><div>
     <p class="note">Cole aqui o bloco que eu te mandar e toque em Preencher. O que não vier no bloco fica como está.</p>
     <textarea id="posTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"ledger_btc": 0.3, ...}'></textarea>
     <div class="posBtns"><button type="button" class="posBtn" id="posCola">Preencher</button><button type="button" class="posBtn perigo" id="posApaga">Apagar tudo</button></div>
     <p class="posMsg" id="posMsg" role="status"></p>
+  </div></details>
   </div>
 </div></section>
 </main>
@@ -2074,7 +2077,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 88. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 89. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2113,36 +2116,87 @@ try { (() => {
   const TP = CN.topos, CI = CN.ciclos, C23 = CI[2], DVd = (DV.open_interest && DV.open_interest.data) || LQ.data;
   const mesesDe = d => (Date.now() - Date.parse(d + 'T00:00:00Z')) / 864e5 / 30.44;
   const corZ = z => z.tipo === 'r' ? 'var(--s6)' : 'var(--s3)', opZ = z => z.forca === 'grande' ? .26 : z.forca === 'média' ? .16 : .09;
-  // seu cenário: sobe à zona de 100 a 105 mil e corrige 20% (como 2023), no ritmo de 2023 depois do fundo
+  // reserva, só se a escada do plano ainda não estiver pronta: sobe à zona de 100 a 105 mil e corrige 20% (como 2023)
   const CEN = {pico: 102500, vale: 102500 * (1 + C23.correcao_pct / 100), mPico: C23.meses_ate_pico, mVale: C23.meses_ate_vale};
+  // seu cenário = a escada do Plano em ação (pedido do Diego, 05/12): sobe até cada degrau, recua até a recompra do plano e volta a subir.
+  // Mesmos níveis do Início e de Minha posição; muda junto quando ele ajusta a escada. Ritmo de 2023: +100% em 7,7 meses, -20% em 2 meses.
+  const ORDc = ['1º', '2º', '3º', '4º'], Mm = 30.44 * 864e5;
+  const upM = (a, b) => Math.log(b / a) / Math.log(1 + C23.pico_pct / 100) * C23.meses_ate_pico;
+  const dnM = (a, b) => Math.log(a / b) / Math.log(1 / (1 + C23.correcao_pct / 100)) * (C23.meses_ate_vale - C23.meses_ate_pico);
+  const rotaPlano = (p, tH) => { const D = (window.__escadaD || []).filter(d => d.v > 0); if (!D.length || !(p > 0)) return null;
+    let t = tH, v = p; const P = [{t, v}];
+    const ab = D.filter(d => d.feito && !d.rec && d.alvo > 0 && d.alvo < v);
+    if (ab.length) { const d = ab.reduce((x, y) => y.alvo > x.alvo ? y : x); t += dnM(v, d.alvo) * Mm; v = d.alvo; P.push({t, v, r: d}); }
+    const A = D.filter(d => !d.feito && d.v > p * 1.02).sort((x, y) => x.v - y.v);
+    A.forEach((d, i) => { if (d.v <= v * 1.02) return; t += upM(v, d.v) * Mm; v = d.v; P.push({t, v, s: d});
+      if (i < A.length - 1 && d.alvo > 0 && d.alvo < v) { t += dnM(v, d.alvo) * Mm; v = d.alvo; P.push({t, v, r: d}); } });
+    return P.length > 1 ? P : null; };
   $('cenLeg').innerHTML = `<span><i style="background:var(--s6);opacity:.7;height:10px"></i>resistência (mais forte = mais escura)</span><span><i style="background:var(--s3);opacity:.7;height:10px"></i>suporte</span><span><i style="background:var(--ink);height:2px"></i>preço</span><span><i style="background:var(--mut);height:2px"></i>seu cenário, tracejado</span>`;
   // mapa: preço desde 2024 com as zonas pintadas e o cenário tracejado
   const mapa = $('cenMapa'), tipM = tipper(mapa); let MS = null, GM = null;
   const desenhaMapa = () => {
     mapa.querySelectorAll('svg').forEach(n => n.remove()); if (!MS || !mapa.clientWidth) return;
-    const W = mapa.clientWidth, Hh = mapa.clientHeight, m = {l: 50, r: 8, t: 10, b: 26}, pts = MS.S.filter(r => r[0] >= '2024-01-01');
-    const t0 = Date.parse(pts[0][0]), tH = Date.parse(pts[pts.length - 1][0]), t1 = tH + 12 * 30.44 * 864e5, ymin = 40000, ymax = 132000;
+    const W = mapa.clientWidth, Hh = mapa.clientHeight, m = {l: 50, r: 8, t: 10, b: 26}, p = MS.p, tU = Date.parse(MS.S[MS.S.length - 1][0]);
+    const RP = rotaPlano(p, tU), fimR = RP ? RP[RP.length - 1].t : tU + CEN.mVale * Mm, fut = Math.max(12, (fimR - tU) / Mm + 1.5);
+    const tIni = Math.max(Date.parse('2024-01-01'), tU - Math.max(24, fut) * Mm), pts = MS.S.filter(r => Date.parse(r[0]) >= tIni);
+    const t0 = Date.parse(pts[0][0]), tH = Date.parse(pts[pts.length - 1][0]), t1 = tH + fut * Mm, ymin = 40000, ymax = 132000;
     const x = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), y = v => m.t + (ymax - Math.max(ymin, Math.min(ymax, v))) / (ymax - ymin) * (Hh - m.t - m.b);
+    // rótulos sem encavalar: cada texto reserva sua caixa; o que não cabe tenta o outro lado ou fica de fora
+    const caixas = [], larg = (t, f) => t.length * f * 0.58 + 4;
+    const cabe = (x0, y0, w, h, livre) => { if (!livre && (x0 < m.l + 2 || x0 + w > W - 2)) return false;
+      if (caixas.some(c => x0 < c[0] + c[2] && x0 + w > c[0] && y0 < c[1] + c[3] && y0 + h > c[1])) return false; caixas.push([x0, y0, w, h]); return true; };
+    const rot = (t, xx, yy, anc, f, est, livre) => { const w = larg(t, f), x0 = anc === 'end' ? xx - w : anc === 'start' ? xx : xx - w / 2;
+      return cabe(x0, yy - f, w, f + 3, livre) ? `<text x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="${anc}" style="fill:var(--ink);font-size:${f}px${est ? ';' + est : ''}">${t}</text>` : null; };
     const passo = W < 520 ? 20000 : 10000, gy = []; for (let v = 40000; v <= 130000; v += passo) gy.push(`<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${nf(v / 1000)} mil</text>`);
-    const gx = ['2024', '2025', '2026', '2027'].map(a => { const t = Date.parse(a + '-01-01'); return t > t0 && t < t1 ? `<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--rule)" stroke-dasharray="2 3"/><text x="${x(t)}" y="${Hh - 7}" text-anchor="middle">${a}</text>` : ''; }).join('');
     const zr = ZN.map(z => `<rect x="${m.l}" width="${W - m.l - m.r}" y="${y(z.hi)}" height="${Math.max(2, y(z.lo) - y(z.hi))}" fill="${corZ(z)}" opacity="${opZ(z)}"/>`).join('');
-    const zl = ZN.map(z => `<text x="${W - m.r - 4}" y="${(y(z.hi) + y(z.lo)) / 2 + 4}" text-anchor="end" style="fill:var(--ink);font-size:12px;font-weight:${z.forca === 'grande' ? 700 : 400}">${mil(z.lo)}–${mil(z.hi)} mil${z.forca === 'grande' ? ' · grande' : ''}</text>`).join('');
     const linha = pts.map((r, i) => (i ? 'L' : 'M') + x(Date.parse(r[0])).toFixed(1) + ' ' + y(r[1]).toFixed(1)).join('');
-    const hoje = `<line x1="${x(tH)}" x2="${x(tH)}" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".5"/><text x="${x(tH) + 4}" y="${Hh - 7}" style="fill:var(--ink);font-size:12px">hoje</text>`;
-    let cen = ''; const p = MS.p;
-    if (p < CEN.pico * 0.95) { const M = 30.44 * 864e5, P = [[tH, p], [tH + CEN.mPico * M, CEN.pico], [tH + CEN.mVale * M, CEN.vale], [t1, CEN.vale * 1.18]];
+    // primeiro o preço de agora e o "hoje"; os anos só onde não batem no "hoje"
+    const ag = rot(`agora ${mil(p)} mil`, x(tH) - 8, y(p) + 18, 'end', 13, 'font-weight:700', 1) || `<text x="${x(tH) - 8}" y="${y(p) + 18}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:13px">agora ${mil(p)} mil</text>`;
+    const hj = rot('hoje', x(tH) + 4, Hh - 7, 'start', 12, '', 1) || '';
+    const gx = [2024, 2025, 2026, 2027, 2028, 2029, 2030].map(a => { const t = Date.UTC(a, 0, 1); if (!(t > t0 && t < t1)) return '';
+      const r = rot(String(a), x(t), Hh - 7, 'middle', 12, 'fill:var(--mut)', 1);
+      return `<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--rule)" stroke-dasharray="2 3"/>` + (r ? r.replace('fill:var(--ink);', '') : ''); }).join('');
+    const hoje = `<line x1="${x(tH)}" x2="${x(tH)}" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".5"/>${hj}`;
+    let cen = '';
+    if (RP) { const Q = RP.map(q => [x(q.t), y(q.v)]);
+      cen = `<path d="${Q.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/>`;
+      const marcas = [], textos = [];
+      RP.slice(1).forEach((q, i) => { const [qx, qy] = Q[i + 1], venda = !!q.s, d = q.s || q.r;
+        marcas.push(`<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="4" fill="var(--bg)" stroke="${venda ? 'var(--dn)' : 'var(--up)'}" stroke-width="2"/>`);
+        const t = venda ? `${ORDc[d.k]} ${mil(q.v)} mil` : `≈ ${mil(q.v)} mil`;
+        const anc = qx + larg(t, 12) / 2 > W - m.r - 2 ? 'end' : qx - larg(t, 12) / 2 < m.l + 2 ? 'start' : 'middle', ax = anc === 'end' ? qx + 4 : anc === 'start' ? qx - 4 : qx;
+        const lados = venda ? [qy - 9, qy + 18] : [qy + 18, qy - 9];
+        const r = rot(t, ax, lados[0], anc, 12, venda ? 'font-weight:700' : '') || rot(t, ax, lados[1], anc, 12, venda ? 'font-weight:700' : '');
+        if (r) textos.push(r); });
+      cen += marcas.join('') + textos.join(''); }
+    else if (p < CEN.pico * 0.95) { const P = [[tH, p], [tH + CEN.mPico * Mm, CEN.pico], [tH + CEN.mVale * Mm, CEN.vale], [t1, CEN.vale * 1.18]];
       cen = `<path d="${P.map((q, i) => (i ? 'L' : 'M') + x(q[0]).toFixed(1) + ' ' + y(q[1]).toFixed(1)).join('')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/>` +
-        P.slice(1, 3).map((q, i) => `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="4" fill="var(--bg)" stroke="var(--mut)" stroke-width="2"/><text x="${x(q[0])}" y="${y(q[1]) + (i ? 18 : -9)}" text-anchor="middle" style="fill:var(--ink);font-size:12px">${i ? '≈ ' + mil(q[1]) + ' mil' : '100–105 mil'}</text>`).join(''); }
-    const dot = `<circle cx="${x(tH)}" cy="${y(p)}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><text x="${x(tH) - 8}" y="${y(p) + 18}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:13px">agora ${mil(p)} mil</text>`;
-    mapa.insertAdjacentHTML('afterbegin', `<svg>${zr}${gy.join('')}${gx}${zl}${hoje}<path d="${linha}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>${cen}${dot}<line id="cenCur" x1="0" x2="0" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" opacity=".4" visibility="hidden"/></svg>`);
-    GM = {x, m, W, t0, t1, tH, pts, inv: px => t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0)};
+        P.slice(1, 3).map((q, i) => `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="4" fill="var(--bg)" stroke="var(--mut)" stroke-width="2"/>` + (rot(i ? '≈ ' + mil(q[1]) + ' mil' : '100–105 mil', x(q[0]), y(q[1]) + (i ? 18 : -9), 'middle', 12) || '')).join(''); }
+    // zonas por último: no canto direito; se encavalar, no canto esquerdo; se ainda encavalar, fica sem rótulo (a tabela abaixo tem todas)
+    const zl = ZN.map(z => { const t = `${mil(z.lo)}–${mil(z.hi)} mil${z.forca === 'grande' ? ' · grande' : ''}`, yy = (y(z.hi) + y(z.lo)) / 2 + 4, est = `font-weight:${z.forca === 'grande' ? 700 : 400}`;
+      return rot(t, W - m.r - 4, yy, 'end', 12, est) || rot(t, m.l + 4, yy, 'start', 12, est) || ''; }).join('');
+    mapa.insertAdjacentHTML('afterbegin', `<svg>${zr}${gy.join('')}${gx}${hoje}<path d="${linha}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>${cen}${zl}<circle cx="${x(tH)}" cy="${y(p)}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>${ag}<line id="cenCur" x1="0" x2="0" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" opacity=".4" visibility="hidden"/></svg>`);
+    GM = {x, m, W, t0, t1, tH, pts, RP, inv: px => t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0)};
   };
+  // texto do tracejado: diz os mesmos números da escada
+  const textoRota = () => { const el = $('cenRota'); if (!el || !MS) return; const RP = rotaPlano(MS.p, Date.parse(MS.S[MS.S.length - 1][0])), mn = MS.mn;
+    if (!RP) { el.textContent = `Tracejado: do menor preço do ciclo, +70% leva a ${mil(mn[1] * 1.7)} mil, a sua zona de 100 a 105 mil; uma correção de ${-C23.correcao_pct}% como a de 2023 volta a uns ${mil(CEN.vale)} mil. O tempo segue o de 2023 (${nf(CEN.mPico, 1)} e ${nf(CEN.mVale, 1)} meses). Em 2019 a correção foi de ${-CI[1].correcao_pct}%. É um caminho que já aconteceu uma vez, não previsão.`; return; }
+    const V = RP.filter(q => q.s), R = RP.filter(q => q.r), r0 = RP[1].r ? RP[1] : null, v0 = V[0], rec0 = R.find(q => v0 && q.r === v0.s);
+    const f = v => mil(v) + ' mil';
+    let t = 'Tracejado: a escada do Plano em ação. ';
+    if (r0) t += `Primeiro recua até a recompra do que você já vendeu (≈ ${f(r0.v)}). `;
+    if (v0) t += `Sobe até o ${ORDc[v0.s.k]} degrau (${f(v0.v)}, vender ${nf(v0.s.pct, v0.s.pct % 1 ? 1 : 0)}%)` + (rec0 ? `, recua até a recompra do plano (≈ ${f(rec0.v)}, ${v0.s.q}% abaixo)` : '') +
+      (V.length > 1 ? ` e volta a subir para ${V.slice(1).map(q => f(q.v)).join(', ').replace(/, ([^,]*)$/, ' e $1')}, com um recuo depois de cada venda. ` : '. ');
+    t += `O tempo segue o ritmo de 2023 (+${C23.pico_pct}% em ${nf(C23.meses_ate_pico, 1)} meses, ${C23.correcao_pct}% em ${nf(C23.meses_ate_vale - C23.meses_ate_pico, 1)}). Muda junto quando você ajusta a escada em Minha posição. É o seu plano desenhado, não previsão.`;
+    el.textContent = t; };
+  window.__cenEscada = () => { if (MS) { desenhaMapa(); textoRota(); } };
   const escM = () => { tipM.hide(); const c = mapa.querySelector('#cenCur'); if (c) c.setAttribute('visibility', 'hidden'); };
   const mostraM = ev => { if (!GM) return; const px = zx(mapa, ev); if (px < GM.m.l || px > GM.W - GM.m.r) return escM(); const t = GM.inv(px), c = mapa.querySelector('#cenCur');
     if (c) { c.setAttribute('x1', px); c.setAttribute('x2', px); c.setAttribute('visibility', 'visible'); }
     let h; if (t <= GM.tH) { let b = GM.pts[0]; for (const r of GM.pts) if (Math.abs(Date.parse(r[0]) - t) < Math.abs(Date.parse(b[0]) - t)) b = r;
       const z = ZN.find(q => b[1] >= q.lo && b[1] <= q.hi); h = `<b>${dt(b[0])}</b><br>${nf(b[1])}${z ? `<br>dentro de ${mil(z.lo)}–${mil(z.hi)} mil` : ''}`; }
-    else h = `<b>Seu cenário</b><br>no ritmo de 2023, não é previsão`;
+    else { const q = GM.RP && GM.RP.slice(1).find(r => r.t >= t), d = q && (q.s || q.r);
+      h = `<b>Seu cenário</b><br>` + (d ? (q.s ? `${ORDc[d.k]} degrau: vender ${nf(d.pct, d.pct % 1 ? 1 : 0)}% em ${mil(d.v)} mil` : `recompra do ${ORDc[d.k]} degrau em ≈ ${mil(q.v)} mil`) + '<br>a escada do plano, não previsão' : 'no ritmo de 2023, não é previsão'); }
     tipM.show(h, Math.min(px, GM.W - 190), 40); };
   mapa.addEventListener('pointermove', mostraM); mapa.addEventListener('pointerdown', mostraM); mapa.addEventListener('pointerleave', escM);
   new ResizeObserver(desenhaMapa).observe(mapa);
@@ -2162,8 +2216,7 @@ try { (() => {
     // fase e mapa
     $('cenTitulo').textContent = abaixoAth ? 'Abaixo do topo antigo: a régua são as resistências grandes' : 'Perto ou acima do topo antigo: a régua é o aglomerado de sinais';
     $('cenLede').textContent = `${nf(p)} ${agora}, ${pct(doTopo)} do topo de ${dt(TOP.data)}. ` + (grAcima ? `A próxima resistência grande começa em ${mil(grAcima.lo)} mil (${pct((grAcima.lo / p - 1) * 100)}).` : 'Acima de todas as resistências grandes.');
-    MS = {S, p}; desenhaMapa();
-    $('cenRota').textContent = `Tracejado: do menor preço do ciclo, +70% leva a ${mil(mn[1] * 1.7)} mil, a sua zona de 100 a 105 mil; uma correção de ${-C23.correcao_pct}% como a de 2023 volta a uns ${mil(CEN.vale)} mil. O tempo segue o de 2023 (${nf(CEN.mPico, 1)} e ${nf(CEN.mVale, 1)} meses). Em 2019 a correção foi de ${-CI[1].correcao_pct}%. É um caminho que já aconteceu uma vez, não previsão.`;
+    MS = {S, p, mn}; desenhaMapa(); textoRota();
     $('cenZLede').textContent = `${dentroZ ? `O preço está dentro da zona de ${mil(dentroZ.lo)} a ${mil(dentroZ.hi)} mil. ` : ''}${acima[0] ? `A próxima resistência começa em ${mil(acima[0].lo)} mil (${pct((acima[0].lo / p - 1) * 100)})` : 'Não há resistência acima'}${abaixo ? `; o suporte mais perto termina em ${mil(abaixo.hi)} mil (${pct((abaixo.hi / p - 1) * 100)})` : ''}. Desde 2019, topos que pararam numa resistência caíram ${-TP.resistencia.mediana_pct}% na mediana; em 2026, as rejeições em resistência deram quedas de 29% e 32%.`;
     $('cenZ').innerHTML = `<thead><tr><th>Zona</th><th>Tipo</th><th>Força</th><th class="n">Distância</th><th>O que é</th></tr></thead><tbody>` + ZN.slice().sort((a, b) => b.lo - a.lo).map(z => { const dentro = p >= z.lo && p <= z.hi,
       dist = dentro ? 'o preço está nela' : pct(((p < z.lo ? z.lo : z.hi) / p - 1) * 100, 1);
@@ -2202,7 +2255,7 @@ try { (() => {
     $('cenCLede').textContent = `${nf(meses, 1)} meses depois do topo; nos anteriores o fundo veio com ${CI.map(x => nf(x.meses_ate_fundo, 1)).join(', ')} meses. Os topos antigos foram superados ${CI.map(x => x.meses_ate_topo_antigo).join(', ')} meses depois do fundo.`;
     barrasH($('cenCBar'), CI.map(x => ({rot: `Ciclo de ${x.topo.slice(0, 4)}`, sub: `fundo ${nf(x.meses_ate_fundo, 1)} meses depois`, v: x.queda_pct, cls: 'dn'})).concat([{rot: 'Atual', sub: `até agora, ${nf(meses, 1)} meses`, v: (mn[1] / TOP.preco - 1) * 100}]),
       {min: -100, max: 0, fmt: v => pct(v), leg: 'A barra cinza é o ciclo atual, que ainda não terminou.'});
-    barrasH($('cenCBar2'), CI.map(x => ({rot: String(+x.topo.slice(0, 4) + 2), sub: `depois de +${x.pico_pct}% desde o fundo`, v: x.correcao_pct, cls: 'dn'})), {min: -70, max: 0, fmt: v => pct(v), leg: 'Seu cenário (voltar de 100–105 para uns 80 mil) é uma correção de cerca de 20%, como a de 2023.'});
+    barrasH($('cenCBar2'), CI.map(x => ({rot: String(+x.topo.slice(0, 4) + 2), sub: `depois de +${x.pico_pct}% desde o fundo`, v: x.correcao_pct, cls: 'dn'})), {min: -70, max: 0, fmt: v => pct(v), leg: (() => { const d = (window.__escadaD || []).find(x => !x.feito); return d ? `No seu cenário, depois de cada venda da escada o preço recua até a recompra do plano, ${d.q}% abaixo da venda.` : 'Seu cenário (voltar de 100–105 para uns 80 mil) é uma correção de cerca de 20%, como a de 2023.'; })()});
     $('cenC').innerHTML = `<thead><tr><th>Topo</th><th class="n">Queda até o fundo</th><th class="n">Meses do topo ao fundo</th><th class="n">Meses do fundo até +70%</th><th class="n">Correção seguinte</th><th class="n">Meses até passar o topo antigo</th></tr></thead><tbody>` +
       CI.map(x => `<tr><td>${dt(x.topo)} · ${nf(x.preco_topo)}</td><td class="n neg" data-l="Queda até o fundo">${x.queda_pct}%</td><td class="n" data-l="Meses do topo ao fundo">${nf(x.meses_ate_fundo, 1)}</td><td class="n" data-l="Meses do fundo até +70%">${nf(x.meses_ate_70, 1)}</td><td class="n" data-l="Correção seguinte">${x.correcao_pct}%</td><td class="n" data-l="Meses até passar o topo antigo">${x.meses_ate_topo_antigo}</td></tr>`).join('') +
       `<tr><td>${dt(TOP.data)} · ${nf(TOP.preco)} (atual)</td><td class="n neg" data-l="Queda até o fundo">${nf((mn[1] / TOP.preco - 1) * 100)}% até agora</td><td class="n" data-l="Meses do topo ao fundo">${nf(meses, 1)} até hoje</td><td class="n" data-l="Meses do fundo até +70%">–</td><td class="n" data-l="Correção seguinte">–</td><td class="n" data-l="Meses até passar o topo antigo">–</td></tr></tbody>`;
@@ -4115,22 +4168,26 @@ try { (() => {
     const pc = c.tot > 0 ? c.cx / c.tot * 100 : null;
     if (at) at.textContent = c.tem ? `${us(c.tot)} no total · caixa ${pc == null ? '–' : nf(pc) + '%'} (plano: até 25 a 30%)` : 'anote seus BTC, preço médio e ordens';
     if (sm) sm.textContent = c.tem ? `${us(c.tot)} · caixa ${pc == null ? '–' : nf(pc) + '%'}` : 'BTC, ordens e caixa';
-    if (!c.tem) { c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; }); res.innerHTML = '<p class="note">Ainda sem números. Preencha os campos abaixo ou cole o bloco que eu te mandar.</p>'; cxEl.innerHTML = '<p class="note">Aparece quando houver caixa ou posição anotados.</p>'; return; }
+    if (!c.tem) { c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; }); res.innerHTML = '<p class="note">Ainda sem números. Abra Seus números para preencher, ou cole o bloco que eu te mandar.</p>'; if ($('posSR')) $('posSR').textContent = 'sem números ainda'; if ($('posCxR')) $('posCxR').textContent = ''; cxEl.innerHTML = '<p class="note">Aparece quando houver caixa ou posição anotados.</p>'; return; }
     let h = `<div class="posTot"><b>${us(c.tot)}</b><span>no total, com o Bitcoin a ${us(preco)}${quando ? ' (ao vivo, ' + quando + ')' : ''}</span></div>`;
-    const lin = (nome, sub, v, vsub, k) => `<div class="posL"><span><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="v">${esc(v)}<small class="${k || ''}">${esc(vsub || '')}</small></span></div>`;
+    const lin = (nome, sub, v, vsub, k, at) => `<div class="posL${at ? ' at' : ''}"><span><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="v">${esc(v)}<small class="${k || ''}">${esc(vsub || '')}</small></span></div>`;
     const pl = (q, pm, px) => { if (!(pm > 0) || !(q > 0)) return ['', '']; const r = q * (px - pm); return [`${sinal(r)} (${pct((px / pm - 1) * 100, 1)})`, cls(r)]; };
-    if (c.L > 0) { const [t, k] = pl(c.L, c.Lpm, preco); h += lin('Ledger', `${mostra(c.L, 8)} BTC${c.Lpm > 0 ? ' · preço médio ' + us(c.Lpm) : ''}`, us(c.L * preco), t, k); }
-    if (c.Q > 0) { const [t, k] = pl(c.Q, c.Qpm, preco); h += lin('Quantfury · BTC', `${mostra(c.Q, 8)} BTC${c.Qpm > 0 ? ' · preço médio ' + us(c.Qpm) : ''}`, us(c.Q * preco), t, k); }
+    if (c.L > 0) { const [t, k] = pl(c.L, c.Lpm, preco); h += lin('Ledger', `${mostra(c.L, 8)} BTC${c.Lpm > 0 ? ' · preço médio ' + us(c.Lpm) : ''}`, us(c.L * preco), t, k, 1); }
+    if (c.Q > 0) { const [t, k] = pl(c.Q, c.Qpm, preco); h += lin('Quantfury · BTC', `${mostra(c.Q, 8)} BTC${c.Qpm > 0 ? ' · preço médio ' + us(c.Qpm) : ''}`, us(c.Q * preco), t, k, 1); }
     if (c.L > 0 && c.Q > 0) h += lin('Bitcoin somado', `${mostra(c.L + c.Q, 8)} BTC`, us(c.vBtc), c.tot > 0 ? nf(c.vBtc / c.tot * 100) + '% do total' : '', '');
     const comQ = c.ac.filter(a => a.q > 0);
     comQ.forEach(a => { const [t, k] = a.c > 0 ? pl(a.q, a.pm, a.c) : ['', ''];
-      h += lin(`${a.s} · ${a.nome}`, `${mostra(a.q, 4)} ações${a.pm > 0 ? ' · preço médio ' + us(a.pm, 2) : ''}${a.c > 0 ? ' · cotação ' + us(a.c, 2) + ' (' + hhmm(a.t) + ')' : ' · sem cotação agora, contei pelo preço médio'}`, us(a.v), t, k); });
+      h += lin(`${a.s} · ${a.nome}`, `${mostra(a.q, 4)} ações${a.pm > 0 ? ' · preço médio ' + us(a.pm, 2) : ''}${a.c > 0 ? ' · cotação ' + us(a.c, 2) + ' (' + hhmm(a.t) + ')' : ' · sem cotação agora, contei pelo preço médio'}`, us(a.v), t, k, 1); });
     if (comQ.length > 1) { const cus = comQ.reduce((x, a) => x + a.q * (a.pm > 0 ? a.pm : a.c || 0), 0), r = comQ.every(a => a.c > 0 && a.pm > 0) ? c.vA - cus : null;
       h += lin('Ações somadas', c.tot > 0 ? nf(c.vA / c.tot * 100) + '% do total' : '', us(c.vA), r == null ? '' : `${sinal(r)} (${pct((c.vA / cus - 1) * 100, 1)})`, r == null ? '' : cls(r)); }
     if (c.cx > 0) h += lin('Caixa', 'em dólar', us(c.cx), '', '');
     c.ords.forEach(o => { const ref = o.a === 'BTC' ? preco : (c.ac.find(a => a.s === o.a) || {}).c; const dist = ref > 0 ? (o.p / ref - 1) * 100 : null;
       h += lin(`Ordem de ${o.venda ? 'venda' : 'compra'} · ${o.a}`, `a ${us(o.p, o.p < 1000 ? 2 : 0)}${o.q ? ' · ' + mostra(o.q, o.a === 'BTC' ? 6 : 4) + (o.a === 'BTC' ? ' BTC' : ' ações') : ''}`, o.val ? us(o.val) : '–', dist == null ? '' : `${pct(dist, 1)} do preço atual`, ''); });
     res.innerHTML = h;
+    { const sr = $('posSR'), bt = c.L + c.Q, cu = c.L * (c.Lpm || 0) + c.Q * (c.Qpm || 0), okC = bt > 0 && (!(c.L > 0) || c.Lpm > 0) && (!(c.Q > 0) || c.Qpm > 0);
+      if (sr) { const g = okC ? bt * preco - cu : null; sr.className = 'res' + (g == null ? '' : g >= 0 ? ' up' : ' dn');
+        sr.textContent = `${us(c.tot)}` + (g == null ? '' : ` · BTC ${pct((bt * preco / cu - 1) * 100, 1)}`); }
+      const cr = $('posCxR'); if (cr) cr.textContent = c.tot > 0 ? `${nf(pc, 1)}% em caixa · máximo 25 a 30%` : ''; }
     c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; });
     // medidor de caixa: régua de 0 a 50%, faixa do plano em 25 a 30%
     if (!(c.tot > 0)) { cxEl.innerHTML = ''; return; }
@@ -4324,6 +4381,9 @@ try { (() => {
       escH + `<a class="plD" href="#posicao" data-ir="posicao" data-alvo="escEd" style="margin-top:8px"><b>Ajustar níveis e %</b> em Minha posição →</a>` +
       `<p class="note">Os níveis se movem com o preço: último topo semanal, Fibonacci da queda desde a máxima, topos semanais, médias, máxima histórica e Mayer 1,4 e 1,7. A força soma a zona do mapa do Cenário (estudo de 27/11) com quantos desses níveis caem juntos e divide o total do giro: resistência mais forte leva mais, sem nunca ficar menor que o degrau de baixo. Esticado: RSI semanal 70 ou mais, medidor esticado ou topo do ciclo 2 de 6. Muito esticado (RSI 80 ou mais, medidor muito esticado ou topo 3 de 6) pode antecipar a venda até 7% antes do nível. Fundo local: RSI semanal 35 ou menos, medidor esticado para baixo, placar de fundo do ciclo em 3 ou mais, ou preço numa média longa. É uma leitura do seu plano com os sinais do app, não uma ordem.</p></div></details>`;
     try { pintaEscEd(D, I); } catch (e) { console.error(e); }
+    if ($('escR')) $('escR').textContent = D.length ? escRes : 'sem nível acima do preço';
+    window.__escadaD = D.map(d => ({k: d.k, v: d.v, alvo: d.alvo, q: d.q, pct: d.pct, feito: d.feito, rec: d.rec}));
+    if (window.__cenEscada) try { window.__cenEscada(); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
       `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` + (dRes ? `<a class="plD" href="#posicao" data-ir="posicao"><b>Diário:</b> ${esc(dRes)} →</a>` : '') +
@@ -4365,6 +4425,9 @@ try { (() => {
     el.innerHTML = `<b>${esc(rot)}:</b> ${esc(t.charAt(0).toUpperCase() + t.slice(1))}.`; }
 
   // ---------- Início em sanfona: cada bloco abre ao tocar; o resumo no título vem do próprio bloco; aberto/fechado fica no localStorage
+  (() => { const W = $('posS'); if (!W) return; const KS = 'btc-pos-sanf-v1'; let E = {}; try { E = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
+    W.querySelectorAll('details.ini').forEach(d => { const k = d.dataset.k; d.open = !!E[k];
+      d.addEventListener('toggle', () => { E[k] = d.open; try { localStorage.setItem(KS, JSON.stringify(E)); } catch (e) {} }); }); })();
   (() => { const W = $('iniS'); if (!W) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
     let E = {}; try { E = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
     const DS = [...W.querySelectorAll('details.ini')];
@@ -4430,6 +4493,7 @@ try { (() => {
   window.__diario = () => { const L = $('diaLista'); if (!L) return;
     dia.sort((a, b) => a.data < b.data ? 1 : a.data > b.data ? -1 : b.em - a.em);
     const c = contaD();
+    if ($('diaR2')) $('diaR2').textContent = !dia.length ? 'anotar compra ou venda' : `${dia.length} ${dia.length === 1 ? 'anotação' : 'anotações'}` + (c.n ? ` · ${c.ok} de ${c.n} a favor em 30 dias` : '');
     $('diaRes').textContent = !dia.length ? 'Anote cada compra ou venda. Se for de hoje, o app guarda a foto dos sinais do dia; depois mostra quanto o preço andou em 7, 30 e 90 dias e quais sinais acertaram. Fica só neste aparelho; use Exportar para guardar uma cópia.'
       : `${dia.length} ${dia.length === 1 ? 'anotação' : 'anotações'}.` + (c.n ? ` Das que já fizeram 30 dias, ${c.ok} de ${c.n} ${c.n === 1 ? 'andou' : 'andaram'} a favor (compra que subiu, venda que caiu).` : ' Ainda nenhuma fez 30 dias.');
     const pv = $('dPreco'); if (pv) pv.placeholder = preco > 0 ? `US$ (agora ${nf(preco)})` : 'US$';
@@ -4707,7 +4771,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 88; let ult = 0;
+(() => { const VERSAO = 89; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
