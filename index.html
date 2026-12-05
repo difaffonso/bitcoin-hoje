@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("btc-tema");if(t==="escuro")document.documentElement.dataset.theme="dark";else if(t==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script><meta name="theme-color" id="corTopo" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin hoje"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("btc-tema");if(t==="escuro")document.documentElement.dataset.theme="dark";else if(t==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script><meta name="theme-color" id="corTopo" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=93"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=93"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
@@ -1064,6 +1064,11 @@ code{border-radius:6px}
     <div class="posBtns"><button type="button" class="posBtn sec" id="diaExp">Exportar arquivo</button><button type="button" class="posBtn sec" id="diaImp">Importar arquivo</button><input type="file" id="diaArq" accept=".json,application/json" hidden></div>
     <p class="posMsg" id="diaMsg" role="status"></p>
   </div></details>
+  <details class="sanf ini" data-k="copia" id="bkS"><summary><b class="rot">Cópia de segurança</b><span class="res">tudo o que você guardou neste aparelho</span></summary><div>
+    <p class="note">Seus números, a escada, o diário, os alertas e os ajustes ficam só neste aparelho. Antes de apagar o atalho ou trocar de iPhone, toque em Salvar cópia e escolha Salvar em Arquivos. No atalho novo, toque em Restaurar cópia e escolha o arquivo.</p>
+    <div class="posBtns"><button type="button" class="posBtn" id="bkExp">Salvar cópia</button><button type="button" class="posBtn sec" id="bkImp">Restaurar cópia</button><input type="file" id="bkArq" accept=".json,application/json" hidden></div>
+    <p class="posMsg" id="bkMsg" role="status"></p>
+  </div></details>
   <details class="sanf ini posCola" data-k="colar"><summary><b class="rot">Colar números prontos</b><span class="res">do bloco que eu te mandar</span></summary><div>
     <p class="note">Cole aqui o bloco que eu te mandar e toque em Preencher. O que não vier no bloco fica como está.</p>
     <textarea id="posTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"ledger_btc": 0.3, ...}'></textarea>
@@ -2096,7 +2101,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 92. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 93. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4655,6 +4660,27 @@ try { (() => {
       msgD(`Importei ${novos.length} ${novos.length === 1 ? 'anotação' : 'anotações'}${arr.length > novos.length ? `; ${arr.length - novos.length} já estavam aqui` : ''}.`, 'ok');
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
+  // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-vivo-v2', 'btc-hist-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1']), OK = k => /^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k);
+    const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
+    $('bkExp').addEventListener('click', async () => { const dados = {};
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
+      const n = Object.keys(dados).length; if (!n) { msgB('Ainda não há nada guardado neste aparelho.', 'erro'); return; }
+      const txt = JSON.stringify({app: 'bitcoin-hoje', tipo: 'backup', versao: 1, exportado: new Date().toISOString(), dados}), nome = `bitcoin-hoje-copia-${hojeL()}.json`;
+      try { const f = new File([txt], nome, {type: 'application/json'}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: nome}); msgB('Pronto. Se escolheu Salvar em Arquivos, a cópia está lá.', 'ok'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); a.download = nome; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); msgB(`Baixei ${nome}.`, 'ok'); });
+    $('bkArq').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+      try { const j = JSON.parse(await f.text()); if (!j || j.app !== 'bitcoin-hoje' || j.tipo !== 'backup' || !j.dados || typeof j.dados !== 'object') { msgB('Esse arquivo não é uma cópia do Bitcoin hoje.', 'erro'); return; }
+        const ks = Object.keys(j.dados).filter(k => OK(k) && typeof j.dados[k] === 'string'); if (!ks.length) { msgB('A cópia estava vazia.', 'erro'); return; }
+        pend = {ks, d: j.dados, quando: j.exportado}; clearTimeout(pendT); pendT = setTimeout(() => { pend = null; $('bkImp').textContent = 'Restaurar cópia'; msgB(''); }, 15000);
+        $('bkImp').textContent = 'Confirmar e trocar'; msgB(`Cópia de ${j.exportado ? new Date(j.exportado).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : 'data desconhecida'}. Toque em Confirmar e trocar: o que está neste aparelho vira o da cópia.`, 'ok');
+      } catch (e) { msgB('Não consegui ler esse arquivo.', 'erro'); } });
+    $('bkImp').addEventListener('click', () => { if (!pend) { $('bkArq').click(); return; } clearTimeout(pendT);
+      try { pend.ks.forEach(k => localStorage.setItem(k, pend.d[k])); } catch (e) { msgB('Este aparelho não deixou gravar a cópia.', 'erro'); return; }
+      msgB('Cópia restaurada. Abrindo de novo com os seus dados…', 'ok'); pend = null; setTimeout(() => location.reload(), 900); });
+  })();
+
   // linhas no gráfico de velas: no Bitcoin, preço médio da Quantfury, da Ledger e ordens de BTC; numa ação, o preço médio e as ordens dela
   window.__posLinhas = (ativo = 'BTC') => { const c = conta(), out = [];
     if (ativo === 'BTC') {
@@ -4880,7 +4906,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 92; let ult = 0;
+(() => { const VERSAO = 93; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
