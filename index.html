@@ -465,8 +465,12 @@ a.pcL:hover b{text-decoration:underline}
 .cqP b{font-size:16px;font-weight:700;white-space:nowrap}
 .cqP>span{font-size:14px;font-weight:600;white-space:nowrap}
 .cqP .s{color:var(--up)}.cqP .d{color:var(--dn)}.cqP .z{color:var(--mut)}
+.cqE{background:#fdf3e1;border-radius:9px;padding:4px 7px}
+:root[data-theme="dark"] .cqE{background:#3a2f1c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cqE{background:#3a2f1c}}
+.cqE b svg{width:12px;height:12px;fill:#d97706;margin-right:4px;vertical-align:-1px}
 .cqI.velho .cqP b{color:var(--mut)}
-@media(max-width:380px){.cqL{padding:2px 12px}.cqI{gap:10px}.cqIc{flex-basis:34px;width:34px;height:34px}.cqI+.cqI::before{left:44px}.cqTk,.cqP b{font-size:15px}}
+@media(max-width:380px){.cqL{padding:2px 12px}.cqI{gap:10px}.cqIc{flex-basis:34px;width:34px;height:34px}.cqI+.cqI::before{left:44px}.cqTk,.cqP b{font-size:15px}.cqE{padding:3px 5px}}
 .cqEd{margin-top:14px;border:1px solid var(--rule);border-radius:14px;padding:12px 14px}
 .cqEd ul{list-style:none;margin:0 0 10px;padding:0}
 .cqEd li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule)}
@@ -1098,7 +1102,7 @@ code{border-radius:6px}
   <details class="sanf" id="cqWid"><summary><b class="rot">Widget na tela de início</b><span class="res">estas cotações num widget grande do iPhone</span></summary><div>
     <ol class="cqPassos">
       <li>Instale o app grátis <b>Scriptable</b> na App Store.</li>
-      <li>Toque em <b>Copiar script do widget</b> aqui embaixo. Ele leva a sua lista: o widget grande mostra os 8 primeiros, na ordem desta tela.</li>
+      <li>Toque em <b>Copiar script do widget</b> aqui embaixo. Ele leva a sua lista: o widget grande mostra os 16 primeiros, em duas colunas, na ordem desta tela.</li>
       <li>No Scriptable, toque em <b>+</b>, cole e dê o nome <b>Bitcoin hoje</b>.</li>
       <li>Na tela de início, segure num espaço vazio, toque em <b>Editar</b> e depois <b>Adicionar widget</b>. Escolha Scriptable, o tamanho grande, e adicione.</li>
       <li>Toque no widget ainda tremendo e, em <b>Script</b>, escolha Bitcoin hoje.</li>
@@ -2117,7 +2121,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 100. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 101. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4788,10 +4792,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const $ = id => document.getElementById(id), tela = document.querySelector('.tela[data-tela="cotacoes"]');
   if (!tela) return;
   const API = /bitcoin-hoje/.test(location.hostname) ? '/api/cotacoes.js' : 'https://bitcoin-hoje-inky.vercel.app/api/cotacoes.js';
-  const PADRAO = ['ETHBTC', 'BTCUSDT', 'ETHUSDT', 'MSTR', 'SPX', 'CCJ', 'VST', 'NVDA', 'GEV', 'SMLL', 'CEG', 'WEGE3', 'EURUSD', 'FCX', 'ABT', 'SYK', 'MRVL'];
+  const PADRAO = ['ETHBTC', 'BTCUSDT', 'ETHUSDT', 'MSTR', 'SPX', 'CCJ', 'VST', 'NVDA', 'GEV', 'SMLL', 'CEG', 'WEGE3', 'EURUSD', 'FCX', 'ABT', 'SYK', 'MRVL', 'AAPL', 'GOOGL', 'MSFT', 'AMZN', 'META'];
   const ler = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const por = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let lista = ler('cotacoes-lista-v1', null); if (!Array.isArray(lista) || !lista.length) lista = PADRAO.slice();
+  // uma vez só: acrescenta as grandes de tecnologia na lista que ele já tinha (depois ele tira ou muda a ordem em Editar lista)
+  try { if (!localStorage.getItem('cotacoes-bigtech-v1')) { ['AAPL', 'GOOGL', 'MSFT', 'AMZN', 'META'].forEach(c => { if (!lista.includes(c)) lista.push(c); });
+    localStorage.setItem('cotacoes-lista-v1', JSON.stringify(lista)); localStorage.setItem('cotacoes-bigtech-v1', '1'); } } catch (e) {}
   const ult = ler('cotacoes-ult-v1', {}) || {}; // última cotação de cada ativo, para a tela abrir já com números
 
   // o que é cada código: cripto (OKX), índice, câmbio, ação da B3 ou ação americana (CNBC)
@@ -4838,6 +4845,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // fechamento sem hora vem como meia-noite UTC: mostra a data do pregão em UTC (senão no Brasil cai no dia anterior)
   const hora = t => !t ? '' : t % 864e5 === 0 ? new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'}) : hoje(t) ? new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const icSol = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#d97706" stroke-width="2" stroke-linecap="round"/></svg>';
+  const icLua = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+  // fora do pregão: sol só antes da abertura num dia útil (antes das 9h30 de Nova York); lua depois do fechamento e no fim de semana
+  const nyF = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  const tipoExt = e => { if (!e.tm) return e.tipo === 'pre' ? 'pre' : 'pos'; const o = {}; nyF.formatToParts(new Date(e.tm)).forEach(x => { o[x.type] = x.value; });
+    return o.weekday === 'Sat' || o.weekday === 'Sun' ? 'pos' : (+o.hour % 24) * 60 + +o.minute < 570 ? 'pre' : 'pos'; };
   const icGraf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/></svg>';
   const EXT = {pre: 'antes da abertura', pos: 'depois do fechamento'};
 
@@ -4846,11 +4859,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('cqL').innerHTML = lista.map(c => {
       const x = tipo(c), q = ult[c], [cor, mk] = icone(x), g = GRAF[c];
       const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
-      const nm = nomeDe(x, q);
+      const e = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? q.ext : null, nm = nomeDe(x, q), te = e && tipoExt(e);
+      const ext = e ? `<span class="cqP cqE" title="${EXT[te]}${e.tm ? ' · ' + hora(e.tm) : ''}"><b>${te === 'pos' ? icLua : icSol}${nf(e.p, casas(x, e.p))}</b><span class="${cls(e.ch)}">${pct(e.ch)}</span></span>` : '';
       return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}>
         <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 16 : [...mk].length === 3 ? 12 : 10}px">${esc(mk)}</span>
         <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
-        <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>
+        <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>${ext}
         <span class="cqP">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação</span>'}</span></div>`;
     }).join('');
     const lidos = lista.map(c => ult[c] && ult[c].lido).filter(Boolean), t = lidos.length ? Math.max(...lidos) : 0;
@@ -4909,7 +4923,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const monta = t => t.replace(/^const LISTA = \[.*\];$/m, 'const LISTA = ' + JSON.stringify(lista.filter(valido).slice(0, 16)).replace(/","/g, "', '").replace(/^\["/, "['").replace(/"\]$/, "']") + ';');
     $('cqWid').addEventListener('toggle', () => { if ($('cqWid').open) pega().catch(() => {}); });
     $('cqWidCp').addEventListener('click', async () => { let t; try { t = monta(await pega()); } catch (e) { m('Não consegui buscar o script. Confira a internet e tente de novo.', 'erro'); return; }
-      try { await navigator.clipboard.writeText(t); $('cqWidTx').hidden = true; m(`Copiado. O widget grande mostra os ${Math.min(lista.length, 8)} primeiros da lista. Agora cole no Scriptable.`, 'ok'); return; } catch (e) {}
+      try { await navigator.clipboard.writeText(t); $('cqWidTx').hidden = true; m(`Copiado. O widget grande mostra os ${Math.min(lista.length, 16)} primeiros da lista. Agora cole no Scriptable.`, 'ok'); return; } catch (e) {}
       const x = $('cqWidTx'); x.value = t; x.hidden = false; x.focus(); x.select(); try { x.setSelectionRange(0, t.length); } catch (e) {}
       m('O iPhone não deixou copiar direto. O script está selecionado acima: toque em Copiar.', 'erro'); });
   })();
@@ -4959,7 +4973,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 100; let ult = 0;
+(() => { const VERSAO = 101; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
