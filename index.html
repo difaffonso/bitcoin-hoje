@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin hoje"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("btc-tema");if(t==="escuro")document.documentElement.dataset.theme="dark";else if(t==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script><meta name="theme-color" id="corTopo" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin hoje"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
@@ -8,7 +8,7 @@
    COLOUR branco, tinta #10131a, azul-prússia para alta, carmim para queda
    TYPE Literata 600 títulos + Literata texto
    LAYOUT título e números no topo; os dois painéis de pontos lado a lado no laptop, empilhados no celular */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mut:light-dark(#566070,#9aa3b1);--rule:light-dark(#dcdfe5,#2b313b);--up:light-dark(#0b4f8a,#6aaee8);--dn:light-dark(#c1121f,#f2737a);--soft:light-dark(#f3f5f8,#161a21);--gc:light-dark(#178a3b,#4cc46f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181f);--ink:light-dark(#10131a,#eceef2);--mut:light-dark(#566070,#a3abb8);--rule:light-dark(#dcdfe5,#2c323d);--up:light-dark(#0b4f8a,#5aa9f0);--dn:light-dark(#c1121f,#ff6b72);--soft:light-dark(#f3f5f8,#1c2029);--gc:light-dark(#178a3b,#4cc46f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16.5px/1.55 Literata,Georgia,serif;margin:0;overflow-x:clip}
@@ -61,7 +61,8 @@ footer{font-size:14px;color:var(--mut)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin:4px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .lim{border-left:3px solid var(--rule);padding:2px 0 2px 14px;margin:10px 0}
-:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#7a52cc,#a487f0);--s7:light-dark(#8a5a2b,#d29a62);--s8:light-dark(#4f6b1f,#a9c95a)}
+:root{--s1:light-dark(#257de0,#4c9df5);--s2:light-dark(#f47230,#ff8c42);--s3:light-dark(#00b894,#2fd6ab);--s4:light-dark(#f2a600,#ffd23f);--s5:light-dark(#ee7fac,#ff6fae);--s6:light-dark(#7a52cc,#b99cff);--s7:light-dark(#8a5a2b,#e8b27c);--s8:light-dark(#4f6b1f,#c6e36e)}
+.temaBt{margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;padding:0;touch-action:manipulation}.temaBt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.barin .barpreco{margin-left:auto}.barin .barpreco+.temaBt{margin-left:0}
 [hidden]{display:none!important}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .barin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;min-height:52px}
@@ -475,8 +476,22 @@ a.pcL:hover b{text-decoration:underline}
 <header class="bar"><div class="barin">
   <span class="marca" id="barTitulo">Bitcoin hoje</span>
   <span class="barpreco" id="barPreco"></span>
+  <button type="button" class="temaBt" id="temaBt" aria-label="Mudar o tema"></button>
 </div></header>
 
+<script>
+// tema claro ou escuro, escolhido no botão do topo e guardado neste aparelho; sem escolha, segue o iPhone
+(() => { const R = document.documentElement, bt = document.getElementById('temaBt'), meta = document.getElementById('corTopo');
+  const escuro = () => R.dataset.theme === 'dark' || (R.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const LUA = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const SOL = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
+  const pinta = () => { const e = escuro(); bt.innerHTML = e ? SOL : LUA; bt.setAttribute('aria-label', e ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'); bt.title = e ? 'Tema claro' : 'Tema escuro';
+    if (meta) meta.content = e ? '#15181f' : '#ffffff'; };
+  bt.addEventListener('click', () => { const e = !escuro(); R.dataset.theme = e ? 'dark' : 'light'; try { localStorage.setItem('btc-tema', e ? 'escuro' : 'claro'); } catch (x) {}
+    pinta(); try { window.dispatchEvent(new Event('tema-mudou')); } catch (x) {} });
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pinta); } catch (x) {}
+  pinta(); })();
+</script>
 <div class="zmPill" id="zmPill" hidden><span id="zmTxt"></span><button type="button" id="zmVolta">Voltar ao normal</button></div>
 <div class="app">
 <nav class="lado" id="lado" aria-label="Telas"></nav>
@@ -1920,7 +1935,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 84. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 85. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3674,6 +3689,7 @@ try { velasTV = (() => {
     st.ema = st.ema.includes(n) ? st.ema.filter(x => x !== n) : [...st.ema, n]; salvaSt(); pintaMm(); EMAS.forEach(([k]) => emaS[k].applyOptions({visible: st.ema.includes(k)})); legenda(); };
   ['tvTf', 'tvTfC'].forEach(id => $(id).addEventListener('click', trocaTf)); ['tvMm', 'tvMmC'].forEach(id => $(id).addEventListener('click', trocaMm));
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { aplicaCores(); monta(true); }); } catch (e) {}
+  window.addEventListener('tema-mudou', () => { try { aplicaCores(); monta(true); } catch (e) {} });
 
 
   // indicadores: mostrar ou esconder cada painel
@@ -4541,7 +4557,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 84; let ult = 0;
+(() => { const VERSAO = 85; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
