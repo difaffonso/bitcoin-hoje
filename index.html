@@ -2229,7 +2229,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 128. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 129. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4673,17 +4673,44 @@ try { (() => {
       // volume negociado (pedido dele 06/12): diário (3 dias fechados contra a média de 21) e semanal (contra a média de 21 semanas),
       // lido junto com a direção do preço; clímax = dia de volume 2× com pavio longo (o mesmo do painel Força da queda/alta)
       let VT = '', vdir = null;
+      // v129 (pedido dele 06/12): o que importa é o volume mais recente. Cada um dos últimos 3 dias fechados e as últimas 24h
+      // (janela móvel com velas de 1h fechadas da Binance) como múltiplo da média dos 21 dias antes deles, em sequência;
+      // velas de 4h (últimas 12h contra as 12h antes) só como apoio; lido junto com o preço.
+      const H1 = window.__v1h;
+      if ((!H1 || Date.now() - (window.__v1hEm || 0) > 6e5) && !window.__v1hB) { window.__v1hB = 1;
+        fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=120').then(r => r.ok ? r.json() : null)
+          .then(j => { if (Array.isArray(j) && j.length > 48) { window.__v1h = j.map(a => ({t: +a[0], o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5]})); window.__v1hEm = Date.now(); try { faz(); } catch (e) {} } })
+          .catch(() => {}).finally(() => { window.__v1hB = 0; }); }
       try { const VC = window.__cvdV; if (VC && VC.length > 30) { const F = VC.slice(0, -1), md = a => a.reduce((x, y) => x + y, 0) / a.length;
-        const rD = md(F.slice(-3).map(x => x.v)) / md(F.slice(-24, -3).map(x => x.v));
+        const base = md(F.slice(-24, -3).map(x => x.v)), u3 = F.slice(-3), rD = md(u3.map(x => x.v)) / base;
         let rW = null, quase = false; try { const W = (I.w1 || []).filter(r => r[5] > 0), u = W[W.length - 1], dias = (Date.now() - u[0]) / 864e5;
           if (dias >= 5) { rW = u[5] / md(W.slice(-22, -1).map(r => r[5])); quase = true; } else rW = W[W.length - 2][5] / md(W.slice(-23, -2).map(r => r[5])); } catch (e) {}
-        const dir = rD < .85 ? 'caindo' : rD > 1.15 ? 'subindo' : 'na média'; vdir = dir;
-        const lei = desce ? (dir === 'caindo' ? ': vendedores perdendo força' : dir === 'subindo' ? ': venda com fôlego' : '') : (dir === 'caindo' ? ': compradores perdendo força' : dir === 'subindo' ? ': alta com fôlego' : '');
-        VT = `Volume no diário ${dir} (${nf(rD, 1)}× a média de 21 dias)${lei}` + (rW > 0 ? `; no semanal, ${nf(rW, 1)}× a média de 21 semanas${quase ? ' (semana quase fechada)' : ' (última semana fechada)'}` : '') + '.';
-        const K = window.__clim; if (K && K.queda === desce) VT += ` Clímax de ${desce ? 'venda' : 'compra'} em ${dd(K.d)} (volume ${nf(K.r, 1)}× e pavio ${desce ? 'para baixo' : 'para cima'})${K.seca ? ', e o volume secou depois: sinal de capitulação' : ', falta o volume secar'}.`;
-        if (desce && dir === 'caindo') fav.push('volume diário caindo na queda (vendedores perdendo força)'); else if (desce && dir === 'subindo') con.push('volume diário subindo na queda (venda com fôlego)');
-        else if (!desce && dir === 'subindo') fav.push('volume confirmando a alta'); else if (!desce && dir === 'caindo') con.push('alta com volume fraco, pouco confiável');
-        if (K && K.queda === desce && K.seca && desce) fav.push(`clímax de venda em ${dd(K.d)} com o volume secando depois`); } } catch (e) {}
+        const sem = rW > 0 ? ` No semanal, ${nf(rW, 1)}× a média de 21 semanas${quase ? ' (semana quase fechada)' : ' (última semana fechada)'}.` : '';
+        const Hc = (window.__v1h || []).filter(x => x.t + 36e5 <= Date.now()), sv = a => a.reduce((x, y) => x + y.v, 0);
+        if (Hc.length >= 48) {
+          const u24 = Hc.slice(-24), r24 = sv(u24) / base, dP = (p / u24[0].o - 1) * 100, ontem = u3[2].v / base;
+          const G = {}; Hc.forEach(x => { const k = Math.floor(x.t / 144e5); (G[k] = G[k] || []).push(x); });
+          const B4 = Object.keys(G).map(Number).sort((a, b) => a - b).map(k => G[k]).filter(g => g.length === 4).map(sv);
+          const rr = B4.length >= 6 ? (B4[B4.length - 1] + B4[B4.length - 2] + B4[B4.length - 3]) / (B4[B4.length - 4] + B4[B4.length - 5] + B4[B4.length - 6]) : null;
+          const q = r24 / ontem, dir = q < .85 ? 'caindo' : q > 1.15 ? 'subindo' : 'estável'; vdir = dir;
+          const nb = V.aqui, lo = Math.min(...u24.map(x => x.l)), segura = nb ? lo >= nb * .97 && p >= nb * .98 : dP > -2;
+          let lei = '';
+          if (desce) { if (dir === 'caindo' && segura) { lei = `volume secando com o preço segurando${nb ? ` o nó de ${mk(nb)}` : ''}: vendedores perdendo força`; fav.push('volume secando com o preço segurando (vendedores perdendo força)'); }
+            else if (dir === 'caindo') lei = 'volume menor, mas o preço ainda cede';
+            else if (dir === 'subindo' && dP < 0) { lei = 'volume subindo de novo com o preço caindo: nova pressão de venda'; con.push('volume subindo de novo com o preço caindo (nova pressão)'); }
+            else if (dir === 'subindo') lei = 'volume subindo com o preço reagindo: compradores aparecendo';
+            else if (r24 > 1.5) { lei = 'volume ainda alto, sem sinal claro de cansaço'; con.push('volume ainda alto, sem cansaço claro dos vendedores'); }
+            else lei = 'volume parado perto da média'; }
+          else { if (dir === 'subindo' && dP > 0) { lei = 'alta com volume crescendo'; fav.push('volume confirmando a alta'); }
+            else if (dir === 'caindo' && dP > 0) { lei = 'alta com volume minguando, pouco confiável'; con.push('alta com volume fraco, pouco confiável'); }
+            else lei = 'sem sinal claro no volume'; }
+          VT = `Volume × média de 21 dias: ${u3.map(x => `${dd(x.d)} ${nf(x.v / base, 1)}×`).join(' · ')} · últimas 24h ${nf(r24, 1)}× → ${dir}` +
+            (rr ? ` (velas de 4h: últimas 12h ${pct((rr - 1) * 100)} contra as 12h antes)` : '') + `. Preço ${pct(dP, 1)} em 24h; ${lei}.` + sem;
+        } else {
+          const dir = rD < .85 ? 'caindo' : rD > 1.15 ? 'subindo' : 'na média'; vdir = dir;
+          VT = `Volume × média de 21 dias: ${u3.map(x => `${dd(x.d)} ${nf(x.v / base, 1)}×`).join(' · ')}.` + sem;
+          if (desce && dir === 'subindo') con.push('volume diário subindo na queda (venda com fôlego)'); else if (!desce && dir === 'subindo') fav.push('volume confirmando a alta'); }
+      } } catch (e) {}
       const sobre = [V.aqui > p * .99 ? [V.aqui, `${mk(V.aqui)} (nó de volume)`] : null, V.ac ? [V.ac, `${mk(V.ac)} (nó de volume)`] : null,
         I.e500 > p && I.e500 < p * 1.2 ? [I.e500, `${mil(I.e500)} (EMA 500 semanas)`] : null].filter(Boolean).sort((a, b) => a[0] - b[0])[0];
       const cv = vdir ? ' com volume acima da média' : '', pv = vdir ? ' com volume subindo' : '';
@@ -4699,7 +4726,7 @@ try { (() => {
       if (e5 != null && e5 >= 0) pio.push('os ETFs virarem para saída');
       const lin = (r, k, A) => A.length ? `<div class="lgCnR"><span class="${k}">${r}</span><p>${esc(cap(A.join('; ')))}.</p></div>` : '';
       CN = `<div class="lgCn"><p class="lgCnT">Cenário agora</p>` + (AV || VT ? `<div class="lgCnA"><span class="${avk}">Alavancagem, à vista e volume</span>${AV ? `<p>${esc(AV)}</p>` : ''}${VT ? `<p>${esc(VT)}</p>` : ''}</div>` : '') + `<p class="lgCnL">${esc(leit)}</p>` + lin('A favor', 'f', fav) + lin('Contra', 'c', con) + lin('Melhora se', 'f', mel) + lin('Piora se', 'c', pio) + `</div>`;
-      B.unshift({n: 'Cenário agora', d: `Junta CVD à vista (Binance), derivativos e open interest (OKX), ETFs, liquidação (Hyperliquid + OKX), perfil de volume, tendência semanal e medo. "Alavancagem, à vista e volume" cruza o open interest da OKX com o CVD à vista e o preço em 7 dias, e o volume negociado (Binance à vista no diário, OKX no semanal) contra a média de 21 velas: queda com open interest caindo e CVD segurando é limpeza de alavancagem; com o CVD caindo é venda real. "A favor" e "Contra" são a favor e contra o preço. Os níveis são leitura, não alvo, e mudam com os dados.`, so: 1}); } catch (e) { console.error(e); }
+      B.unshift({n: 'Cenário agora', d: `Junta CVD à vista (Binance), derivativos e open interest (OKX), ETFs, liquidação (Hyperliquid + OKX), perfil de volume, tendência semanal e medo. "Alavancagem, à vista e volume" cruza o open interest da OKX com o CVD à vista e o preço em 7 dias, e o volume negociado recente (Binance à vista: cada um dos últimos 3 dias e as últimas 24h contra a média dos 21 dias antes deles, com as velas de 4h de apoio; OKX no semanal): queda com open interest caindo e CVD segurando é limpeza de alavancagem; com o CVD caindo é venda real. "A favor" e "Contra" são a favor e contra o preço. Os níveis são leitura, não alvo, e mudam com os dados.`, so: 1}); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<p class="lgK">Leitura geral</p>` + CN +
       B.filter(b => !b.so).map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
@@ -5444,7 +5471,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 128; let ult = 0;
+(() => { const VERSAO = 129; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
