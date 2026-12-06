@@ -872,6 +872,13 @@ code{border-radius:6px}
   <p id="hlTexto">Buscando as posições na Hyperliquid…</p>
   <p class="note" id="hlComo">Aqui são posições de verdade, com o preço de liquidação que a própria Hyperliquid calcula, mas é só uma fatia: as contas de maior saldo e as que mais operaram no mês na lista pública, numa corretora só. Posições com alavancagem baixa liquidam longe do preço e ficam fora do gráfico. A API grátis não mostra todas as posições. Atualiza a cada uns 10 minutos. No Gráfico aparece como barras na esquerda (Indicadores &gt; Liquidação Hyperliquid).</p>
 </div></section>
+<section class="band"><div class="wrap">
+  <h2>Mapa de calor da CoinGlass</h2>
+  <p>A CoinGlass estima onde há liquidação acumulada pelo preço, pelo open interest e pelo volume do par BTCUSDT (Binance e outras), e pinta essas faixas ao longo do tempo. É estimativa por modelo, como o mapa da OKX acima, mas de uma corretora maior e com histórico. A Hyperliquid, acima, é o oposto: posições de verdade, só das contas grandes, numa corretora menor.</p>
+  <div id="cgCaixa" hidden></div>
+  <p class="posBtns"><a class="posBtn" id="cgAbrir" style="text-decoration:none;display:inline-block" href="https://www.coinglass.com/pro/futures/LiquidationHeatMap" target="_blank" rel="noopener">Abrir o mapa da CoinGlass</a></p>
+  <p class="note">Abre no site da CoinGlass, fora do app. A CoinGlass não deixa o mapa dela aparecer dentro de outro site e não tem esse dado grátis por API, por isso ele não entra no Gráfico.</p>
+</div></section>
 </main>
 
 <!-- ============================================================ ALAVANCAGEM -->
@@ -2136,7 +2143,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 116. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 117. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4429,14 +4436,30 @@ try { (() => {
       else if (dP >= 5 && dC > 0) { s = 'Compradores no comando'; k = 'f'; t = 'CVD e preço subindo juntos'; }
       else if (dP >= 5 && dC < 0) { s = 'Alta sem compra à vista'; k = 'c'; t = 'preço sobe com o CVD caindo (divergência): a alta não vem de compra a mercado à vista'; }
       else if (dP <= -5 && dC < 0) { s = 'Vendedores dominando'; k = 'c'; t = 'CVD e preço caindo juntos'; }
-      // de onde vem a queda (pedido dele 05/12 23h31): só enquanto a divergência existe e o preço caiu na semana.
-      // "Liquidação" só quando o open interest da OKX cai junto com o preço (alavancadas compradas fechando); senão, só "dos futuros".
+      // o que os sinais juntos indicam (pedido dele 05/12 23h31 e 06/12): CVD à vista, derivativos da OKX, open interest,
+      // liquidações e ETFs. Escrito como "Indica", não como certeza; só quando o preço andou 5% ou mais na semana.
       let sub = '', ds = '';
-      if (s === 'Compradores à vista segurando') { const dP7 = (p / VC[h - 7].c - 1) * 100, dC7 = C[h] - C[h - 7];
+      { const dP7 = (p / VC[h - 7].c - 1) * 100, dC7 = C[h] - C[h - 7];
         let dO7 = null; try { const oi = DER.oi, ult = oi[oi.length - 1], alvo = ult[0] - 7 * 864e5; let o7 = null; for (const q of oi) { if (q[0] <= alvo + 432e5) o7 = q; else break; } if (o7) dO7 = ((DER.oiAgora || ult[1]) / o7[1] - 1) * 100; } catch (e) {}
         const OK7 = (window.__okxTv || []).slice(-7), sv = OK7.reduce((q, x) => q + x[1], 0), bv = OK7.reduce((q, x) => q + x[2], 0), vd = sv + bv > 0 ? sv / (sv + bv) * 100 : null;
-        if (dP7 <= -5 && dO7 != null && dO7 <= -10) { sub = 'Queda puxada por liquidação nos futuros'; ds = `7 dias: preço ${pct(dP7)}, open interest da OKX ${pct(dO7)} (alavancadas compradas fechando, por liquidação ou stop), CVD à vista ${kB(dC7)}${vd != null ? `, derivativos ${nf(vd)}% venda` : ''} · `; }
-        else if (dP7 <= -5 && dC7 >= 0 && vd != null && vd >= 50) { sub = 'Queda vinda dos futuros, não do à vista'; ds = `7 dias: preço ${pct(dP7)}, CVD à vista ${kB(dC7)}, derivativos ${nf(vd)}% venda${dO7 != null ? `, open interest ${pct(dO7)}` : ''} · `; } }
+        let e5 = null; try { const ed = EF.dias.slice(-5); if (ed.length >= 3) e5 = ed.reduce((q, r) => q + r[1], 0); } catch (e) {}
+        let lq = ''; try { const L = DV.liquidacoes_recentes; if (L && L.n && (L.compradas_usd || L.vendidas_usd)) { const hm = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); lq = `, últimas liquidações na OKX ${usd(L.compradas_usd)} de compradas e ${usd(L.vendidas_usd)} de vendidas${L.de_ms ? ` (${hm(L.de_ms)} a ${hm(L.ate_ms)})` : ''}`; } } catch (e) {}
+        const vende = dC7 < -1000, compra = dC7 > 1000, oiCai = dO7 != null && dO7 <= -10, oiSobe = dO7 != null && dO7 >= 10;
+        if (dP7 <= -5) {
+          if (!vende && oiCai) sub = 'Indica queda por liquidação (venda nos futuros, não no à vista)';
+          else if (!vende && vd != null && vd >= 50) sub = 'Indica queda pelos futuros, não pelo à vista';
+          else if (vende && oiCai) sub = 'Indica liquidação nos futuros e venda no à vista';
+          else if (vende && e5 != null && e5 < 0) sub = 'Indica venda forte no à vista, com saída dos ETFs (institucional)';
+          else if (vende) sub = 'Indica venda forte no à vista';
+          else if (oiSobe && vd != null && vd >= 50) sub = 'Indica vendidos abrindo posição nos futuros';
+        } else if (dP7 >= 5) {
+          if (compra && e5 != null && e5 > 0) sub = 'Indica compra no à vista, com entrada nos ETFs (institucional)';
+          else if (compra) sub = 'Indica compra forte no à vista';
+          else if (oiCai) sub = 'Indica alta por liquidação de vendidas';
+          else if (oiSobe) sub = 'Indica alta puxada pela alavancagem nos futuros';
+          else sub = 'Indica alta pelos futuros, não pelo à vista';
+        }
+        if (sub) ds = `7 dias: preço ${pct(dP7)}, CVD à vista ${kB(dC7)}${vd != null ? `, derivativos da OKX ${nf(vd)}% venda` : ''}${dO7 != null ? `, open interest da OKX ${pct(dO7)}${oiCai ? ' (alavancadas fechando, por liquidação ou stop)' : ''}` : ''}${e5 != null ? `, ETFs ${e5 < 0 ? 'saíram' : 'entraram'} ${usd(Math.abs(e5) * 1e6)} em 5 pregões` : ''}${lq} · `; }
       B.push({n: 'CVD', s, k, sub, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${ds}${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`}); }
     // 2. tendência semanal + curto prazo
     const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
@@ -5231,7 +5254,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 116; let ult = 0;
+(() => { const VERSAO = 117; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
@@ -5246,5 +5269,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refaz(); });
   window.addEventListener('pageshow', ev => { if (ev.persisted) refaz(); });
   setInterval(() => { if (document.visibilityState === 'visible' && location.hash === '#liquidacoes') refaz(); }, 60000); })();
+</script>
+<script>
+(() => { try { if (new URLSearchParams(location.search).get('cg') !== '1') return; const c = document.getElementById('cgCaixa'); if (!c) return; c.hidden = false;
+  c.innerHTML = '<iframe src="https://www.coinglass.com/pro/futures/LiquidationHeatMap" style="width:100%;height:520px;border:0;border-radius:12px" loading="lazy" title="CoinGlass"></iframe>'; } catch (e) {} })();
 </script>
 </body></html>
