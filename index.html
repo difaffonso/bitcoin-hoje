@@ -1654,7 +1654,7 @@ $('liqLede').textContent = `Uma estimativa só, com as duas fontes grátis que o
     const grid = yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${nf(v / 1000)} mil</text>`).join('');
     const xt = vazio ? `<text x="${(W + m.l) / 2}" y="${m.t + (Hh - m.t - m.b) * .25}" text-anchor="middle" style="fill:var(--mut)">nenhuma posição nesta faixa</text>`
       : [0, vmax / 2, vmax].map((v, i) => `<text x="${i === 0 ? m.l : x(v)}" y="${Hh - 6}" text-anchor="${i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}">${usd(v)}</text>`).join('');
-    const lab = (b, dn) => { if (!b) return ''; const meio = (b.ini + b.fim) / 2, yy = Math.min(Hh - m.b - 4, Math.max(m.t + 12, y(meio) + 4));
+    const lab = (b, dn) => { if (!b) return ''; const yy = Math.min(Hh - m.b - 4, Math.max(m.t + 12, dn ? y(b.ini) - 5 : y((b.ini + b.fim) / 2) + 4));
       return `<text x="${W - m.r}" y="${yy}" text-anchor="end" style="fill:var(--ink)">${dn ? `até ${mkL(b.fim)}` : `a partir de ${mkL(b.ini)}`} · ${usd(b.soma)}</text>`; };
     el.insertAdjacentHTML('afterbegin', `<svg>${grid}${bars}<line x1="${m.l}" x2="${W - m.r}" y1="${y(P)}" y2="${y(P)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${W - m.r}" y="${y(P) - 6}" text-anchor="end" style="fill:var(--ink)">preço ${nf(P)}</text>${lab(J.ab, 1)}${lab(J.ac, 0)}${xt}</svg>`);
     el.querySelectorAll('rect[data-i]').forEach(r => { const f = F[+r.dataset.i];
