@@ -2142,7 +2142,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 118. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 119. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4459,7 +4459,31 @@ try { (() => {
           else sub = 'Indica alta pelos futuros, não pelo à vista';
         }
         if (sub) ds = `7 dias: preço ${pct(dP7)}, CVD à vista ${kB(dC7)}${vd != null ? `, derivativos da OKX ${nf(vd)}% venda` : ''}${dO7 != null ? `, open interest da OKX ${pct(dO7)}${oiCai ? ' (alavancadas fechando, por liquidação ou stop)' : ''}` : ''}${e5 != null ? `, ETFs ${e5 < 0 ? 'saíram' : 'entraram'} ${usd(Math.abs(e5) * 1e6)} em 5 pregões` : ''}${lq} · `; }
-      B.push({n: 'CVD', s, k, sub, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${ds}${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`}); }
+      // pontos de liquidação (pedido dele 06/12): onde está o bloco de compradas abaixo do preço e onde ele termina,
+      // e o maior bloco de vendidas acima. Fonte: Hyperliquid (posições reais, só as maiores contas); a estimativa da OKX vai junto nos números.
+      let sub2 = '', dL = '';
+      try { const H = window.__HL, ps = H && H.passo, F = H && H.faixas;
+        if (F && F.length && ps > 0) { const lv = x => x[0] + ps / 2, mk = v => nf(v / 1000, 1).replace(/,0$/, '') + ' mil';
+          const ab = F.filter(x => lv(x) < p && lv(x) >= p * .7 && x[1] > 0).sort((a, b) => b[0] - a[0]);
+          const ac = F.filter(x => lv(x) > p && lv(x) <= p * 1.3 && x[2] > 0).sort((a, b) => a[0] - b[0]);
+          const hh = new Date(H.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}), pr = [];
+          if (ab.length) { const big = ab.reduce((m, x) => x[1] > m[1] ? x : m), lim = big[1] * .1, sig = ab.filter(x => x[1] >= lim);
+            // bloco = faixas fortes coladas na maior (até 1.500 de distância uma da outra)
+            let i = sig.indexOf(big), a = i, b = i; while (a > 0 && sig[a - 1][0] - sig[a][0] <= 1500) a--; while (b < sig.length - 1 && sig[b][0] - sig[b + 1][0] <= 1500) b++;
+            const topo = sig[a][0] + ps, fim = sig[b][0], soma = sig.slice(a, b + 1).reduce((q, x) => q + x[1], 0), prox = sig[b + 1];
+            const meio = ab.filter(x => x[0] >= topo && lv(x) < p).reduce((q, x) => q + x[1], 0);
+            const vaz = prox ? ab.filter(x => x[0] < fim && x[0] > prox[0]).reduce((q, x) => q + x[1], 0) : 0;
+            pr.push(`compradas até ~${mk(fim)}` + (prox ? `; abaixo, pouca até ~${mk(prox[0] + ps)}` : '; abaixo, pouca'));
+            dL += `compradas: bloco de ${mk(topo)} a ${mk(fim)} (${usd(soma)}), a maior em ${mk(lv(big))} (${usd(big[1])}); entre o preço e ${mk(topo)}, ${usd(meio)}` +
+              (prox ? `; abaixo de ${mk(fim)}, ${usd(vaz)} até o próximo bloco, em ${mk(prox[0] + ps)} (${usd(prox[1])})` : '; abaixo do bloco, pouca até 30% do preço') + ' · '; }
+          if (ac.length) { const big = ac.reduce((m, x) => x[2] > m[2] ? x : m), ate = ac.filter(x => x[0] < big[0]).reduce((q, x) => q + x[2], 0);
+            pr.push(`vendidas em ~${mk(lv(big))}`);
+            dL += `vendidas: a maior em ${mk(lv(big))} (${usd(big[2])}), com ${usd(ate)} entre o preço e ela · `; }
+          if (pr.length) { sub2 = 'Liquidação: ' + pr.map((x, i) => i ? x[0].toUpperCase() + x.slice(1) : x).join('. '); dL += `Hyperliquid às ${hh}, posições reais só das maiores contas (o mercado todo tem mais); é onde as posições seriam liquidadas, não alvo de preço`; } } } catch (e) {}
+      try { const MA = LQ.maior_abaixo, MC = LQ.maior_acima;
+        if (LQ.faixas) dL += (dL ? ' · ' : '') + `estimativa da OKX (${dd(LQ.data)}): ${MA && MA.preco != null ? `compradas perto de ${mil(MA.preco)}` : 'nenhuma comprada estimada abaixo'}, ${MC && MC.preco != null ? `vendidas a partir de ${mil(MC.preco)}` : 'nenhuma vendida estimada acima'}`; } catch (e) {}
+      B.push({n: 'CVD', s, k, sub, sub2, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${ds}${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`});
+      if (dL) B.push({n: 'Pontos de liquidação', d: dL, so: 1}); }
     // 2. tendência semanal + curto prazo
     const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
     B.push({n: 'Tendência', s: td[0], k: td[1], ir: 'tecnica', d: `semanal ${I.tdTit} · RSI semanal ${nf(I.rsiW, 1)} · curto prazo ${I.notaNome}`});
@@ -4513,12 +4537,13 @@ try { (() => {
     if (SR.length) B.push({n: 'Suporte e resistência', d: SR.map(([r, x]) => `${r.toLowerCase()} ${mil(x.v)} (${x.n})`).join(' · ') + '. Vêm dos topos e fundos semanais desde 2017, dos diários do último ano, das médias longas e da mínima desde o topo; níveis a menos de 1,5% um do outro contam como um só.', so: 1});
     el.hidden = false;
     el.innerHTML = `<p class="lgK">Leitura geral</p>` +
-      B.filter(b => !b.so).map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}</a>`).join('') +
+      B.filter(b => !b.so).map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
       `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`;
     const dl = el.querySelector('details'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; }); };
   window.__leitura = faz; faz(); setInterval(() => { try { faz(); } catch (e) {} }, 60000);
+  window.addEventListener('hl-pronto', () => { try { faz(); } catch (e) {} });
 })(); } catch (e) { console.error(e); }
 
 // ---------- minha posição: BTC, ações, caixa e ordens; fica só no localStorage deste aparelho
@@ -5253,7 +5278,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 118; let ult = 0;
+(() => { const VERSAO = 119; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
