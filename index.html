@@ -1634,6 +1634,28 @@ window.__liqJunto = P0 => {
       : 'Vendidas, acima do preço: quase nada até 50% acima, nas duas fontes.'];
   const fonte = `Junta a Hyperliquid${hh ? ` (às ${hh})` : ' (ainda carregando)'}, posições reais só das maiores contas, com a estimativa da OKX pelo open interest (${dt(LQ.data)}). O mercado todo tem mais. É onde as posições seriam liquidadas, não alvo de preço.`;
   return {P, B, ab, ac, hh, linha, titulo, itens, fonte}; };
+// perfil de volume desde o fundo do ciclo (menor mínima semanal dos últimos 5 anos), o mesmo do Gráfico, para a Leitura geral do Início.
+// Devolve as faixas e os nós (picos), do maior volume para o menor. Nó de volume não é alvo.
+window.__vpNos = () => {
+  const R = ((window.__btcW && window.__btcW()) || (VELAS['1W'] || {}).velas || []).filter(q => q && q[5] > 0 && q[2] > q[3]);
+  if (R.length < 20) return null;
+  const lim = R[R.length - 1][0] - 5 * 365 * 864e5; let i0 = -1;
+  R.forEach((q, i) => { if (q[0] >= lim && (i0 < 0 || q[3] < R[i0][3])) i0 = i; });
+  const rows = R.slice(i0), NB = 100; let lo = Infinity, hi = -Infinity;
+  rows.forEach(q => { if (q[3] < lo) lo = q[3]; if (q[2] > hi) hi = q[2]; });
+  const ps = (hi - lo) / NB, tot = new Float64Array(NB);
+  rows.forEach(q => { const a = q[3], b = q[2], d = q[5] / (b - a), k0 = Math.max(0, Math.floor((a - lo) / ps)), k1 = Math.min(NB - 1, Math.floor((b - lo) / ps));
+    for (let k = k0; k <= k1; k++) { const x0 = lo + k * ps, ov = Math.min(b, x0 + ps) - Math.max(a, x0); if (ov > 0) tot[k] += ov * d; } });
+  let poc = 0; tot.forEach((v, k) => { if (v > tot[poc]) poc = k; });
+  const J = 5, nos = [];
+  for (let k = 0; k < NB; k++) { if (tot[k] < .1 * tot[poc]) continue; let pico = true;
+    for (let j = Math.max(0, k - J); j <= Math.min(NB - 1, k + J); j++) if (j !== k && tot[j] > tot[k]) { pico = false; break; } if (pico) nos.push(k); }
+  nos.sort((a, b) => tot[b] - tot[a]).splice(4);
+  const meio = k => lo + (k + .5) * ps;
+  // volume médio entre dois preços, em relação à faixa principal (para dizer "pouco volume" no caminho)
+  const entre = (a, b) => { const k0 = Math.max(0, Math.floor((Math.min(a, b) - lo) / ps)), k1 = Math.min(NB - 1, Math.floor((Math.max(a, b) - lo) / ps)); let s = 0, n = 0; for (let k = k0; k <= k1; k++) { s += tot[k]; n++; } return n ? s / n / tot[poc] : 0; };
+  return {desde: rows[0][0], nos: nos.map(k => ({p: meio(k), r: tot[k] / tot[poc]})), poc: meio(poc), entre};
+};
 $('liqLede').textContent = 'Junta as posições reais das maiores contas da Hyperliquid com a estimativa da OKX. Mostra onde posições seriam liquidadas, não para onde o preço vai.';
 (() => {
   const el = $('liqChart'), tip = tipper(el), jt = $('liqJunto');
@@ -2194,7 +2216,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 122. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 123. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2880,6 +2902,7 @@ try { velasTV = (() => {
   function alLista() { const v = guarda.ler('btc-alertas-v1', []); return Array.isArray(v) ? v.filter(alValido) : []; }
   function alGuarda(l) { guarda.por('btc-alertas-v1', l); }
   const dados = {}; TFS.forEach(([tf]) => { dados[tf] = {rows: ((VELAS[tf] && VELAS[tf].velas) || []).map(r => r.slice(0, 6)), vivo: 0, tentou: false}; });
+  window.__btcW = () => dados['1W'] && dados['1W'].rows;
   // histórico longo do Bitcoin: velas diárias BTC/USD da Bitstamp desde 18 ago 2011 (via /api/hist), usadas só antes da primeira vela da OKX
   // de cada tempo gráfico, para as médias longas (EMA 400, MA 300, RSI mensal) usarem o histórico inteiro. Velas do histórico levam r[6] = 1.
   const HIST_URL = /bitcoin-hoje/.test(location.hostname) ? '/api/hist' : 'https://bitcoin-hoje-inky.vercel.app/api/hist', HIST_K = 'btc-hist-v1';
@@ -4528,6 +4551,20 @@ try { (() => {
         dL = J.itens.join(' ') + ' ' + J.fonte + ' A tela Liquidações mostra o mesmo, com o gráfico.'; } catch (e) {}
       B.push({n: 'CVD', s, k, sub, sub2, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${ds}${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`});
       if (dL) B.push({n: 'Pontos de liquidação', d: dL, so: 1}); }
+    // volume (pedido dele 06/12): em qual nó do perfil de volume o preço está e os próximos nós abaixo e acima. Leitura, não alvo.
+    try { const V = window.__vpNos(); if (V && V.nos.length && p > 0) {
+      const m = v => '~' + mil(Math.round(v / 100) * 100), N = V.nos.map(x => x.p).sort((a, b) => a - b);
+      const aqui = N.filter(x => Math.abs(x / p - 1) <= .05).sort((a, b) => Math.abs(a - p) - Math.abs(b - p))[0];
+      const ab = N.filter(x => x < p * .95 && x !== aqui).pop(), ac = N.find(x => x > p * 1.05 && x !== aqui);
+      const base = aqui || p, vazio = ab != null && V.entre(Math.min(base, p) * .97, ab * 1.05) < .2;
+      const s1 = aqui ? `preço no nó de ${m(aqui)}` : (ab != null && ac != null ? `preço entre os nós de ${m(ab)} e ${m(ac)}` : 'preço fora dos nós');
+      const s2 = ab != null ? (vazio ? `abaixo, pouco volume até ${m(ab)}` : `abaixo, nó em ${m(ab)}`) : 'abaixo, nenhum nó';
+      const s3 = ac != null ? `acima, ${m(ac)}` : 'acima, nenhum nó';
+      let lq = ''; try { const L = window.__liqJunto(p); if (L.ab) { const a = L.ab.fim, b = L.ab.ini;
+        lq = aqui && aqui >= a - 1500 && aqui <= b + 1500 ? ' O nó do preço coincide com o bloco de compradas para liquidar (' + m(b) + ' a ' + m(a) + ').'
+          : ` O bloco de compradas para liquidar (${m(b)} a ${m(a)}) ${aqui && a < aqui ? 'fica abaixo do nó' : 'fica fora dos nós'}${vazio && a > ab ? ', no começo do trecho de pouco volume' : ''}.`; } } catch (e) {}
+      B.push({n: 'Volume', s: [s1, s2, s3].join('; '), k: '', ir: 'tecnica',
+        d: `Perfil de volume semanal desde o fundo de ${new Date(V.desde).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'}).replace(' de ', '/').replace('.', '')} (OKX): nós em ${N.map(m).join(', ')}, o maior em ${m(V.poc)}. Nó é onde mais se negociou: o preço costuma reagir ali; onde há pouco volume, ele tende a passar rápido.${lq} É leitura, não alvo.`}); } } catch (e) {}
     // 2. tendência semanal + curto prazo
     const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
     B.push({n: 'Tendência', s: td[0], k: td[1], ir: 'tecnica', d: `semanal ${I.tdTit} · RSI semanal ${nf(I.rsiW, 1)} · curto prazo ${I.notaNome}`});
@@ -5323,7 +5360,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 122; let ult = 0;
+(() => { const VERSAO = 123; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
