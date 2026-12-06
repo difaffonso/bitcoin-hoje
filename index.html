@@ -2240,7 +2240,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 132. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 133. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4291,7 +4291,7 @@ try { velasTV = (() => {
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: os nós de volume, onde mais se negociou, com o preço à direita. Nó de volume não é alvo', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
@@ -4583,15 +4583,15 @@ try { (() => {
       const aqui = N.filter(x => Math.abs(x / p - 1) <= .05).sort((a, b) => Math.abs(a - p) - Math.abs(b - p))[0];
       const ab = N.filter(x => x < p * .95 && x !== aqui).pop(), ac = N.find(x => x > p * 1.05 && x !== aqui);
       const base = aqui || p, vazio = ab != null && V.entre(Math.min(base, p) * .97, ab * 1.05) < .2;
-      const s1 = aqui ? `preço no nó de ${m(aqui)}` : (ab != null && ac != null ? `preço entre os nós de ${m(ab)} e ${m(ac)}` : 'preço fora dos nós');
-      const s2 = ab != null ? (vazio ? `abaixo, pouco volume até ${m(ab)}` : `abaixo, nó em ${m(ab)}`) : 'abaixo, nenhum nó';
-      const s3 = ac != null ? `acima, ${m(ac)}` : 'acima, nenhum nó';
+      const s1 = aqui ? `preço em zona de muito volume (${m(aqui)})` : (ab != null && ac != null ? `preço entre as zonas de muito volume de ${m(ab)} e ${m(ac)}` : 'preço fora das zonas de muito volume');
+      const s2 = ab != null ? (vazio ? `abaixo, pouco volume até ${m(ab)}` : `abaixo, a próxima zona é ${m(ab)}`) : 'abaixo, nenhuma zona';
+      const s3 = ac != null ? `acima, a próxima zona é ${m(ac)}` : 'acima, nenhuma zona';
       let lq = ''; try { const L = window.__liqJunto(p); if (L.ab) { const a = L.ab.fim, b = L.ab.ini;
-        lq = aqui && aqui >= a - 1500 && aqui <= b + 1500 ? ' O nó do preço coincide com o bloco de compradas para liquidar (' + m(b) + ' a ' + m(a) + ').'
-          : ` O bloco de compradas para liquidar (${m(b)} a ${m(a)}) ${aqui && a < aqui ? 'fica abaixo do nó' : 'fica fora dos nós'}${vazio && a > ab ? ', no começo do trecho de pouco volume' : ''}.`; } } catch (e) {}
+        lq = aqui && aqui >= a - 1500 && aqui <= b + 1500 ? ' A zona do preço coincide com o bloco de compradas para liquidar (' + m(b) + ' a ' + m(a) + ').'
+          : ` O bloco de compradas para liquidar (${m(b)} a ${m(a)}) ${aqui && a < aqui ? 'fica abaixo da zona' : 'fica fora das zonas'}${vazio && a > ab ? ', no começo do trecho de pouco volume' : ''}.`; } } catch (e) {}
       CX.vol = {aqui, ab, ac, vazio};
       B.push({n: 'Volume', s: [s1, s2, s3].join('; '), k: '', ir: 'tecnica',
-        d: `Perfil de volume semanal desde o fundo de ${new Date(V.desde).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'}).replace(' de ', '/').replace('.', '')} (OKX): nós em ${N.map(m).join(', ')}, o maior em ${m(V.poc)}. Nó é onde mais se negociou: o preço costuma reagir ali; onde há pouco volume, ele tende a passar rápido.${lq} É leitura, não alvo.`}); } } catch (e) {}
+        d: `Perfil de volume semanal desde o fundo de ${new Date(V.desde).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric', timeZone: 'UTC'}).replace(' de ', '/').replace('.', '')} (OKX): zonas de muito volume em ${N.map(m).join(', ')}, a maior em ${m(V.poc)}. É onde muita gente comprou e vendeu: o preço costuma reagir ali; onde há pouco volume, ele tende a passar rápido.${lq} É leitura, não alvo.`}); } } catch (e) {}
     // 2. tendência semanal + curto prazo
     const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
     B.push({n: 'Tendência', s: td[0], k: td[1], ir: 'tecnica', d: `semanal ${I.tdTit} · RSI semanal ${nf(I.rsiW, 1)} · curto prazo ${I.notaNome}`});
@@ -4652,7 +4652,7 @@ try { (() => {
       const caiu = D.dP7 != null && D.dP7 <= -5, subiu = D.dP7 != null && D.dP7 >= 5, desce = caiu || (!subiu && I.est === 'baixa');
       const motor = D.sub ? D.sub.replace(/^Indica /, '') : (I.est === 'baixa' ? 'tendência de baixa, sem movimento forte na semana' : I.est === 'alta' ? 'tendência de alta, sem movimento forte na semana' : 'sem movimento forte na semana');
       const lq = desce ? (L && L.ab ? `compradas para liquidar até ${mk(L.ab.fim)}` : '') : (L && L.ac ? `vendidas para liquidar a partir de ${mk(L.ac.ini)}` : '');
-      const vl = V.aqui ? `preço no nó de volume de ${mk(V.aqui)}` : desce && V.ab ? `próximo nó de volume abaixo em ${mk(V.ab)}` : !desce && V.ac ? `próximo nó de volume acima em ${mk(V.ac)}` : '';
+      const vl = V.aqui ? `preço em zona de muito volume (${mk(V.aqui)})` : desce && V.ab ? `próxima zona de muito volume abaixo em ${mk(V.ab)}` : !desce && V.ac ? `próxima zona de muito volume acima em ${mk(V.ac)}` : '';
       const leit = cap(motor) + '.' + ([lq, vl].filter(Boolean).length ? ' ' + cap([lq, vl].filter(Boolean).join('; ')) + '.' : '');
       // alavancagem × à vista (pedido dele 06/12): o open interest da OKX contra o CVD à vista e o preço em 7 dias.
       // Não afirma que a limpeza terminou: diz quanto saiu e o que ainda há de compradas no mapa.
@@ -4705,7 +4705,7 @@ try { (() => {
             k = desce && dir === 'subindo' && dP < 0 ? 'c' : '';
             lei = desce ? (dir === 'caindo' && segura ? 'diminuindo com o preço segurando: caminho de cansaço dos vendedores, ainda sem confirmar' : dir === 'subindo' && dP < 0 ? 'subindo com o preço caindo: nova pressão de venda' : 'ainda acima do normal, sem sinal claro')
               : dir === 'caindo' && dP > 0 ? 'alta com volume minguando, menos confiável' : 'sem sinal claro'; }
-          else if (desce && segura) { tt = 'Volume normalizando, vendedores perdendo força'; k = 'f'; lei = `volume de volta perto da média com o preço segurando${nb ? ` o nó de ${mk(nb)}` : ''}: vendedores sem força`; }
+          else if (desce && segura) { tt = 'Volume normalizando, vendedores perdendo força'; k = 'f'; lei = `volume de volta perto da média com o preço segurando${nb ? ` a zona de ${mk(nb)}` : ''}: vendedores sem força`; }
           else if (desce) { tt = 'Volume perto do normal'; lei = 'volume perto da média, mas o preço ainda cede'; }
           else if (dP > 0 && dir === 'caindo') { tt = 'Volume fraco na alta'; k = 'c'; lei = 'alta com volume minguando, pouco confiável'; }
           else { tt = 'Volume perto do normal'; lei = 'sem sinal claro no volume'; }
@@ -4721,22 +4721,22 @@ try { (() => {
       const e5 = D.e5;
       if (e5 != null && e5 >= 300) tp(TP, 'etf', 'f', `ETFs entrando (${usd(e5 * 1e6)} em 5 pregões)`, `Os ETFs de Bitcoin à vista dos EUA compraram ${usd(e5 * 1e6)} nos últimos 5 pregões publicados. É dinheiro institucional entrando.`);
       else if (e5 != null && e5 <= -300) tp(TP, 'etf', 'c', `ETFs saindo (${usd(-e5 * 1e6)} em 5 pregões)`, `Os ETFs de Bitcoin à vista dos EUA venderam ${usd(-e5 * 1e6)} nos últimos 5 pregões publicados. É venda de dinheiro institucional, por isso pesa contra mesmo com a alavancagem limpa.`);
-      if (V.aqui) tp(TP, 'no', 'f', `Preço num nó de volume (${mk(V.aqui)})`, `Faixa onde muito volume foi negociado desde o fundo de nov/2022 (perfil de volume). Costuma segurar o preço.` + (V.ab ? ` Abaixo dele, o próximo nó é ${mk(V.ab)}.` : ''));
-      if (desce && V.vazio && V.ab) tp(TP, 'vazio', 'c', `Pouco volume abaixo até ${mk(V.ab)}`, 'Faixa com pouco volume negociado no perfil: se o preço entrar nela, tende a atravessar rápido até o próximo nó.');
+      if (V.aqui) tp(TP, 'no', 'f', `Preço em zona de muito volume (${mk(V.aqui)})`, `Muita gente comprou e vendeu perto de ${mk(V.aqui).slice(1)} desde o fundo de nov/2022, por isso a região costuma segurar o preço.` + (V.ab ? (V.vazio ? ` Abaixo dela há pouco volume até ${mk(V.ab)}; se perder, o preço tende a cair rápido até lá.` : ` Abaixo dela, a próxima zona assim é ${mk(V.ab)}.`) : ''));
+      if (desce && V.vazio && V.ab) tp(TP, 'vazio', 'c', `Pouco volume abaixo até ${mk(V.ab)}`, 'Pouca gente negociou nessa faixa, então há pouco que segure o preço: se ele entrar nela, tende a cair rápido até a próxima zona de muito volume.');
       if (CX.medo != null && CX.medo <= 24) tp(TP, 'medo', 'f', `Medo extremo (${CX.medo})`, `Índice de medo e ganância em ${CX.medo}, de 0 a 100. Medo extremo costuma aparecer perto de fundos, mas pode durar semanas.`);
       else if (CX.medo != null && CX.medo >= 76) tp(TP, 'medo', 'c', `Ganância extrema (${CX.medo})`, `Índice de medo e ganância em ${CX.medo}, de 0 a 100. Ganância extrema costuma aparecer perto de topos.`);
       if (I.est === 'baixa') tp(TP, 'tend', 'c', 'Tendência semanal de baixa', 'Preço abaixo da média de 50 semanas e RSI semanal abaixo de 50. Só vira para cima com um fundo mais alto e a semana fechando acima da última máxima.');
       else if (I.est === 'alta') tp(TP, 'tend', 'f', 'Tendência semanal de alta', 'Preço acima da média de 50 semanas e RSI semanal acima de 50.');
       // gatilhos: o nível mais perto acima para melhorar; para piorar o nó, o fim do bloco de liquidação e o próximo nó abaixo
-      const sobre = [V.aqui > p * .99 ? [V.aqui, `${mk(V.aqui)}`, 'nó de volume'] : null, V.ac ? [V.ac, `${mk(V.ac)}`, 'nó de volume'] : null,
+      const sobre = [V.aqui > p * .99 ? [V.aqui, `${mk(V.aqui)}`, 'zona de muito volume'] : null, V.ac ? [V.ac, `${mk(V.ac)}`, 'zona de muito volume'] : null,
         I.e500 > p && I.e500 < p * 1.2 ? [I.e500, `${mil(I.e500)}`, 'EMA 500 semanas'] : null].filter(Boolean).sort((a, b) => a[0] - b[0])[0];
       if (sobre) tp(MEL, 'm-sobre', 'f', `Semana fechar acima de ${sobre[1]}`, `É o nível mais perto acima (${sobre[2]}).` + (vdir ? ' Vale mais se vier com volume acima da média: repique com volume fraco é pouco confiável.' : ''));
       if (desce && vR != null && vR >= 1.3) tp(MEL, 'm-vol', 'f', 'Volume voltar para perto da média com o preço segurando', `Hoje está ${nf(vR, 1)}× a média de 21 dias. Perto de 1×${vNb ? ` com o preço acima de ${mk(vNb)}` : ''} mostraria vendedores sem força: aí sim seria cansaço.`);
       if (e5 != null && e5 < 0) tp(MEL, 'm-etf', 'f', 'ETFs voltarem a entrar', 'A saída dos ETFs é um dos principais pontos contra hoje. Entrada de novo tiraria esse peso.');
       if (D.s === 'Vendedores dominando') tp(MEL, 'm-cvd', 'f', 'CVD à vista voltar a subir', 'Mostraria comprador voltando no à vista.');
       if (D.s === 'Compradores à vista segurando') tp(PIO, 'p-cvd', 'c', `CVD furar a mínima de ${D.dm}`, 'A venda chegaria ao à vista: deixaria de ser só limpeza de alavancagem.');
-      const nb = V.aqui && p >= V.aqui * .98 ? V.aqui : null, fimL = L && L.ab ? L.ab.fim : null, prox = V.ab ? ` O próximo nó de volume abaixo é ${mk(V.ab)}.` : '';
-      if (nb) tp(PIO, 'p-no', 'c', `Perder ${mk(nb)}${vdir ? ' com volume subindo' : ''}`, `É o nó de volume onde o preço está.` + (fimL && fimL < nb ? ` Abaixo dele, as compradas para liquidar vão até ${mk(fimL)}.` : '') + prox);
+      const nb = V.aqui && p >= V.aqui * .98 ? V.aqui : null, fimL = L && L.ab ? L.ab.fim : null, prox = V.ab ? (V.vazio ? ` Abaixo há pouco volume até ${mk(V.ab)}: se perder, tende a cair rápido até lá.` : ` A próxima zona de muito volume abaixo é ${mk(V.ab)}.`) : '';
+      if (nb) tp(PIO, 'p-no', 'c', `Perder ${mk(nb)}${vdir ? ' com volume subindo' : ''}`, `É a zona de muito volume onde o preço está.` + (fimL && fimL < nb ? ` Abaixo dele, as compradas para liquidar vão até ${mk(fimL)}.` : '') + prox);
       else if (fimL) tp(PIO, 'p-liq', 'c', `Passar de ${mk(fimL)}${vdir ? ' com volume subindo' : ''}`, `É o fim das compradas para liquidar.` + prox);
       if (e5 != null && e5 >= 0) tp(PIO, 'p-etf', 'c', 'ETFs virarem para saída', 'Seria venda de dinheiro institucional voltando.');
       const ord = A => A.filter(x => x.k === 'f').concat(A.filter(x => x.k === ''), A.filter(x => x.k === 'c'));
@@ -5490,7 +5490,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 132; let ult = 0;
+(() => { const VERSAO = 133; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
