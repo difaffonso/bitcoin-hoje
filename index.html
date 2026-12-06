@@ -624,8 +624,9 @@ code{border-radius:6px}
 /* v91: leitura geral no Início */
 .lgC{margin:14px 0 16px;padding:12px 14px 10px;border:1px solid var(--rule);border-radius:14px;background:var(--soft)}
 .lgK{margin:0 0 6px;font:600 12px/1.2 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--accI)}
-.lgL{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui);font-size:15px}
+.lgL{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui);font-size:15px}
 .lgL:last-of-type{border-bottom:0}
+.lgSub{flex-basis:100%;text-align:right;font-size:13px;font-weight:600;color:var(--mut);margin-top:1px}
 .lgS{font-weight:700;text-align:right;color:var(--mut)}.lgS.f{color:var(--up)}.lgS.c{color:var(--dn)}
 .lgX{margin:8px 0 6px;font:600 15.5px/1.35 var(--ui);color:var(--ink)}
 .lgMs{display:flex;flex-direction:column;gap:3px;font-family:var(--ui);font-size:14px;color:var(--ink)}
@@ -2135,7 +2136,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 115. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 116. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2465,7 +2466,7 @@ try { (() => {
     try { const r = await fetch(URL, {signal: c.signal}); if (!r.ok) return; const j = await r.json(); if (!Array.isArray(j) || j.length < 60) return;
       V = j.map(a => ({t: +a[0], d: new Date(+a[0]).toISOString().slice(0, 10), o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5], cvd: 2 * +a[9] - +a[5]})); em = Date.now(); pinta(); window.__cvdV = V; try { window.__leitura && window.__leitura(); } catch (e) {}
       try { const r2 = await fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/api/okx?q=tv&period=1D', {signal: c.signal}); const k = r2.ok ? await r2.json() : null;
-        if (k && k.code === '0' && Array.isArray(k.data) && k.data.length >= 14) { OK = k.data.map(a => [+a[0], +a[1], +a[2]]).filter(a => a.every(isFinite)).sort((x, y) => x[0] - y[0]); pinta(); } } catch (e) {} }
+        if (k && k.code === '0' && Array.isArray(k.data) && k.data.length >= 14) { OK = k.data.map(a => [+a[0], +a[1], +a[2]]).filter(a => a.every(isFinite)).sort((x, y) => x[0] - y[0]); pinta(); window.__okxTv = OK; try { window.__leitura && window.__leitura(); } catch (e) {} } } catch (e) {} }
     catch (e) {} finally { clearTimeout(t); buscando = false; if (!V) $('exLede').innerHTML = '<li>Não consegui buscar as velas da Binance agora. Tento de novo em alguns minutos.</li>'; } };
   const pinta = () => { if (!V) return; const n = V.length, h = n - 1, F = V.slice(0, h), nf_ = F.length; // F: só dias fechados
     const C = V.map(x => x.c), R = rsi(C), sma21 = med(C.slice(-21)), queda = V[h].c < sma21, s = queda ? 1 : -1;
@@ -4428,7 +4429,15 @@ try { (() => {
       else if (dP >= 5 && dC > 0) { s = 'Compradores no comando'; k = 'f'; t = 'CVD e preço subindo juntos'; }
       else if (dP >= 5 && dC < 0) { s = 'Alta sem compra à vista'; k = 'c'; t = 'preço sobe com o CVD caindo (divergência): a alta não vem de compra a mercado à vista'; }
       else if (dP <= -5 && dC < 0) { s = 'Vendedores dominando'; k = 'c'; t = 'CVD e preço caindo juntos'; }
-      B.push({n: 'CVD', s, k, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`}); }
+      // de onde vem a queda (pedido dele 05/12 23h31): só enquanto a divergência existe e o preço caiu na semana.
+      // "Liquidação" só quando o open interest da OKX cai junto com o preço (alavancadas compradas fechando); senão, só "dos futuros".
+      let sub = '', ds = '';
+      if (s === 'Compradores à vista segurando') { const dP7 = (p / VC[h - 7].c - 1) * 100, dC7 = C[h] - C[h - 7];
+        let dO7 = null; try { const oi = DER.oi, ult = oi[oi.length - 1], alvo = ult[0] - 7 * 864e5; let o7 = null; for (const q of oi) { if (q[0] <= alvo + 432e5) o7 = q; else break; } if (o7) dO7 = ((DER.oiAgora || ult[1]) / o7[1] - 1) * 100; } catch (e) {}
+        const OK7 = (window.__okxTv || []).slice(-7), sv = OK7.reduce((q, x) => q + x[1], 0), bv = OK7.reduce((q, x) => q + x[2], 0), vd = sv + bv > 0 ? sv / (sv + bv) * 100 : null;
+        if (dP7 <= -5 && dO7 != null && dO7 <= -10) { sub = 'Queda puxada por liquidação nos futuros'; ds = `7 dias: preço ${pct(dP7)}, open interest da OKX ${pct(dO7)} (alavancadas compradas fechando, por liquidação ou stop), CVD à vista ${kB(dC7)}${vd != null ? `, derivativos ${nf(vd)}% venda` : ''} · `; }
+        else if (dP7 <= -5 && dC7 >= 0 && vd != null && vd >= 50) { sub = 'Queda vinda dos futuros, não do à vista'; ds = `7 dias: preço ${pct(dP7)}, CVD à vista ${kB(dC7)}, derivativos ${nf(vd)}% venda${dO7 != null ? `, open interest ${pct(dO7)}` : ''} · `; } }
+      B.push({n: 'CVD', s, k, sub, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${ds}${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`}); }
     // 2. tendência semanal + curto prazo
     const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
     B.push({n: 'Tendência', s: td[0], k: td[1], ir: 'tecnica', d: `semanal ${I.tdTit} · RSI semanal ${nf(I.rsiW, 1)} · curto prazo ${I.notaNome}`});
@@ -4482,7 +4491,7 @@ try { (() => {
     if (SR.length) B.push({n: 'Suporte e resistência', d: SR.map(([r, x]) => `${r.toLowerCase()} ${mil(x.v)} (${x.n})`).join(' · ') + '. Vêm dos topos e fundos semanais desde 2017, dos diários do último ano, das médias longas e da mínima desde o topo; níveis a menos de 1,5% um do outro contam como um só.', so: 1});
     el.hidden = false;
     el.innerHTML = `<p class="lgK">Leitura geral</p>` +
-      B.filter(b => !b.so).map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></a>`).join('') +
+      B.filter(b => !b.so).map(b => `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}</a>`).join('') +
       `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`;
@@ -5222,7 +5231,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 115; let ult = 0;
+(() => { const VERSAO = 116; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
