@@ -2240,7 +2240,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 133. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 134. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4721,7 +4721,7 @@ try { (() => {
       const e5 = D.e5;
       if (e5 != null && e5 >= 300) tp(TP, 'etf', 'f', `ETFs entrando (${usd(e5 * 1e6)} em 5 pregões)`, `Os ETFs de Bitcoin à vista dos EUA compraram ${usd(e5 * 1e6)} nos últimos 5 pregões publicados. É dinheiro institucional entrando.`);
       else if (e5 != null && e5 <= -300) tp(TP, 'etf', 'c', `ETFs saindo (${usd(-e5 * 1e6)} em 5 pregões)`, `Os ETFs de Bitcoin à vista dos EUA venderam ${usd(-e5 * 1e6)} nos últimos 5 pregões publicados. É venda de dinheiro institucional, por isso pesa contra mesmo com a alavancagem limpa.`);
-      if (V.aqui) tp(TP, 'no', 'f', `Preço em zona de muito volume (${mk(V.aqui)})`, `Muita gente comprou e vendeu perto de ${mk(V.aqui).slice(1)} desde o fundo de nov/2022, por isso a região costuma segurar o preço.` + (V.ab ? (V.vazio ? ` Abaixo dela há pouco volume até ${mk(V.ab)}; se perder, o preço tende a cair rápido até lá.` : ` Abaixo dela, a próxima zona assim é ${mk(V.ab)}.`) : ''));
+      if (V.aqui) tp(TP, 'no', 'f', `Preço em zona de muito volume (${mk(V.aqui)})`, `Muita gente comprou e vendeu perto de ${mk(V.aqui).slice(1)} desde o fundo de nov/2022, por isso a região costuma segurar o preço.` + (V.ab ? (V.vazio ? ` Abaixo dela há pouco volume até ${mk(V.ab)}; se perder, o preço tende a cair rápido até lá.` : ` Abaixo dela, a próxima zona assim só aparece em ${mk(V.ab)}: se perder, o preço tem menos onde se apoiar até lá.`) : ''));
       if (desce && V.vazio && V.ab) tp(TP, 'vazio', 'c', `Pouco volume abaixo até ${mk(V.ab)}`, 'Pouca gente negociou nessa faixa, então há pouco que segure o preço: se ele entrar nela, tende a cair rápido até a próxima zona de muito volume.');
       if (CX.medo != null && CX.medo <= 24) tp(TP, 'medo', 'f', `Medo extremo (${CX.medo})`, `Índice de medo e ganância em ${CX.medo}, de 0 a 100. Medo extremo costuma aparecer perto de fundos, mas pode durar semanas.`);
       else if (CX.medo != null && CX.medo >= 76) tp(TP, 'medo', 'c', `Ganância extrema (${CX.medo})`, `Índice de medo e ganância em ${CX.medo}, de 0 a 100. Ganância extrema costuma aparecer perto de topos.`);
@@ -4735,7 +4735,7 @@ try { (() => {
       if (e5 != null && e5 < 0) tp(MEL, 'm-etf', 'f', 'ETFs voltarem a entrar', 'A saída dos ETFs é um dos principais pontos contra hoje. Entrada de novo tiraria esse peso.');
       if (D.s === 'Vendedores dominando') tp(MEL, 'm-cvd', 'f', 'CVD à vista voltar a subir', 'Mostraria comprador voltando no à vista.');
       if (D.s === 'Compradores à vista segurando') tp(PIO, 'p-cvd', 'c', `CVD furar a mínima de ${D.dm}`, 'A venda chegaria ao à vista: deixaria de ser só limpeza de alavancagem.');
-      const nb = V.aqui && p >= V.aqui * .98 ? V.aqui : null, fimL = L && L.ab ? L.ab.fim : null, prox = V.ab ? (V.vazio ? ` Abaixo há pouco volume até ${mk(V.ab)}: se perder, tende a cair rápido até lá.` : ` A próxima zona de muito volume abaixo é ${mk(V.ab)}.`) : '';
+      const nb = V.aqui && p >= V.aqui * .98 ? V.aqui : null, fimL = L && L.ab ? L.ab.fim : null, prox = V.ab ? (V.vazio ? ` Abaixo há pouco volume até ${mk(V.ab)}: se perder, tende a cair rápido até lá.` : ` A próxima zona de muito volume abaixo só aparece em ${mk(V.ab)}.`) : '';
       if (nb) tp(PIO, 'p-no', 'c', `Perder ${mk(nb)}${vdir ? ' com volume subindo' : ''}`, `É a zona de muito volume onde o preço está.` + (fimL && fimL < nb ? ` Abaixo dele, as compradas para liquidar vão até ${mk(fimL)}.` : '') + prox);
       else if (fimL) tp(PIO, 'p-liq', 'c', `Passar de ${mk(fimL)}${vdir ? ' com volume subindo' : ''}`, `É o fim das compradas para liquidar.` + prox);
       if (e5 != null && e5 >= 0) tp(PIO, 'p-etf', 'c', 'ETFs virarem para saída', 'Seria venda de dinheiro institucional voltando.');
@@ -5490,7 +5490,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 133; let ult = 0;
+(() => { const VERSAO = 134; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
