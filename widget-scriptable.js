@@ -1,9 +1,9 @@
 // Bitcoin hoje · widget de cotações para a tela de início do iPhone (app Scriptable)
 // Mostra as cotações da tela Cotações do app, ao vivo, em duas colunas: os 16 primeiros no widget grande, 6 no médio, 3 no pequeno.
-// Cripto: OKX. Ações, índices, câmbio e B3: a mesma função do app no Vercel (CNBC e B3).
+// Cripto: OKX (Binance se a OKX falhar). Ações, índices, câmbio e B3: a mesma função do app no Vercel (CNBC e B3).
 // Tocar num ativo abre o gráfico dele no app (os que não têm gráfico abrem Cotações). Não guarda nenhum dado pessoal: só a lista de códigos abaixo.
 // Mercado fechado: lua (depois do fechamento e fim de semana) ou sol (antes da abertura). O preço fora do pregão fica só no app.
-// Versão do widget: 4 (app versão 103).
+// Versão do widget: 5 (app versão 113).
 
 // Lista de ativos, na ordem do widget (o grande mostra os 16 primeiros; o médio, 6; o pequeno, 3).
 // O botão "Copiar script do widget" do app já põe aqui a sua lista, na ordem da tela Cotações.
@@ -72,6 +72,14 @@ async function okx(x) {
   if (!(p > 0)) throw new Error('sem preço');
   return {p, ch: o > 0 ? (p / o - 1) * 100 : null, tm: +d.ts, atraso: false};
 }
+// reserva: vela diária da Binance (abre à meia-noite UTC, igual à OKX)
+async function binance(x) {
+  const k = (await json('https://data-api.binance.vision/api/v3/klines?interval=1d&limit=1&symbol=' + x.id.replace('-', '')))[0], p = +k[4], o = +k[1];
+  if (!(p > 0)) throw new Error('sem preço');
+  return {p, ch: o > 0 ? (p / o - 1) * 100 : null, tm: Date.now(), atraso: false};
+}
+// cotação velha (a busca falhou e ficou a última boa): o horário aparece em laranja
+const velho = (x, q) => q && q.tm && !soData(q.tm) && (x.t === 'cripto' || q.mkt === 'aberto') && Date.now() - q.tm > 20 * 60000;
 
 // última cotação boa de cada ativo, para o widget não ficar vazio se a internet falhar
 const fm = FileManager.local(), ARQ = fm.joinPath(fm.documentsDirectory(), 'bitcoin-hoje-widget.json');
@@ -79,7 +87,7 @@ const ler = () => { try { return JSON.parse(fm.readString(ARQ)) || {}; } catch (
 
 async function busca(lista) {
   const ult = ler(), xs = lista.map(tipo), cn = xs.filter(x => x.t === 'cnbc'), b3 = cn.filter(x => x.b3).map(x => x.b3);
-  const tarefas = xs.filter(x => x.t === 'cripto').map(x => okx(x).then(v => { ult[x.c] = v; }).catch(() => {}));
+  const tarefas = xs.filter(x => x.t === 'cripto').map(x => okx(x).catch(() => binance(x)).then(v => { ult[x.c] = v; }).catch(() => {}));
   if (cn.length) tarefas.push((async () => {
     try {
       const j = await json(`${APP}/api/cotacoes.js?u=${encodeURIComponent(cn.map(x => x.id).join(','))}${b3.length ? '&b=' + encodeURIComponent(b3.join(',')) : ''}`);
@@ -87,7 +95,8 @@ async function busca(lista) {
       cn.forEach(x => { const v = q[x.id] || (x.b3 && q['B3:' + x.b3]); if (v) ult[x.c] = {p: v.p, ch: v.ch, tm: v.tm, atraso: !!v.atraso, mkt: v.mkt || null, ext: v.ext && v.ext.p > 0 ? {tm: v.ext.tm, tipo: v.ext.tipo} : null}; });
     } catch (e) {}
   })());
-  await Promise.all(tarefas);
+  // o iPhone dá pouco tempo ao widget: depois de 20 s desenha com o que já chegou
+  await Promise.race([Promise.all(tarefas), new Promise(ok => { try { Timer.schedule(20000, false, ok); } catch (e) {} })]);
   try { fm.writeString(ARQ, JSON.stringify(ult)); } catch (e) {}
   return ult;
 }
@@ -122,7 +131,7 @@ function linha(col, c, q, larg, fam, T) {
     l2.addSpacer(3);
   }
   const sub = l2.addText(q && q.tm ? hora(q.tm) : ''); sub.font = Font.systemFont(T.sub);
-  sub.textColor = C.mudo; sub.lineLimit = 1; sub.minimumScaleFactor = 0.7;
+  sub.textColor = velho(x, q) ? C.fora : C.mudo; sub.lineLimit = 1; sub.minimumScaleFactor = 0.7;
   r.addSpacer();  // empurra o preço para a direita
   if (!q) { const s = r.addText('sem cotação'); s.font = Font.systemFont(10); s.textColor = C.mudo; return; }
   preco(r, x, q, T.preco, T.num);
@@ -137,7 +146,8 @@ function divisoria(col, larg, ic, vao) {
 async function monta(fam) {
   const lista = LISTA.slice(0, MAX[fam] || 16), ult = await busca(lista);
   const w = new ListWidget(); w.backgroundColor = C.fundo; w.url = APP + '/#cotacoes';
-  w.refreshAfterDate = new Date(Date.now() + 5 * 60000);
+  // pedido ao iPhone: atualizar em 15 min (o iPhone decide a hora de verdade e às vezes demora bem mais)
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
   // embaixo um pouco mais de folga: o Scriptable às vezes põe um botão de atualizar no canto de baixo
   const pad = 10, padB = fam === 'small' ? 10 : 18; w.setPadding(pad, pad, padB, pad);
   // tamanho do widget pela tela do iPhone (tabela da Apple: o grande tem ~87% da largura e altura ~1,05 vez a largura)
