@@ -57,6 +57,7 @@ footer{font-size:14px;color:var(--mut)}
 .chart{position:relative;height:240px;margin:8px 0}#vivoAviso{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;z-index:9999;white-space:nowrap}#vivoDbg{white-space:pre-wrap;font:11px/1.35 ui-monospace,monospace;background:var(--soft);padding:8px;margin:0;max-height:70vh;overflow:auto}
 .chart>svg{position:absolute;inset:0;width:100%;height:100%}
 .liqmap{height:460px}
+.liqJunto ul{margin:6px 0 4px;padding-left:18px;font-size:14.5px;line-height:1.45}.liqJunto li{margin:3px 0}.liqJunto .note{margin:2px 0 8px}
 .etf{height:220px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin:4px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
@@ -853,11 +854,12 @@ code{border-radius:6px}
 <!-- ============================================================ LIQUIDAÇÕES -->
 <main class="tela" data-tela="liquidacoes" hidden>
 <section class="band"><div class="wrap">
-  <h1 class="h1s" id="liqTitulo">Mapa de liquidações (estimado)</h1>
+  <h1 class="h1s" id="liqTitulo">Mapa de liquidações</h1>
   <p class="lede" id="liqLede"></p>
   <div class="two">
     <div>
-      <div class="legend"><span><i style="background:var(--dn)"></i>compradas que seriam liquidadas se o preço cair até ali</span><span><i style="background:var(--up)"></i>vendidas que seriam liquidadas se o preço subir até ali</span></div>
+      <div class="liqJunto" id="liqJunto"></div>
+      <div class="legend"><span><i style="background:var(--dn)"></i>compradas que seriam liquidadas se o preço cair até ali</span><span><i style="background:var(--up)"></i>vendidas que seriam liquidadas se o preço subir até ali</span><span>cor cheia: estimativa da OKX · cor clara: Hyperliquid (posições reais)</span></div>
       <div class="chart liqmap" id="liqChart"></div>
     </div>
     <div>
@@ -1589,37 +1591,80 @@ $('fgSeq').innerHTML = `<thead><tr><th>Começou</th><th class="n">Dias</th><th c
 const s90 = longas.filter(q => q.depois90_pct != null), s90up = s90.filter(q => q.depois90_pct > 0).length;
 $('fgSeqNota').textContent = `A sequência atual tem ${seqHoje} dias. Nas ${s90.length} sequências longas já encerradas, o preço estava mais alto 90 dias depois do fim em ${s90up}. As de 2026 terminaram e o preço voltou a cair depois de duas delas, então medo prolongado não marcou fundo sozinho.`;
 
-// mapa de liquidações
+// mapa de liquidações: junta a estimativa da OKX (modelo pelo open interest) e as posições reais das maiores contas
+// da Hyperliquid numa grade de 500. O Início usa a mesma conta (pedido do Diego 06/12: uma estimativa só, e mostrar
+// o que há abaixo do preço mesmo quando é pouco, com o valor). A CoinGlass não tem esse dado grátis por API.
 const MA = LQ.maior_abaixo, MC = LQ.maior_acima;
-const bolTxt = (c, lado) => c.preco == null ? `nenhum ${lado}` : `${nf(c.preco)} ${lado}`;
-$('liqTitulo').textContent = !MA.longe && !MC.longe ? `Os maiores bolsões estimados estão perto de ${nf(MA.preco)} abaixo e ${nf(MC.preco)} acima`
-  : MA.longe && MC.longe ? (MA.preco == null || MC.preco == null ? `A queda limpou as posições estimadas perto do preço; ${MA.preco == null ? `abaixo não sobrou nenhuma, e o bolsão mais próximo acima fica em ${nf(MC.preco)}` : `acima não sobrou nenhuma, e o bolsão mais próximo abaixo fica em ${nf(MA.preco)}`}` : `A queda limpou as posições estimadas perto do preço; os bolsões mais próximos ficam em ${bolTxt(MA, 'abaixo')} e ${bolTxt(MC, 'acima')}`)
-  : `Até 10% ${MA.longe ? 'abaixo' : 'acima'} não sobrou posição estimada; os maiores bolsões ficam em ${bolTxt(MA, 'abaixo')} e ${bolTxt(MC, 'acima')}`;
-$('liqLede').textContent = `Não existe mapa de liquidações real e gratuito: só as corretoras veem as posições. Este é uma estimativa feita com o open interest diário da OKX desde ${dt(DV.open_interest.serie[0][0])}, o preço de cada dia e uma suposição de alavancagem. Ele mostra onde há mais posições alavancadas que seriam fechadas à força, não para onde o preço vai.`;
+const mkL = v => nf(v / 1000, 1).replace(/,0$/, '') + ' mil', usdL = v => v >= 5e4 ? usd(v) : 'quase nada';
+window.__liqJunto = P0 => {
+  const P = P0 > 0 ? P0 : LQ.preco, g = 500, M = new Map(), H = window.__HL;
+  const bin = k => { let e = M.get(k); if (!e) M.set(k, e = [k, 0, 0, 0, 0]); return e; };
+  (LQ.faixas || []).forEach(f => { if (f[1] || f[2]) { const e = bin(f[0]); e[1] += f[1]; e[2] += f[2]; } });
+  if (H && H.faixas && H.passo > 0) H.faixas.forEach(f => { const e = bin(Math.floor((f[0] + H.passo / 2) / g) * g); e[3] += f[1]; e[4] += f[2]; });
+  const B = [...M.values()].sort((x, y) => x[0] - y[0]), c = x => x[0] + g / 2;
+  // dn = compradas abaixo; senão vendidas acima. Bloco = a maior faixa até 50% do preço e as faixas fortes (≥10% dela) coladas nela.
+  const lado = dn => { const v = x => dn ? x[1] + x[3] : x[2] + x[4];
+    const L = B.filter(x => v(x) > 0 && (dn ? c(x) < P && c(x) >= P * .5 : c(x) > P && c(x) <= P * 1.5)); if (dn) L.reverse();
+    if (!L.length) return null;
+    const big = L.reduce((m, x) => v(x) > v(m) ? x : m), sig = L.filter(x => v(x) >= v(big) * .1);
+    let i = sig.indexOf(big), a = i, b = i; const gap = (p, q) => Math.abs(p[0] - q[0]);
+    while (a > 0 && gap(sig[a - 1], sig[a]) <= 1500) a--; while (b < sig.length - 1 && gap(sig[b], sig[b + 1]) <= 1500) b++;
+    const bl = sig.slice(a, b + 1), prox = sig[b + 1], ini = dn ? sig[a][0] + g : sig[a][0], fim = dn ? sig[b][0] : sig[b][0] + g;
+    const soma = bl.reduce((q, x) => q + v(x), 0), okx = bl.reduce((q, x) => q + (dn ? x[1] : x[2]), 0);
+    const antes = L.filter(x => dn ? x[0] >= ini : x[0] < ini).reduce((q, x) => q + v(x), 0);
+    const depois = L.filter(x => dn ? x[0] < fim && (!prox || x[0] > prox[0]) : x[0] >= fim && (!prox || x[0] < prox[0])).reduce((q, x) => q + v(x), 0);
+    return {ini, fim, soma, okx, hl: soma - okx, big: c(big), antes, prox: prox ? (dn ? prox[0] + g : prox[0]) : null, proxV: prox ? v(prox) : 0, depois}; };
+  const ab = lado(true), ac = lado(false), hh = H && H.t ? new Date(H.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : null;
+  const pouca = (x, ref) => x < ref * .25 ? ': pouca' : '';
+  const linha = [ab ? `compradas até ~${mkL(ab.fim)}` + (ab.prox ? `; abaixo, pouca até ~${mkL(ab.prox)}` : '; abaixo, pouca') : 'quase nada de compradas abaixo',
+    ac ? `vendidas a partir de ~${mkL(ac.ini)}` : 'quase nada de vendidas acima'];
+  const titulo = (ab ? `Abaixo, compradas até ~${mkL(ab.fim)} (${usd(ab.soma)})` : 'Abaixo, quase nada de compradas') + '; ' +
+    (ac ? `acima, vendidas a partir de ~${mkL(ac.ini)} (${usd(ac.soma)})` : 'acima, quase nada de vendidas');
+  const itens = [
+    ab ? `Compradas, abaixo do preço: bloco de ${mkL(ab.ini)} a ${mkL(ab.fim)}, ${usd(ab.soma)} (Hyperliquid ${usdL(ab.hl)}, OKX ${usdL(ab.okx)}), a maior faixa em ${mkL(ab.big)}. Entre o preço e ${mkL(ab.ini)}, ${usdL(ab.antes)}${pouca(ab.antes, ab.soma)}. Abaixo de ${mkL(ab.fim)}, ${usdL(ab.depois)}${ab.prox ? ` até o próximo bloco, em ${mkL(ab.prox)} (${usd(ab.proxV)})` : ' até 50% abaixo do preço'}.`
+      : 'Compradas, abaixo do preço: quase nada até 50% abaixo, nas duas fontes.',
+    ac ? `Vendidas, acima do preço: bloco de ${mkL(ac.ini)} a ${mkL(ac.fim)}, ${usd(ac.soma)} (Hyperliquid ${usdL(ac.hl)}, OKX ${usdL(ac.okx)}), a maior faixa em ${mkL(ac.big)}. Entre o preço e ${mkL(ac.ini)}, ${usdL(ac.antes)}${pouca(ac.antes, ac.soma)}.`
+      : 'Vendidas, acima do preço: quase nada até 50% acima, nas duas fontes.'];
+  const fonte = `Junta a Hyperliquid${hh ? ` (às ${hh})` : ' (ainda carregando)'}, posições reais só das maiores contas, com a estimativa da OKX pelo open interest (${dt(LQ.data)}). O mercado todo tem mais. É onde as posições seriam liquidadas, não alvo de preço.`;
+  return {P, B, ab, ac, hh, linha, titulo, itens, fonte}; };
+$('liqLede').textContent = `Uma estimativa só, com as duas fontes grátis que o app tem: as posições reais das maiores contas da Hyperliquid e a estimativa da OKX pelo open interest diário desde ${dt(DV.open_interest.serie[0][0])}. A CoinGlass não tem esse dado grátis por API; o mapa dela abre no botão mais abaixo. Mostra onde há posições alavancadas que seriam fechadas à força, não para onde o preço vai.`;
 (() => {
-  const el = $('liqChart'), tip = tipper(el), P = LQ.preco, passo = LQ.passo_usd;
-  // janela de ±25%, alargada até o bolsão mais próximo quando a faixa perto do preço ficou vazia
-  const jLo = Math.min(P * .75, MA.preco != null ? MA.preco - 2 * passo : Infinity), jHi = Math.max(P * 1.25, MC.preco != null ? MC.preco + 2 * passo : -Infinity);
-  const F = LQ.faixas.filter(f => f[0] >= jLo - passo && f[0] <= jHi), vazio = !F.some(f => f[1] || f[2]);
+  const el = $('liqChart'), tip = tipper(el), jt = $('liqJunto');
+  let J = null, F = [], g = 500;
+  const monta = () => { J = window.__liqJunto(LQ.preco); const P = J.P, ab = J.ab, ac = J.ac;
+    $('liqTitulo').textContent = J.titulo;
+    if (jt) jt.innerHTML = `<ul>${J.itens.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">${esc(J.fonte)}</p>`;
+    const jLo = Math.max(P * .5, Math.min(P * .75, ab ? ab.fim - 2 * g : Infinity)), jHi = Math.min(P * 1.5, Math.max(P * 1.25, ac ? ac.fim + 2 * g : -Infinity));
+    const M = new Map(J.B.map(x => [x[0], x])); F = [];
+    for (let k = Math.floor(jLo / g) * g; k <= jHi; k += g) F.push(M.get(k) || [k, 0, 0, 0, 0]);
+    try { const sm = document.querySelector('#lado a[data-ir="liquidacoes"] small');
+      if (sm) sm.textContent = `${ab ? mkL(ab.fim) : '–'} · ${ac ? mkL(ac.ini) : '–'} · compradas até e vendidas a partir de`; } catch (e) {} };
   const draw = () => {
     el.querySelectorAll('svg').forEach(n => n.remove());
-    if (!el.clientWidth) return; const W = el.clientWidth, Hh = el.clientHeight, m = {l: 58, r: 14, t: 8, b: 26};
-    const lo = F[0][0], hi = F[F.length - 1][0] + passo, vmax = Math.max(1, ...F.map(f => Math.max(f[1], f[2])));
+    if (!el.clientWidth || !F.length) return; const W = el.clientWidth, Hh = el.clientHeight, m = {l: 58, r: 14, t: 8, b: 26}, P = J.P;
+    const lo = F[0][0], hi = F[F.length - 1][0] + g, tot = f => f[1] + f[2] + f[3] + f[4], vmax = Math.max(1, ...F.map(tot)), vazio = !F.some(tot);
     const y = v => m.t + (hi - v) / (hi - lo) * (Hh - m.t - m.b), x = v => m.l + v / vmax * (W - m.l - m.r);
     const bh = Math.max(1, (Hh - m.t - m.b) / F.length - 2);
-    const bars = F.map((f, i) => { const v = f[1] || f[2]; if (!v) return ''; const lado = f[1] ? 'c' : 'v';
-      return `<rect data-i="${i}" x="${m.l}" y="${y(f[0] + passo) + 1}" width="${Math.max(2, x(v) - m.l)}" height="${bh}" rx="2" fill="${lado === 'c' ? 'var(--dn)' : 'var(--up)'}"/>`; }).join('');
+    // cor cheia = OKX (estimativa); cor clara = Hyperliquid (posições reais); vermelho compradas, azul vendidas
+    const bars = F.map((f, i) => { if (!tot(f)) return ''; let x0 = m.l, h = '';
+      [[f[1], 'var(--dn)', 1], [f[3], 'var(--dn)', .45], [f[2], 'var(--up)', 1], [f[4], 'var(--up)', .45]].forEach(([v, cor, op]) => { if (!v) return;
+        const w = Math.max(2, x(v) - m.l); h += `<rect data-i="${i}" x="${x0}" y="${y(f[0] + g) + 1}" width="${w}" height="${bh}" rx="2" fill="${cor}" fill-opacity="${op}"/>`; x0 += w; });
+      return h; }).join('');
     const yt = []; for (let v = Math.ceil(lo / 5000) * 5000; v <= hi; v += 5000) yt.push(v);
     const grid = yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${nf(v / 1000)} mil</text>`).join('');
-    const xt = vazio ? `<text x="${(W + m.l) / 2}" y="${m.t + (Hh - m.t - m.b) * .25}" text-anchor="middle" style="fill:var(--mut)">nenhuma posição estimada nesta faixa</text>`
+    const xt = vazio ? `<text x="${(W + m.l) / 2}" y="${m.t + (Hh - m.t - m.b) * .25}" text-anchor="middle" style="fill:var(--mut)">nenhuma posição nesta faixa</text>`
       : [0, vmax / 2, vmax].map((v, i) => `<text x="${i === 0 ? m.l : x(v)}" y="${Hh - 6}" text-anchor="${i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}">${usd(v)}</text>`).join('');
-    const lab = c => c.preco == null || !c.usd ? '' : `<text x="${Math.min(W - m.r - 50, x(c.usd) + 6)}" y="${y(c.preco + passo / 2) + 4}" style="fill:var(--ink)">${nf(c.preco)}</text>`;
-    el.insertAdjacentHTML('afterbegin', `<svg>${grid}${bars}<line x1="${m.l}" x2="${W - m.r}" y1="${y(P)}" y2="${y(P)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${W - m.r}" y="${y(P) - 6}" text-anchor="end" style="fill:var(--ink)">preço ${nf(P)}</text>${lab(MA)}${lab(MC)}${xt}</svg>`);
+    const lab = (b, dn) => { if (!b) return ''; const meio = (b.ini + b.fim) / 2, yy = Math.min(Hh - m.b - 4, Math.max(m.t + 12, y(meio) + 4));
+      return `<text x="${W - m.r}" y="${yy}" text-anchor="end" style="fill:var(--ink)">${dn ? `até ${mkL(b.fim)}` : `a partir de ${mkL(b.ini)}`} · ${usd(b.soma)}</text>`; };
+    el.insertAdjacentHTML('afterbegin', `<svg>${grid}${bars}<line x1="${m.l}" x2="${W - m.r}" y1="${y(P)}" y2="${y(P)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${W - m.r}" y="${y(P) - 6}" text-anchor="end" style="fill:var(--ink)">preço ${nf(P)}</text>${lab(J.ab, 1)}${lab(J.ac, 0)}${xt}</svg>`);
     el.querySelectorAll('rect[data-i]').forEach(r => { const f = F[+r.dataset.i];
-      const show = () => tip.show(`${nf(f[0])} a ${nf(f[0] + passo)}<br><b>${usd(f[1] || f[2])}</b> ${f[1] ? 'compradas' : 'vendidas'}`, +r.getAttribute('x') + +r.getAttribute('width'), +r.getAttribute('y'));
+      const linhas = [[f[1], 'compradas, OKX'], [f[3], 'compradas, Hyperliquid'], [f[2], 'vendidas, OKX'], [f[4], 'vendidas, Hyperliquid']].filter(z => z[0]).map(z => `<b>${usd(z[0])}</b> ${z[1]}`).join('<br>');
+      const show = () => tip.show(`${nf(f[0])} a ${nf(f[0] + g)}<br>${linhas}`, +r.getAttribute('x') + +r.getAttribute('width'), +r.getAttribute('y'));
       r.addEventListener('mouseenter', show); r.addEventListener('touchstart', show, {passive: true}); r.addEventListener('mouseleave', tip.hide); });
   };
-  new ResizeObserver(draw).observe(el);
+  const tudo = () => { try { monta(); draw(); } catch (e) { console.error(e); } };
+  tudo(); new ResizeObserver(draw).observe(el);
+  window.addEventListener('hl-pronto', tudo);
 })();
 $('liqTexto').textContent = (VIVO.est.mapa ? `Mapa refeito às ${new Date(VIVO.est.mapa.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})} com o preço de agora; com o app aberto, ele se refaz a cada 10 minutos. ` : `Mapa do retrato de ${dt(LQ.data)}, porque a OKX não respondeu agora. `) + (LQ.compradas_ate_10pct_abaixo_usd + LQ.vendidas_ate_10pct_acima_usd === 0
   ? `Pela estimativa, não sobrou posição alavancada para liquidar até 10% de cada lado do preço: a queda${LQ.minima_recente ? ` até ${nf(LQ.minima_recente)}` : ''} já passou pelo nível de liquidação das compradas abertas nas últimas semanas, e as vendidas abertas antes da queda só seriam liquidadas mais acima${MC.preco != null ? `, a partir de ${nf(MC.preco)}` : ''}. Isso sai do modelo, que supõe alavancagem de 5x a 100x: quem está com 2x ou 3x não aparece, e a Hyperliquid, mais abaixo, mostra posições de verdade. `
@@ -2142,7 +2187,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 119. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 120. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2616,7 +2661,7 @@ const tiles = [
   ['parecidos', 'Dias parecidos com hoje', `${nf(P7.pct_alta)}% · ${nf(P30.pct_alta)}%`, 'subiram em 7 e em 30 dias'],
   ['capitulacao', 'Sinais de capitulação', `${R.sinais_ativos_hoje.length} ligados`, 'quais são e se funcionaram'],
   ['sentimento', 'Medo e ganância', `${MG.hoje.valor}`, `${MG.hoje.dias_seguidos_medo_extremo} dias seguidos em medo extremo`],
-  ['liquidacoes', 'Mapa de liquidações', [LQ.maior_abaixo, LQ.maior_acima].map(c => c.preco == null ? '–' : `${nf(c.preco / 1000, 1)} mil`).join(' · '), 'maiores bolsões abaixo e acima (estimativa)'],
+  ['liquidacoes', 'Mapa de liquidações', (() => { try { const J = window.__liqJunto(); return `${J.ab ? mkL(J.ab.fim) : '–'} · ${J.ac ? mkL(J.ac.ini) : '–'}`; } catch (e) { return ''; } })(), 'compradas até e vendidas a partir de'],
   ['alavancagem', 'Alavancagem', `${nf(DV.long_short_contas.hoje, 2)}`, 'contas compradas por vendida na OKX'],
   ['fluxos', 'ETFs e corretoras', usd(EF.soma_musd * 1e6), `ETFs em ${EF.n_dias} pregões; corretoras sem fonte grátis`],
   ['ciclos', 'Ciclos de halving', `${CY.hoje.dias_desde_topo} dias`, 'desde o topo deste ciclo'],
@@ -4462,26 +4507,8 @@ try { (() => {
       // pontos de liquidação (pedido dele 06/12): onde está o bloco de compradas abaixo do preço e onde ele termina,
       // e o maior bloco de vendidas acima. Fonte: Hyperliquid (posições reais, só as maiores contas); a estimativa da OKX vai junto nos números.
       let sub2 = '', dL = '';
-      try { const H = window.__HL, ps = H && H.passo, F = H && H.faixas;
-        if (F && F.length && ps > 0) { const lv = x => x[0] + ps / 2, mk = v => nf(v / 1000, 1).replace(/,0$/, '') + ' mil';
-          const ab = F.filter(x => lv(x) < p && lv(x) >= p * .7 && x[1] > 0).sort((a, b) => b[0] - a[0]);
-          const ac = F.filter(x => lv(x) > p && lv(x) <= p * 1.3 && x[2] > 0).sort((a, b) => a[0] - b[0]);
-          const hh = new Date(H.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}), pr = [];
-          if (ab.length) { const big = ab.reduce((m, x) => x[1] > m[1] ? x : m), lim = big[1] * .1, sig = ab.filter(x => x[1] >= lim);
-            // bloco = faixas fortes coladas na maior (até 1.500 de distância uma da outra)
-            let i = sig.indexOf(big), a = i, b = i; while (a > 0 && sig[a - 1][0] - sig[a][0] <= 1500) a--; while (b < sig.length - 1 && sig[b][0] - sig[b + 1][0] <= 1500) b++;
-            const topo = sig[a][0] + ps, fim = sig[b][0], soma = sig.slice(a, b + 1).reduce((q, x) => q + x[1], 0), prox = sig[b + 1];
-            const meio = ab.filter(x => x[0] >= topo && lv(x) < p).reduce((q, x) => q + x[1], 0);
-            const vaz = prox ? ab.filter(x => x[0] < fim && x[0] > prox[0]).reduce((q, x) => q + x[1], 0) : 0;
-            pr.push(`compradas até ~${mk(fim)}` + (prox ? `; abaixo, pouca até ~${mk(prox[0] + ps)}` : '; abaixo, pouca'));
-            dL += `compradas: bloco de ${mk(topo)} a ${mk(fim)} (${usd(soma)}), a maior em ${mk(lv(big))} (${usd(big[1])}); entre o preço e ${mk(topo)}, ${usd(meio)}` +
-              (prox ? `; abaixo de ${mk(fim)}, ${usd(vaz)} até o próximo bloco, em ${mk(prox[0] + ps)} (${usd(prox[1])})` : '; abaixo do bloco, pouca até 30% do preço') + ' · '; }
-          if (ac.length) { const big = ac.reduce((m, x) => x[2] > m[2] ? x : m), ate = ac.filter(x => x[0] < big[0]).reduce((q, x) => q + x[2], 0);
-            pr.push(`vendidas em ~${mk(lv(big))}`);
-            dL += `vendidas: a maior em ${mk(lv(big))} (${usd(big[2])}), com ${usd(ate)} entre o preço e ela · `; }
-          if (pr.length) { sub2 = 'Liquidação: ' + pr.map((x, i) => i ? x[0].toUpperCase() + x.slice(1) : x).join('. '); dL += `Hyperliquid às ${hh}, posições reais só das maiores contas (o mercado todo tem mais); é onde as posições seriam liquidadas, não alvo de preço`; } } } catch (e) {}
-      try { const MA = LQ.maior_abaixo, MC = LQ.maior_acima;
-        if (LQ.faixas) dL += (dL ? ' · ' : '') + `estimativa da OKX (${dd(LQ.data)}): ${MA && MA.preco != null ? `compradas perto de ${mil(MA.preco)}` : 'nenhuma comprada estimada abaixo'}, ${MC && MC.preco != null ? `vendidas a partir de ${mil(MC.preco)}` : 'nenhuma vendida estimada acima'}`; } catch (e) {}
+      try { const J = window.__liqJunto(p); sub2 = 'Liquidação: ' + J.linha.map((x, i) => i ? x[0].toUpperCase() + x.slice(1) : x).join('. ');
+        dL = J.itens.join(' ') + ' ' + J.fonte + ' A tela Liquidações mostra o mesmo, com o gráfico.'; } catch (e) {}
       B.push({n: 'CVD', s, k, sub, sub2, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${ds}${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`});
       if (dL) B.push({n: 'Pontos de liquidação', d: dL, so: 1}); }
     // 2. tendência semanal + curto prazo
@@ -5278,7 +5305,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 119; let ult = 0;
+(() => { const VERSAO = 120; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
