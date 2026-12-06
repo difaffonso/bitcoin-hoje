@@ -2240,7 +2240,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 131. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 132. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4660,7 +4660,7 @@ try { (() => {
       // k: 'f' a favor do preço (azul), 'c' contra (vermelho), '' neutro. id fixo para manter aberto o que ele abriu.
       const TP = [], MEL = [], PIO = [], tp = (A, id, k, t, d) => A.push({id, k, t, d});
       // alavancagem × à vista: o open interest da OKX contra o CVD à vista e o preço em 7 dias. Não afirma que a limpeza terminou.
-      let vdir = null;
+      let vdir = null, vR = null, vNb = null;
       if (D.dO7 != null && D.dC7 != null && D.dP7 != null) { const o = D.dO7, c = D.dC7, pr = D.dP7, oiT = `o open interest (contratos abertos nos futuros, OKX) ${pct(o)} em 7 dias`, cvT = `o CVD à vista (Binance) ${D.kB(c)} no mesmo período`;
         const resta = L && L.ab ? ` Ainda há compradas para liquidar até ${mk(L.ab.fim)}.` : '';
         if (o <= -5 && pr < 0 && c >= -1000) tp(TP, 'av', 'f', `Alavancagem saindo (open interest ${pct(o)})`, `Queda por limpeza de alavancagem: ${oiT}, com ${cvT}. Quem compra no à vista não vendeu junto; boa parte das posições alavancadas já saiu.${resta}`);
@@ -4694,24 +4694,27 @@ try { (() => {
           const B4 = Object.keys(G).map(Number).sort((a, b) => a - b).map(k => G[k]).filter(g => g.length === 4).map(sv);
           const rr = B4.length >= 6 ? (B4[B4.length - 1] + B4[B4.length - 2] + B4[B4.length - 3]) / (B4[B4.length - 4] + B4[B4.length - 5] + B4[B4.length - 6]) : null;
           const q = r24 / ontem, dir = q < .85 ? 'caindo' : q > 1.15 ? 'subindo' : 'estável'; vdir = dir;
-          const nb = V.aqui, segura = dP > -1 && (!nb || p >= nb * .98);
-          let lei = '', k = '';
-          if (desce) { if (dir === 'caindo' && segura) { lei = `volume secando com o preço segurando${nb ? ` o nó de ${mk(nb)}` : ''}: vendedores perdendo força`; k = 'f'; }
-            else if (dir === 'caindo' && dP <= -1) lei = 'volume menor, mas o preço ainda cede';
-            else if (dir === 'caindo') lei = `volume menor, mas o preço perdeu o nó${nb ? ` de ${mk(nb)}` : ''}`;
-            else if (dir === 'subindo' && dP < 0) { lei = 'volume subindo de novo com o preço caindo: nova pressão de venda'; k = 'c'; }
-            else if (dir === 'subindo') lei = 'volume subindo com o preço reagindo: compradores aparecendo';
-            else if (r24 > 1.5) { lei = 'volume ainda alto, sem sinal claro de cansaço'; k = 'c'; }
-            else lei = 'volume parado perto da média'; }
-          else { if (dir === 'subindo' && dP > 0) { lei = 'alta com volume crescendo'; k = 'f'; }
-            else if (dir === 'caindo' && dP > 0) { lei = 'alta com volume minguando, pouco confiável'; k = 'c'; }
-            else lei = 'sem sinal claro no volume'; }
-          const tt = `Volume ${dir === 'caindo' ? 'menor' : dir === 'subindo' ? 'maior' : 'estável'} nas últimas 24h` + (k === 'f' && desce ? ', preço segurando' : k === 'c' && dir === 'subindo' && dP < 0 ? ', preço caindo' : '');
-          tp(TP, 'vol', k, tt, `Volume à vista (Binance) contra a média dos 21 dias antes: ${seq} · últimas 24h ${nf(r24, 1)}×.` + (rr ? ` Nas velas de 4h, as últimas 12h tiveram ${pct((rr - 1) * 100)} de volume contra as 12h antes.` : '') +
-            ` Preço ${pct(dP, 1)} em 24h: ${lei}.` + (r24 > 2 ? ` Ainda está ${nf(r24, 1)}× a média: é cedo, precisa continuar caindo.` : '') + sem + regra);
+          const nb = V.aqui, segura = dP > -1 && (!nb || p >= nb * .98); vR = r24; vNb = nb;
+          const fds = [0, 6].includes(new Date().getUTCDay());
+          // o título diz o nível do volume (contra a média de 21 dias); a pequena variação vai na explicação
+          let tt = '', k = '', lei = '';
+          if (r24 >= 2) { tt = `Volume muito acima do normal (${nf(r24, 1)}× a média)`; k = desce ? 'c' : 'f';
+            lei = desce ? (dir === 'caindo' ? 'mesmo caindo um pouco, segue muito acima do normal: a venda ainda é forte' : dir === 'subindo' && dP < 0 ? 'e subindo de novo com o preço caindo: nova pressão de venda' : 'a venda ainda é forte')
+              : 'alta com muito volume, compradores fortes'; }
+          else if (r24 >= 1.3) { tt = `Volume acima do normal${dir === 'caindo' ? ', diminuindo' : dir === 'subindo' ? ', subindo' : ''}`;
+            k = desce && dir === 'subindo' && dP < 0 ? 'c' : '';
+            lei = desce ? (dir === 'caindo' && segura ? 'diminuindo com o preço segurando: caminho de cansaço dos vendedores, ainda sem confirmar' : dir === 'subindo' && dP < 0 ? 'subindo com o preço caindo: nova pressão de venda' : 'ainda acima do normal, sem sinal claro')
+              : dir === 'caindo' && dP > 0 ? 'alta com volume minguando, menos confiável' : 'sem sinal claro'; }
+          else if (desce && segura) { tt = 'Volume normalizando, vendedores perdendo força'; k = 'f'; lei = `volume de volta perto da média com o preço segurando${nb ? ` o nó de ${mk(nb)}` : ''}: vendedores sem força`; }
+          else if (desce) { tt = 'Volume perto do normal'; lei = 'volume perto da média, mas o preço ainda cede'; }
+          else if (dP > 0 && dir === 'caindo') { tt = 'Volume fraco na alta'; k = 'c'; lei = 'alta com volume minguando, pouco confiável'; }
+          else { tt = 'Volume perto do normal'; lei = 'sem sinal claro no volume'; }
+          const varia = dir === 'caindo' ? ` Diminuiu um pouco: de ${nf(ontem, 1)}× ontem para ${nf(r24, 1)}× nas últimas 24h.` : dir === 'subindo' ? ` Aumentou: de ${nf(ontem, 1)}× ontem para ${nf(r24, 1)}× nas últimas 24h.` : '';
+          tp(TP, 'vol', k, tt, `Volume à vista (Binance) contra a média dos 21 dias antes: ${seq} · últimas 24h ${nf(r24, 1)}×.` + varia + (rr ? ` Nas velas de 4h, as últimas 12h tiveram ${pct((rr - 1) * 100)} de volume contra as 12h antes.` : '') +
+            ` Preço ${pct(dP, 1)} em 24h: ${lei}.` + (fds && dir === 'caindo' ? ' Parte da queda pode ser o fim de semana, que costuma ter volume menor.' : '') + sem + regra);
         } else {
           const dir = rD < .85 ? 'caindo' : rD > 1.15 ? 'subindo' : 'na média'; vdir = dir;
-          tp(TP, 'vol', desce && dir === 'subindo' ? 'c' : !desce && dir === 'subindo' ? 'f' : '', `Volume dos últimos 3 dias ${dir}`, `Volume à vista (Binance) contra a média dos 21 dias antes: ${seq}.` + sem + regra); }
+          vR = rD; tp(TP, 'vol', rD >= 2 ? (desce ? 'c' : 'f') : desce && dir === 'subindo' ? 'c' : '', rD >= 2 ? `Volume muito acima do normal (${nf(rD, 1)}× a média)` : rD >= 1.3 ? 'Volume acima do normal' : 'Volume perto do normal', `Volume à vista (Binance) contra a média dos 21 dias antes: ${seq}.` + sem + regra); }
       } } catch (e) {}
       if (L && L.ab && desce) tp(TP, 'liq', 'c', `Compradas para liquidar até ${mk(L.ab.fim)}`, `No mapa de liquidações (Hyperliquid + OKX) ainda há ${usd(L.ab.soma)} em compradas alavancadas abaixo do preço, até ${mk(L.ab.fim)}. Se o preço descer até lá, elas são vendidas à força e aceleram a queda. É leitura, não alvo.`);
       else if (L && L.ac && !desce) tp(TP, 'liq', 'f', `Vendidas para liquidar a partir de ${mk(L.ac.ini)}`, `No mapa de liquidações (Hyperliquid + OKX) há ${usd(L.ac.soma)} em vendidas alavancadas acima do preço. Se o preço subir até lá, elas são compradas à força e aceleram a alta. É leitura, não alvo.`);
@@ -4728,6 +4731,7 @@ try { (() => {
       const sobre = [V.aqui > p * .99 ? [V.aqui, `${mk(V.aqui)}`, 'nó de volume'] : null, V.ac ? [V.ac, `${mk(V.ac)}`, 'nó de volume'] : null,
         I.e500 > p && I.e500 < p * 1.2 ? [I.e500, `${mil(I.e500)}`, 'EMA 500 semanas'] : null].filter(Boolean).sort((a, b) => a[0] - b[0])[0];
       if (sobre) tp(MEL, 'm-sobre', 'f', `Semana fechar acima de ${sobre[1]}`, `É o nível mais perto acima (${sobre[2]}).` + (vdir ? ' Vale mais se vier com volume acima da média: repique com volume fraco é pouco confiável.' : ''));
+      if (desce && vR != null && vR >= 1.3) tp(MEL, 'm-vol', 'f', 'Volume voltar para perto da média com o preço segurando', `Hoje está ${nf(vR, 1)}× a média de 21 dias. Perto de 1×${vNb ? ` com o preço acima de ${mk(vNb)}` : ''} mostraria vendedores sem força: aí sim seria cansaço.`);
       if (e5 != null && e5 < 0) tp(MEL, 'm-etf', 'f', 'ETFs voltarem a entrar', 'A saída dos ETFs é um dos principais pontos contra hoje. Entrada de novo tiraria esse peso.');
       if (D.s === 'Vendedores dominando') tp(MEL, 'm-cvd', 'f', 'CVD à vista voltar a subir', 'Mostraria comprador voltando no à vista.');
       if (D.s === 'Compradores à vista segurando') tp(PIO, 'p-cvd', 'c', `CVD furar a mínima de ${D.dm}`, 'A venda chegaria ao à vista: deixaria de ser só limpeza de alavancagem.');
@@ -5486,7 +5490,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 131; let ult = 0;
+(() => { const VERSAO = 132; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
