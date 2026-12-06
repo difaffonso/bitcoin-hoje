@@ -2142,7 +2142,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 117. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 118. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4445,7 +4445,7 @@ try { (() => {
         let lq = ''; try { const L = DV.liquidacoes_recentes; if (L && L.n && (L.compradas_usd || L.vendidas_usd)) { const hm = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); lq = `, últimas liquidações na OKX ${usd(L.compradas_usd)} de compradas e ${usd(L.vendidas_usd)} de vendidas${L.de_ms ? ` (${hm(L.de_ms)} a ${hm(L.ate_ms)})` : ''}`; } } catch (e) {}
         const vende = dC7 < -1000, compra = dC7 > 1000, oiCai = dO7 != null && dO7 <= -10, oiSobe = dO7 != null && dO7 >= 10;
         if (dP7 <= -5) {
-          if (!vende && oiCai) sub = 'Indica queda por liquidação (venda nos futuros, não no à vista)';
+          if (!vende && oiCai) sub = e5 != null && e5 < -300 ? 'Indica queda por liquidação nos futuros, com saída dos ETFs' : 'Indica queda por liquidação (venda nos futuros, não no à vista)';
           else if (!vende && vd != null && vd >= 50) sub = 'Indica queda pelos futuros, não pelo à vista';
           else if (vende && oiCai) sub = 'Indica liquidação nos futuros e venda no à vista';
           else if (vende && e5 != null && e5 < 0) sub = 'Indica venda forte no à vista, com saída dos ETFs (institucional)';
@@ -5253,7 +5253,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 117; let ult = 0;
+(() => { const VERSAO = 118; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
