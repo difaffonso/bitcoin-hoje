@@ -858,27 +858,33 @@ code{border-radius:6px}
   <p class="lede" id="liqLede"></p>
   <div class="two">
     <div>
-      <div class="liqJunto" id="liqJunto"></div>
       <div class="legend"><span><i style="background:var(--dn)"></i>compradas que seriam liquidadas se o preço cair até ali</span><span><i style="background:var(--up)"></i>vendidas que seriam liquidadas se o preço subir até ali</span><span>cor forte: Hyperliquid (posições reais) · cor fraca: estimativa da OKX</span></div>
       <div class="chart liqmap" id="liqChart"></div>
     </div>
     <div>
-      <p id="liqTexto"></p>
-      <p class="lim" id="liqTeste"></p>
-      <p class="note" id="liqComo"></p>
+      <details class="sanf"><summary><b class="rot">Detalhes</b><span class="res" id="liqDetR">valores por fonte e como foi feito</span></summary><div>
+        <div class="liqJunto" id="liqJunto"></div>
+        <p id="liqTexto"></p>
+        <p class="lim" id="liqTeste"></p>
+        <p class="note" id="liqComo"></p>
+      </div></details>
     </div>
   </div>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Hyperliquid ao vivo, só as maiores contas</h2>
+  <details class="sanf"><summary><b class="rot">Hyperliquid ao vivo</b><span class="res" id="hlRes">só as maiores contas</span></summary><div>
   <p id="hlTexto">Buscando as posições na Hyperliquid…</p>
   <p class="note" id="hlComo">Aqui são posições de verdade, com o preço de liquidação que a própria Hyperliquid calcula, mas é só uma fatia: as contas de maior saldo e as que mais operaram no mês na lista pública, numa corretora só. Posições com alavancagem baixa liquidam longe do preço e ficam fora do gráfico. A API grátis não mostra todas as posições. Atualiza a cada uns 10 minutos. No Gráfico aparece como barras na esquerda (Indicadores &gt; Liquidação Hyperliquid).</p>
+  </div></details>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Mapa de calor da CoinGlass</h2>
+  <h2>Outros mapas</h2>
+  <p class="posBtns"><a class="posBtn" id="cgAbrir" style="text-decoration:none;display:inline-block" href="https://www.coinglass.com/LiquidationHeatMap/BTC" target="_blank" rel="noopener">Abrir a CoinGlass</a> <a class="posBtn" id="dwAbrir" style="text-decoration:none;display:inline-block" href="https://www.datawallet.com/liquidation-heatmap/bitcoin" target="_blank" rel="noopener">Abrir a Datawallet</a></p>
+  <details class="sanf"><summary><b class="rot">Sobre esses mapas</b><span class="res">abrem no Safari, fora do app</span></summary><div>
   <p>A CoinGlass estima onde há liquidação acumulada pelo preço, pelo open interest e pelo volume do par BTCUSDT da Binance (ou de todas as corretoras somadas, na opção Coin), e pinta essas faixas ao longo do tempo. É estimativa por modelo, como o mapa da OKX acima, mas de uma corretora maior e com histórico. A Hyperliquid, acima, é o oposto: posições de verdade, só das contas grandes, numa corretora menor.</p>
-  <p class="posBtns"><a class="posBtn" id="cgAbrir" style="text-decoration:none;display:inline-block" href="https://www.coinglass.com/LiquidationHeatMap/BTC" target="_blank" rel="noopener">Abrir o mapa da CoinGlass</a></p>
-  <p class="note">Abre no site da CoinGlass, fora do app. A CoinGlass não deixa o mapa dela aparecer dentro de outro site e não tem esse dado grátis por API, por isso ele não entra no Gráfico.</p>
+  <p>A Datawallet faz um modelo parecido para a Binance e a Bybit (cada uma ou somadas), do último dia até um ano, e lista os maiores blocos acima e abaixo do preço.</p>
+  <p class="note">A CoinGlass não deixa o mapa dela aparecer dentro de outro site e não tem esse dado grátis por API. A Datawallet também não tem API aberta e os termos dela não deixam copiar os dados. Por isso as duas ficam só nos botões e não entram no gráfico acima.</p>
+  </div></details>
 </div></section>
 </main>
 
@@ -1627,13 +1633,14 @@ window.__liqJunto = P0 => {
       : 'Vendidas, acima do preço: quase nada até 50% acima, nas duas fontes.'];
   const fonte = `Junta a Hyperliquid${hh ? ` (às ${hh})` : ' (ainda carregando)'}, posições reais só das maiores contas, com a estimativa da OKX pelo open interest (${dt(LQ.data)}). O mercado todo tem mais. É onde as posições seriam liquidadas, não alvo de preço.`;
   return {P, B, ab, ac, hh, linha, titulo, itens, fonte}; };
-$('liqLede').textContent = `Uma estimativa só, com as duas fontes grátis que o app tem: as posições reais das maiores contas da Hyperliquid e a estimativa da OKX pelo open interest diário desde ${dt(DV.open_interest.serie[0][0])}. A CoinGlass não tem esse dado grátis por API; o mapa dela abre no botão mais abaixo. Mostra onde há posições alavancadas que seriam fechadas à força, não para onde o preço vai.`;
+$('liqLede').textContent = 'Junta as posições reais das maiores contas da Hyperliquid com a estimativa da OKX. Mostra onde posições seriam liquidadas, não para onde o preço vai.';
 (() => {
   const el = $('liqChart'), tip = tipper(el), jt = $('liqJunto');
   let J = null, F = [], g = 500;
   const monta = () => { J = window.__liqJunto(LQ.preco); const P = J.P, ab = J.ab, ac = J.ac;
     $('liqTitulo').textContent = J.titulo;
     if (jt) jt.innerHTML = `<ul>${J.itens.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">${esc(J.fonte)}</p>`;
+    if ($('liqDetR')) $('liqDetR').textContent = J.hh ? `Hyperliquid às ${J.hh}, valores por fonte` : 'valores por fonte e como foi feito';
     const jLo = Math.max(P * .5, Math.min(P * .75, ab ? ab.fim - 2 * g : Infinity, ab && ab.prox ? ab.prox - 4 * g : Infinity)), jHi = Math.min(P * 1.5, Math.max(P * 1.25, ac ? ac.fim + 2 * g : -Infinity, MC.preco != null ? MC.preco + 2 * g : -Infinity));
     const M = new Map(J.B.map(x => [x[0], x])); F = [];
     for (let k = Math.floor(jLo / g) * g; k <= jHi; k += g) F.push(M.get(k) || [k, 0, 0, 0, 0]);
@@ -1666,9 +1673,8 @@ $('liqLede').textContent = `Uma estimativa só, com as duas fontes grátis que o
   tudo(); new ResizeObserver(draw).observe(el);
   window.addEventListener('hl-pronto', tudo);
 })();
-$('liqTexto').textContent = (VIVO.est.mapa ? `Mapa refeito às ${new Date(VIVO.est.mapa.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})} com o preço de agora; com o app aberto, ele se refaz a cada 10 minutos. ` : `Mapa do retrato de ${dt(LQ.data)}, porque a OKX não respondeu agora. `) + (LQ.compradas_ate_10pct_abaixo_usd + LQ.vendidas_ate_10pct_acima_usd === 0
-  ? `Pela estimativa, não sobrou posição alavancada para liquidar até 10% de cada lado do preço: a queda${LQ.minima_recente ? ` até ${nf(LQ.minima_recente)}` : ''} já passou pelo nível de liquidação das compradas abertas nas últimas semanas, e as vendidas abertas antes da queda só seriam liquidadas mais acima${MC.preco != null ? `, a partir de ${nf(MC.preco)}` : ''}. Isso sai do modelo, que supõe alavancagem de 5x a 100x: quem está com 2x ou 3x não aparece, e a Hyperliquid, mais abaixo, mostra posições de verdade. `
-  : '') + (LQ.compradas_ate_10pct_abaixo_usd + LQ.vendidas_ate_10pct_acima_usd === 0 ? '' : `Pela estimativa, até 5% abaixo do preço há ${usd(LQ.compradas_ate_5pct_abaixo_usd)} em posições compradas que seriam liquidadas, e até 5% acima há ${usd(LQ.vendidas_ate_5pct_acima_usd)} em vendidas. Até 10%, ${(() => { const ab = LQ.compradas_ate_10pct_abaixo_usd, ac = LQ.vendidas_ate_10pct_acima_usd, r = Math.max(ab, ac) / Math.max(1, Math.min(ab, ac)); return r < 1.5 ? 'os dois lados ficam parecidos' : r > 50 ? `quase tudo fica do lado de ${ab > ac ? 'baixo' : 'cima'}` : `o lado de ${ab > ac ? 'baixo' : 'cima'} pesa ${nf(r, 1)} vezes mais`; })()} (${usd(LQ.compradas_ate_10pct_abaixo_usd)} abaixo, ${usd(LQ.vendidas_ate_10pct_acima_usd)} acima). `) + `${(() => { const L = DV.liquidacoes_recentes, h = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+$('liqTexto').textContent = (VIVO.est.mapa ? `Mapa refeito às ${new Date(VIVO.est.mapa.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})} com o preço de agora; com o app aberto, ele se refaz a cada 10 minutos. ` : `Mapa do retrato de ${dt(LQ.data)}, porque a OKX não respondeu agora. `) + (() => { const ab = LQ.compradas_ate_10pct_abaixo_usd, ac = LQ.vendidas_ate_10pct_acima_usd;
+    return `A estimativa da OKX sozinha supõe alavancagem de 5x a 100x e só conta posições abertas desde ${dt(DV.open_interest.serie[0][0])}: até 10% abaixo do preço ela tem ${usdL(ab)} de compradas, e até 10% acima, ${usdL(ac)} de vendidas. ${ab + ac < 5e6 ? 'Por isso, perto do preço, o que aparece no gráfico vem quase todo da Hyperliquid. ' : ''}`; })() + `${(() => { const L = DV.liquidacoes_recentes, h = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
   return L.vivo ? `Nas últimas ${L.n} liquidações de verdade da OKX, de ${h(L.de_ms)} a ${h(L.ate_ms)}, saíram ${nf(L.compradas_btc, 1)} BTC de compradas e ${nf(L.vendidas_btc, 1)} BTC de vendidas, entre ${nf(L.faixa_precos[0])} e ${nf(L.faixa_precos[1])}.`
     : `No retrato de ${dt(L.ate.slice(0, 10))}, a OKX tinha liquidado ${nf(L.compradas_btc, 1)} BTC de compradas e ${nf(L.vendidas_btc, 1)} BTC de vendidas entre ${nf(L.faixa_precos[0])} e ${nf(L.faixa_precos[1])}.`; })()}`;
 const TI = LQ.teste_ima;
@@ -2187,7 +2193,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 120. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 121. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5284,6 +5290,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (!H) { el.textContent = 'A Hyperliquid não respondeu agora. Tento de novo quando você abrir o app.'; return; }
     const P = H.px, F = H.faixas || [], mx = (arr, i) => arr.reduce((m, x) => !m || x[i] > m[i] ? x : m, null);
     const ab = mx(F.filter(x => x[0] < P && x[1] > 0), 1), ac = mx(F.filter(x => x[0] >= P && x[2] > 0), 2), hh = new Date(H.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+    const rs = document.getElementById('hlRes'); if (rs) rs.textContent = `às ${hh}: ${us(H.compradas_usd)} compradas, ${us(H.vendidas_usd)} vendidas`;
     el.textContent = `Às ${hh}${velho ? ' (guardado, a Hyperliquid não respondeu agora)' : ''}, nas ${H.contas} contas lidas da Hyperliquid (as de maior saldo e as que mais operaram no mês), ${H.com_btc} com posição em BTC: ${us(H.compradas_usd)} compradas e ${us(H.vendidas_usd)} vendidas. ` +
       `Até 10% abaixo do preço, ${us(H.compradas_10_abaixo)} de compradas seriam liquidadas; até 10% acima, ${us(H.vendidas_10_acima)} de vendidas.` +
       (ab ? ` Maior bolsão abaixo: ${nf((ab[0] + H.passo / 2) / 1000, 1)} mil (${us(ab[1])}).` : '') + (ac ? ` Maior bolsão acima: ${nf((ac[0] + H.passo / 2) / 1000, 1)} mil (${us(ac[2])}).` : '') +
@@ -5305,7 +5312,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 120; let ult = 0;
+(() => { const VERSAO = 121; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
