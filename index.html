@@ -2229,7 +2229,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 129. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 130. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4693,10 +4693,10 @@ try { (() => {
           const B4 = Object.keys(G).map(Number).sort((a, b) => a - b).map(k => G[k]).filter(g => g.length === 4).map(sv);
           const rr = B4.length >= 6 ? (B4[B4.length - 1] + B4[B4.length - 2] + B4[B4.length - 3]) / (B4[B4.length - 4] + B4[B4.length - 5] + B4[B4.length - 6]) : null;
           const q = r24 / ontem, dir = q < .85 ? 'caindo' : q > 1.15 ? 'subindo' : 'estável'; vdir = dir;
-          const nb = V.aqui, lo = Math.min(...u24.map(x => x.l)), segura = nb ? lo >= nb * .97 && p >= nb * .98 : dP > -2;
+          const nb = V.aqui, segura = dP > -1 && (!nb || p >= nb * .98);
           let lei = '';
           if (desce) { if (dir === 'caindo' && segura) { lei = `volume secando com o preço segurando${nb ? ` o nó de ${mk(nb)}` : ''}: vendedores perdendo força`; fav.push('volume secando com o preço segurando (vendedores perdendo força)'); }
-            else if (dir === 'caindo') lei = 'volume menor, mas o preço ainda cede';
+            else if (dir === 'caindo' && dP <= -1) lei = 'volume menor, mas o preço ainda cede'; else if (dir === 'caindo') lei = `volume menor, mas o preço perdeu o nó${nb ? ` de ${mk(nb)}` : ''}`;
             else if (dir === 'subindo' && dP < 0) { lei = 'volume subindo de novo com o preço caindo: nova pressão de venda'; con.push('volume subindo de novo com o preço caindo (nova pressão)'); }
             else if (dir === 'subindo') lei = 'volume subindo com o preço reagindo: compradores aparecendo';
             else if (r24 > 1.5) { lei = 'volume ainda alto, sem sinal claro de cansaço'; con.push('volume ainda alto, sem cansaço claro dos vendedores'); }
@@ -5471,7 +5471,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 129; let ult = 0;
+(() => { const VERSAO = 130; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
