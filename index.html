@@ -2241,7 +2241,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 136. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 137. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2549,7 +2549,14 @@ try { (() => {
     $('nuLede').innerHTML = L.map(t => `<li>${t}</li>`).join('');
     $('nuNota').textContent = `NUPL = 1 − 1/MVRV, com o mesmo dado on-chain gratuito da Coin Metrics (até ${dt(u.d)})${h.vivo ? '; o valor de hoje usa o preço ao vivo com o custo médio do último dia' : ''}. Pode diferir um pouco de outros sites. É leitura, não recomendação.`;
     nDesenha(); };
-  const usa = rows => { D = monta(rows); if (D.length > 1000) { pinta(); nPinta(); } };
+  // preço realizado (pedido do Diego, 06/12): custo médio de quem tem Bitcoin = preço ÷ MVRV; vai para o Gráfico e para a Leitura geral.
+  // Períodos com o preço abaixo dele (juntando os separados por menos de 90 dias): quanto duraram e quanto o preço ainda caiu depois de cruzar.
+  const pubRp = () => { const rpD = r => r.rc * r.pr / r.mc, u = D[D.length - 1], ep = [];
+    D.filter(r => r.d >= '2012-01-01').forEach(r => { if (r.pr >= rpD(r)) return; const l = ep[ep.length - 1];
+      if (l && Date.parse(r.d) - Date.parse(l.b) < 90 * 864e5) { l.b = r.d; if (r.pr < l.min) { l.min = r.pr; l.dm = r.d; } } else ep.push({a: r.d, b: r.d, p0: r.pr, min: r.pr, dm: r.d}); });
+    window.__rp = {v: rpD(u), d: u.d, S: D.map(r => [r.d, rpD(r)]), ep};
+    try { window.__rpGraf && window.__rpGraf(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} };
+  const usa = rows => { D = monta(rows); if (D.length > 1000) { pinta(); nPinta(); pubRp(); } };
   const c = leCache(); if (c) usa(c.rows);
   if (!c || Date.now() - c.em > 12 * 36e5) baixa().then(rows => { if (rows && rows.length > 1000) { try { localStorage.setItem(K, JSON.stringify({em: Date.now(), rows: rows.map(r => [r[0], +r[1].toFixed(5), Math.round(r[2] / 1e3), +r[3].toFixed(2)])})); } catch (e) {} usa(rows); }
     else if (!D) $('mvLede').textContent = 'Não consegui baixar os dados on-chain agora (a fonte não respondeu ou o navegador bloqueou). Tento de novo na próxima vez que você abrir.'; });
@@ -2900,13 +2907,14 @@ try { velasTV = (() => {
   if (st.vpPer !== 'tela') st.vpPer = 'ciclo';
   if (typeof st.ind.arco !== 'boolean') st.ind.arco = false;
   if (typeof st.ind.cvd !== 'boolean') st.ind.cvd = true;
+  if (typeof st.ind.rp !== 'boolean') st.ind.rp = true;
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
   // aberto pelo widget da tela de início (?g=) no Safari, que não tem as escolhas do app: na 1ª vez o gráfico vem limpo, só velas;
   // o que ele ligar depois fica guardado neste navegador. O atalho da tela de início não recebe ?g, então não muda.
   try { if ((window.__gW || new URLSearchParams(location.search).get('g')) && !navigator.standalone && !localStorage.getItem('btc-grafico-widget-v1')) {
-    st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, arco: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false, cvd: false};
+    st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, arco: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false, cvd: false, rp: false};
     st.ema = []; st.m500 = 1; guarda.por('btc-grafico-v1', st); localStorage.setItem('btc-grafico-widget-v1', '1'); } } catch (e) {}
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
   const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
@@ -3079,6 +3087,12 @@ try { velasTV = (() => {
   const volMaS = lin(0, {priceScaleId: 'vol', priceFormat: pf(fV), lineWidth: 2, visible: false});
   try { volS.priceScale().applyOptions({scaleMargins: {top: 0.8, bottom: 0}, visible: false}); } catch (e) {}
   const gcS = lin(0, {priceFormat: pf(fP), lineWidth: 3}), gcAS = lin(0, {priceFormat: pf(fP)}), gcBS = lin(0, {priceFormat: pf(fP)});
+  // preço realizado (custo médio de quem tem Bitcoin, Coin Metrics), só no Bitcoin; cada vela usa o valor do último dia com dado até ela
+  const rpS = lin(0, {priceFormat: pf(fP), lineWidth: 2, lineStyle: LW.LineStyle.Dashed, lastValueVisible: true, title: 'realizado', autoscaleInfoProvider: () => null});
+  const rpVal = i => { const R = window.__rp; if (!R || !ehBTC() || !realT.length) return null; const d = new Date(realT[i] * 1000).toISOString().slice(0, 10), S = R.S;
+    if (d < S[0][0]) return null; let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m][0] <= d) lo = m; else hi = m - 1; } return S[lo][1]; };
+  const rpPinta = () => { try { rpS.setData(ehBTC() && window.__rp ? realT.map((t, i) => { const v = rpVal(i); return v > 0 ? {time: vis[i], value: v} : {time: vis[i]}; }) : []); } catch (e) {} };
+  window.__rpGraf = () => { rpPinta(); try { legenda(); } catch (e) {} };
   const rsiS = lin(1, {lastValueVisible: true}), rsiMaS = lin(1, {});
   const kS = lin(2, {lastValueVisible: true}), dS = lin(2, {});
   const histS = chart.addSeries(LW.HistogramSeries, {priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fP)}, 3);
@@ -3108,7 +3122,7 @@ try { velasTV = (() => {
     velas.applyOptions({upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn});
     EMAS.forEach(([n, v]) => emaS[n].applyOptions({color: cor(v)}));
     rsiS.applyOptions({color: ink}); rsiMaS.applyOptions({color: cor('--s2')}); kS.applyOptions({color: ink}); dS.applyOptions({color: cor('--s2')});
-    macdS.applyOptions({color: ink}); sinS.applyOptions({color: cor('--s2')}); cvdS.applyOptions({color: ink});
+    macdS.applyOptions({color: ink}); sinS.applyOptions({color: cor('--s2')}); cvdS.applyOptions({color: ink}); rpS.applyOptions({color: alfa(ink, .85)});
     [bbAS, bbBS].forEach(x => x.applyOptions({color: alfa(cor('--s1'), .75)})); bbMS.applyOptions({color: alfa(cor('--s1'), .55)});
     refs.forEach(r => r.l.applyOptions({color: alfa(mut, .8)})); volMaS.applyOptions({color: alfa(ink, .75)});
     C = {ink, mut, up, dn, gc: cor('--gc'), ten: cor('--s1'), zr: cor('--s6'), zs: cor('--s3')};
@@ -3154,7 +3168,7 @@ try { velasTV = (() => {
     const rows = DA()[st.tf].rows, off = st.tf === '4h' ? OFF : 0;
     if (!rows.length) { // ação ainda sem velas: gráfico vazio até a busca responder
       A = null; realT = []; vis = []; tF = []; visF = [];
-      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS].forEach(x => { try { x.setData([]); } catch (e) {} });
+      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS, rpS].forEach(x => { try { x.setData([]); } catch (e) {} });
       autoEscala(); desenha(); divDesenha(); legenda(); fonte(); pintaVar(); legs[0].innerHTML = selo() + `<span><b>${esc(atv().nome)}</b> carregando…</span>`;
       const D0 = DA(); avisoCarr(D0.erro && !D0.buscando ? `Não consegui buscar ${atv().nome} agora. Tento de novo em instantes.` : `Carregando ${atv().nome}…`); return; }
     avisoCarr('');
@@ -3165,7 +3179,7 @@ try { velasTV = (() => {
     EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n)}); });
     bbAS.setData(pt(A.bbA)); bbMS.setData(pt(A.bbM)); bbBS.setData(pt(A.bbB.map(v => v > 0 ? v : null))); // com o histórico de 2011 a banda de baixo pode ficar negativa e esticar o eixo
     const ptGc = (arr, k) => arr.map((v, i) => !(v > 0) ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.gc, k)});
-    gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7));
+    gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7)); rpPinta();
     volS.setData(A.vol.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(rows[i][4] >= rows[i][1] ? C.up : C.dn, .45)})); volMaS.setData(pt(A.volMa));
     rsiS.setData(pt(A.rsi)); rsiMaS.setData(pt(A.rsiMa)); kS.setData(pt(A.k)); dS.setData(pt(A.d)); macdS.setData(pt(A.macd)); sinS.setData(pt(A.sinal));
     histS.setData(A.hist.map((v, i) => { if (v == null) return {time: vis[i]}; const ant = A.hist[i - 1], sobe = ant == null || v >= ant;
@@ -3966,6 +3980,7 @@ try { velasTV = (() => {
       (st.ind.gc !== false && A.gcM[i] != null ? `<span>${sw(A.gcD[i] < 0 ? C.dn : C.gc)}GC 4 144 1,414 <b>${fP(A.gcM[i])} · ${fP(A.gcA[i])} · ${fP(A.gcB[i])}</b></span>` : '') +
       (st.ind.arco && ehBTC() ? (M => { if (!M) return ''; const t = realT[i] * 1000, f = M.faixa(t, r[4]);
         const lb = M.borda(t, 0), nm = f === 0 && r[4] > 0 ? Math.round((1 - r[4] / lb) * 100) + '% abaixo da linha roxa (' + fP(lb) + ')' : arcoNome(f); return `<span>${sw(arcoCor(f))}Arco-íris <b>${nm} · teto ${fP(M.borda(t, ARCO.n))}</b></span>`; })(arco()) : '') +
+      (st.ind.rp !== false && ehBTC() && rpVal(i) > 0 ? `<span>${sw(alfa(C.ink, .85))}Preço realizado <b>${fP(rpVal(i))}</b>${window.__rp ? ' (dado de ' + window.__rp.d.slice(8, 10) + '/' + window.__rp.d.slice(5, 7) + ')' : ''}</span>` : '') +
       (st.ind.vol && A.semVol ? `<span>Vol <b>–</b> (índice, sem volume)</span>` : '') + (st.ind.vol && !A.semVol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
     const dvU = st.ind.div !== false && A.div && A.div.length ? A.div[A.div.length - 1] : null, nn = A.c.length;
@@ -4286,17 +4301,17 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {}
-    IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && (k !== 'cvd' || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
+    IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
   const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
-    return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
+    return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', rp: 'Só no Bitcoin. Linha tracejada: o preço médio pelo qual cada bitcoin se moveu pela última vez, o custo médio de quem tem (Coin Metrics, atualiza 1 vez por dia). Abaixo dela, na média, o mercado está no prejuízo; nos ciclos passados foi zona de compra em partes, mas o preço ficou meses abaixo e ainda caiu mais antes de virar', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'rp', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return;
@@ -4530,6 +4545,15 @@ try { (() => {
       B.push({n: 'Queda do topo', s: `${pct(ddTopo)} hoje` + (ddMin != null ? ` · mínima ${pct(ddMin)}` : ''), k: 'c', ir: 'ciclos', id: 'r-queda',
         sanf: `Topo semanal ${mil(I.ath)}.` + (ddMin != null ? ` Mínima desta queda: ${mil(Math.min(I.loC, p))}.` : '') + (qA.length ? ` Nos ciclos anteriores o fundo veio com quedas de ${qA.map(l => pct(l.queda_pct) + ' (' + l.fundo.slice(0, 4) + ')').join(', ')}. É referência, não alvo: as quedas vêm diminuindo a cada ciclo.` : ''),
         d: `Preço ${mil(p)} contra o topo semanal de ${mil(I.ath)}: ${pct(ddTopo)}.` + (ddMin != null ? ` A mínima desde o topo foi ${mil(Math.min(I.loC, p))} (${pct(ddMin)}).` : '') + (qA.length ? ` Nos ciclos anteriores o fundo veio com quedas de ${qA.map(l => pct(l.queda_pct) + ' (' + l.fundo.slice(0, 4) + ')').join(', ')}. É referência, não alvo: as quedas vêm diminuindo a cada ciclo.` : '')}); }
+    // 1a2. preço realizado (pedido dele 06/12): acima ou abaixo do custo médio de quem tem Bitcoin. Abaixo é zona de compra em partes, não o fundo.
+    const RP = window.__rp;
+    if (RP && RP.v > 0) { const dR = (p / RP.v - 1) * 100, ab = p < RP.v, hj = RP.d.slice(0, 7), ant = (RP.ep || []).filter(e => e.b.slice(0, 7) < hj && Date.parse(RP.d) - Date.parse(e.b) > 90 * 864e5),
+        mes = s => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+s.slice(5, 7) - 1] + '/' + s.slice(0, 4),
+        dur = e => { const m = Math.round((Date.parse(e.b) - Date.parse(e.a)) / (30.4 * 864e5)); return m < 1 ? 'dias' : m + (m === 1 ? ' mês' : ' meses'); },
+        lst = ant.map(e => `${mes(e.a)}: ${dur(e)} abaixo, e ainda caiu ${pct((e.min / e.p0 - 1) * 100)} depois de cruzar`).join('; ');
+      B.push({n: 'Preço realizado', s: `${ab ? 'Abaixo' : 'Acima'} do preço médio da rede (${mil(RP.v)}, ${pct(dR)})`, k: ab ? 'f' : '', ir: 'cenario', id: 'r-real',
+        sanf: `Preço realizado ${mil(RP.v)} (Coin Metrics, dado de ${dd(RP.d)}): o custo médio de quem tem Bitcoin. ${ab ? 'Abaixo dele, na média, quem tem Bitcoin está no prejuízo; nos ciclos passados foi zona para começar a comprar em partes.' : 'Acima dele, na média, quem tem Bitcoin está no lucro.'}` + (lst ? ` Contraponto: não marcou o fundo. Antes, ${lst}.` : '') + ' É zona de compra em partes, não o fundo nem alvo.',
+        d: `Preço ${mil(p)} contra o preço realizado de ${mil(RP.v)}: ${pct(dR)}.`}); }
     // 1b. Arco-íris (Rainbow Wave do Gráfico): em qual das 8 faixas o preço está agora. O teto é referência, não alvo.
     const AR = window.__arcoFx && window.__arcoFx(Date.now(), p);
     if (AR) { const f = AR.f, zona = f <= 2 ? 'zona barata da curva' : f <= 5 ? 'meio da curva' : f <= AR.n ? 'zona cara da curva' : 'acima de todas as faixas';
@@ -5496,7 +5520,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 136; let ult = 0;
+(() => { const VERSAO = 137; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
