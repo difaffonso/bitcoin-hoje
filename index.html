@@ -2241,7 +2241,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 137. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 138. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3089,7 +3089,7 @@ try { velasTV = (() => {
   const gcS = lin(0, {priceFormat: pf(fP), lineWidth: 3}), gcAS = lin(0, {priceFormat: pf(fP)}), gcBS = lin(0, {priceFormat: pf(fP)});
   // preço realizado (custo médio de quem tem Bitcoin, Coin Metrics), só no Bitcoin; cada vela usa o valor do último dia com dado até ela
   const rpS = lin(0, {priceFormat: pf(fP), lineWidth: 2, lineStyle: LW.LineStyle.Dashed, lastValueVisible: true, title: 'realizado', autoscaleInfoProvider: () => null});
-  const rpVal = i => { const R = window.__rp; if (!R || !ehBTC() || !realT.length) return null; const d = new Date(realT[i] * 1000).toISOString().slice(0, 10), S = R.S;
+  const rpVal = i => { const R = window.__rp; if (!R || !ehBTC() || !realT.length) return null; const d = i < realT.length - 1 ? new Date(realT[i + 1] * 1000 - 1).toISOString().slice(0, 10) : '9999-12-31', S = R.S;
     if (d < S[0][0]) return null; let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m][0] <= d) lo = m; else hi = m - 1; } return S[lo][1]; };
   const rpPinta = () => { try { rpS.setData(ehBTC() && window.__rp ? realT.map((t, i) => { const v = rpVal(i); return v > 0 ? {time: vis[i], value: v} : {time: vis[i]}; }) : []); } catch (e) {} };
   window.__rpGraf = () => { rpPinta(); try { legenda(); } catch (e) {} };
@@ -5522,7 +5522,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 137; let ult = 0;
+(() => { const VERSAO = 138; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
