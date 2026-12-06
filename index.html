@@ -2135,7 +2135,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 114. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 115. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2463,7 +2463,7 @@ try { (() => {
       else { g = (g * 13 + up) / 14; l = (l * 13 + dn) / 14; r[i] = l ? 100 - 100 / (1 + g / l) : 100; } } return r; };
   const busca = async () => { if (buscando) return; buscando = true; const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
     try { const r = await fetch(URL, {signal: c.signal}); if (!r.ok) return; const j = await r.json(); if (!Array.isArray(j) || j.length < 60) return;
-      V = j.map(a => ({t: +a[0], d: new Date(+a[0]).toISOString().slice(0, 10), o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5], cvd: 2 * +a[9] - +a[5]})); em = Date.now(); pinta();
+      V = j.map(a => ({t: +a[0], d: new Date(+a[0]).toISOString().slice(0, 10), o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[5], cvd: 2 * +a[9] - +a[5]})); em = Date.now(); pinta(); window.__cvdV = V; try { window.__leitura && window.__leitura(); } catch (e) {}
       try { const r2 = await fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/api/okx?q=tv&period=1D', {signal: c.signal}); const k = r2.ok ? await r2.json() : null;
         if (k && k.code === '0' && Array.isArray(k.data) && k.data.length >= 14) { OK = k.data.map(a => [+a[0], +a[1], +a[2]]).filter(a => a.every(isFinite)).sort((x, y) => x[0] - y[0]); pinta(); } } catch (e) {} }
     catch (e) {} finally { clearTimeout(t); buscando = false; if (!V) $('exLede').innerHTML = '<li>Não consegui buscar as velas da Binance agora. Tento de novo em alguns minutos.</li>'; } };
@@ -4415,6 +4415,20 @@ try { (() => {
         : f > AR.n ? `preço acima da linha do teto (${mil(AR.teto)}): mais esticado que todas as faixas`
         : `preço ${mil(p)} na faixa ${f} de ${AR.n}, entre ${mil(AR.lo)} e ${mil(AR.hi)}: ${zona}`) +
         ` · faixas 1–2 barato, 3–5 meio, 6–8 caro · teto hoje ${mil(AR.teto)}, referência de esticado, não alvo · mesmas faixas do Gráfico (Rainbow Wave)`}); }
+    // 1c. CVD (Binance à vista, pedido do Diego 05/12): compra a mercado menos venda a mercado nas últimas 3 semanas contra o preço.
+    // O número absoluto não diz nada (depende de onde a soma começa); vale o movimento e a mínima recente do CVD.
+    const VC = window.__cvdV;
+    if (VC && VC.length > 45) { const h = VC.length - 1, C = []; let ac = 0; VC.forEach(x => { ac += x.cvd; C.push(ac); });
+      const kB = v => (v < 0 ? '−' : '+') + nf(Math.abs(v) / 1000, 1) + ' mil BTC', j = h - 21, dC = C[h] - C[j], dP = (p / VC[j].c - 1) * 100;
+      let im = h - 40; for (let q = h - 40; q <= h - 5; q++) if (C[q] < C[im]) im = q;
+      const folga = C[h] - C[im], pm = VC[im].c, dm = dd(VC[im].d);
+      let s = 'Neutro', k = '', t = 'compra e venda a mercado equilibradas, sem divergência clara com o preço';
+      if (folga <= 0 && p < pm) { s = 'Vendedores dominando'; k = 'c'; t = `CVD furou a mínima de ${dm}: a venda a mercado acompanha a queda`; }
+      else if (p < pm * 0.97) { s = 'Compradores à vista segurando'; k = 'f'; t = `preço ${nf((1 - p / pm) * 100)}% abaixo do dia da mínima do CVD (${dm}, ${mil(pm)}), mas o CVD está ${kB(folga)} acima dela: a venda a mercado não acompanhou a queda (divergência). A leitura cai se o CVD furar essa mínima (mais ${nf(folga / 1000, 1)} mil BTC vendidos a mercado)`; }
+      else if (dP >= 5 && dC > 0) { s = 'Compradores no comando'; k = 'f'; t = 'CVD e preço subindo juntos'; }
+      else if (dP >= 5 && dC < 0) { s = 'Alta sem compra à vista'; k = 'c'; t = 'preço sobe com o CVD caindo (divergência): a alta não vem de compra a mercado à vista'; }
+      else if (dP <= -5 && dC < 0) { s = 'Vendedores dominando'; k = 'c'; t = 'CVD e preço caindo juntos'; }
+      B.push({n: 'CVD', s, k, ir: 'tecnica', d: `3 semanas: preço ${pct(dP)}, CVD ${kB(dC)} · ${t} · Binance à vista, a mesma linha do Gráfico; o número absoluto não importa, só o movimento`}); }
     // 2. tendência semanal + curto prazo
     const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
     B.push({n: 'Tendência', s: td[0], k: td[1], ir: 'tecnica', d: `semanal ${I.tdTit} · RSI semanal ${nf(I.rsiW, 1)} · curto prazo ${I.notaNome}`});
@@ -5208,7 +5222,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 114; let ult = 0;
+(() => { const VERSAO = 115; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
