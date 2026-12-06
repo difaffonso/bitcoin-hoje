@@ -874,9 +874,8 @@ code{border-radius:6px}
 </div></section>
 <section class="band"><div class="wrap">
   <h2>Mapa de calor da CoinGlass</h2>
-  <p>A CoinGlass estima onde há liquidação acumulada pelo preço, pelo open interest e pelo volume do par BTCUSDT (Binance e outras), e pinta essas faixas ao longo do tempo. É estimativa por modelo, como o mapa da OKX acima, mas de uma corretora maior e com histórico. A Hyperliquid, acima, é o oposto: posições de verdade, só das contas grandes, numa corretora menor.</p>
-  <div id="cgCaixa" hidden></div>
-  <p class="posBtns"><a class="posBtn" id="cgAbrir" style="text-decoration:none;display:inline-block" href="https://www.coinglass.com/pro/futures/LiquidationHeatMap" target="_blank" rel="noopener">Abrir o mapa da CoinGlass</a></p>
+  <p>A CoinGlass estima onde há liquidação acumulada pelo preço, pelo open interest e pelo volume do par BTCUSDT da Binance (ou de todas as corretoras somadas, na opção Coin), e pinta essas faixas ao longo do tempo. É estimativa por modelo, como o mapa da OKX acima, mas de uma corretora maior e com histórico. A Hyperliquid, acima, é o oposto: posições de verdade, só das contas grandes, numa corretora menor.</p>
+  <p class="posBtns"><a class="posBtn" id="cgAbrir" style="text-decoration:none;display:inline-block" href="https://www.coinglass.com/LiquidationHeatMap/BTC" target="_blank" rel="noopener">Abrir o mapa da CoinGlass</a></p>
   <p class="note">Abre no site da CoinGlass, fora do app. A CoinGlass não deixa o mapa dela aparecer dentro de outro site e não tem esse dado grátis por API, por isso ele não entra no Gráfico.</p>
 </div></section>
 </main>
@@ -5269,9 +5268,5 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refaz(); });
   window.addEventListener('pageshow', ev => { if (ev.persisted) refaz(); });
   setInterval(() => { if (document.visibilityState === 'visible' && location.hash === '#liquidacoes') refaz(); }, 60000); })();
-</script>
-<script>
-(() => { try { if (new URLSearchParams(location.search).get('cg') !== '1') return; const c = document.getElementById('cgCaixa'); if (!c) return; c.hidden = false;
-  c.innerHTML = '<iframe src="https://www.coinglass.com/pro/futures/LiquidationHeatMap" style="width:100%;height:520px;border:0;border-radius:12px" loading="lazy" title="CoinGlass"></iframe>'; } catch (e) {} })();
 </script>
 </body></html>
