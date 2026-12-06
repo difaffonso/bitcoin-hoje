@@ -859,7 +859,7 @@ code{border-radius:6px}
   <div class="two">
     <div>
       <div class="liqJunto" id="liqJunto"></div>
-      <div class="legend"><span><i style="background:var(--dn)"></i>compradas que seriam liquidadas se o preço cair até ali</span><span><i style="background:var(--up)"></i>vendidas que seriam liquidadas se o preço subir até ali</span><span>cor cheia: estimativa da OKX · cor clara: Hyperliquid (posições reais)</span></div>
+      <div class="legend"><span><i style="background:var(--dn)"></i>compradas que seriam liquidadas se o preço cair até ali</span><span><i style="background:var(--up)"></i>vendidas que seriam liquidadas se o preço subir até ali</span><span>cor forte: Hyperliquid (posições reais) · cor fraca: estimativa da OKX</span></div>
       <div class="chart liqmap" id="liqChart"></div>
     </div>
     <div>
@@ -1634,7 +1634,7 @@ $('liqLede').textContent = `Uma estimativa só, com as duas fontes grátis que o
   const monta = () => { J = window.__liqJunto(LQ.preco); const P = J.P, ab = J.ab, ac = J.ac;
     $('liqTitulo').textContent = J.titulo;
     if (jt) jt.innerHTML = `<ul>${J.itens.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">${esc(J.fonte)}</p>`;
-    const jLo = Math.max(P * .5, Math.min(P * .75, ab ? ab.fim - 2 * g : Infinity)), jHi = Math.min(P * 1.5, Math.max(P * 1.25, ac ? ac.fim + 2 * g : -Infinity));
+    const jLo = Math.max(P * .5, Math.min(P * .75, ab ? ab.fim - 2 * g : Infinity, ab && ab.prox ? ab.prox - 4 * g : Infinity)), jHi = Math.min(P * 1.5, Math.max(P * 1.25, ac ? ac.fim + 2 * g : -Infinity, MC.preco != null ? MC.preco + 2 * g : -Infinity));
     const M = new Map(J.B.map(x => [x[0], x])); F = [];
     for (let k = Math.floor(jLo / g) * g; k <= jHi; k += g) F.push(M.get(k) || [k, 0, 0, 0, 0]);
     try { const sm = document.querySelector('#lado a[data-ir="liquidacoes"] small');
@@ -1645,9 +1645,9 @@ $('liqLede').textContent = `Uma estimativa só, com as duas fontes grátis que o
     const lo = F[0][0], hi = F[F.length - 1][0] + g, tot = f => f[1] + f[2] + f[3] + f[4], vmax = Math.max(1, ...F.map(tot)), vazio = !F.some(tot);
     const y = v => m.t + (hi - v) / (hi - lo) * (Hh - m.t - m.b), x = v => m.l + v / vmax * (W - m.l - m.r);
     const bh = Math.max(1, (Hh - m.t - m.b) / F.length - 2);
-    // cor cheia = OKX (estimativa); cor clara = Hyperliquid (posições reais); vermelho compradas, azul vendidas
+    // cor forte = Hyperliquid (posições reais); cor fraca = OKX (estimativa); vermelho compradas, azul vendidas
     const bars = F.map((f, i) => { if (!tot(f)) return ''; let x0 = m.l, h = '';
-      [[f[1], 'var(--dn)', 1], [f[3], 'var(--dn)', .45], [f[2], 'var(--up)', 1], [f[4], 'var(--up)', .45]].forEach(([v, cor, op]) => { if (!v) return;
+      [[f[3], 'var(--dn)', 1], [f[1], 'var(--dn)', .4], [f[4], 'var(--up)', 1], [f[2], 'var(--up)', .4]].forEach(([v, cor, op]) => { if (!v) return;
         const w = Math.max(2, x(v) - m.l); h += `<rect data-i="${i}" x="${x0}" y="${y(f[0] + g) + 1}" width="${w}" height="${bh}" rx="2" fill="${cor}" fill-opacity="${op}"/>`; x0 += w; });
       return h; }).join('');
     const yt = []; for (let v = Math.ceil(lo / 5000) * 5000; v <= hi; v += 5000) yt.push(v);
