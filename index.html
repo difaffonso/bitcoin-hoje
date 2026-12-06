@@ -297,6 +297,7 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .tvCam .hlt{position:absolute;transform:translateY(-50%);font:600 11px/1.2 system-ui,sans-serif;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 4px;border-radius:3px;color:var(--ink);white-space:nowrap}
 .tvCam .vpt{position:absolute;transform:translate(-100%,-50%);font:600 11.5px/1.2 system-ui,sans-serif;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;color:var(--ink);white-space:nowrap}
 .tvCam .vpt.va{font-weight:500;color:var(--mut)}
+.tvCam .vpNo{border:1px solid #db2777;color:var(--ink);font-weight:700}
 .tvCam .vpn{position:absolute;transform:translateX(-100%);font:11px/1.2 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;white-space:nowrap}
 .tvCam .lqt{position:absolute;left:6px;transform:translateY(-50%);font:600 11.5px/1.2 system-ui,sans-serif;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px;color:var(--ink);white-space:nowrap}
 .tvCam .lqn{position:absolute;left:44px;font:11px/1.2 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;border-radius:3px}
@@ -2193,7 +2194,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 121. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 122. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2848,6 +2849,7 @@ try { velasTV = (() => {
   if (typeof st.ind.gc !== 'boolean') st.ind.gc = true;
   if (typeof st.ind.vol !== 'boolean') st.ind.vol = false;
   if (typeof st.ind.vp !== 'boolean') st.ind.vp = false;
+  if (st.vpPer !== 'tela') st.vpPer = 'ciclo';
   if (typeof st.ind.arco !== 'boolean') st.ind.arco = false;
   if (typeof st.ind.cvd !== 'boolean') st.ind.cvd = true;
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
@@ -3536,18 +3538,27 @@ try { velasTV = (() => {
     if (p == null || !isFinite(p) || p <= 0) return null; if (qual == null) p = arred(p);
     const xx = xLg(i); return {t, p, qual, x: xx == null ? x : xx, y: qual == null ? y : yDe(p)}; };
 
-  // perfil de volume: o volume de cada vela na tela é espalhado por igual entre a mínima e a máxima dela,
-  // somado em faixas de preço e desenhado como barras na lateral direita (compra e venda somadas)
+  // perfil de volume, no visual do TradingView: barras à esquerda, azul = volume das velas de alta, amarelo = das de baixa,
+  // cada vela espalhada por igual entre a mínima e a máxima. Período padrão: desde o fundo do ciclo (a menor mínima semanal
+  // dos últimos 5 anos; no Bitcoin, nov/2022); a outra opção usa só as velas na tela. Os nós de volume (picos do perfil)
+  // viram faixas finas rosas que atravessam o gráfico, com o preço escrito à direita. Nó de volume não é alvo.
+  const vpFundo = () => { const W1 = (DA()['1W'] || {}).rows || []; if (W1.length < 10) return null; const lim = W1[W1.length - 1][0] - 5 * 365 * 864e5;
+    let m = null; W1.forEach(q => { if (q && q[0] >= lim && q[3] > 0 && (!m || q[3] < m[3])) m = q; }); return m ? m[0] : null; };
+  const mesAno = t => { const d = new Date(t); return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][d.getUTCMonth()] + '/' + d.getUTCFullYear(); };
   function perfilVol(W, H0) {
     const rows = DA()[st.tf].rows, n = realT.length;
     if (!rows || !n) return '';
-    if (A && A.semVol) return `<span class="vpn" style="top:${Math.max(0, H0 - 40)}px;left:${W - 4}px">Perfil de volume: ${esc(atv().nome)} não tem volume nestas velas</span>`;
-    let r0 = 0, r1 = n - 1; const r = leR(); if (r) { r0 = Math.max(0, Math.ceil(r.from)); r1 = Math.min(n - 1, Math.floor(r.to)); }
+    const nota = t => `<span class="vpn" style="top:${Math.max(0, H0 - 40)}px;left:${W - 4}px">${t}</span>`;
+    if (A && A.semVol) return nota(`Perfil de volume: ${esc(atv().nome)} não tem volume nestas velas`);
+    let r0 = 0, r1 = n - 1, desc = '';
+    if (st.vpPer === 'tela') { const r = leR(); if (r) { r0 = Math.max(0, Math.ceil(r.from)); r1 = Math.min(n - 1, Math.floor(r.to)); } desc = `${r1 - r0 + 1} velas na tela`; }
+    else { const tf = vpFundo(); if (tf != null) { while (r0 < n - 1 && rows[r0] && rows[r0][0] < tf) r0++; }
+      desc = tf != null && rows[0] && rows[0][0] <= tf ? `desde o fundo de ${mesAno(tf)}` : `desde ${mesAno(rows[r0][0])} (início destas velas)`; }
     if (r1 - r0 < 2) return '';
     let lo = Infinity, hi = -Infinity;
     for (let i = r0; i <= r1; i++) { const q = rows[i]; if (!q || !(q[5] > 0)) continue; if (q[3] < lo) lo = q[3]; if (q[2] > hi) hi = q[2]; }
-    if (!isFinite(lo) || !(hi > lo)) return `<span class="vpn" style="top:${Math.max(0, H0 - 40)}px;left:${W - 4}px">Perfil de volume: ${atv().curto} sem volume nestas velas</span>`;
-    const NB = Math.max(24, Math.min(70, Math.round(H0 / 6))), passo = (hi - lo) / NB, up = new Float64Array(NB), dn = new Float64Array(NB);
+    if (!isFinite(lo) || !(hi > lo)) return nota(`Perfil de volume: ${atv().curto} sem volume nestas velas`);
+    const NB = Math.max(40, Math.min(110, Math.round(H0 / 6))), passo = (hi - lo) / NB, up = new Float64Array(NB), dn = new Float64Array(NB);
     for (let i = r0; i <= r1; i++) { const q = rows[i]; if (!q) continue; const v = q[5]; if (!(v > 0)) continue;
       const a = q[3], b = q[2], alvo = q[4] >= q[1] ? up : dn;
       if (!(b > a)) { alvo[Math.min(NB - 1, Math.max(0, Math.floor((a - lo) / passo)))] += v; continue; }
@@ -3556,32 +3567,30 @@ try { velasTV = (() => {
     const tot = Array.from(up, (u, k) => u + dn[k]); let total = 0, poc = 0;
     tot.forEach((v, k) => { total += v; if (v > tot[poc]) poc = k; });
     if (!(total > 0)) return '';
-    // área de valor: a partir da faixa de maior volume, cresce para o lado mais cheio até juntar 70% do volume
+    // área de valor (70% do volume em volta da faixa principal): barras mais fortes; fora dela, mais claras
     let ka = poc, kb = poc, soma = tot[poc];
     while (soma < .7 * total && (ka > 0 || kb < NB - 1)) { const va = ka > 0 ? tot[ka - 1] : -1, vb = kb < NB - 1 ? tot[kb + 1] : -1; if (vb >= va) soma += tot[++kb]; else soma += tot[--ka]; }
-    // nós de volume alto: picos locais com 60% ou mais do volume da faixa principal, longe dela
-    const nos = [];
-    for (let k = 0; k < NB; k++) { if (Math.abs(k - poc) <= 3 || tot[k] < .6 * tot[poc]) continue; let pico = true;
-      for (let j = Math.max(0, k - 3); j <= Math.min(NB - 1, k + 3); j++) if (j !== k && tot[j] > tot[k]) { pico = false; break; }
-      if (pico && !nos.some(m => Math.abs(m - k) <= 3)) nos.push(k); }
-    nos.sort((p, q) => tot[q] - tot[p]).splice(2);
-    const max = tot[poc], wMax = Math.max(60, Math.min(W * .3, 200)), meio = k => lo + (k + .5) * passo;
+    // nós: picos locais (maiores que as faixas em volta), os 4 de mais volume, com 10% ou mais da faixa principal
+    const J = Math.max(2, Math.round(NB * .05)), nos = [];
+    for (let k = 0; k < NB; k++) { if (tot[k] < .1 * tot[poc]) continue; let pico = true;
+      for (let j = Math.max(0, k - J); j <= Math.min(NB - 1, k + J); j++) if (j !== k && tot[j] > tot[k]) { pico = false; break; }
+      if (pico) nos.push(k); }
+    nos.sort((p, q) => tot[q] - tot[p]).splice(4);
+    const max = tot[poc], wMax = Math.max(70, Math.min(W * .32, 220)), meio = k => lo + (k + .5) * passo, AM = '#e3a21a';
     let g = '';
     for (let k = 0; k < NB; k++) { if (!tot[k]) continue; const y0 = yDe(lo + k * passo), y1 = yDe(lo + (k + 1) * passo); if (y0 == null || y1 == null) continue;
       const t = Math.min(y0, y1), hh = Math.abs(y0 - y1), gap = hh > 3 ? .8 : 0; if (t > H0 || t + hh < 0) continue;
-      const w = tot[k] / max * wMax, hy = Math.max(.6, hh - gap).toFixed(1), ty = (t + gap / 2).toFixed(1), x = (W - w).toFixed(1); if (w < .3) continue;
-      if (k === poc) g += `<rect x="${x}" y="${ty}" width="${w.toFixed(1)}" height="${hy}" fill="var(--ink)" opacity=".75"/>`;
-      else g += `<rect x="${x}" y="${ty}" width="${w.toFixed(1)}" height="${hy}" fill="var(--mut)" opacity="${k >= ka && k <= kb ? .5 : .22}"/>`;
-      if (nos.includes(k)) g += `<rect x="${x}" y="${ty}" width="${w.toFixed(1)}" height="${hy}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`; }
-    const yP = yDe(meio(poc)), yA = yDe(lo + (kb + 1) * passo), yB = yDe(lo + ka * passo);
-    const linha = (y, tr) => y == null || y < 0 || y > H0 ? '' : `<line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="${tr ? 1.5 : 1}" stroke-dasharray="${tr ? '6 4' : '2 3'}" opacity="${tr ? .85 : .55}"/>`;
-    g += linha(yA, 0) + linha(yB, 0) + linha(yP, 1);
-    const xl = W - wMax - 6, usados = [];
-    const rot = (y, txt, cl) => { if (y == null || y < 8 || y > H0 - 8 || usados.some(u => Math.abs(u - y) < 15)) return ''; usados.push(y); return `<span class="vpt${cl ? ' ' + cl : ''}" style="top:${y.toFixed(1)}px;left:${xl}px">${txt}</span>`; };
-    const lab = rot(yP, 'POC ' + esc(fP(arred(meio(poc))))) + rot(yA, '70% até ' + esc(fP(arred(lo + (kb + 1) * passo))), 'va') + rot(yB, '70% desde ' + esc(fP(arred(lo + ka * passo))), 'va') +
-      nos.map(k => rot(yDe(meio(k)), 'nó ' + esc(fP(arred(meio(k)))), 'va')).join('');
-    return `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${g}</svg>` + lab +
-      `<span class="vpn" style="top:${Math.max(0, H0 - 40)}px;left:${W - 4}px">Perfil de volume · ${r1 - r0 + 1} velas</span>`;
+      const wu = up[k] / max * wMax, wd = dn[k] / max * wMax, hy = Math.max(.6, hh - gap).toFixed(1), ty = (t + gap / 2).toFixed(1), op = k >= ka && k <= kb ? .75 : .32;
+      if (wu >= .3) g += `<rect x="0" y="${ty}" width="${wu.toFixed(1)}" height="${hy}" fill="var(--up)" opacity="${op}"/>`;
+      if (wd >= .3) g += `<rect x="${wu.toFixed(1)}" y="${ty}" width="${wd.toFixed(1)}" height="${hy}" fill="${AM}" opacity="${op}"/>`; }
+    const pre = v => { const r = arred(v); return st.ativo === 'BTC' || r >= 1e4 ? nfx(r / 1000, r < 1e4 ? 1 : 0) + ' mil' : fP(r); }, usados = [];
+    let lab = '';
+    nos.slice().sort((p, q) => meio(q) - meio(p)).forEach(k => { const ya = yDe(lo + k * passo), yb = yDe(lo + (k + 1) * passo); if (ya == null || yb == null) return;
+      const hh = Math.max(5, Math.abs(ya - yb)), yc = (ya + yb) / 2; if (yc < 4 || yc > H0 - 4) return;
+      g += `<rect x="1" y="${(yc - hh / 2).toFixed(1)}" width="${(W - 2).toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5" fill="#ec4899" fill-opacity="${k === poc ? .2 : .13}" stroke="#db2777" stroke-opacity=".8" stroke-width="1"/>`;
+      if (usados.some(u => Math.abs(u - yc) < 16)) return; usados.push(yc);
+      lab += `<span class="vpt vpNo" style="top:${yc.toFixed(1)}px;left:${W - 6}px">${esc(pre(meio(k)))}</span>`; });
+    return `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0">${g}</svg>` + lab + nota(`Perfil de volume · ${esc(desc)}`);
   }
 
   // mapas de liquidação (OKX e Hyperliquid) desenhados no próprio gráfico, pelo eixo de preço:
@@ -4234,14 +4243,16 @@ try { velasTV = (() => {
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral direita com o volume negociado em cada faixa de preço das velas que estão na tela (compra e venda somadas, estimado espalhando o volume de cada vela entre a mínima e a máxima). Barra escura e linha tracejada (POC): preço com mais volume; linhas pontilhadas: faixa com 70% do volume; barras contornadas: outros nós de volume alto', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: os nós de volume, onde mais se negociou, com o preço à direita. Nó de volume não é alvo', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
     $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
-      return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>`; }).join('');
+      return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
-  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
+  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.vp) { st.vpPer = b.dataset.vp; salvaSt(); pintaInd(); try { agenda(); } catch (e) {} return; }
+    const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
     if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } if (k === 'cvd' && st.ind.cvd) cvdBusca(st.tf, true); };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
 
@@ -5312,7 +5323,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 121; let ult = 0;
+(() => { const VERSAO = 122; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
