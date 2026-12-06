@@ -2135,7 +2135,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 113. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 114. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2865,6 +2865,10 @@ try { velasTV = (() => {
     arcoM = {faixa, borda, topos}; return arcoM; };
   const arcoNome = f => f == null ? '–' : f > ARCO.n ? 'acima do teto' : f < 1 ? 'abaixo da faixa de baixo' : f === ARCO.n ? 'faixa 8 de 8 (a do teto)' : 'faixa ' + f + ' de 8';
   const arcoCor = f => ARCO.cores[Math.max(0, Math.min(ARCO.n - 1, (f || 1) - 1))];
+  // para a Leitura geral do Início: faixa do preço agora, com as mesmas linhas do Gráfico (não depende do gráfico estar aberto)
+  window.__arcoFx = (t, p) => { if (!(p > 0)) return null; const l = Math.log10(p), lin = j => arcoLin(t, j); let f = ARCO.n + 1;
+    if (l < lin(0)) f = 0; else for (let j = 1; j <= ARCO.n; j++) if (l < lin(j)) { f = j; break; }
+    return {f, n: ARCO.n, roxa: Math.pow(10, lin(0)), teto: Math.pow(10, lin(ARCO.n)), lo: f >= 1 && f <= ARCO.n ? Math.pow(10, lin(f - 1)) : null, hi: f >= 1 && f <= ARCO.n ? Math.pow(10, lin(f)) : null}; };
   // escala log no preço enquanto o Arco-íris estiver ligado no Bitcoin, como no original
   const escalaArco = () => { const on = st.ind.arco && ehBTC(); try { velas.priceScale().applyOptions({mode: on ? 1 : 0}); } catch (e) {}
     try { chart.applyOptions({timeScale: {minBarSpacing: on ? 0.2 : 1.5}}); } catch (e) {} }; // no iPhone o semanal de 2017 a 2030 só cabe com velas bem finas
@@ -4403,6 +4407,14 @@ try { (() => {
     const mv = window.__mvZ, cb = window.__cbbi, ddTopo = I.ath ? (p / I.ath - 1) * 100 : null;
     const ci = I.nT >= 2 ? ['Caro', 'c'] : I.nF >= 3 ? ['Barato', 'f'] : I.nF >= 2 ? ['Perto do barato', 'f'] : ['Neutro', ''];
     B.push({n: 'Ciclo', s: ci[0], k: ci[1], ir: 'capitulacao', d: `${I.nF} de ${I.F} sinais de fundo, ${I.nT} de ${I.T} de topo` + (ddTopo != null ? ` · ${pct(ddTopo)} do topo` : '') + (mv && isFinite(mv.z) ? ` · MVRV ${nf(mv.z, 2)}` : '') + (cb ? ` · CBBI ${cb.v} (dado de ${cb.d})` : '')});
+    // 1b. Arco-íris (Rainbow Wave do Gráfico): em qual das 8 faixas o preço está agora. O teto é referência, não alvo.
+    const AR = window.__arcoFx && window.__arcoFx(Date.now(), p);
+    if (AR) { const f = AR.f, zona = f <= 2 ? 'zona barata da curva' : f <= 5 ? 'meio da curva' : f <= AR.n ? 'zona cara da curva' : 'acima de todas as faixas';
+      const s = f === 0 ? `${nf((1 - p / AR.roxa) * 100)}% abaixo da roxa` : f > AR.n ? 'Acima do teto' : `Faixa ${f} de ${AR.n}`;
+      B.push({n: 'Arco-íris', s, k: f <= 2 ? 'f' : f >= 6 ? 'c' : '', ir: 'tecnica', d: (f === 0 ? `preço ${mil(p)} abaixo da linha roxa (${mil(AR.roxa)}), a de baixo: mais barato que a faixa mais barata da curva de longo prazo`
+        : f > AR.n ? `preço acima da linha do teto (${mil(AR.teto)}): mais esticado que todas as faixas`
+        : `preço ${mil(p)} na faixa ${f} de ${AR.n}, entre ${mil(AR.lo)} e ${mil(AR.hi)}: ${zona}`) +
+        ` · faixas 1–2 barato, 3–5 meio, 6–8 caro · teto hoje ${mil(AR.teto)}, referência de esticado, não alvo · mesmas faixas do Gráfico (Rainbow Wave)`}); }
     // 2. tendência semanal + curto prazo
     const td = I.est === 'baixa' ? ['Baixa', 'c'] : I.est === 'alta' ? ['Alta', 'f'] : ['Sem direção', ''];
     B.push({n: 'Tendência', s: td[0], k: td[1], ir: 'tecnica', d: `semanal ${I.tdTit} · RSI semanal ${nf(I.rsiW, 1)} · curto prazo ${I.notaNome}`});
@@ -5196,7 +5208,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 113; let ult = 0;
+(() => { const VERSAO = 114; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
