@@ -4547,12 +4547,14 @@ try { (() => {
         d: `Preço ${mil(p)} contra o topo semanal de ${mil(I.ath)}: ${pct(ddTopo)}.` + (ddMin != null ? ` A mínima desde o topo foi ${mil(Math.min(I.loC, p))} (${pct(ddMin)}).` : '') + (qA.length ? ` Nos ciclos anteriores o fundo veio com quedas de ${qA.map(l => pct(l.queda_pct) + ' (' + l.fundo.slice(0, 4) + ')').join(', ')}. É referência, não alvo: as quedas vêm diminuindo a cada ciclo.` : '')}); }
     // 1a2. preço realizado (pedido dele 06/12): acima ou abaixo do custo médio de quem tem Bitcoin. Abaixo é zona de compra em partes, não o fundo.
     const RP = window.__rp;
-    if (RP && RP.v > 0) { const dR = (p / RP.v - 1) * 100, ab = p < RP.v, hj = RP.d.slice(0, 7), ant = (RP.ep || []).filter(e => e.b.slice(0, 7) < hj && Date.parse(RP.d) - Date.parse(e.b) > 90 * 864e5),
+    if (RP && RP.v > 0) { const dR = (p / RP.v - 1) * 100, ab = p < RP.v,
         mes = s => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+s.slice(5, 7) - 1] + '/' + s.slice(0, 4),
-        dur = e => { const m = Math.round((Date.parse(e.b) - Date.parse(e.a)) / (30.4 * 864e5)); return m < 1 ? 'dias' : m + (m === 1 ? ' mês' : ' meses'); },
-        lst = ant.map(e => `${mes(e.a)}: ${dur(e)} abaixo, e ainda caiu ${pct((e.min / e.p0 - 1) * 100)} depois de cruzar`).join('; ');
-      B.push({n: 'Preço realizado', s: `${ab ? 'Abaixo' : 'Acima'} do preço médio da rede (${mil(RP.v)}, ${pct(dR)})`, k: ab ? 'f' : '', ir: 'cenario', id: 'r-real',
-        sanf: `Preço realizado ${mil(RP.v)} (Coin Metrics, dado de ${dd(RP.d)}): o custo médio de quem tem Bitcoin. ${ab ? 'Abaixo dele, na média, quem tem Bitcoin está no prejuízo; nos ciclos passados foi zona para começar a comprar em partes.' : 'Acima dele, na média, quem tem Bitcoin está no lucro.'}` + (lst ? ` Contraponto: não marcou o fundo. Antes, ${lst}.` : '') + ' É zona de compra em partes, não o fundo nem alvo.',
+        mesesE = e => Math.round((Date.parse(e.b) - Date.parse(e.a)) / (30.4 * 864e5)),
+        // vezes anteriores (desde 2013, com 1 mês ou mais abaixo da linha; a atual fica de fora)
+        ant = (RP.ep || []).filter(e => e.a >= '2013-01-01' && mesesE(e) >= 1 && Date.parse(RP.d) - Date.parse(e.b) > 90 * 864e5),
+        lst = ant.map(e => `${mes(e.a)}: ${pct((e.min / e.p0 - 1) * 100)} em ${mesesE(e)} ${mesesE(e) === 1 ? 'mês' : 'meses'} abaixo`).join('; ');
+      B.push({n: 'Preço realizado', s: `${ab ? 'Abaixo' : 'Acima'} (${mil(RP.v)}, ${pct(dR)})`, k: ab ? 'f' : '', ir: 'cenario', id: 'r-real',
+        sanf: `Preço médio da rede: ${mil(RP.v)}, o custo médio de quem tem Bitcoin (Coin Metrics, ${dd(RP.d)}). ${ab ? 'Abaixo dele, na média, o mercado está no prejuízo: zona para começar a comprar em partes, não o fundo.' : 'Acima dele, na média, o mercado está no lucro.'}` + (lst ? ` Nas vezes anteriores o preço ainda caiu depois de cruzar: ${lst}.` : ''),
         d: `Preço ${mil(p)} contra o preço realizado de ${mil(RP.v)}: ${pct(dR)}.`}); }
     // 1b. Arco-íris (Rainbow Wave do Gráfico): em qual das 8 faixas o preço está agora. O teto é referência, não alvo.
     const AR = window.__arcoFx && window.__arcoFx(Date.now(), p);
