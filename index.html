@@ -924,6 +924,7 @@ code{border-radius:6px}
 </div></section>
 <section class="band alt"><div class="wrap">
   <h2>Open interest junto com o preço</h2>
+  <p id="oi24">Últimas 24h: carregando o open interest de hora em hora da OKX…</p>
   <p id="oiLeitura"></p>
   <div class="legend"><span><i style="background:var(--ink)"></i>preço do Bitcoin (eixo da esquerda)</span><span><i style="background:var(--s1)"></i>open interest em dólar (eixo da direita)</span></div>
   <div class="chart" id="oiChart"></div>
@@ -1766,6 +1767,11 @@ function grafT(id, cfg) {
 const perto = (pts, t, tol) => { let best = null, bd = tol; for (const p of pts) { const d = Math.abs(p[0] - t); if (d <= bd) { bd = d; best = p; } } return best; };
 const mediaMovel = (pts, n) => pts.map((p, i) => i < n - 1 ? null : [p[0], pts.slice(i - n + 1, i + 1).reduce((a, q) => a + q[1], 0) / n]).filter(Boolean);
 const bi = v => 'US$ ' + nf(v / 1e9, 1) + ' bi';
+// variação do open interest nas últimas 24h (pedido do Diego 07/12): a mesma conta da leitura cruzada do Início
+// (OI da OKX de hora em hora, do início da primeira vela de 1h da janela até a última leitura), guardada em window.__oi24.
+function oi24Txt() { const el = $('oi24'), o = window.__oi24; if (!el || !o) return;
+  const cl = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '', d = o.o1 - o.o0, hm = ms => new Date(ms).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+  el.innerHTML = `<b>Últimas 24h:</b> open interest <span class="${cl(o.dO)}">${pct(o.dO, 1)} (${d >= 0 ? '+' : ''}${esc(usd(d))})</span>, de ${esc(bi(o.o0))} para ${esc(bi(o.o1))}; preço <span class="${cl(o.dP)}">${pct(o.dP, 1)}</span> no mesmo período. Desde ${hm(o.ini)}, última leitura às ${hm(o.t1).slice(-5)}.`; }
 function derRender() {
   const ls = DER.ls, lsHoje = ls[ls.length - 1][1], ls180 = ls.slice(-180), lsMed = ls180.reduce((a, p) => a + p[1], 0) / ls180.length,
     lsPerc = Math.round(ls180.filter(p => p[1] <= lsHoje).length / ls180.length * 100), ls30 = ls[Math.max(0, ls.length - 31)][1];
@@ -1790,11 +1796,11 @@ function derRender() {
   const t1 = oi[oi.length - 1][0], t0 = Math.max(oi[0][0], t1 - 180 * 864e5), pxJ = px.filter(p => p[0] >= t0 - 864e5), oiJ = oi.filter(p => p[0] >= t0);
   const pm = marcas(Math.min(...pxJ.map(p => p[1])), Math.max(...pxJ.map(p => p[1])), 4), om = marcas(Math.min(...oiJ.map(p => p[1])), Math.max(...oiJ.map(p => p[1])), 4);
   const lerOI = () => { if (pv7 == null || var7 == null) return 'Faltam dados dos últimos 7 dias para a leitura.';
-    const ps = pv7 >= 2 ? 1 : pv7 <= -2 ? -1 : 0, os = var7 >= 3 ? 1 : var7 <= -3 ? -1 : 0, base = `Em 7 dias, o preço ${pct(pv7, 1)} e o open interest ${pct(var7, 1)}: `;
+    const ps = pv7 >= 2 ? 1 : pv7 <= -2 ? -1 : 0, os = var7 >= 3 ? 1 : var7 <= -3 ? -1 : 0, dU7 = oiHoje - oiAnt(7), base = `Em 7 dias, o preço ${pct(pv7, 1)} e o open interest ${pct(var7, 1)} (${dU7 >= 0 ? '+' : ''}${usd(dU7)}): `;
     return base + (ps > 0 && os > 0 ? 'alta movida a alavancagem, mais frágil.' : ps < 0 && os < 0 ? 'limpeza de alavancados, o que costuma acontecer perto de fundos.'
       : ps > 0 && os < 0 ? 'a alta veio de posições sendo fechadas, não de alavancagem nova.' : ps < 0 && os > 0 ? 'abriram posições na queda; se forem compradas, viram combustível para novas liquidações.'
       : 'sem movimento forte de alavancagem.'); };
-  $('oiLeitura').textContent = lerOI();
+  $('oiLeitura').textContent = lerOI(); oi24Txt();
   grafT('oiChart', {t0, t1, esq: {...pm, r: pm.r, lo: pm.lo, hi: pm.hi, fmt: v => nf(v / 1000) + ' mil'}, dir: {r: om.r, lo: om.lo, hi: om.hi, fmt: v => nf(v / 1e9, 1) + ' bi'},
     series: [{pts: oiJ, cor: 'var(--s1)', dir: true}, {pts: pxJ, cor: 'var(--ink)'}],
     tip: t => { const o = perto(oiJ, t, 864e5), p = perto(pxJ, t, 1.5 * 864e5); return `${dms(t)}<br>preço <b>${p ? nf(p[1]) : '–'}</b><br>open interest <b>${o ? bi(o[1]) : '–'}</b>`; }});
@@ -2241,7 +2247,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 141. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 142. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4727,8 +4733,9 @@ try { (() => {
           const hm = ms => new Date(ms).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
           const oiEm = ms => { let o = null; for (const q of OH) { if (q[0] <= ms) o = q; else break; } return o; }, oiU = OH[OH.length - 1];
           const jan = n => { const A = Hx.slice(-n), v = A.reduce((s, x) => s + x.v, 0), c = A.reduce((s, x) => s + 2 * x.tb - x.v, 0), o0 = oiEm(A[0].t);
-            return {ini: A[0].t, dP: (p / A[0].o - 1) * 100, c, v, dO: o0 ? (oiU[1] / o0[1] - 1) * 100 : null}; };
+            return {ini: A[0].t, dP: (p / A[0].o - 1) * 100, c, v, dO: o0 ? (oiU[1] / o0[1] - 1) * 100 : null, o0: o0 ? o0[1] : null}; };
           const J1 = jan(24), J3 = jan(72), fr = typeof DER !== 'undefined' ? DER.frAgora : null;
+          if (J1.o0) { window.__oi24 = {ini: J1.ini, dP: J1.dP, dO: J1.dO, o0: J1.o0, o1: oiU[1], t1: oiU[0]}; try { oi24Txt(); } catch (e) {} }
           const dirP = j => j.dP >= .5 ? 1 : j.dP <= -.5 ? -1 : 0, dirC = j => j.c >= .02 * j.v ? 1 : j.c <= -.02 * j.v ? -1 : 0, dirO = (j, l) => j.dO == null ? 0 : j.dO >= l ? 1 : j.dO <= -l ? -1 : 0;
           const caso = (j, l) => { const P = dirP(j), C = dirC(j), O = dirO(j, l);
             if (P > 0) return C > 0 ? (O > 0 ? ['Alta com compra à vista e alavancagem junto', 'f', 'tem comprador de verdade no à vista; a alavancagem nova cria comprados para liquidar se virar'] : ['Alta com compra à vista', 'f', 'tem comprador de verdade no à vista: é a alta que tende a continuar'])
@@ -5559,7 +5566,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 141; let ult = 0;
+(() => { const VERSAO = 142; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
