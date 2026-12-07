@@ -4828,8 +4828,8 @@ try { (() => {
       let CONC = '';
       try { const rot = x => { const t = x.t.replace(/\s*\([^)]*\)/g, '').trim(); return /^(ETFs|CVD)/.test(t) ? t : t[0].toLowerCase() + t.slice(1); };
         const pri = ['tend', 'av', 'cvd', 'etf', 'liq', 'vazio', 'vol', 'no', 'medo'], so = A => A.slice().sort((a, b) => pri.indexOf(a.id) - pri.indexOf(b.id));
-        const RT = TP.filter(x => x.id !== 'cruz'), CC = so(RT.filter(x => x.k === 'c')), FF = so(RT.filter(x => x.k === 'f'));
-        const lista = (A, n) => { const L = A.slice(0, n).map(rot), m = A.length - L.length; if (m > 0) L.push(`mais ${m}`); return L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0] || ''; };
+        const RT = TP.filter(x => x.id !== 'cruz'), C0 = RT.filter(x => x.k === 'c'), CC = so(C0.some(x => x.id === 'av') ? C0.filter(x => x.id !== 'cvd') : C0), FF = so(RT.filter(x => x.k === 'f'));
+        const lista = (A, n) => { const L = A.slice(0, n).map(rot), m = A.length - L.length; if (m > 0) L.push(`mais ${m} ${m > 1 ? 'pontos' : 'ponto'}`); return L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0] || ''; };
         let s1 = '';
         if (CZ) { const {P, O, C} = CZ;
           s1 = P > 0 ? (C > 0 ? (O > 0 ? 'o preço sobe com compra real no à vista e alavancagem junto' : 'o preço sobe com compra real no à vista')
@@ -4839,7 +4839,7 @@ try { (() => {
             : P < 0 ? (C < 0 ? (O < 0 ? 'o preço cai com venda no à vista e alavancados saindo' : 'o preço cai com venda real no à vista')
               : C > 0 ? 'o preço cai, mas o à vista compra' : O < 0 ? 'o preço cai por limpeza de alavancagem, sem venda forte no à vista' : O > 0 ? 'o preço cai com vendidos abrindo posição' : 'o preço cai sem força clara')
             : C > 0 ? 'o preço anda de lado com compra no à vista' : C < 0 ? 'o preço anda de lado com venda no à vista' : O > 0 ? 'o preço anda de lado com alavancagem montando' : 'o preço anda de lado, sem pressão clara'; }
-        const s2 = (CC.length ? `pesam contra ${lista(CC, 3)}` : 'nada pesa contra') + (FF.length ? `; a favor, ${lista(FF, 2)}` : '; nada pesa a favor');
+        const s2 = (CC.length ? `contra: ${lista(CC, 3)}` : 'nada pesa contra') + (FF.length ? `; a favor: ${lista(FF, 2)}` : '; nada pesa a favor');
         const msob = MEL.find(x => x.id === 'm-sobre'), sob = msob ? ` falta a ${rot(msob)}` : '';
         const nc = CC.length, nF = FF.length, semCompra = CZ && CZ.C <= 0;
         const s3 = nc > nF ? (CZ && CZ.P > 0 ? (semCompra ? 'a alta de agora tende a ser frágil; só ganha força se o à vista passar a comprar' : `é um primeiro sinal de compra real, mas o quadro maior ainda pesa contra;${sob || ' falta a tendência virar'}`)
