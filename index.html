@@ -4842,7 +4842,7 @@ try { (() => {
         const s2 = (CC.length ? `contra: ${lista(CC, 3)}` : 'nada pesa contra') + (FF.length ? `; a favor: ${lista(FF, 2)}` : '; nada pesa a favor');
         const msob = MEL.find(x => x.id === 'm-sobre'), sob = msob ? ` falta a ${rot(msob)}` : '';
         const nc = CC.length, nF = FF.length, semCompra = CZ && CZ.C <= 0;
-        const s3 = nc > nF ? (CZ && CZ.P > 0 ? (semCompra ? 'a alta de agora tende a ser frágil; só ganha força se o à vista passar a comprar' : `é um primeiro sinal de compra real, mas o quadro maior ainda pesa contra;${sob || ' falta a tendência virar'}`)
+        const s3 = !CZ ? (nc > nF ? 'o quadro ainda pesa mais contra o preço' : nF > nc ? 'o quadro pesa mais a favor do preço' : 'quadro dividido, sem direção clara por enquanto') : nc > nF ? (CZ && CZ.P > 0 ? (semCompra ? 'a alta de agora tende a ser frágil; só ganha força se o à vista passar a comprar' : `é um primeiro sinal de compra real, mas o quadro maior ainda pesa contra;${sob || ' falta a tendência virar'}`)
               : CZ && CZ.C < 0 ? 'a pressão segue para baixo enquanto o à vista vender' : 'a pressão maior ainda é de baixa, mas o à vista não acompanha a venda agora')
           : nF > nc ? (CZ && CZ.C > 0 ? 'o quadro favorece a alta, com compra real no à vista' : 'o quadro pesa mais a favor, mas falta compra no à vista para confirmar')
           : 'quadro dividido, sem direção clara por enquanto';
