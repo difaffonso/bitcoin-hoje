@@ -2241,7 +2241,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 140. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 141. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4747,7 +4747,7 @@ try { (() => {
           const vira = J1.dP > 0 ? (dirC(J1) > 0 ? 'Piora se o CVD à vista virar para baixo com o preço ainda subindo.' : 'Vira alta de verdade se o CVD à vista passar a subir junto com o preço.') : J1.dP < 0 ? (dirC(J1) < 0 ? 'Melhora se o CVD à vista parar de cair mesmo com o preço caindo.' : 'Piora se o CVD à vista passar a cair junto com o preço.') : 'O próximo movimento vem com quem tomar a frente no à vista.';
           const mv = (x, n) => Math.abs(x) < n ? `ficou estável (${pct(x)})` : (x > 0 ? 'subiu ' : 'caiu ') + nf(Math.abs(x), 1) + '%';
           const agora = `• Agora (24h): o preço ${mv(J1.dP, .5)}, o open interest ${J1.dO != null ? mv(J1.dO, 1.5) : 'sem dado'} e o à vista ${J1.c < 0 ? 'vendeu' : 'comprou'} ${nf(Math.abs(J1.c) / 1000, 1)} mil BTC a mais do que ${J1.c < 0 ? 'comprou' : 'vendeu'}. Quer dizer: ${e1}.${fT}`;
-          TP.unshift({id: 'cruz', k: k1, t: t1, d: agora + `\n• Funding ${fr != null ? nf(fr, 1) + '% ao ano' : '?'} (OKX): ${fr == null ? 'sem dado' : fr >= 10 ? 'alto, comprados pagando caro' : fr <= -3 ? 'negativo, vendidos pagando' : 'normal, sem excesso de nenhum lado'}.\n• O que mudaria: ${vira}\n` +
+          TP.unshift({id: 'cruz', k: k1, t: t1, d: agora + `\n• Funding ${fr != null ? nf(fr, 1) + '% ao ano' : '?'} (OKX): ${fr == null ? 'sem dado' : fr >= 10 ? 'alto, comprados pagando caro' : fr <= -3 ? 'negativo, vendidos pagando' : 'normal, sem excesso de nenhum lado'}.\n• O que mudaria: ${vira[0].toLowerCase() + vira.slice(1)}\n` +
             lin(`24h (desde ${hm(J1.ini)})`, J1) + '\n' + lin('72h, pano de fundo', J3) + (t3 !== t1.replace(/, funding .*$/, '') ? ` → ${t3.toLowerCase()}` : '') +
             `\nOpen interest e funding da OKX (dado das ${hm(oiU[0])}), CVD das velas de 1h fechadas da Binance. Leitura, não previsão.`}); } } catch (e) { console.error(e); }
       try { const VC = window.__cvdV; if (VC && VC.length > 30) { const F = VC.slice(0, -1), md = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -4808,7 +4808,7 @@ try { (() => {
       if (nb) tp(PIO, 'p-no', 'c', `Perder ${mk(nb)}${vdir ? ' com volume subindo' : ''}`, `É a zona de muito volume onde o preço está.` + (fimL && fimL < nb ? ` Abaixo dele, as compradas para liquidar vão até ${mk(fimL)}.` : '') + prox);
       else if (fimL) tp(PIO, 'p-liq', 'c', `Passar de ${mk(fimL)}${vdir ? ' com volume subindo' : ''}`, `É o fim das compradas para liquidar.` + prox);
       if (e5 != null && e5 >= 0) tp(PIO, 'p-etf', 'c', 'ETFs virarem para saída', 'Seria venda de dinheiro institucional voltando.');
-      const ord = A => A.filter(x => x.k === 'f').concat(A.filter(x => x.k === ''), A.filter(x => x.k === 'c'));
+      const ord = A => A.filter(x => x.id === 'cruz').concat(...['f', '', 'c'].map(k => A.filter(x => x.k === k && x.id !== 'cruz')));
       const AB = window.__lgAb || (window.__lgAb = new Set()), it = x => `<details class="lgTp" data-id="${x.id}"${AB.has(x.id) ? ' open' : ''}><summary><i class="${x.k}"></i>${esc(x.t)}</summary><p>${esc(x.d).replace(/\n/g, '<br>')}</p></details>`;
       const gat = (r, k, A) => A.length ? `<p class="lgTpH ${k}">${r}</p>` + A.map(it).join('') : '';
       CN = `<div class="lgCn"><p class="lgCnT">Cenário agora</p><p class="lgCnL">${esc(cap(D.sub ? D.sub + ' (últimos 7 dias)' : motor) + '.')}</p>` + ord(TP).map(it).join('') +
@@ -5559,7 +5559,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 140; let ult = 0;
+(() => { const VERSAO = 141; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
