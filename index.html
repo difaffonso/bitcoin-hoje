@@ -632,6 +632,10 @@ code{border-radius:6px}
 .lgS{font-weight:700;text-align:right;color:var(--mut)}.lgS.f{color:var(--up)}.lgS.c{color:var(--dn)}
 .lgCn{margin:2px 0 10px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:color-mix(in srgb,var(--accI) 6%,transparent);font-family:var(--ui)}
 .lgCnT{margin:0 0 4px;font:700 15px/1.3 var(--ui);color:var(--ink)}
+.lgCn>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;column-gap:8px;padding:2px 0 6px}.lgCn>summary::-webkit-details-marker{display:none}
+.lgCn>summary::after{content:'›';grid-column:2;grid-row:1;color:var(--mut);font-size:19px;line-height:1;transition:transform .15s}.lgCn[open]>summary::after{transform:rotate(90deg)}
+.lgCn>summary>.lgCnT{display:block;grid-column:1;grid-row:1;margin:0}.lgCnS{grid-column:1/3;margin-top:4px;font:500 14px/1.45 var(--ui);color:var(--ink)}.lgCn[open] .lgCnS{display:none}
+.lgCnC{margin:2px 0 6px;font:600 14.5px/1.45 var(--ui);color:var(--ink)}
 .lgCnL{margin:0 0 6px;font:600 14.5px/1.4 var(--ui);color:var(--ink)}
 .lgCnA{padding:6px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--rule)}
 .lgCnA>span{display:block;font:700 13px/1.4 var(--ui);color:var(--ink)}
@@ -2247,7 +2251,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 142. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 143. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4696,7 +4700,7 @@ try { (() => {
       // Não afirma que a limpeza terminou: diz quanto saiu e o que ainda há de compradas no mapa.
       // v131 (pedido dele 06/12): em tópicos. Cada tópico tem um título curto e abre em sanfona com os números e o que significam.
       // k: 'f' a favor do preço (azul), 'c' contra (vermelho), '' neutro. id fixo para manter aberto o que ele abriu.
-      const TP = [], MEL = [], PIO = [], tp = (A, id, k, t, d) => A.push({id, k, t, d});
+      const TP = [], MEL = [], PIO = [], tp = (A, id, k, t, d) => A.push({id, k, t, d}); let CZ = null;
       // alavancagem × à vista: o open interest da OKX contra o CVD à vista e o preço em 7 dias. Não afirma que a limpeza terminou.
       let vdir = null, vR = null, vNb = null;
       if (D.dO7 != null && D.dC7 != null && D.dP7 != null) { const o = D.dO7, c = D.dC7, pr = D.dP7, oiT = `o open interest (contratos abertos nos futuros, OKX) ${pct(o)} em 7 dias`, cvT = `o CVD à vista (Binance) ${D.kB(c)} no mesmo período`;
@@ -4746,7 +4750,7 @@ try { (() => {
               : C > 0 ? ['Queda com compra à vista absorvendo', 'f', 'o preço cai mas o à vista compra: alguém está absorvendo a venda' + (O < 0 ? ', e a queda vem da limpeza nos futuros' : '')]
               : O < 0 ? ['Queda por limpeza de alavancagem', 'f', 'a queda vem de alavancados saindo nos futuros, sem venda forte no à vista: limpeza, não desova'] : O > 0 ? ['Vendidos abrindo posição na queda', 'c', 'gente nova apostando na queda nos futuros, sem venda forte no à vista; se o preço virar, eles viram combustível de alta'] : ['Queda sem força clara', '', 'nem o à vista nem os futuros mostram força: queda pequena e sem motor claro'];
             return C > 0 ? ['Preço de lado com compra à vista', 'f', 'o à vista compra sem o preço andar: costuma vir antes de alta'] : C < 0 ? ['Preço de lado com venda à vista', 'c', 'o à vista vende sem o preço andar: alguém está segurando, mas a venda continua'] : O > 0 ? ['Preço de lado com alavancagem montando', '', 'futuros abrindo posição com o preço parado: o próximo movimento tende a ser mais forte'] : ['Preço de lado, sem pressão clara', '', 'preço, à vista e futuros sem mudança grande']; };
-          let [t1, k1, e1] = caso(J1, 1.5); const [t3] = caso(J3, 3);
+          let [t1, k1, e1] = caso(J1, 1.5); const [t3] = caso(J3, 3); CZ = {P: dirP(J1), O: dirO(J1, 1.5), C: dirC(J1)};
           let fT = '';
           if (fr != null) { if (fr >= 10 && J1.dP > 0) { t1 += ', funding alto'; k1 = 'c'; fT = ' Comprados pagando caro para ficar posicionados: a correção vem mais fácil.'; }
             else if (fr <= -3 && J1.dP < 0) { t1 += ', funding negativo'; if (k1 === 'c') k1 = ''; fT = ' Vendidos pagando para ficar posicionados: risco de repique forte se o preço virar.'; } }
@@ -4818,8 +4822,35 @@ try { (() => {
       const ord = A => A.filter(x => x.id === 'cruz').concat(...['f', '', 'c'].map(k => A.filter(x => x.k === k && x.id !== 'cruz')));
       const AB = window.__lgAb || (window.__lgAb = new Set()), it = x => `<details class="lgTp" data-id="${x.id}"${AB.has(x.id) ? ' open' : ''}><summary><i class="${x.k}"></i>${esc(x.t)}</summary><p>${esc(x.d).replace(/\n/g, '<br>')}</p></details>`;
       const gat = (r, k, A) => A.length ? `<p class="lgTpH ${k}">${r}</p>` + A.map(it).join('') : '';
-      CN = `<div class="lgCn"><p class="lgCnT">Cenário agora</p><p class="lgCnL">${esc(cap(D.sub ? D.sub + ' (últimos 7 dias)' : motor) + '.')}</p>` + ord(TP).map(it).join('') +
-        gat('Melhora se', 'f', MEL) + gat('Piora se', 'c', PIO) + `<p class="lgTpN">Azul pesa a favor do preço, vermelho contra. Toque para ver os números.</p></div>`;
+      // conclusão (pedido do Diego 07/12): junta todos os tópicos numa leitura curta, por regra. 1) o que acontece nas últimas 24h
+      // (leitura cruzada); 2) o que pesa contra e a favor no quadro maior (os títulos dos tópicos, sem os números entre parênteses);
+      // 3) em resumo, pela soma dos pontos azuis e vermelhos e se o curto prazo tem compra à vista. Nunca fala em alvo ou fundo.
+      let CONC = '';
+      try { const rot = x => { const t = x.t.replace(/\s*\([^)]*\)/g, '').trim(); return /^(ETFs|CVD)/.test(t) ? t : t[0].toLowerCase() + t.slice(1); };
+        const pri = ['tend', 'av', 'cvd', 'etf', 'liq', 'vazio', 'vol', 'no', 'medo'], so = A => A.slice().sort((a, b) => pri.indexOf(a.id) - pri.indexOf(b.id));
+        const RT = TP.filter(x => x.id !== 'cruz'), CC = so(RT.filter(x => x.k === 'c')), FF = so(RT.filter(x => x.k === 'f'));
+        const lista = (A, n) => { const L = A.slice(0, n).map(rot), m = A.length - L.length; if (m > 0) L.push(`mais ${m}`); return L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0] || ''; };
+        let s1 = '';
+        if (CZ) { const {P, O, C} = CZ;
+          s1 = P > 0 ? (C > 0 ? (O > 0 ? 'o preço sobe com compra real no à vista e alavancagem junto' : 'o preço sobe com compra real no à vista')
+              : O > 0 ? (C < 0 ? 'o preço sobe com alavancagem nova enquanto o à vista vende' : 'o preço sobe com alavancagem nova, sem compra no à vista')
+              : O < 0 ? (C < 0 ? 'o preço sobe com vendidos recomprando enquanto o à vista vende' : 'o preço sobe com vendidos recomprando, sem compra forte no à vista')
+              : C < 0 ? 'o preço sobe mesmo com o à vista vendendo' : 'o preço sobe sem pressão clara de ninguém')
+            : P < 0 ? (C < 0 ? (O < 0 ? 'o preço cai com venda no à vista e alavancados saindo' : 'o preço cai com venda real no à vista')
+              : C > 0 ? 'o preço cai, mas o à vista compra' : O < 0 ? 'o preço cai por limpeza de alavancagem, sem venda forte no à vista' : O > 0 ? 'o preço cai com vendidos abrindo posição' : 'o preço cai sem força clara')
+            : C > 0 ? 'o preço anda de lado com compra no à vista' : C < 0 ? 'o preço anda de lado com venda no à vista' : O > 0 ? 'o preço anda de lado com alavancagem montando' : 'o preço anda de lado, sem pressão clara'; }
+        const s2 = (CC.length ? `pesam contra ${lista(CC, 3)}` : 'nada pesa contra') + (FF.length ? `; a favor, ${lista(FF, 2)}` : '; nada pesa a favor');
+        const msob = MEL.find(x => x.id === 'm-sobre'), sob = msob ? ` falta a ${rot(msob)}` : '';
+        const nc = CC.length, nF = FF.length, semCompra = CZ && CZ.C <= 0;
+        const s3 = nc > nF ? (CZ && CZ.P > 0 ? (semCompra ? 'a alta de agora tende a ser frágil; só ganha força se o à vista passar a comprar' : `é um primeiro sinal de compra real, mas o quadro maior ainda pesa contra;${sob || ' falta a tendência virar'}`)
+              : CZ && CZ.C < 0 ? 'a pressão segue para baixo enquanto o à vista vender' : 'a pressão maior ainda é de baixa, mas o à vista não acompanha a venda agora')
+          : nF > nc ? (CZ && CZ.C > 0 ? 'o quadro favorece a alta, com compra real no à vista' : 'o quadro pesa mais a favor, mas falta compra no à vista para confirmar')
+          : 'quadro dividido, sem direção clara por enquanto';
+        CONC = (s1 ? `Agora (24h), ${s1}. ` : '') + `No quadro maior, ${s2}. Em resumo: ${s3}.`;
+      } catch (e) { console.error(e); }
+      const abC = AB.has('cn');
+      CN = `<details class="lgCn" data-id="cn"${abC ? ' open' : ''}><summary><span class="lgCnT">Cenário agora</span>${CONC ? `<span class="lgCnS">${esc(CONC)}</span>` : ''}</summary><p class="lgCnL">${esc(cap(D.sub ? D.sub + ' (últimos 7 dias)' : motor) + '.')}</p>` + ord(TP).map(it).join('') +
+        gat('Melhora se', 'f', MEL) + gat('Piora se', 'c', PIO) + (CONC ? `<p class="lgTpH">Conclusão</p><p class="lgCnC">${esc(CONC)}</p>` : '') + `<p class="lgTpN">Azul pesa a favor do preço, vermelho contra. Toque para ver os números. É leitura, não previsão.</p></details>`;
       B.unshift({n: 'Cenário agora', d: `Junta CVD à vista (Binance), derivativos e open interest (OKX), ETFs, liquidação (Hyperliquid + OKX), perfil de volume, tendência semanal e medo. O tópico de alavancagem cruza o open interest da OKX com o CVD à vista e o preço em 7 dias, e o volume negociado recente (Binance à vista: as últimas 24h contra a média de 21 dias, a mesma linha do gráfico diário, com as velas de 4h de apoio; OKX no semanal): queda com open interest caindo e CVD segurando é limpeza de alavancagem; com o CVD caindo é venda real. Azul é a favor e vermelho contra o preço. Os níveis são leitura, não alvo, e mudam com os dados.`, so: 1}); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<p class="lgK">Leitura geral</p>` + CN +
@@ -4828,7 +4859,7 @@ try { (() => {
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`;
     const dl = el.querySelector('details.lgD'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; });
-    el.querySelectorAll('details.lgTp').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); })); };
+    el.querySelectorAll('details.lgTp, details.lgCn').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); })); };
   window.__leitura = faz; faz(); setInterval(() => { try { faz(); } catch (e) {} }, 60000);
   window.addEventListener('hl-pronto', () => { try { faz(); } catch (e) {} });
 })(); } catch (e) { console.error(e); }
@@ -5566,7 +5597,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 142; let ult = 0;
+(() => { const VERSAO = 143; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
