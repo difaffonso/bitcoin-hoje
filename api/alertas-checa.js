@@ -3,9 +3,12 @@
 // a função confere a assinatura do GitHub e que o token é do repositório difaffonso/bitcoin-hoje, no main.
 // Para cada alerta ativo de um aparelho com avisos ligados, olha as velas desde a criação (Bitcoin: 1 minuto, até 100 min;
 // ações: 30 minutos) e o último preço. Se tocou, manda o aviso e marca o alerta como disparado.
+// v154: uma vez por hora lê as baleias; quando 2 dos 3 sinais viram azuis, avisa os aparelhos que pediram (d.bal),
+// no máximo um aviso a cada 3 dias. Estado guardado em e.bal = {estado, av}.
 
 const crypto = require('crypto');
 const A = require('./_alertas-comum.js');
+const B = require('./_baleias.js');
 const ISS = 'https://token.actions.githubusercontent.com', AUD = 'bitcoin-hoje-alertas', REPO = 'difaffonso/bitcoin-hoje';
 let JWKS = null, JWKS_T = 0;
 
@@ -24,6 +27,19 @@ async function confere(tok) {
   return ok && c.iss === ISS && c.aud === AUD && c.repository === REPO && c.ref === 'refs/heads/main' && c.exp > agora && (c.nbf || 0) <= agora + 60;
 }
 
+async function checaBaleias(e, agora) {
+  const quem = Object.values(e.devs).filter(d => d.sub && d.bal);
+  if (!quem.length || !e.vapid || new Date(agora).getUTCMinutes() >= 10) return null; // só na primeira checagem de cada hora
+  const L = await B.leitura(); if (!L) return {sem_dados: true};
+  const ant = e.bal || {estado: 'nao', av: 0}; let enviados = 0;
+  if (L.estado === 'entrando' && ant.estado !== 'entrando' && !(ant.av > agora - 3 * 864e5)) {
+    const txt = B.textoAviso(L);
+    for (const d of quem) { try { await A.avisa(e, d.sub, txt); enviados++; } catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; } }
+    ant.av = agora; }
+  if (L.estado !== ant.estado || enviados) { e.bal = {estado: L.estado, av: ant.av || 0}; await A.grava(e); }
+  return {estado: L.estado, f: L.f, c: L.c, enviados};
+}
+
 module.exports = async (req, res) => {
   A.cors(res);
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
@@ -33,8 +49,9 @@ module.exports = async (req, res) => {
     // sem guarda ligada ao projeto ainda: nada a conferir (não falha, para a tarefa agendada não acusar erro)
     if (!A.temGuarda()) return A.manda(res, 200, {ok: true, ativos: 0, sem_guarda: true});
     const e = await A.ler(), ativos = new Set(), agora = Date.now(); let nAl = 0;
+    let bal = null; try { bal = await checaBaleias(e, agora); } catch (er) { bal = {erro: String(er && er.message || er).slice(0, 80)}; }
     Object.values(e.devs).forEach(d => { if (d.sub) (d.alertas || []).forEach(a => { if (!a.disp) { ativos.add(a.ativo); nAl++; } }); });
-    if (!ativos.size || !e.vapid) return A.manda(res, 200, {ok: true, ativos: 0, alertas: 0});
+    if (!ativos.size || !e.vapid) return A.manda(res, 200, {ok: true, ativos: 0, alertas: 0, bal});
     const ex = {}; await Promise.all([...ativos].map(async k => {
       let desde = agora; Object.values(e.devs).forEach(d => (d.alertas || []).forEach(a => { if (a.ativo === k && !a.disp && a.criado < desde) desde = a.criado; }));
       ex[k] = k === 'BTC' ? await A.extremosBTC(Math.max(desde, agora - 100 * 60000)) : await A.extremosAcao(k); }));
@@ -50,7 +67,7 @@ module.exports = async (req, res) => {
     }
     if (mudou) await A.grava(e);
     // alertas: quantos alertas esperavam tocar nesta checagem (só a contagem; os valores não vão para o registro público)
-    return A.manda(res, 200, {ok: true, ativos: ativos.size, alertas: nAl, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, falhas});
+    return A.manda(res, 200, {ok: true, ativos: ativos.size, alertas: nAl, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, falhas, bal});
   } catch (er) {
     return A.manda(res, 500, {erro: 'falha na checagem', detalhe: String(er && er.message || er).slice(0, 200)});
   }

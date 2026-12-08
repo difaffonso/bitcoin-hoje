@@ -979,6 +979,7 @@ code{border-radius:6px}
   <h1 class="h1s" id="balTitulo">Baleias</h1>
   <p class="lede" id="balResumo"></p>
   <div id="balLista"></div>
+  <div id="balAviso"></div>
   <h2>Prêmio da Coinbase por dia</h2>
   <div class="chart" id="balChart" style="height:170px"></div>
   <p class="note">Azul: Coinbase mais cara que a Binance (compra americana). Vermelho: mais barata. Saldo de carteiras de baleias ficou de fora: é pago e confunde reorganização de corretoras com compra.</p>
@@ -1978,37 +1979,53 @@ $('etfLede').textContent = `${EF.soma_musd < 0 ? 'Saíram' : 'Entraram'} ${usd(M
 })();
 $('etfNota').textContent = EF.vivo ? `Valores diários em US$ milhões, da Farside Investors, lidos às ${new Date(VIVO.est.etf.quando).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}. A Farside publica o número de cada pregão à noite, no horário de Nova York, então o último dia é o último pregão fechado. Sem um teste longo, não sei se saída de ETF antecipou queda.` : `Valores diários em US$ milhões, Farside Investors, do retrato de ${dt(EF.dias[EF.dias.length - 1][0])}, porque a Farside não respondeu agora.`;
 
-// v153 Baleias (pedido do Diego 08/12): entrada de dinheiro grande sem fonte paga. Três leituras ao vivo:
+// v153 Baleias (pedido do Diego 08/12): entrada de dinheiro grande sem fonte paga. Três leituras ao vivo que contam no resumo:
 // 1) prêmio da Coinbase: preço na Coinbase (BTC-USD) contra a Binance (BTC/USDT), hora a hora. Positivo = compra americana/institucional mais forte.
 // 2) grandes traders da OKX: posição comprada ÷ vendida dos maiores traders nos futuros (tamanho da posição, não número de contas).
-// 3) ETFs (Farside, já no app). Saldo de carteiras de baleias (CryptoQuant/Glassnode) ficou de fora: é pago e mexe com reorganização de corretoras.
+// 3) ETFs (Farside, já no app).
+// v154: o prêmio usa a média de 24h e, se ela estiver neutra, a de 7 dias (e diz há quantos dias está do mesmo lado);
+// o resumo diz o que muda no plano de recompra; carteiras grandes on-chain (BGeometrics, grátis) entram só como informação,
+// fora da conta, porque incluem corretoras/custódia e chegam com atraso; aviso no iPhone quando 2 dos 3 viram azuis (servidor, api/_baleias.js).
+// Os cortes daqui precisam ser os mesmos de api/_baleias.js.
 try { (() => {
   const K = 'btc-baleias-v1', BASE = /bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app';
   const ler = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } };
   const pega = async (u, ms = 10000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
     try { const r = await fetch(u, {cache: 'no-store', signal: c.signal}); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); } };
   const med = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const r2 = v => Math.round(v * 100) / 100;
   const dm = ms => new Date(ms).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
   const hm = ms => new Date(ms).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-  const p2 = v => { const r = Math.round(v * 100) / 100; return (r > 0 ? '+' : r < 0 ? '−' : '') + nf(Math.abs(r), 2) + '%'; };
+  const p2 = v => { const r = r2(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + nf(Math.abs(r), 2) + '%'; };
+  const kB = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v) / 1000, 0) + ' mil BTC';
   let S = ler() || {}, buscando = false;
   const busca = async () => { if (buscando) return; buscando = true;
-    try { const [cb, bn, top] = await Promise.all([pega(BASE + '/api/coinbase'), pega('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=320'), pega(BASE + '/api/okx?q=top&period=1D')]);
+    try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3;
+      const [cb, bn, top, oc] = await Promise.all([pega(BASE + '/api/coinbase'), pega('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=320'),
+        pega(BASE + '/api/okx?q=top&period=1D'), ocVelho ? pega(BASE + '/api/onchain', 15000) : Promise.resolve(null)]);
       const n = {t: Date.now()};
       if (cb && Array.isArray(cb.horas) && Array.isArray(bn) && bn.length > 48) { const B = new Map(bn.map(a => [+a[0], +a[4]]));
         const pr = cb.horas.filter(h => B.get(h[0]) > 0).map(h => [h[0], (h[1] / B.get(h[0]) - 1) * 100]); if (pr.length >= 48) n.pr = pr; }
       if (top && top.code === '0' && Array.isArray(top.data) && top.data.length >= 14) n.top = top.data.map(a => [+a[0], +a[1]]).filter(a => a[0] > 0 && a[1] > 0).sort((a, b) => a[0] - b[0]);
+      if (oc && Array.isArray(oc.g10k) && oc.g10k.length > 8) n.oc = {g10k: oc.g10k, g1k: oc.g1k};
       // guarda o que veio; o que falhou fica com o último bom (com a hora em que foi lido)
-      S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT};
+      S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT, oc: n.oc || S.oc, ocT: n.oc ? n.t : (oc === null && ocVelho ? S.ocT : S.ocT)};
+      if (ocVelho && !n.oc) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
       try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
     } finally { buscando = false; pinta(); try { window.__leitura && window.__leitura(); } catch (e) {} } };
+  // dias seguidos (até hoje) com o prêmio médio do dia do mesmo lado
+  const diasPr = () => { const G = new Map(); for (const [t, v] of S.pr) { const d = Math.floor(t / 864e5); (G.get(d) || G.set(d, []).get(d)).push(v); }
+    return [...G.entries()].sort((a, b) => a[0] - b[0]).map(([d, a]) => [d * 864e5, med(a)]); };
   const calcula = () => { const tp = [];
-    // 1) prêmio da Coinbase
-    if (S.pr && S.pr.length >= 48) { const v = S.pr.map(x => x[1]), p24 = med(v.slice(-24)), p7 = med(v.slice(-168)), ag = v[v.length - 1];
-      const k = p24 >= 0.05 ? 'f' : p24 <= -0.05 ? 'c' : '', niv = k === 'f' ? 'positivo' : k === 'c' ? 'negativo' : 'perto de zero';
-      tp.push({id: 'b-cb', k, t: `Prêmio da Coinbase ${niv} (${p2(p24)} em 24h)`,
+    // 1) prêmio da Coinbase: 24h; se neutra, 7 dias
+    if (S.pr && S.pr.length >= 48) { const v = S.pr.map(x => x[1]), p24 = r2(med(v.slice(-24))), p7 = r2(med(v.slice(-168))), ag = v[v.length - 1];
+      const k24 = p24 >= 0.05 ? 'f' : p24 <= -0.05 ? 'c' : '', k7 = p7 >= 0.05 ? 'f' : p7 <= -0.05 ? 'c' : '', k = k24 || k7;
+      const D = diasPr(); let seq = 0; const sg = k === 'f' ? 1 : -1; if (k) for (let i = D.length - 1; i >= 0 && Math.sign(D[i][1]) === sg; i--) seq++;
+      const lado = k === 'f' ? 'positivo' : 'negativo', cheio = seq >= D.length - 1 ? `há ${seq}+ dias` : `há ${seq} dias`;
+      const tit = !k ? `Prêmio da Coinbase perto de zero (${p2(p24)} em 24h)` : seq >= 3 ? `Prêmio da Coinbase ${lado} ${cheio} (${p2(k24 ? p24 : p7)} em ${k24 ? '24h' : '7 dias'})` : `Prêmio da Coinbase ${lado} (${p2(k24 ? p24 : p7)} em ${k24 ? '24h' : '7 dias'})`;
+      tp.push({id: 'b-cb', k, t: tit,
         d: `Preço na Coinbase contra a Binance: ${p2(p24)} na média de 24h, ${p2(p7)} em 7 dias, ${p2(ag)} na última hora. ` +
-          (k === 'f' ? 'Americanos e institucionais pagando mais: compra grande nos EUA.' : k === 'c' ? 'Coinbase mais barata: venda americana/institucional pesando.' : 'Sem pressão clara dos EUA.') +
+          (k === 'f' ? 'Americanos e institucionais pagando mais: compra grande nos EUA.' : k === 'c' ? 'Coinbase mais barata: falta compra americana/institucional.' : 'Sem pressão clara dos EUA.') +
           ` Lido às ${hm(S.prT)}. Diferença de até ±0,05% pode ser só o dólar contra o USDT.`}); }
     // 2) grandes traders da OKX (posição), comparados com as contas comuns (número de pessoas)
     if (S.top && S.top.length >= 14) { const T = S.top, n = T.length - 1, r = T[n][1], r7 = T[Math.max(0, n - 7)][1], m30 = med(T.slice(-31, -1).map(x => x[1])), d7 = (r / r7 - 1) * 100;
@@ -2024,29 +2041,55 @@ try { (() => {
       tp.push({id: 'b-etf', k, t: `ETFs ${k === 'f' ? 'entrando' : k === 'c' ? 'saindo' : 'quase parados'} (${usd(e5 * 1e6)} em 5 pregões)`,
         d: `Soma dos ETFs à vista de Bitcoin nos EUA nos 5 últimos pregões publicados, até ${dt(u[u.length - 1][0])}. Um número por pregão, à noite. Detalhe no gráfico abaixo.`, etf: true}); } catch (e) {}
     const f = tp.filter(x => x.k === 'f').length, c = tp.filter(x => x.k === 'c').length;
-    const res = !tp.length ? '' : f >= 2 && !c ? 'Dinheiro grande entrando.' : c >= 2 && !f ? 'Dinheiro grande saindo.' : f > c ? 'Leve entrada de dinheiro grande.' : c > f ? 'Leve saída de dinheiro grande.' : 'Sem direção clara do dinheiro grande.';
-    return {tp, f, c, res}; };
+    // resumo: o que muda no plano (recompra em partes na queda; venda em resistência)
+    const R = !tp.length ? null : f >= 2 && !c ? ['dinheiro grande voltando', 'Dinheiro grande voltando: pelo plano, é hora de acelerar as recompras, ainda em partes.']
+      : c >= 2 && !f ? ['dinheiro grande fora', 'Dinheiro grande fora: se for recomprar, vá em partes pequenas e espaçadas. Em resistência boa, reforça vender a parte planejada.']
+      : f > c ? ['volta ainda sem confirmação', 'Começo de volta do dinheiro grande, sem confirmação: mantenha as compras em partes, sem acelerar.']
+      : c > f ? ['compra grande não confirmada', 'O mercado não mostra compra grande agora: sem pressa para recomprar, só partes pequenas.']
+      : ['sem direção clara', 'Sem sinal do dinheiro grande: siga o plano sem acelerar.'];
+    // 4) carteiras grandes on-chain: só informação (fora da conta)
+    if (S.oc && S.oc.g10k && S.oc.g10k.length > 8) { const G = S.oc.g10k, n = G.length - 1, d7 = G[n][1] - G[Math.max(0, n - 7)][1], d30 = G[n][1] - G[Math.max(0, n - 30)][1];
+      let g1 = ''; const H = S.oc.g1k; if (H && H.length > 8) { const m = H.length - 1; g1 = ` Carteiras de 1 mil a 10 mil BTC: ${kB(H[m][1] - H[Math.max(0, m - 7)][1])} em 7 dias.`; }
+      const sem = d7 > 0 && c >= f ? ' Cresceram sem compra visível no mercado: mais provável troca de carteira de corretora/custódia ou compra fora da bolsa.' : '';
+      tp.push({id: 'b-oc', k: d7 > 0 ? 'f' : d7 < 0 ? 'c' : '', info: true, t: `Carteiras com mais de 10 mil BTC: ${kB(d7)} em 7 dias`,
+        d: `Somam ${nf(G[n][1] / 1e6, 2)} milhões de BTC (${kB(d30)} em 30 dias).${g1}${sem} Não entra no resumo: inclui corretoras e custódia de ETFs, e o dado grátis (BGeometrics) vem com atraso; último dia: ${dt(G[n][0])}.`}); }
+    return {tp, f, c, tit: R && R[0], res: R && R[1]}; };
   const barras = () => { const el = $('balChart'); if (!el) return; el.querySelectorAll('svg').forEach(s => s.remove());
-    if (!S.pr || S.pr.length < 48 || !el.clientWidth) return; const G = new Map();
-    for (const [t, v] of S.pr) { const d = Math.floor(t / 864e5); (G.get(d) || G.set(d, []).get(d)).push(v); }
-    const D = [...G.entries()].sort((a, b) => a[0] - b[0]).map(([d, a]) => [d * 864e5, med(a)]).slice(-12);
+    if (!S.pr || S.pr.length < 48 || !el.clientWidth) return;
+    const D = diasPr().slice(-12);
     const W = el.clientWidth, H = el.clientHeight, m = {l: 44, r: 6, t: 8, b: 22}, mx = Math.max(0.1, ...D.map(d => Math.abs(d[1])));
     const y = v => m.t + (mx - v) / (2 * mx) * (H - m.t - m.b), bw = (W - m.l - m.r) / D.length;
     const bars = D.map((d, i) => `<rect x="${m.l + i * bw + 1}" y="${Math.min(y(0), y(d[1]))}" width="${Math.max(2, bw - 2)}" height="${Math.max(1, Math.abs(y(d[1]) - y(0)))}" rx="2" fill="${d[1] >= 0 ? 'var(--up)' : 'var(--dn)'}"/>`).join('');
     const ey = [mx, 0, -mx].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'var(--rule)' : 'var(--ink)'}"/><text x="${m.l - 4}" y="${y(v) + 4}" text-anchor="end">${p2(v)}</text>`).join('');
     const xt = D.map((d, i) => i % (W < 520 ? 2 : 1) === 0 ? `<text x="${m.l + i * bw + bw / 2}" y="${H - 5}" text-anchor="middle">${dm(d[0])}</text>` : '').join('');
     el.insertAdjacentHTML('afterbegin', `<svg>${ey}${bars}${xt}</svg>`); };
+  // aviso no iPhone (servidor, uma vez por hora): usa os avisos já ligados nos alertas de preço deste aparelho
+  let avMsg = '';
+  const devB = () => { try { const d = JSON.parse(localStorage.getItem('btc-alerta-dev-v1') || 'null'); return d && /^[a-f0-9]{32}$/.test(d.dev) && /^[a-f0-9]{64}$/.test(d.k) ? d : null; } catch (e) { return null; } };
+  const pintaAv = () => { const el = $('balAviso'); if (!el) return; const d = devB();
+    if (!d || !d.ligado) { el.innerHTML = `<p class="note">Aviso no iPhone quando o dinheiro grande voltar (2 dos 3 sinais azuis): primeiro ligue os avisos em Gráfico &gt; Alertas de preço.</p>`; return; }
+    el.innerHTML = `<p class="note">${d.bal ? 'Aviso ligado: o iPhone avisa quando 2 dos 3 sinais virarem azuis (confere uma vez por hora, no máximo um aviso a cada 3 dias).' : 'Receber aviso no iPhone quando 2 dos 3 sinais virarem azuis?'}${avMsg ? ' ' + esc(avMsg) : ''}</p>` +
+      `<p><button type="button" id="balAvBt" style="font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer${d.bal ? '' : ';border-color:var(--ink);font-weight:600'}">${d.bal ? 'Desligar aviso das baleias' : 'Ligar aviso das baleias'}</button></p>`;
+    $('balAvBt').onclick = async () => { const quer = !d.bal; avMsg = 'Guardando…'; pintaAv();
+      try { const r = await fetch(BASE + '/api/alertas.js', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({dev: d.dev, k: d.k, bal: quer})});
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { const d2 = devB() || d; d2.bal = !!j.bal; localStorage.setItem('btc-alerta-dev-v1', JSON.stringify(d2)); avMsg = ''; }
+        else avMsg = 'Não consegui guardar agora' + (j.erro ? ` (${j.erro})` : '') + '. Tente de novo.'; }
+      catch (e) { avMsg = 'Sem conexão. Tente de novo.'; }
+      pintaAv(); }; };
   const pinta = () => { const B = calcula(); window.__baleias = B; const el = $('balLista'); if (!el) return;
     const AB = window.__lgAb || (window.__lgAb = new Set());
-    el.innerHTML = B.tp.length ? B.tp.map(x => `<details class="lgTp" data-id="${x.id}"${AB.has(x.id) ? ' open' : ''}><summary><i class="${x.k}"></i>${esc(x.t)}</summary><p>${esc(x.d)}</p></details>`).join('') : '<p class="note">Buscando os dados…</p>';
+    const it = x => `<details class="lgTp" data-id="${x.id}"${AB.has(x.id) ? ' open' : ''}><summary><i class="${x.k}"></i>${esc(x.t)}</summary><p>${esc(x.d)}</p></details>`;
+    const conta = B.tp.filter(x => !x.info), info = B.tp.filter(x => x.info);
+    el.innerHTML = B.tp.length ? conta.map(it).join('') + (info.length ? `<p class="lgTpH">Só informação (fora do resumo)</p>` + info.map(it).join('') : '') : '<p class="note">Buscando os dados…</p>';
     el.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => d.open ? AB.add(d.dataset.id) : AB.delete(d.dataset.id)));
-    $('balTitulo').textContent = B.tp.length ? `Baleias: ${B.res.replace(/\.$/, '').toLowerCase()}` : 'Baleias';
-    $('balResumo').innerHTML = B.tp.length ? `<b>Em resumo:</b> ${esc(B.res)} ${B.f} a favor, ${B.c} contra.` : '';
-    barras(); };
+    $('balTitulo').textContent = B.tit ? `Baleias: ${B.tit}` : 'Baleias';
+    $('balResumo').innerHTML = B.res ? `<b>Em resumo:</b> ${esc(B.res)} (${B.f} a favor, ${B.c} contra)` : '';
+    barras(); pintaAv(); };
   pinta(); const el = $('balChart'); if (el) new ResizeObserver(barras).observe(el);
   if (!S.t || Date.now() - S.t > 10 * 60e3) busca();
   setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - (S.t || 0) > 10 * 60e3) busca(); }, 60e3);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (S.t || 0) > 10 * 60e3) busca(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pintaAv(); if (Date.now() - (S.t || 0) > 10 * 60e3) busca(); } });
 })(); } catch (e) { console.error(e); }
 
 // ciclos
@@ -2443,7 +2486,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 153. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 154. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5045,7 +5088,7 @@ try { (() => {
       const e5 = D.e5; let eAte = ''; try { const ul = EF.dias[EF.dias.length - 1][0]; if (typeof ul === 'string') eAte = dd(ul); } catch (e) {}
       if (e5 != null && e5 >= 300) tp(TP, 'etf', 'f', `ETFs entrando (${usd(e5 * 1e6)} em 5 pregões${eAte ? ', até ' + eAte : ''})`, `Os ETFs de Bitcoin à vista dos EUA compraram ${usd(e5 * 1e6)} nos últimos 5 pregões publicados${eAte ? `, o último em ${eAte}` : ''}. Sai um número por pregão, depois do fechamento da bolsa americana. É dinheiro institucional entrando.`);
       else if (e5 != null && e5 <= -300) tp(TP, 'etf', 'c', `ETFs saindo (${usd(-e5 * 1e6)} em 5 pregões${eAte ? ', até ' + eAte : ''})`, `Os ETFs de Bitcoin à vista dos EUA venderam ${usd(-e5 * 1e6)} nos últimos 5 pregões publicados${eAte ? `, o último em ${eAte}` : ''}. Sai um número por pregão, depois do fechamento da bolsa americana. É venda de dinheiro institucional, por isso pesa contra mesmo com a alavancagem limpa.`);
-      { const BL = window.__baleias; if (BL) for (const x of BL.tp) if (x.k && !x.etf) tp(TP, x.id, x.k, x.t, x.d); }
+      { const BL = window.__baleias; if (BL) for (const x of BL.tp) if (x.k && !x.etf && !x.info) tp(TP, x.id, x.k, x.t, x.d); }
       if (V.aqui) tp(TP, 'no', 'f', `Preço em zona de muito volume (${mk(V.aqui)})`, `Muita gente comprou e vendeu perto de ${mk(V.aqui).slice(1)} desde o fundo de nov/2022, por isso a região costuma segurar o preço.` + (V.ab ? (V.vazio ? ` Abaixo dela há pouco volume até ${mk(V.ab)}; se perder, o preço tende a cair rápido até lá.` : ` Abaixo dela, a próxima zona assim só aparece em ${mk(V.ab)}: se perder, o preço tem menos onde se apoiar até lá.`) : ''));
       if (desce && V.vazio && V.ab) tp(TP, 'vazio', 'c', `Pouco volume abaixo até ${mk(V.ab)}`, 'Pouca gente negociou nessa faixa, então há pouco que segure o preço: se ele entrar nela, tende a cair rápido até a próxima zona de muito volume.');
       if (CX.medo != null && CX.medo <= 24) tp(TP, 'medo', 'f', `Medo extremo (${CX.medo})`, `Índice de medo e ganância em ${CX.medo}, de 0 a 100${CX.medoD ? `, dado de ${dd(CX.medoD)}` : ''} (sai um por dia, às 21h de Brasília). Medo extremo costuma aparecer perto de fundos, mas pode durar semanas.`);
@@ -5999,7 +6042,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 153; let ult = 0;
+(() => { const VERSAO = 154; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

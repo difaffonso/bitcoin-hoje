@@ -3,6 +3,7 @@
 // POST /api/alertas.js {dev, k, sub, alertas}  → guarda; devolve {ok, disparados: [{id, disp, dp}]} (os que o servidor já viu tocar)
 // POST /api/alertas.js {dev, k, teste: true}  → manda um aviso de teste para este aparelho
 // POST /api/alertas.js {dev, k, sair: true}   → apaga este aparelho
+// POST /api/alertas.js {dev, k, bal: true|false} → liga/desliga o aviso das baleias neste aparelho (v154)
 // dev: 32 hex, k: 64 hex, gerados no aparelho. Só quem tem k muda os alertas de dev.
 
 const A = require('./_alertas-comum.js');
@@ -45,6 +46,7 @@ module.exports = async (req, res) => {
     if ('sub' in b) { const s = b.sub === null ? null : A.subOk(b.sub) ? A.limpaSub(b.sub) : undefined;
       if (s === undefined) return A.manda(res, 400, {erro: 'inscrição inválida'});
       if (JSON.stringify(s) !== JSON.stringify(d.sub)) { d.sub = s; mudou = true; } }
+    if ('bal' in b) { const v = b.bal === true; if (!!d.bal !== v) { if (v) d.bal = true; else delete d.bal; mudou = true; } }
     let disparados = []; const tocouNoApp = [];
     if (Array.isArray(b.alertas)) {
       const novos = b.alertas.filter(alertaOk).slice(0, MAX_AL), velhos = new Map((d.alertas || []).map(a => [a.id, a]));
@@ -67,7 +69,7 @@ module.exports = async (req, res) => {
     }
     if (enviados && d.falha) { delete d.falha; await A.grava(e); }
     // falha: o último aviso que o serviço da Apple (ou do navegador) recusou para este aparelho, com o motivo
-    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, disparados, enviados, falha: d.falha || null});
+    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, bal: !!d.bal, disparados, enviados, falha: d.falha || null});
   } catch (er) {
     return A.manda(res, 500, {erro: 'falha ao guardar os alertas', detalhe: String(er && er.message || er).slice(0, 200)});
   }
