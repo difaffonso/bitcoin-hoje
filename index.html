@@ -643,6 +643,24 @@ code{border-radius:6px}
 .lgCnA>span.f{color:var(--up)}
 .lgCnA>span.c{color:var(--dn)}
 .lgCnA>p{margin:2px 0 0;font:600 14.5px/1.45 var(--ui);color:var(--ink)}
+/* v155: camadas e combinações no topo da Leitura geral */
+.cmX{margin:2px 0 10px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;font-family:var(--ui)}
+.cmX>summary{list-style:none;cursor:pointer;position:relative;padding:2px 18px 4px 0}.cmX>summary::-webkit-details-marker{display:none}
+.cmX>summary::after{content:'›';position:absolute;right:0;top:0;color:var(--mut);font-size:19px;line-height:1;transition:transform .15s}.cmX[open]>summary::after{transform:rotate(90deg)}
+.cmT{display:block;font:700 15px/1.3 var(--ui);color:var(--ink)}
+.cmV{display:block;margin-top:4px;font:600 14.5px/1.45 var(--ui);color:var(--ink)}
+.cmV2{display:block;margin-top:8px;font:500 14px/1.45 var(--ui);color:var(--ink)}
+.cmR{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.cmC{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;min-width:0}
+.cmC small{font:600 12px/1.2 var(--ui);color:var(--mut);white-space:nowrap}
+.cmC b{font:700 14px/1.25 var(--ui);color:var(--mut)}.cmC.f b{color:var(--up)}.cmC.c b{color:var(--dn)}
+.cmP{display:block;margin-top:6px;font:600 14px/1.45 var(--ui);color:var(--ink)}.cmP b{color:var(--mut)}.cmP b.f{color:var(--up)}.cmP b.c{color:var(--dn)}
+.cmH{margin:12px 0 4px;font:700 13px/1.3 var(--ui);color:var(--ink)}
+.cmL{margin:0;padding:0;list-style:none}.cmL li{font:500 14px/1.45 var(--ui);color:var(--ink);padding:2px 0}.cmL li.ok{font-weight:700}
+.cmX i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mut);vertical-align:1px}.cmX i.f{background:var(--up)}.cmX i.c{background:var(--dn)}
+.cmB{padding:6px 0;border-bottom:1px solid var(--rule)}.cmB>b{font:700 14.5px/1.4 var(--ui);color:var(--ink)}.cmB em{font-style:normal;font-size:12px;color:var(--mut);font-weight:600;margin-left:4px}
+.cmB p{margin:2px 0 0;font:600 14px/1.45 var(--ui);color:var(--ink)}
+.cmN{margin:6px 0 0;font:500 13.5px/1.45 var(--ui);color:var(--mut)}
 .lgTp{border-top:1px solid var(--rule)}
 .lgTp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 0;font:600 14.5px/1.35 var(--ui);color:var(--ink)}
 .lgTp>summary::-webkit-details-marker{display:none}
@@ -2486,7 +2504,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 154. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 155. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4975,7 +4993,7 @@ try { (() => {
     if (SR.length) B.push({n: 'Suporte e resistência', d: SR.map(([r, x]) => `${r.toLowerCase()} ${mil(x.v)} (${x.n})`).join(' · ') + '. Vêm dos topos e fundos semanais desde 2017, dos diários do último ano, das médias longas e da mínima desde o topo; níveis a menos de 1,5% um do outro contam como um só.', so: 1});
     // cenário agora (pedido do Diego 06/12): junta CVD, derivativos, open interest, ETFs, liquidação, volume, tendência e medo
     // numa leitura só, com o que pesa a favor e contra o preço e os gatilhos. Tudo sai das regras e dos dados ao vivo; níveis são leitura, não alvo.
-    let CN = '';
+    let CN = '', CAM = '';
     try { const D = CX.cvd || {}, V = CX.vol || {}, mk = v => '~' + mil(Math.round(v / 100) * 100), cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
       let L = null; try { L = window.__liqJunto(p); } catch (e) {}
       const caiu = D.dP7 != null && D.dP7 <= -5, subiu = D.dP7 != null && D.dP7 >= 5, desce = caiu || (!subiu && I.est === 'baixa');
@@ -5141,15 +5159,83 @@ try { (() => {
       const abC = AB.has('cn');
       CN = `<details class="lgCn" data-id="cn"${abC ? ' open' : ''}><summary><span class="lgCnT">Cenário agora</span>${CONC ? `<span class="lgCnS">${esc(CONC)}</span>` : ''}</summary><p class="lgCnL">${esc(cap(D.sub ? D.sub + ' (últimos 7 dias)' : motor) + '.')}</p>` + ord(TP).map(it).join('') +
         gat('Melhora se', 'f', MEL) + gat('Piora se', 'c', PIO) + (CONC ? `<p class="lgTpH">Conclusão</p><p class="lgCnC">${esc(CONC)}</p>` : '') + `<p class="lgTpN">Azul pesa a favor do preço, vermelho contra. Toque para ver os números. É leitura, não previsão.</p></details>`;
+      // v155 (pedido do Diego 08/12): três camadas (ciclo, tendência, curto prazo) e combinações com nome.
+      // No topo fica só o essencial (uma frase, as três camadas e o que o plano diz); o resto abre ao tocar.
+      // Combinação só liga com todos os sinais juntos; "falta 1" quando falta um. Leitura, não previsão.
+      try { const fr = typeof DER !== 'undefined' ? DER.frAgora : null, PR = window.__PRESS, BL = window.__baleias || {tp: []}, POx = window.__planoOut;
+        const fL = I.fLig || [], tL = I.tLig || [], tem = (A, s) => A.some(x => x.indexOf(s) >= 0), tit = x => x.t.replace(/\s*\([^)]*\)/g, '').trim();
+        const dot = k => `<i class="${k}"></i>`, li = A => `<ul class="cmL">${A.map(x => `<li>${x}</li>`).join('')}</ul>`;
+        // camada 1: ciclo (placar de fundo/topo, medidor de esticado, MVRV, preço realizado, CBBI)
+        let cK = ci[1], cS = ci[0];
+        if (cS === 'Neutro' && I.nota >= .7) { cS = 'Esticado'; cK = 'c'; } else if (cS === 'Neutro' && I.nota <= -.7) { cS = 'Esticado p/ baixo'; cK = 'f'; }
+        const cD = [`Sinais de fundo do ciclo: ${I.nF} de ${I.F}${fL.length ? ' (' + fL.join(', ') + ')' : ''}.`, `Sinais de topo do ciclo: ${I.nT} de ${I.T}${tL.length ? ' (' + tL.join(', ') + ')' : ''}.`, `Medidor de esticado: ${I.notaNome}.`];
+        if (mv && isFinite(mv.z)) cD.push(`MVRV Z-score ${nf(mv.z, 2)}${mv.z < 0 ? ', abaixo do custo médio de quem tem Bitcoin' : ''}.`);
+        if (RP && RP.v > 0) cD.push(`Preço ${pct((p / RP.v - 1) * 100)} do preço realizado (${mil(RP.v)}).`);
+        if (cb) cD.push(`CBBI ${cb.v} (dado de ${cb.d}).`);
+        // camada 2: tendência semanal
+        const tK = I.est === 'alta' ? 'f' : I.est === 'baixa' ? 'c' : '', tS = I.est === 'alta' ? 'De alta' : I.est === 'baixa' ? 'De baixa' : 'Sem direção';
+        const tD = [`Tendência semanal ${I.tdTit}.`, I.s50 ? `Preço ${pct((p / I.s50 - 1) * 100)} da média de 50 semanas (${mil(I.s50)}).` : '', I.rsiW != null ? `RSI semanal ${nf(I.rsiW, 1)}, ${I.rsiW >= 50 ? 'acima' : 'abaixo'} de 50.` : ''].filter(Boolean);
+        // camada 3: curto prazo (24h a 7 dias). Pesos: leitura cruzada de 24h vale 2, liquidação 0,5, o resto 1
+        const PESO = {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: .5}, CT = TP.filter(x => x.id in PESO || /^b-/.test(x.id));
+        let sc = 0; CT.forEach(x => { const w = PESO[x.id] || 1; sc += x.k === 'f' ? w : x.k === 'c' ? -w : 0; });
+        const sK = !CT.length ? '' : sc >= 1.5 ? 'f' : sc <= -1.5 ? 'c' : '', sS = !CT.length ? 'Sem dado' : sK === 'f' ? 'A favor' : sK === 'c' ? 'Contra' : 'Dividido';
+        const sD = CT.map(x => dot(x.k) + esc(tit(x)));
+        // sinais usados nas combinações
+        const dO7 = D.dO7, dP7 = D.dP7, cbK = (BL.tp.find(x => x.id === 'b-cb') || {}).k;
+        const sobe = dP7 != null ? dP7 > 1 : !!CZ && CZ.P > 0, cai = dP7 != null ? dP7 < -1 : !!CZ && CZ.P < 0;
+        const avD = D.s === 'Compradores no comando' || D.s === 'Compradores à vista segurando' ? 1 : D.s === 'Vendedores dominando' || D.s === 'Alta sem compra à vista' ? -1 : CZ ? CZ.C : null, avOk = avD != null;
+        const Es = (window.__escadaD || []).find(x => !x.feito), noDeg = !!Es && Es.v > 0 && p >= Es.v * .97;
+        const perto = (v, t) => v > 0 && Math.abs(p / v - 1) <= t, pr20 = !!PR && PR.pico >= 20 && Date.now() - PR.picoT < 21 * 864e5;
+        const apoio = !!V.aqui || (RP && RP.v > 0 && (p < RP.v || perto(RP.v, .05))) || perto(I.s200, .05);
+        const CB = [
+          {n: 'Venda do plano', k: 'c', pl: `vender ${Es ? nf(Es.pct, 1) + '% no degrau de ' + mil(Es.v) : 'a parte do degrau'}, em partes.`, c: [
+            ['preço no degrau da escada (até 3% abaixo)', noDeg], ['esticado (medidor ou RSI semanal 65+)', I.nota >= .7 || I.rsiW >= 65],
+            ['cansaço: divergência de baixa, ganância 70+ ou funding alto', tem(tL, 'Divergência de baixa') || (I.medo != null && I.medo >= 70) || (fr != null && fr >= 10)]]},
+          {n: 'Recompra do plano', k: 'f', pl: 'recomprar uma parte com o caixa das vendas, sem pressa.', c: [
+            ['queda de 25% ou mais do topo', ddTopo != null && ddTopo <= -25], ['pressão de capitulação alta nas últimas 3 semanas', pr20],
+            ['preço num apoio (zona de volume, preço realizado ou média de 200 semanas)', apoio], ['à vista sem venda forte', avOk && avD >= 0]]},
+          {n: 'Fundo de ciclo se formando', k: 'f', pl: 'zona de começar compras em partes (DCA).', c: [
+            ['2 ou mais sinais de fundo do ciclo', I.nF >= 2], ['medo 25 ou menos', I.medo != null && I.medo <= 25],
+            ['divergência de alta ou volume de capitulação no semanal', tem(fL, 'Divergência de alta') || tem(fL, 'Volume de capitulação')]]},
+          {n: 'Limpeza com compra à vista', k: 'f', pl: 'fundo local mais provável; com caixa das vendas, dá para recomprar uma parte.', c: [
+            ['preço caindo em 7 dias', cai], ['alavancagem saindo (open interest −5% ou mais em 7 dias)', dO7 != null && dO7 <= -5], ['à vista comprando ou segurando', avOk && avD > 0]]},
+          {n: 'Queda com venda real', k: 'c', pl: 'sem pressa; se recomprar, só partes pequenas e espaçadas.', c: [
+            ['preço caindo em 7 dias', cai], ['à vista vendendo', avOk && avD < 0], ['dinheiro grande fora (ETFs saindo ou Coinbase com desconto)', (e5 != null && e5 <= -300) || cbK === 'c']]},
+          {n: 'Alta frágil', k: 'c', pl: 'não correr atrás; num degrau da escada, vender a parte planejada.', c: [
+            ['preço subindo em 7 dias', sobe], ['alavancagem nova (open interest subindo)', (dO7 != null && dO7 >= 5) || (!!CZ && CZ.O > 0)], ['à vista sem comprar', avOk && avD <= 0]]},
+          {n: 'Alta com comprador de verdade', k: 'f', pl: 'segurar; vender só nos degraus da escada, quando esticar.', c: [
+            ['preço subindo em 7 dias', sobe], ['à vista comprando', avOk && avD > 0], ['dinheiro grande entrando (ETFs ou prêmio da Coinbase)', (e5 != null && e5 >= 300) || cbK === 'f']]}];
+        CB.forEach(x => { x.ok = x.c.filter(c => c[1]).length; x.on = x.ok === x.c.length; x.quase = !x.on && x.ok === x.c.length - 1; });
+        const ON = CB.filter(x => x.on), QS = CB.filter(x => x.quase), OFF = CB.filter(x => !x.on && !x.quase);
+        // frase curta: onde as camadas concordam ou brigam
+        const fav = [], con = []; [['ciclo', cK], ['tendência', tK], ['curto prazo', sK]].forEach(([n, k]) => k === 'f' ? fav.push(n) : k === 'c' ? con.push(n) : 0);
+        const jn = A => A.length > 1 ? A.slice(0, -1).join(', ') + ' e ' + A[A.length - 1] : A[0];
+        let ver = !fav.length && !con.length ? 'Nenhuma camada aponta com clareza.' : !con.length ? (fav.length === 3 ? 'As três camadas a favor do preço.' : `A favor: ${jn(fav)}. Nada contra.`)
+          : !fav.length ? (con.length === 3 ? 'As três camadas contra o preço.' : `Contra: ${jn(con)}. Nada a favor.`) : `Conflito: ${jn(fav)} a favor, ${jn(con)} contra.`;
+        if (cK === 'f' && tK === 'c') ver += ' Barato, mas falta a tendência virar.'; else if (cK === 'c' && tK === 'f') ver += ' Caro e ainda subindo: zona das vendas em partes.';
+        else if (tK === 'c' && sK === 'f') ver += ' Repique dentro da baixa até a semana virar.'; else if (tK === 'f' && sK === 'c') ver += ' Correção dentro da alta.';
+        const cm = ON.length ? `${ON.length > 1 ? 'Combinações' : 'Combinação'}: ${jn(ON.slice(0, 2).map(x => x.n.toLowerCase()))}${ON.length > 2 ? ` (e mais ${ON.length - 2})` : ''}.` : QS.length ? `Perto de: ${QS[0].n.toLowerCase()} (falta ${QS[0].c.find(c => !c[1])[0].replace(/ \(.*\)$/, '')}).` : 'Nenhuma combinação ligada.';
+        const P1 = ON[0], plK = P1 ? P1.k : POx ? (POx.cls === 'n' ? '' : POx.cls) : '', plT = P1 ? P1.pl[0].toUpperCase() + P1.pl.slice(1) : POx ? POx.tit + '.' : 'Seguir o plano.';
+        const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p></div>`;
+        const chip = (r, s, k) => `<span class="cmC ${k}"><small>${r}</small><b>${esc(s)}</b></span>`;
+        CAM = `<details class="cmX" data-id="cam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
+          `<span class="cmR">${chip('Ciclo', cS, cK)}${chip('Tendência', tS, tK)}${chip('Curto prazo', sS, sK)}</span>` +
+          `<span class="cmV2">${esc(cm)}</span><span class="cmP"><b class="${plK}">Plano:</b> ${esc(plT)}</span></summary>` +
+          `<p class="cmH">${dot(cK)}Ciclo · ${esc(cS)}</p>${li(cD.map(esc))}<p class="cmH">${dot(tK)}Tendência · ${esc(tS)}</p>${li(tD.map(esc))}` +
+          `<p class="cmH">${dot(sK)}Curto prazo · ${esc(sS)}</p>${sD.length ? li(sD) : '<p class="cmN">Carregando os dados de curto prazo.</p>'}` +
+          `<p class="cmH">Combinações</p>${ON.concat(QS).map(cbH).join('') || '<p class="cmN">Nenhuma ligada nem perto de ligar.</p>'}` +
+          (OFF.length ? `<p class="cmN">Desligadas: ${esc(OFF.map(x => `${x.n.toLowerCase()} (${x.ok} de ${x.c.length})`).join(', '))}.</p>` : '') +
+          `<p class="lgTpN">A combinação só liga com todos os sinais juntos: um sinal sozinho não diz nada. Curto prazo vai de 24h a 7 dias. Leitura, não previsão; a decisão é sua.</p></details>`;
+      } catch (e) { console.error(e); }
       B.unshift({n: 'Cenário agora', d: `Junta CVD à vista (Binance), derivativos e open interest (OKX), ETFs, liquidação (Hyperliquid + OKX), perfil de volume, tendência semanal e medo. O tópico de alavancagem cruza o open interest da OKX com o CVD à vista e o preço em 7 dias, e o volume negociado recente (Binance à vista: as últimas 24h contra a média de 21 dias, a mesma linha do gráfico diário, com as velas de 4h de apoio; OKX no semanal): queda com open interest caindo e CVD segurando é limpeza de alavancagem; com o CVD caindo é venda real. Azul é a favor e vermelho contra o preço. Os níveis são leitura, não alvo, e mudam com os dados.`, so: 1}); } catch (e) { console.error(e); }
     el.hidden = false;
-    el.innerHTML = `<p class="lgK">Leitura geral</p>` + CN +
+    el.innerHTML = `<p class="lgK">Leitura geral</p>` + CAM + CN +
       B.filter(b => !b.so).map(b => b.sanf ? `<details class="lgTp lgR" data-id="${b.id}"${(window.__lgAb || new Set()).has(b.id) ? ' open' : ''}><summary><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></summary><p>${esc(b.sanf)}</p></details>` : `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
       `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`;
     const dl = el.querySelector('details.lgD'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; });
-    el.querySelectorAll('details.lgTp, details.lgCn').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); })); };
+    el.querySelectorAll('details.lgTp, details.lgCn, details.cmX').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); })); };
   window.__leitura = faz; faz(); setInterval(() => { try { faz(); } catch (e) {} }, 60000);
   window.addEventListener('hl-pronto', () => { try { faz(); } catch (e) {} });
 })(); } catch (e) { console.error(e); }
@@ -6042,7 +6128,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 154; let ult = 0;
+(() => { const VERSAO = 155; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
