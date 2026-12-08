@@ -1289,7 +1289,7 @@ function parecidosVivo(D, P, o = {}) {
   function somaD(a, n) { return new Date(Date.parse(a + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
 }
 const VIVO = await (async () => {
-  const K = 'btc-vivo-v2', KH = 'btc-hist-v1', T0 = Date.now(), DBG = /[?&]debug=1/.test(location.search), log = [], est = {};
+  const K = 'btc-vivo-v2', KH = 'btc-hist-bc-v1', T0 = Date.now(), DBG = /[?&]debug=1/.test(location.search), log = [], est = {};
   const ler = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { log.push('não gravou ' + k); } };
   const pega = async (u, ms = 9000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -1339,10 +1339,12 @@ const VIVO = await (async () => {
     const velhas = cache.partes || {};
     for (const n of Object.keys(tarefas)) { if (n === 'hist') continue; if (novos[n]) partes[n] = novos[n]; else if (velhas[n]) partes[n] = velhas[n]; }
     grava(K, {t: T0, partes});
-    todas.then(() => { const p = Object.assign({}, partes); for (const n of Object.keys(novos)) if (n !== 'hist') p[n] = novos[n]; grava(K, {t: T0, partes: p}); });
+    todas.then(() => { if (novos.hist && !ler(KH)) grava(KH, {t: T0, v: novos.hist.v}); const p = Object.assign({}, partes); for (const n of Object.keys(novos)) if (n !== 'hist') p[n] = novos[n]; grava(K, {t: T0, partes: p}); });
     if (av) av.hidden = true;
   }
-  const histV = (ler(KH) || {}).v || null;
+  // histórico diário longo: o da blockchain.info; sem ele, o do gráfico de velas (Bitstamp desde ago/2011, chave própria do gráfico)
+  const histV = (ler(KH) || {}).v || (() => { const g = ler('btc-hist-v1'); if (!g || !Array.isArray(g.d) || g.d.length < 4000) return null;
+    const o = g.d.filter(q => Array.isArray(q) && isFinite(q[0]) && q[4] > 0).map(q => [new Date(q[0] * 864e5).toISOString().slice(0, 10), q[4]]); return o.length > 4000 ? o : null; })();
   const hojeISO = new Date().toISOString().slice(0, 10);
   const marca = (n, ok, quando) => { est[n] = {vivo: !!ok, quando: quando || null}; };
   const hora = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
@@ -2346,7 +2348,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 147. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 148. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5460,7 +5462,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-vivo-v2', 'btc-hist-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -5744,7 +5746,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 147; let ult = 0;
+(() => { const VERSAO = 148; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
