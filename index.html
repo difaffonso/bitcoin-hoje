@@ -838,8 +838,9 @@ code{border-radius:6px}
   <details class="mais"><summary>Picos anteriores e o que veio depois</summary><div class="scroll"><table class="stack" id="prsPicos"></table></div><ul class="topicos" id="prsContra"></ul></details>
   <details class="mais"><summary>O que entra na conta</summary><ul class="topicos">
     <li><b>Versão própria do app.</b> Inspirada no Capitulation Pressure Index de James Easton, cuja conta não é pública. Os números não batem com os dele.</li>
-    <li><b>Nota do dia, de 0 a 100, só em dia de queda.</b> Queda contra a oscilação normal de 30 dias (25%), volume contra a mediana de 30 dias (20%), amplitude do dia (15%), distância da máxima de 1 ano (15%), distância abaixo da média de 200 dias (10%) e RSI diário (15%).</li>
-    <li><b>Pressão = média das notas recentes.</b> Os dias mais novos pesam mais (meia-vida de 3 dias): sobe rápido em queda forte e esfria em dias calmos.</li>
+    <li><b>Nota do dia, de 0 a 100, só em dia de queda.</b> Queda do dia contra a oscilação normal (20%), queda dos últimos 7 dias contra o normal de 6 meses (15%), volume dos últimos 7 dias contra o normal de 6 meses (20%), distância do topo de 2 anos (20%), distância abaixo da média de 200 dias (10%) e RSI diário (15%).</li>
+    <li><b>Pressão = média das notas recentes.</b> Os dias mais novos pesam mais (meia-vida de 4 dias): sobe em queda forte e esfria em dias calmos.</li>
+    <li><b>Por que mudou na versão 152.</b> A conta antiga travava cedo: um dia de −14% em fev/26 valia o mesmo que a queda de −27% em três dias de dez/26, com o volume da semana 4× o normal, e media a queda pela máxima de 1 ano, que já não pegava o topo de 126 mil. Agora pesa a semana inteira e o topo do ciclo.</li>
     <li><b>Faixas:</b> até 10 calma, 10 a 20 baixa, 20 a 30 alta, 30 a 40 muito alta, 40 ou mais extrema.</li>
     <li><b>Gráfico semanal:</b> cada ponto é o maior valor da semana. A conta começa em mar/2018 porque precisa de 200 dias de Binance.</li>
   </ul></details>
@@ -2363,7 +2364,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 151. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 152. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5766,6 +5767,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 // A conta do índice dele não é pública (só a descrição em texto, no Substack pago dele); aqui a receita é nossa e fica toda à vista.
 // Nota do dia (0 a 100), só em dia de queda: queda × oscilação normal, volume × mediana, amplitude, distância da máxima de 1 ano,
 // distância abaixo da média de 200 dias, RSI 14. Pressão = média das notas recentes com meia-vida de 3 dias.
+// v152 (Diego: a última pernada do Easton fica bem acima das 3 de 2026; a nossa empatava): queda do dia, queda e volume de 7 dias,
+// topo de 2 anos, escalas largas, meia-vida de 4 dias. Pesos 20/15/20/20/10/15.
 // Dados: velas diárias da Binance BTC/USDT desde ago/2017, ao vivo (o dia em andamento entra como "hoje até agora").
 (() => {
   const $ = id => document.getElementById(id), K = 'btc-pressao-v1', DIA = 864e5;
@@ -5778,7 +5781,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const mA = t => { const d = new Date(t); return MES[d.getUTCMonth()] + '/' + String(d.getUTCFullYear()).slice(2); };
   const mil = v => v >= 1000 ? nf(v / 1000, v >= 1e5 ? 0 : 1) + ' mil' : nf(v);
   const NIV = v => v >= 40 ? 'Extrema' : v >= 30 ? 'Muito alta' : v >= 20 ? 'Alta' : v >= 10 ? 'Baixa' : 'Calma';
-  const PESOS = [.25, .2, .15, .15, .1, .15], DEC = Math.pow(.5, 1 / 3);
+  const PESOS = [.2, .15, .2, .2, .1, .15], DEC = Math.pow(.5, 1 / 4);
   let rows = [], em = 0, buscando = false, R = null;
 
   const ler = () => { try { const c = JSON.parse(localStorage.getItem(K) || 'null'); if (c && Array.isArray(c.d) && c.d.length > 500) { rows = c.d; em = c.t || 0; } } catch (e) {} };
@@ -5808,20 +5811,27 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     for (let i = 1; i < n; i++) { const ch = C[i] - C[i - 1], up = Math.max(ch, 0), dn = Math.max(-ch, 0);
       if (i <= 14) { g += up / 14; l += dn / 14; } else { g = (g * 13 + up) / 14; l = (l * 13 + dn) / 14; }
       if (i >= 14) rsi[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    // janelas de 7 dias: queda e volume da semana que acabou de passar
+    const R7 = new Array(n).fill(0), V7 = new Array(n).fill(0);
+    for (let i = 7; i < n; i++) { let v = 0; for (let k = i - 6; k <= i; k++) v += rows[k][5]; V7[i] = v; R7[i] = C[i] / C[i - 7] - 1; }
     const ult = [];
     for (let i = 0; i < n; i++) {
       soma += C[i]; if (i >= 200) soma -= C[i - 200];
       if (i < 200) continue;
-      const ret = C[i] / C[i - 1] - 1, rr = [], vv = [], gg = [];
-      for (let k = i - 30; k < i; k++) { rr.push(C[k] / C[k - 1] - 1); vv.push(rows[k][5]); gg.push((rows[k][2] - rows[k][3]) / C[k - 1]); }
+      const ret = C[i] / C[i - 1] - 1, rr = [], r7 = [], v7 = [];
+      for (let k = i - 30; k < i; k++) rr.push(C[k] / C[k - 1] - 1);
+      for (let k = i - 182; k < i - 6; k++) { r7.push(R7[k]); v7.push(V7[k]); }
       const mr = rr.reduce((a, b) => a + b, 0) / 30, sd = Math.sqrt(rr.reduce((a, b) => a + (b - mr) ** 2, 0) / 30) || 1e-9;
-      const vs = vv.slice().sort((a, b) => a - b), medV = (vs[14] + vs[15]) / 2 || 1, mG = gg.reduce((a, b) => a + b, 0) / 30 || 1e-9;
-      let hi = 0; for (let k = Math.max(0, i - 365); k <= i; k++) if (rows[k][2] > hi) hi = rows[k][2];
-      const sma = soma / 200, dd = 1 - C[i] / hi, rg = (rows[i][2] - rows[i][3]) / C[i - 1];
-      const f = [cl((-ret / sd - 1) / 3), cl((rows[i][5] / medV - 1) / 2), cl((rg / mG - 1) / 2), cl(dd / .6), cl((1 - C[i] / sma) / .4), cl((40 - rsi[i]) / 25)];
+      const m7 = r7.reduce((a, b) => a + b, 0) / r7.length, sd7 = Math.sqrt(r7.reduce((a, b) => a + (b - m7) ** 2, 0) / r7.length) || 1e-9;
+      const vs = v7.sort((a, b) => a - b), medV = vs[vs.length >> 1] || 1;
+      // topo de 2 anos: o topo do ciclo pode ter mais de 1 ano (o de 126 mil foi em out/2025)
+      let hi = 0; for (let k = Math.max(0, i - 730); k <= i; k++) if (rows[k][2] > hi) hi = rows[k][2];
+      const sma = soma / 200, dd = 1 - C[i] / hi;
+      // escalas largas (log no volume) para uma queda histórica não empatar com um dia forte comum
+      const f = [cl((-ret / sd - 1) / 6), cl((-R7[i] / sd7 - .5) / 4), cl(Math.log(V7[i] / medV) / Math.log(5)), cl(dd / .6), cl((1 - C[i] / sma) / .5), cl((40 - rsi[i]) / 25)];
       S[i] = ret < 0 ? 100 * f.reduce((a, x, k) => a + x * PESOS[k], 0) : 0;
       P[i] = P[i - 1] * DEC + (1 - DEC) * S[i];
-      if (i >= n - 7) ult.push({t: rows[i][0], s: S[i], p: P[i], ret: ret * 100, f, dd: dd * 100, rsi: rsi[i], vol: rows[i][5] / medV});
+      if (i >= n - 7) ult.push({t: rows[i][0], s: S[i], p: P[i], ret: ret * 100, r7: R7[i] * 100, f, dd: dd * 100, rsi: rsi[i], vol: V7[i] / medV});
     }
     const i0 = 200, hoje = n - 1;
     // semanas (segunda a domingo): o maior valor da pressão na semana
@@ -5855,7 +5865,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('prsLeg').innerHTML = '<span><i style="background:var(--accI);height:3px"></i>pressão (maior valor de cada semana)</span><span><i style="background:var(--mut);opacity:.25;height:10px"></i>faixas: 20 alta, 30 muito alta, 40 extrema</span>';
     $('prsData').textContent = `Velas diárias da Binance (BTC/USDT), ao vivo; buscado às ${new Date(R.em).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})} de ${new Date(R.em).toLocaleDateString('pt-BR')}. O dia de hoje ainda está em formação.`;
     // dias recentes
-    $('prsDias').innerHTML = R.ult.slice(-5).reverse().map(d => `<li><b>${Date.now() - d.t < DIA ? 'Hoje até agora' : dBr(d.t)}: nota ${nf(d.s)}, pressão ${nf(d.p, 1)}.</b> Preço <span style="color:${cor(d.ret)}">${pct(d.ret, 1)}</span> no dia${d.s ? `, volume ${nf(d.vol, 1)}× o normal, RSI ${nf(d.rsi)}, ${nf(d.dd)}% abaixo da máxima de 1 ano` : ' (dia de alta não soma pressão)'}.</li>`).join('');
+    $('prsDias').innerHTML = R.ult.slice(-5).reverse().map(d => `<li><b>${Date.now() - d.t < DIA ? 'Hoje até agora' : dBr(d.t)}: nota ${nf(d.s)}, pressão ${nf(d.p, 1)}.</b> Preço <span style="color:${cor(d.ret)}">${pct(d.ret, 1)}</span> no dia${d.s ? `, ${pct(d.r7, 1)} em 7 dias com volume ${nf(d.vol, 1)}× o normal, RSI ${nf(d.rsi)}, ${nf(d.dd)}% abaixo do topo de 2 anos` : ' (dia de alta não soma pressão)'}.</li>`).join('');
     // picos anteriores
     const lin = x => `<tr><td data-l="Pico">${dBr(x.t)}</td><td class="n" data-l="Pressão">${nf(x.v, 1)}</td><td class="n" data-l="BTC no pico">${mil(x.p)}</td>` +
       `<td class="n" data-l="90 dias depois" style="color:${x.d90 == null ? 'var(--mut)' : cor(x.d90)}">${x.d90 == null ? 'ainda não' : pct(x.d90)}</td>` +
@@ -5909,7 +5919,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 151; let ult = 0;
+(() => { const VERSAO = 152; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
