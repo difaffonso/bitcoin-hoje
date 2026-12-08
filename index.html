@@ -2363,7 +2363,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 150. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 151. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5891,9 +5891,11 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const gy = [0, 10, 20, 30, 40, 50].filter(v => v < ymax).map(v => `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 5}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
     const anos = []; for (let a = new Date(t0).getUTCFullYear() + 1; a <= new Date(t1).getUTCFullYear(); a++) { const t = Date.UTC(a, 0, 1); if (Wd > 520 || a % 2 === 0) anos.push(`<text x="${x(t)}" y="${Hh - 7}" text-anchor="middle">${a}</text>`); }
     const path = S.map((s, i) => (i ? 'L' : 'M') + x(s.t).toFixed(1) + ' ' + y(s.v).toFixed(1)).join('');
-    const top = R.tab.slice(0, 3).map(p => { const s = S.find(q => q.t <= p.t && p.t < q.t + 7 * DIA) || S[S.length - 1];
-      return `<circle cx="${x(s.t)}" cy="${y(s.v)}" r="4" fill="var(--bg)" stroke="var(--mut)" stroke-width="2"/><text x="${Math.min(x(s.t), Wd - 50)}" y="${y(s.v) - 9}" text-anchor="middle">${mA(p.t)}</text>`; }).join('');
-    const ul = S[S.length - 1], pkW = S.find(q => q.t <= R.pico.t && R.pico.t < q.t + 7 * DIA) || ul;
+    const ul = S[S.length - 1], pkW = S.find(q => q.t <= R.pico.t && R.pico.t < q.t + 7 * DIA) || ul, xa = x(pkW.t);
+    const usados = [xa - 45];
+    const top = R.tab.slice(0, 3).map(p => { const s = S.find(q => q.t <= p.t && p.t < q.t + 7 * DIA) || S[S.length - 1], xs = x(s.t);
+      const cabe = usados.every(u => Math.abs(u - xs) > 60); if (cabe) usados.push(xs);
+      return `<circle cx="${xs}" cy="${y(s.v)}" r="4" fill="var(--bg)" stroke="var(--mut)" stroke-width="2"/>` + (cabe ? `<text x="${Math.min(xs, Wd - 50)}" y="${y(s.v) - 9}" text-anchor="middle">${mA(p.t)}</text>` : ''); }).join('');
     const atual = `<circle cx="${x(pkW.t)}" cy="${y(pkW.v)}" r="5.5" fill="var(--bg)" stroke="var(--accI)" stroke-width="2.6"/><text x="${Math.min(x(pkW.t), Wd - 30)}" y="${y(pkW.v) - 11}" text-anchor="end" style="fill:var(--accI);font-weight:600">atual ${nf(R.pico.v, 1)}</text>`;
     el.insertAdjacentHTML('afterbegin', `<svg>${faixas}${gy}${anos}<path d="${path}" fill="none" stroke="var(--accI)" stroke-width="1.6" stroke-linejoin="round"/>${top}${atual}<circle cx="${x(ul.t)}" cy="${y(ul.v)}" r="3" fill="var(--accI)"/><line id="prsCur" x1="0" x2="0" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" visibility="hidden"/></svg>`);
     G = {x, m, W: Wd, t0, t1};
@@ -5907,7 +5909,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 150; let ult = 0;
+(() => { const VERSAO = 151; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
