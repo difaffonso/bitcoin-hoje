@@ -282,7 +282,7 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #lpHz{margin:14px 0 6px}
 .cmMapa{height:clamp(320px,46vw,440px);touch-action:pan-y}
 .nvC{height:clamp(300px,44vw,420px);touch-action:pan-y}
-.cenMapa{height:clamp(360px,58vw,520px);touch-action:pan-y}
+.cenMapa{height:clamp(360px,58vw,520px);touch-action:pan-y}#cenMapa.editando{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .h3s{font-size:15px;font-weight:600;margin:18px 0 0}
 .medidor{display:flex;gap:5px;margin:10px 0 4px;max-width:420px}.medidor i{flex:1;height:12px;border-radius:3px;background:var(--soft);border:1px solid var(--rule)}.medidor i.on{background:var(--dn);border-color:var(--dn)}
 .luzes{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:10px;margin:14px 0}
@@ -971,6 +971,8 @@ code{border-radius:6px}
   <h2>Mapa das zonas grandes</h2>
   <div class="legend" id="cenLeg"></div>
   <div class="chart cenMapa" id="cenMapa" role="img" aria-label="Preço do Bitcoin desde 2024 com as zonas de suporte e resistência pintadas e o seu cenário tracejado"></div>
+  <div class="posBtns"><button type="button" class="posBtn sec" id="cenEd">Mover bolinhas</button><button type="button" class="posBtn sec" id="cenEdVolta" hidden>Voltar ao padrão</button></div>
+  <p class="note" id="cenEdDica" hidden>Arraste uma bolinha para cima ou para baixo (preço) e para os lados (data). Fica só neste aparelho; a escada do plano não muda.</p>
   <p class="note" id="cenRota"></p>
   <details class="mais"><summary>Ver as zonas em tabela</summary><p id="cenZLede"></p><div class="scroll"><table class="stack" id="cenZ"></table></div></details>
   <div class="figs" id="cenFigs"></div>
@@ -2251,7 +2253,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 143. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 144. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2297,23 +2299,33 @@ try { (() => {
   const ORDc = ['1º', '2º', '3º', '4º'], Mm = 30.44 * 864e5;
   const upM = (a, b) => Math.log(b / a) / Math.log(1 + C23.pico_pct / 100) * C23.meses_ate_pico;
   const dnM = (a, b) => Math.log(a / b) / Math.log(1 / (1 + C23.correcao_pct / 100)) * (C23.meses_ate_vale - C23.meses_ate_pico);
-  const rotaPlano = (p, tH) => { const D = (window.__escadaD || []).filter(d => d.v > 0); if (!D.length || !(p > 0)) return null;
-    let t = tH, v = p; const P = [{t, v}];
+  // pontos que ele arrastou no mapa (v144, pedido dele 06/12): só neste aparelho; a escada do plano não muda
+  const KC = 'btc-cenario-v1'; let ED = {}; try { const v = JSON.parse(localStorage.getItem(KC) || 'null'); if (v && typeof v === 'object') ED = v; } catch (e) {}
+  const guardaED = () => { try { Object.keys(ED).length ? localStorage.setItem(KC, JSON.stringify(ED)) : localStorage.removeItem(KC); } catch (e) {} };
+  const andaM = (a, b) => Math.max(.3, b >= a ? upM(a, b) : dnM(a, b));
+  const rotaPlano = (p, tH, semEd) => { const D = (window.__escadaD || []).filter(d => d.v > 0); if (!D.length || !(p > 0)) return null;
+    // passos pela escada (valores padrão), depois o tempo é contado em ordem, já com o que ele moveu
+    const P0 = []; let v = p;
     const ab = D.filter(d => d.feito && !d.rec && d.alvo > 0 && d.alvo < v);
-    if (ab.length) { const d = ab.reduce((x, y) => y.alvo > x.alvo ? y : x); t += dnM(v, d.alvo) * Mm; v = d.alvo; P.push({t, v, r: d}); }
+    if (ab.length) { const d = ab.reduce((x, y) => y.alvo > x.alvo ? y : x); v = d.alvo; P0.push({v, r: d, id: 'a' + d.k}); }
     const A = D.filter(d => !d.feito && d.v > p * 1.02).sort((x, y) => x.v - y.v);
-    A.forEach((d, i) => { if (d.v <= v * 1.02) return; t += upM(v, d.v) * Mm; v = d.v; P.push({t, v, s: d});
-      if (i < A.length - 1 && d.alvo > 0 && d.alvo < v) { t += dnM(v, d.alvo) * Mm; v = d.alvo; P.push({t, v, r: d}); } });
-    return P.length > 1 ? P : null; };
+    A.forEach((d, i) => { if (d.v <= v * 1.02) return; v = d.v; P0.push({v, s: d, id: 's' + d.k});
+      if (i < A.length - 1 && d.alvo > 0 && d.alvo < v) { v = d.alvo; P0.push({v, r: d, id: 'r' + d.k}); } });
+    if (!P0.length) return null;
+    const P = [{t: tH, v: p}]; let ant = P[0];
+    P0.forEach(q => { const o = !semEd && ED[q.id], vv = o && o.v > 0 ? o.v : q.v;
+      let t = o && o.t > 0 ? o.t : ant.t + andaM(ant.v, vv) * Mm; t = Math.max(t, ant.t + .3 * Mm);
+      ant = Object.assign({}, q, {t, v: vv, v0: q.v, ed: !!o}); P.push(ant); });
+    return P; };
   $('cenLeg').innerHTML = `<span><i style="background:var(--s6);opacity:.7;height:10px"></i>resistência (mais forte = mais escura)</span><span><i style="background:var(--s3);opacity:.7;height:10px"></i>suporte</span><span><i style="background:var(--ink);height:2px"></i>preço</span><span><i style="background:var(--mut);height:2px"></i>seu cenário, tracejado</span>`;
   // mapa: preço desde 2024 com as zonas pintadas e o cenário tracejado
-  const mapa = $('cenMapa'), tipM = tipper(mapa); let MS = null, GM = null;
+  const mapa = $('cenMapa'), tipM = tipper(mapa); let MS = null, GM = null, EDIT = false, FIXO = null, ARR = null;
   const desenhaMapa = () => {
     mapa.querySelectorAll('svg').forEach(n => n.remove()); if (!MS || !mapa.clientWidth) return;
     const W = mapa.clientWidth, Hh = mapa.clientHeight, m = {l: 50, r: 8, t: 10, b: 26}, p = MS.p, tU = Date.parse(MS.S[MS.S.length - 1][0]);
     const RP = rotaPlano(p, tU), fimR = RP ? RP[RP.length - 1].t : tU + CEN.mVale * Mm, fut = Math.max(12, (fimR - tU) / Mm + 1.5);
-    const tIni = Math.max(Date.parse('2024-01-01'), tU - Math.max(24, fut) * Mm), pts = MS.S.filter(r => Date.parse(r[0]) >= tIni);
-    const t0 = Date.parse(pts[0][0]), tH = Date.parse(pts[pts.length - 1][0]), t1 = tH + fut * Mm, ymin = 40000, ymax = 132000;
+    const tIni = FIXO ? FIXO.t0 : Math.max(Date.parse('2024-01-01'), tU - Math.max(24, fut) * Mm), pts = MS.S.filter(r => Date.parse(r[0]) >= tIni);
+    const t0 = Date.parse(pts[0][0]), tH = Date.parse(pts[pts.length - 1][0]), t1 = FIXO ? FIXO.t1 : tH + fut * Mm, ymin = 40000, ymax = 132000;
     const x = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), y = v => m.t + (ymax - Math.max(ymin, Math.min(ymax, v))) / (ymax - ymin) * (Hh - m.t - m.b);
     // rótulos sem encavalar: cada texto reserva sua caixa; o que não cabe tenta o outro lado ou fica de fora
     const caixas = [], larg = (t, f) => t.length * f * 0.58 + 4;
@@ -2338,7 +2350,9 @@ try { (() => {
       cen = `<path d="${Q.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/>`;
       const marcas = [], textos = [];
       RP.slice(1).forEach((q, i) => { const [qx, qy] = Q[i + 1], venda = !!q.s, d = q.s || q.r;
-        marcas.push(`<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="4" fill="var(--bg)" stroke="${venda ? 'var(--dn)' : 'var(--up)'}" stroke-width="2"/>`);
+        const cor = venda ? 'var(--dn)' : 'var(--up)', vivo = ARR && ARR.id === q.id;
+        if (EDIT) marcas.push(`<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="${vivo ? 17 : 13}" fill="${cor}" opacity="${vivo ? .28 : .14}"/>`);
+        marcas.push(`<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="${EDIT ? 6.5 : 4}" fill="${q.ed ? cor : 'var(--bg)'}" stroke="${cor}" stroke-width="${EDIT ? 2.5 : 2}"/>`);
         const t = venda ? `${ORDc[d.k]} ${mil(q.v)} mil` : `≈ ${mil(q.v)} mil`;
         const anc = qx + larg(t, 12) / 2 > W - m.r - 2 ? 'end' : qx - larg(t, 12) / 2 < m.l + 2 ? 'start' : 'middle', ax = anc === 'end' ? qx + 4 : anc === 'start' ? qx - 4 : qx;
         const lados = venda ? [qy - 9, qy + 18] : [qy + 18, qy - 9];
@@ -2352,11 +2366,14 @@ try { (() => {
     const zl = ZN.map(z => { const t = `${mil(z.lo)}–${mil(z.hi)} mil${z.forca === 'grande' ? ' · grande' : ''}`, yy = (y(z.hi) + y(z.lo)) / 2 + 4, est = `font-weight:${z.forca === 'grande' ? 700 : 400}`;
       return rot(t, W - m.r - 4, yy, 'end', 12, est) || rot(t, m.l + 4, yy, 'start', 12, est) || ''; }).join('');
     mapa.insertAdjacentHTML('afterbegin', `<svg>${zr}${gy.join('')}${gx}${hoje}<path d="${linha}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>${cen}${zl}<circle cx="${x(tH)}" cy="${y(p)}" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>${ag}<line id="cenCur" x1="0" x2="0" y1="${m.t}" y2="${Hh - m.b}" stroke="var(--ink)" opacity=".4" visibility="hidden"/></svg>`);
-    GM = {x, m, W, t0, t1, tH, pts, RP, inv: px => t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0)};
+    GM = {x, y, m, W, Hh, t0, t1, tH, pts, RP, ymin, ymax, inv: px => t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0),
+      invY: py => ymax - (py - m.t) / (Hh - m.t - m.b) * (ymax - ymin)};
   };
   // texto do tracejado: diz os mesmos números da escada
   const textoRota = () => { const el = $('cenRota'); if (!el || !MS) return; const RP = rotaPlano(MS.p, Date.parse(MS.S[MS.S.length - 1][0])), mn = MS.mn;
     if (!RP) { el.textContent = `Tracejado: do menor preço do ciclo, +70% leva a ${mil(mn[1] * 1.7)} mil, a sua zona de 100 a 105 mil; uma correção de ${-C23.correcao_pct}% como a de 2023 volta a uns ${mil(CEN.vale)} mil. O tempo segue o de 2023 (${nf(CEN.mPico, 1)} e ${nf(CEN.mVale, 1)} meses). Em 2019 a correção foi de ${-CI[1].correcao_pct}%. É um caminho que já aconteceu uma vez, não previsão.`; return; }
+    const nEd = RP.filter(q => q.ed).length; $('cenEdVolta').hidden = !nEd;
+    if (nEd) { el.textContent = `Tracejado: o seu desenho (você moveu ${nEd} bolinha${nEd > 1 ? 's' : ''}). A escada do Plano em ação não muda: as vendas continuam nos níveis dela. Fica só neste aparelho.`; return; }
     const V = RP.filter(q => q.s), R = RP.filter(q => q.r), r0 = RP[1].r ? RP[1] : null, v0 = V[0], rec0 = R.find(q => v0 && q.r === v0.s);
     const f = v => mil(v) + ' mil';
     let t = 'Tracejado: a escada do Plano em ação. ';
@@ -2367,14 +2384,39 @@ try { (() => {
     el.textContent = t; };
   window.__cenEscada = () => { if (MS) { desenhaMapa(); textoRota(); } };
   const escM = () => { tipM.hide(); const c = mapa.querySelector('#cenCur'); if (c) c.setAttribute('visibility', 'hidden'); };
-  const mostraM = ev => { if (!GM) return; const px = zx(mapa, ev); if (px < GM.m.l || px > GM.W - GM.m.r) return escM(); const t = GM.inv(px), c = mapa.querySelector('#cenCur');
+  const mostraM = ev => { if (!GM || ARR) return; const px = zx(mapa, ev); if (px < GM.m.l || px > GM.W - GM.m.r) return escM(); const t = GM.inv(px), c = mapa.querySelector('#cenCur');
     if (c) { c.setAttribute('x1', px); c.setAttribute('x2', px); c.setAttribute('visibility', 'visible'); }
     let h; if (t <= GM.tH) { let b = GM.pts[0]; for (const r of GM.pts) if (Math.abs(Date.parse(r[0]) - t) < Math.abs(Date.parse(b[0]) - t)) b = r;
       const z = ZN.find(q => b[1] >= q.lo && b[1] <= q.hi); h = `<b>${dt(b[0])}</b><br>${nf(b[1])}${z ? `<br>dentro de ${mil(z.lo)}–${mil(z.hi)} mil` : ''}`; }
     else { const q = GM.RP && GM.RP.slice(1).find(r => r.t >= t), d = q && (q.s || q.r);
-      h = `<b>Seu cenário</b><br>` + (d ? (q.s ? `${ORDc[d.k]} degrau: vender ${nf(d.pct, d.pct % 1 ? 1 : 0)}% em ${mil(d.v)} mil` : `recompra do ${ORDc[d.k]} degrau em ≈ ${mil(q.v)} mil`) + '<br>a escada do plano, não previsão' : 'no ritmo de 2023, não é previsão'); }
+      h = `<b>Seu cenário</b><br>` + (d && q.ed ? `${q.s ? ORDc[d.k] + ' degrau' : 'recompra do ' + ORDc[d.k] + ' degrau'}: você pôs em ${mil(q.v)} mil<br>na escada: ${mil(q.v0)} mil` : d ? (q.s ? `${ORDc[d.k]} degrau: vender ${nf(d.pct, d.pct % 1 ? 1 : 0)}% em ${mil(d.v)} mil` : `recompra do ${ORDc[d.k]} degrau em ≈ ${mil(q.v)} mil`) + '<br>a escada do plano, não previsão' : 'no ritmo de 2023, não é previsão'); }
     tipM.show(h, Math.min(px, GM.W - 190), 40); };
   mapa.addEventListener('pointermove', mostraM); mapa.addEventListener('pointerdown', mostraM); mapa.addEventListener('pointerleave', escM);
+  // arrastar as bolinhas (v144): só com "Mover bolinhas" ligado; fora delas o dedo rola a página normalmente
+  const zxy = ev => { const r = mapa.getBoundingClientRect(), e = ev.touches ? (ev.touches[0] || ev.changedTouches[0]) : ev, k = mapa.clientWidth ? r.width / mapa.clientWidth : 1;
+    return [(e.clientX - r.left) / (k || 1), (e.clientY - r.top) / (k || 1)]; };
+  const mesAno = t => new Date(t).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric'}).replace('. de ', '/').replace(' de ', '/');
+  const pega = ev => { if (!EDIT || !GM || !GM.RP) return false; const [px, py] = zxy(ev); let b = null, bd = 30;
+    GM.RP.forEach((q, i) => { if (!i) return; const dd = Math.hypot(GM.x(q.t) - px, GM.y(q.v) - py); if (dd < bd) { bd = dd; b = q; } });
+    if (!b) return false; const o = ED[b.id] || {};
+    ARR = {id: b.id, px, py, v: b.v, t: b.t, ov: o.v, ot: o.t}; FIXO = {t0: GM.t0, t1: GM.t1}; escM(); desenhaMapa(); return true; };
+  const move = ev => { if (!ARR || !GM) return; const [px, py] = zxy(ev), i = GM.RP.findIndex(q => q.id === ARR.id); if (i < 1) return;
+    const ant = GM.RP[i - 1], o = {};
+    // só muda o que ele de fato moveu: um tremido para o lado não fixa a data, um tremido para cima não muda o preço
+    if (Math.abs(py - ARR.py) > 5 || ARR.ov) o.v = Math.round(Math.max(GM.ymin, Math.min(GM.ymax, GM.invY(py - ARR.py + GM.y(ARR.v)))) / 500) * 500;
+    if (Math.abs(px - ARR.px) > 12 || ARR.ot) o.t = Math.round(Math.max(ant.t + .3 * Mm, Math.min(GM.t1 - .3 * Mm, GM.inv(px - ARR.px + GM.x(ARR.t)))) / 864e5) * 864e5;
+    if (o.v == null && o.t == null) return; ED[ARR.id] = o; desenhaMapa();
+    const q = GM.RP[i], d = q.s || q.r;
+    tipM.show(`<b>${q.s ? ORDc[d.k] + ' degrau' : 'Recompra'}</b><br>${mil(q.v)} mil · ${mesAno(q.t)}<br>na escada: ${mil(q.v0)} mil`, Math.min(GM.x(q.t), GM.W - 170), Math.max(44, GM.y(q.v) - 30)); };
+  const solta = () => { if (!ARR) return; ARR = null; FIXO = null; tipM.hide(); guardaED(); desenhaMapa(); textoRota(); };
+  mapa.addEventListener('touchstart', ev => { if (ev.touches.length === 1 && pega(ev)) ev.preventDefault(); }, {passive: false});
+  mapa.addEventListener('touchmove', ev => { if (ARR) { ev.preventDefault(); move(ev); } }, {passive: false});
+  mapa.addEventListener('touchend', solta); mapa.addEventListener('touchcancel', solta);
+  mapa.addEventListener('mousedown', ev => { if (pega(ev)) { ev.preventDefault(); const mm = e => move(e), up = () => { removeEventListener('mousemove', mm); removeEventListener('mouseup', up); solta(); };
+    addEventListener('mousemove', mm); addEventListener('mouseup', up); } });
+  $('cenEd').onclick = () => { EDIT = !EDIT; $('cenEd').textContent = EDIT ? 'Pronto' : 'Mover bolinhas'; $('cenEd').classList.toggle('sec', !EDIT);
+    $('cenEdDica').hidden = !EDIT; mapa.classList.toggle('editando', EDIT); escM(); desenhaMapa(); };
+  $('cenEdVolta').onclick = () => { ED = {}; guardaED(); desenhaMapa(); textoRota(); };
   new ResizeObserver(desenhaMapa).observe(mapa);
   let preco = 0, fng = MG.hoje.valor, quando = '';
   const pinta = () => {
@@ -5597,7 +5639,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 143; let ult = 0;
+(() => { const VERSAO = 144; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
