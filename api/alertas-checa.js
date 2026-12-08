@@ -4,7 +4,7 @@
 // Para cada alerta ativo de um aparelho com avisos ligados, olha as velas desde a criação (Bitcoin: 1 minuto, até 100 min;
 // ações: 30 minutos) e o último preço. Se tocou, manda o aviso e marca o alerta como disparado.
 // v154: uma vez por hora lê as baleias; quando 2 dos 3 sinais viram azuis, avisa os aparelhos que pediram (d.bal),
-// no máximo um aviso a cada 3 dias. Estado guardado em e.bal = {estado, av}.
+// no máximo um aviso a cada 3 dias. Estado guardado em e.bal = {estado, av, t}; v157: lê quando e.bal.t tiver 55 min ou mais.
 
 const crypto = require('crypto');
 const A = require('./_alertas-comum.js');
@@ -29,14 +29,14 @@ async function confere(tok) {
 
 async function checaBaleias(e, agora) {
   const quem = Object.values(e.devs).filter(d => d.sub && d.bal);
-  if (!quem.length || !e.vapid || new Date(agora).getUTCMinutes() >= 10) return null; // só na primeira checagem de cada hora
-  const L = await B.leitura(); if (!L) return {sem_dados: true};
+  if (!quem.length || !e.vapid || (e.bal && e.bal.t > agora - 55 * 60e3)) return null; // v157: lê quando a última leitura tiver 55 min ou mais (o cron atrasa)
+  const L = await B.leitura(); if (!L) { e.bal = Object.assign({estado: 'nao', av: 0}, e.bal, {t: agora}); await A.grava(e); return {sem_dados: true}; }
   const ant = e.bal || {estado: 'nao', av: 0}; let enviados = 0;
   if (L.estado === 'entrando' && ant.estado !== 'entrando' && !(ant.av > agora - 3 * 864e5)) {
     const txt = B.textoAviso(L);
     for (const d of quem) { try { await A.avisa(e, d.sub, txt); enviados++; } catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; } }
     ant.av = agora; }
-  if (L.estado !== ant.estado || enviados) { e.bal = {estado: L.estado, av: ant.av || 0}; await A.grava(e); }
+  e.bal = {estado: L.estado, av: ant.av || 0, t: agora}; await A.grava(e);
   return {estado: L.estado, f: L.f, c: L.c, enviados};
 }
 

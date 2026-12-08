@@ -1,8 +1,10 @@
 // Leitura das baleias no servidor, para o aviso "dinheiro grande voltando" (v154).
 // Mesmos cortes do bloco Baleias do app: prêmio da Coinbase (média de 24h; se neutra, a de 7 dias) ±0,05%,
-// grandes traders da OKX com mudança de 7 dias ±5%, ETFs em 5 pregões ±US$ 300 mi. "entrando" = 2 ou mais dos 3 azuis.
+// grandes traders da OKX com mudança de 7 dias ±5%, ETFs em 5 pregões ±US$ 300 mi. "entrando" = 2 ou mais dos 3 azuis e nenhum vermelho (v157, igual ao "Em resumo" do app).
 // Arquivos que começam com _ não viram endereço no Vercel.
 const BASE = 'https://bitcoin-hoje-inky.vercel.app';
+// v157: cortes vêm do limiares.json da raiz (o app usa o mesmo arquivo).
+const LB = require('../limiares.json').baleias;
 
 async function pega(u, ms = 9000) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
@@ -26,18 +28,18 @@ async function leitura() {
   if (Array.isArray(cb) && ref) {
     const pr = cb.map(a => [+a[0] * 1000, +a[4]]).filter(h => ref.get(h[0]) > 0).sort((a, b) => a[0] - b[0]).map(h => (h[1] / ref.get(h[0]) - 1) * 100);
     if (pr.length >= 48) { const p24 = r2(med(pr.slice(-24))), p7 = r2(med(pr.slice(-168)));
-      const k24 = p24 >= 0.05 ? 'f' : p24 <= -0.05 ? 'c' : '', k7 = p7 >= 0.05 ? 'f' : p7 <= -0.05 ? 'c' : '';
+      const k24 = p24 >= LB.premio ? 'f' : p24 <= -LB.premio ? 'c' : '', k7 = p7 >= LB.premio ? 'f' : p7 <= -LB.premio ? 'c' : '';
       k.pr = k24 || k7; v.p24 = p24; v.p7 = p7; } }
   if (top && top.code === '0' && Array.isArray(top.data) && top.data.length >= 14) {
     const T = top.data.map(a => [+a[0], +a[1]]).filter(a => a[1] > 0).sort((a, b) => a[0] - b[0]), n = T.length - 1;
-    const d7 = (T[n][1] / T[Math.max(0, n - 7)][1] - 1) * 100; k.top = d7 >= 5 ? 'f' : d7 <= -5 ? 'c' : ''; v.top = T[n][1]; v.topD7 = d7; }
+    const d7 = (T[n][1] / T[Math.max(0, n - 7)][1] - 1) * 100; k.top = d7 >= LB.okx7d ? 'f' : d7 <= -LB.okx7d ? 'c' : ''; v.top = T[n][1]; v.topD7 = d7; }
   if (etf && Array.isArray(etf.dias) && etf.dias.length >= 5) {
     const dd = etf.dias.slice(); while (dd.length && dd[dd.length - 1][1] === 0 && dd[dd.length - 1][2] === 0) dd.pop();
-    const e5 = dd.slice(-5).reduce((q, r) => q + r[1], 0); k.etf = e5 >= 300 ? 'f' : e5 <= -300 ? 'c' : ''; v.e5 = e5; }
+    const e5 = dd.slice(-5).reduce((q, r) => q + r[1], 0); k.etf = e5 >= LB.etf5 ? 'f' : e5 <= -LB.etf5 ? 'c' : ''; v.e5 = e5; }
   const L = Object.values(k).filter(x => x != null);
   if (L.length < 2) return null; // poucos dados: não decide nada
   const f = L.filter(x => x === 'f').length, c = L.filter(x => x === 'c').length;
-  return {f, c, k, v, estado: f >= 2 ? 'entrando' : 'nao'};
+  return {f, c, k, v, estado: f >= 2 && c === 0 ? 'entrando' : 'nao'};
 }
 
 const fP = (x, d = 2) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});

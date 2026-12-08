@@ -13,6 +13,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
+- limiares.json: cortes compartilhados entre app e servidor (hoje só os das baleias).
 - api/: funções serverless (alertas, alertas-checa, cbbi, coinbase, cotacoes, etf, hist, hl, okx, onchain, velas; partes comuns _alertas-comum e _baleias).
 - .github/workflows/alertas.yml, sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
@@ -36,20 +37,30 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - Recomprar com esse caixa numa queda de ~30%, guiada por sinais de fundo local; caixa máximo 25–30%; sem dinheiro de fora.
 - Abaixo do preço realizado é zona para começar compras em partes (DCA).
 
-## Leitura geral: "O que está acontecendo" (v155–156)
+## Leitura geral: "O que está acontecendo" (v155–157)
 Bloco no topo da Leitura geral (função faz, trecho "// v155 (pedido do Diego 08/12)"; CSS .cmX). Fechado: 1 frase, 3 quadrinhos (Ciclo, Tendência, Curto prazo), combinação ligada e "Plano:". Aberto: detalhe de cada camada e combinações com ✓ por sinal.
+- Cortes no objeto LIM do index.html (junto do bloco Baleias): medidor 0,7, RSI semanal 65, ganância 70, funding 10%, queda 25%, pressão 20, capitulação 30, faixas de ±5%, degrau 3%, open interest ±5%, curto prazo ±1,5 e os pesos. ETFs usam LIMB.etf5.
 - Ciclo: rótulo do bloco Ciclo; se Neutro e medidor ≥0,7 vira "Esticado" (vermelho), ≤−0,7 "Esticado p/ baixo" (azul).
 - Tendência: a semanal (De alta / De baixa / Sem direção).
 - Curto prazo (24h a 7 dias): tópicos do Cenário agora com peso (leitura cruzada 24h = 2; alavancagem, CVD, volume, ETFs, baleias = 1; liquidação = 0,5). ≥1,5 A favor, ≤−1,5 Contra, senão Dividido.
 - Combinações (só ligam com todos os sinais juntos; "falta 1" quando falta um): Venda do plano, Recompra do plano, Fundo de ciclo se formando, Limpeza com compra à vista, Queda com venda real, Alta frágil, Alta com comprador de verdade.
-- "Plano:" usa a 1ª combinação ligada. v156: compra (azul) junto com "Queda com venda real" vira "<ação de compra>, só que pequenas e espaçadas enquanto o à vista vender", com "Plano:" sem cor.
+- "Fundo de ciclo se formando" (v157): divergência de alta OU Pressão de capitulação ≥30 em algum dia das últimas 3 semanas (window.__PRESS.m21).
+- "Plano:" (v157) é a única linha que diz a ação: ação da 1ª combinação ligada + ritmo. Combinações têm tp: compra (Recompra, Fundo, Limpeza), venda (Venda do plano, Alta frágil) ou nada.
+  - Ritmo devagar: "Queda com venda real" ligada ou baleias com mais vermelho que azul → compra "…, só que pequenas e espaçadas" (Plano sem cor); venda "…; reforça vender a parte planejada".
+  - Acelerar: baleias com 2+ azuis, sem vermelho → compra "…, pode acelerar, ainda em partes". Senão nada.
+  - Caixa % = caixa (US$) ÷ (caixa + (ledger + qf) × preço), lido de btc-posicao-v1. Venda com caixa ≥25%: "caixa já em X% (limite 25–30%), não vender mais". Compra com caixa <2%: "sem caixa para recomprar; manter a posição". Aberto mostra "Caixa: X%". Posição vazia: ignora.
+  - Sem combinação: POx.tit + ritmo. window.__PLANO guarda {plano, acao, ritmo, ciclo, tend, curto, comb, cx}.
+  - "Em resumo" das Baleias e do Cenário descrevem os sinais e terminam com window.__PLANO.acao ("Plano: …" ou, sem combinação, só "Ritmo: …"). Nunca outra ação.
+- Diário (v157): o.foto guarda também ciclo, tend, curto, comb, plano e cx; o item aberto mostra "Naquele dia: …". limpaD corta os textos e aceita itens antigos.
 - Próximos passos: teste histórico de cada combinação (quantas vezes, 30/90 dias depois, número de casos) e levar camadas/combinações para Parecidos e alertas.
 
 ## Baleias (v154)
 - Confirmação do ritmo do plano, não sinal de compra/venda.
-- 3 sinais: prêmio da Coinbase (média 24h ±0,05%, senão 7 dias), grandes traders da OKX (mudança de 7 dias ±5%), ETFs em 5 pregões (±US$ 300 mi). Mesmos cortes no app e em api/_baleias.js.
+- 3 sinais: prêmio da Coinbase (média 24h ±0,05%, senão 7 dias), grandes traders da OKX (mudança de 7 dias ±5%), ETFs em 5 pregões (±US$ 300 mi). Cortes no limiares.json da raiz: api/_baleias.js lê com require; o app tem os mesmos valores em LIMB e troca pelos do arquivo se a busca der certo.
+- "Entrando" (aviso) só com 2+ azuis e nenhum vermelho (f>=2 && c===0), igual ao "Em resumo" do app.
+- api/alertas-checa.js lê as baleias quando a última leitura (e.bal.t) tiver 55 min ou mais (o cron do GitHub atrasa).
 - Carteiras on-chain (BGeometrics grátis, limite de 15 consultas/dia por IP) são só informação.
-- Aviso no iPhone quando 2 dos 3 viram azuis; no máximo 1 a cada 3 dias.
+- Aviso no iPhone quando 2 dos 3 viram azuis sem nenhum vermelho; no máximo 1 a cada 3 dias.
 
 ## Pressão de capitulação (v152)
 Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda de 7 dias contra o normal de 6 meses (15%); volume de 7 dias ÷ mediana de 6 meses, em log (20%); distância do topo de 2 anos (20%); abaixo da média de 200 dias (10%); RSI 14 (15%). Média exponencial com meia-vida de 4 dias. Faixas: <10 calma, 10–20 baixa, 20–30 alta, 30–40 muito alta, ≥40 extrema.
