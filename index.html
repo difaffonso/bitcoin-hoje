@@ -972,7 +972,7 @@ code{border-radius:6px}
   <div class="legend" id="cenLeg"></div>
   <div class="chart cenMapa" id="cenMapa" role="img" aria-label="Preço do Bitcoin desde 2024 com as zonas de suporte e resistência pintadas e o seu cenário tracejado"></div>
   <div class="posBtns"><button type="button" class="posBtn sec" id="cenEd">Mover bolinhas</button><button type="button" class="posBtn sec" id="cenEdVolta" hidden>Voltar ao padrão</button></div>
-  <p class="note" id="cenEdDica" hidden>Arraste uma bolinha para cima ou para baixo (preço) e para os lados (data). Fica só neste aparelho; a escada do plano não muda.</p>
+  <p class="note" id="cenEdDica" hidden>Arraste a bolinha: para cima ou para baixo muda o preço, para os lados muda a data. Fica só neste aparelho.</p>
   <p class="note" id="cenRota"></p>
   <details class="mais"><summary>Ver as zonas em tabela</summary><p id="cenZLede"></p><div class="scroll"><table class="stack" id="cenZ"></table></div></details>
   <div class="figs" id="cenFigs"></div>
@@ -2253,7 +2253,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 144. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 145. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5436,7 +5436,7 @@ try { (() => {
   document.querySelectorAll('.tela .lede').forEach(p => { corta(p); try { new MutationObserver(() => corta(p)).observe(p, {childList: true}); } catch (e) {} });
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.vmais'); if (!b) return; const r = b.previousElementSibling; if (!r) return;
     const abre = r.hidden; r.hidden = !abre; b.textContent = abre ? 'ver menos' : 'ver mais'; });
-  document.querySelectorAll('.tela p.note').forEach(p => { if (p.closest('details') || p.closest('#tvBloco') || p.closest('.resumo') || p.id === 'iniAviso' || p.textContent.trim().length < 120) return;
+  document.querySelectorAll('.tela p.note').forEach(p => { if (p.closest('details') || p.closest('#tvBloco') || p.closest('.resumo') || p.id === 'iniAviso' || p.id === 'cenEdDica' || p.textContent.trim().length < 120) return;
     const d = document.createElement('details'); d.className = 'mais'; d.innerHTML = '<summary>Ver detalhes</summary>'; p.before(d); d.appendChild(p); });
 })(); } catch (e) {}
 
@@ -5639,7 +5639,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 144; let ult = 0;
+(() => { const VERSAO = 145; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
