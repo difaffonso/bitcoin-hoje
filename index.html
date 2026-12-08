@@ -282,7 +282,7 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #lpHz{margin:14px 0 6px}
 .cmMapa{height:clamp(320px,46vw,440px);touch-action:pan-y}
 .nvC{height:clamp(300px,44vw,420px);touch-action:pan-y}
-.cenMapa{height:clamp(360px,58vw,520px);touch-action:pan-y}#cenMapa.editando{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cenMapa{height:clamp(360px,58vw,520px);touch-action:pan-y}#cenMapa.editando{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .h3s{font-size:15px;font-weight:600;margin:18px 0 0}
 .medidor{display:flex;gap:5px;margin:10px 0 4px;max-width:420px}.medidor i{flex:1;height:12px;border-radius:3px;background:var(--soft);border:1px solid var(--rule)}.medidor i.on{background:var(--dn);border-color:var(--dn)}
 .luzes{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:10px;margin:14px 0}
@@ -972,7 +972,7 @@ code{border-radius:6px}
   <div class="legend" id="cenLeg"></div>
   <div class="chart cenMapa" id="cenMapa" role="img" aria-label="Preço do Bitcoin desde 2024 com as zonas de suporte e resistência pintadas e o seu cenário tracejado"></div>
   <div class="posBtns"><button type="button" class="posBtn sec" id="cenEd">Mover bolinhas</button><button type="button" class="posBtn sec" id="cenEdVolta" hidden>Voltar ao padrão</button></div>
-  <p class="note" id="cenEdDica" hidden>Arraste a bolinha: para cima ou para baixo muda o preço, para os lados muda a data. Fica só neste aparelho.</p>
+  <p class="note" id="cenEdDica" hidden>Arraste a bolinha: para cima ou para baixo muda o preço, para os lados muda a data. Para rolar a página, toque fora do gráfico. Fica só neste aparelho.</p>
   <p class="note" id="cenRota"></p>
   <details class="mais"><summary>Ver as zonas em tabela</summary><p id="cenZLede"></p><div class="scroll"><table class="stack" id="cenZ"></table></div></details>
   <div class="figs" id="cenFigs"></div>
@@ -2253,7 +2253,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   else if (DER.vivo) { vivos.push('alavancagem em parte'); velhos.push(...DER.falhas); } else velhos.push('alavancagem');
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
-  f.textContent = `Versão 145. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 146. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): dias parecidos, o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2396,24 +2396,36 @@ try { (() => {
   const zxy = ev => { const r = mapa.getBoundingClientRect(), e = ev.touches ? (ev.touches[0] || ev.changedTouches[0]) : ev, k = mapa.clientWidth ? r.width / mapa.clientWidth : 1;
     return [(e.clientX - r.left) / (k || 1), (e.clientY - r.top) / (k || 1)]; };
   const mesAno = t => new Date(t).toLocaleDateString('pt-BR', {month: 'short', year: 'numeric'}).replace('. de ', '/').replace(' de ', '/');
-  const pega = ev => { if (!EDIT || !GM || !GM.RP) return false; const [px, py] = zxy(ev); let b = null, bd = 30;
+  // v146: no iPhone o toque se perdia porque o desenho era refeito no toque e a bolinha tocada sumia da página.
+  // Agora o arraste usa pointer events presos ao quadro do mapa (que nunca é refeito) e o redesenho vai no próximo quadro.
+  const acha = ev => { if (!EDIT || !GM || !GM.RP) return null; const [px, py] = zxy(ev); let b = null, bd = 36;
     GM.RP.forEach((q, i) => { if (!i) return; const dd = Math.hypot(GM.x(q.t) - px, GM.y(q.v) - py); if (dd < bd) { bd = dd; b = q; } });
-    if (!b) return false; const o = ED[b.id] || {};
-    ARR = {id: b.id, px, py, v: b.v, t: b.t, ov: o.v, ot: o.t}; FIXO = {t0: GM.t0, t1: GM.t1}; escM(); desenhaMapa(); return true; };
-  const move = ev => { if (!ARR || !GM) return; const [px, py] = zxy(ev), i = GM.RP.findIndex(q => q.id === ARR.id); if (i < 1) return;
-    const ant = GM.RP[i - 1], o = {};
-    // só muda o que ele de fato moveu: um tremido para o lado não fixa a data, um tremido para cima não muda o preço
-    if (Math.abs(py - ARR.py) > 5 || ARR.ov) o.v = Math.round(Math.max(GM.ymin, Math.min(GM.ymax, GM.invY(py - ARR.py + GM.y(ARR.v)))) / 500) * 500;
-    if (Math.abs(px - ARR.px) > 12 || ARR.ot) o.t = Math.round(Math.max(ant.t + .3 * Mm, Math.min(GM.t1 - .3 * Mm, GM.inv(px - ARR.px + GM.x(ARR.t)))) / 864e5) * 864e5;
-    if (o.v == null && o.t == null) return; ED[ARR.id] = o; desenhaMapa();
-    const q = GM.RP[i], d = q.s || q.r;
+    return b ? {b, px, py} : null; };
+  let rafM = 0; const agendaM = () => { if (!rafM) rafM = requestAnimationFrame(aplicaM); };
+  const pega = ev => { const h = acha(ev); if (!h) return false; const o = ED[h.b.id] || {};
+    ARR = {id: h.b.id, px: h.px, py: h.py, v: h.b.v, t: h.b.t, ov: o.v, ot: o.t, ult: null}; FIXO = {t0: GM.t0, t1: GM.t1}; escM(); agendaM(); return true; };
+  const move = ev => { if (!ARR) return; ARR.ult = zxy(ev); agendaM(); };
+  const aplicaM = () => { rafM = 0; if (!ARR || !GM) { desenhaMapa(); return; }
+    if (ARR.ult) { const [px, py] = ARR.ult, i = GM.RP.findIndex(q => q.id === ARR.id);
+      if (i >= 1) { const ant = GM.RP[i - 1], o = {};
+        // só muda o que ele de fato moveu: um tremido para o lado não fixa a data, um tremido para cima não muda o preço
+        if (Math.abs(py - ARR.py) > 5 || ARR.ov) o.v = Math.round(Math.max(GM.ymin, Math.min(GM.ymax, GM.invY(py - ARR.py + GM.y(ARR.v)))) / 500) * 500;
+        if (Math.abs(px - ARR.px) > 12 || ARR.ot) o.t = Math.round(Math.max(ant.t + .3 * Mm, Math.min(GM.t1 - .3 * Mm, GM.inv(px - ARR.px + GM.x(ARR.t)))) / 864e5) * 864e5;
+        if (o.v != null || o.t != null) ED[ARR.id] = o; } }
+    desenhaMapa(); if (!ARR.ult || !GM) return;
+    const q = GM.RP.find(q => q.id === ARR.id); if (!q) return; const d = q.s || q.r;
     tipM.show(`<b>${q.s ? ORDc[d.k] + ' degrau' : 'Recompra'}</b><br>${mil(q.v)} mil · ${mesAno(q.t)}<br>na escada: ${mil(q.v0)} mil`, Math.min(GM.x(q.t), GM.W - 170), Math.max(44, GM.y(q.v) - 30)); };
-  const solta = () => { if (!ARR) return; ARR = null; FIXO = null; tipM.hide(); guardaED(); desenhaMapa(); textoRota(); };
-  mapa.addEventListener('touchstart', ev => { if (ev.touches.length === 1 && pega(ev)) ev.preventDefault(); }, {passive: false});
-  mapa.addEventListener('touchmove', ev => { if (ARR) { ev.preventDefault(); move(ev); } }, {passive: false});
-  mapa.addEventListener('touchend', solta); mapa.addEventListener('touchcancel', solta);
-  mapa.addEventListener('mousedown', ev => { if (pega(ev)) { ev.preventDefault(); const mm = e => move(e), up = () => { removeEventListener('mousemove', mm); removeEventListener('mouseup', up); solta(); };
-    addEventListener('mousemove', mm); addEventListener('mouseup', up); } });
+  const solta = () => { if (!ARR) return; ARR = null; FIXO = null; if (rafM) { cancelAnimationFrame(rafM); rafM = 0; } tipM.hide(); guardaED(); desenhaMapa(); textoRota(); };
+  // o toque na bolinha não pode virar rolagem da página
+  mapa.addEventListener('touchstart', ev => { if (ev.touches.length !== 1 || !acha(ev)) return; ev.preventDefault();
+    const alvo = ev.target, pd = e => { if (e.cancelable) e.preventDefault(); }, fim = () => { alvo.removeEventListener('touchmove', pd); alvo.removeEventListener('touchend', fim); alvo.removeEventListener('touchcancel', fim); };
+    alvo.addEventListener('touchmove', pd, {passive: false}); alvo.addEventListener('touchend', fim); alvo.addEventListener('touchcancel', fim); }, {passive: false});
+  mapa.addEventListener('touchmove', ev => { if (ARR && ev.cancelable) ev.preventDefault(); }, {passive: false});
+  mapa.addEventListener('pointerdown', ev => { if (ARR || (ev.pointerType === 'mouse' && ev.button) || !pega(ev)) return; ev.preventDefault(); ARR.pid = ev.pointerId;
+    try { mapa.setPointerCapture(ev.pointerId); } catch (e) {} });
+  mapa.addEventListener('pointermove', ev => { if (ARR && ev.pointerId === ARR.pid) { if (ev.cancelable) ev.preventDefault(); move(ev); } });
+  const fimP = ev => { if (!ARR || ev.pointerId !== ARR.pid) return; if (ev.type === 'pointerup') { ARR.ult = zxy(ev); if (rafM) { cancelAnimationFrame(rafM); rafM = 0; } aplicaM(); } solta(); try { mapa.releasePointerCapture(ev.pointerId); } catch (e) {} };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => mapa.addEventListener(t, fimP));
   $('cenEd').onclick = () => { EDIT = !EDIT; $('cenEd').textContent = EDIT ? 'Pronto' : 'Mover bolinhas'; $('cenEd').classList.toggle('sec', !EDIT);
     $('cenEdDica').hidden = !EDIT; mapa.classList.toggle('editando', EDIT); escM(); desenhaMapa(); };
   $('cenEdVolta').onclick = () => { ED = {}; guardaED(); desenhaMapa(); textoRota(); };
@@ -5639,7 +5651,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 145; let ult = 0;
+(() => { const VERSAO = 146; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
