@@ -2504,7 +2504,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 155. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 156. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5215,7 +5215,11 @@ try { (() => {
         if (cK === 'f' && tK === 'c') ver += ' Barato, mas falta a tendência virar.'; else if (cK === 'c' && tK === 'f') ver += ' Caro e ainda subindo: zona das vendas em partes.';
         else if (tK === 'c' && sK === 'f') ver += ' Repique dentro da baixa até a semana virar.'; else if (tK === 'f' && sK === 'c') ver += ' Correção dentro da alta.';
         const cm = ON.length ? `${ON.length > 1 ? 'Combinações' : 'Combinação'}: ${jn(ON.slice(0, 2).map(x => x.n.toLowerCase()))}${ON.length > 2 ? ` (e mais ${ON.length - 2})` : ''}.` : QS.length ? `Perto de: ${QS[0].n.toLowerCase()} (falta ${QS[0].c.find(c => !c[1])[0].replace(/ \(.*\)$/, '')}).` : 'Nenhuma combinação ligada.';
-        const P1 = ON[0], plK = P1 ? P1.k : POx ? (POx.cls === 'n' ? '' : POx.cls) : '', plT = P1 ? P1.pl[0].toUpperCase() + P1.pl.slice(1) : POx ? POx.tit + '.' : 'Seguir o plano.';
+        // v156: compra (azul) ligada junto com "Queda com venda real" vira uma linha só, e "Plano:" fica sem cor
+        const P1 = ON[0], QV = P1 && P1.k === 'f' && ON.some(x => x.n === 'Queda com venda real');
+        const plK = QV ? '' : P1 ? P1.k : POx ? (POx.cls === 'n' ? '' : POx.cls) : '';
+        const plT = QV ? P1.pl[0].toUpperCase() + P1.pl.slice(1).replace(/\.\s*$/, '') + ', só que pequenas e espaçadas enquanto o à vista vender.'
+          : P1 ? P1.pl[0].toUpperCase() + P1.pl.slice(1) : POx ? POx.tit + '.' : 'Seguir o plano.';
         const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p></div>`;
         const chip = (r, s, k) => `<span class="cmC ${k}"><small>${r}</small><b>${esc(s)}</b></span>`;
         CAM = `<details class="cmX" data-id="cam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
@@ -6128,7 +6132,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 155; let ult = 0;
+(() => { const VERSAO = 156; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
