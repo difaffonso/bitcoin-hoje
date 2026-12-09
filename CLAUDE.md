@@ -29,7 +29,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1.
+- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -47,6 +47,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 Regra do Diego: tudo o que for importante aparece no Início e some quando a situação acaba; cada item leva à tela do detalhe. Montado em faz() (trecho "v162"), no máximo 8 itens; os "Perto de ligar" ficam numa linha só.
 - Mudanças desde o último dia aberto (btc-aviso-v1, cache ao vivo): Ciclo, Tendência, Curto prazo, combinação que ligou ou desligou.
 - Estados ao vivo: combinação de compra/venda a 1 sinal ("Perto de ligar"), níveis a ≤ LIM.nivelPerto (4%: preço realizado, custo de curto prazo, médias de 50/200/300 semanas, EMA 400/500, média de 200 dias, resistência e suporte; "testando" a ≤1%; v164: "repique rejeitado" quando a máxima do dia encosta (0,5%) e o preço volta 1,5%), Pressão de capitulação ≥ LIM.pressao, luzes de capitulação ≥2, divergência no RSI semanal, volume muito acima do normal, liquidação a ≤3%, ETFs ≥ 2× LIMB.etf5 em 5 pregões, Corretoras com cor.
+- v165: mostra os 5 mais relevantes (vermelho, depois mudanças, depois "perto de ligar"/"testando"/"rejeitado", depois o resto). × dispensa (btc-aviso-ok-v1, cache ao vivo): a chave é o texto sem os números; volta se a situação mudar, se ficar 6 h sem aparecer ou após 7 dias; "Mostrar N dispensados" desfaz.
 - Fonte nova ou alerta novo: acrescentar aqui também.
 
 ## Fontes novas (v159)
