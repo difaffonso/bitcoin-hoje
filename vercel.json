@@ -20,6 +20,9 @@
     },
     "api/hist.js": {
       "maxDuration": 60
+    },
+    "api/onchain.js": {
+      "maxDuration": 60
     }
   }
 }

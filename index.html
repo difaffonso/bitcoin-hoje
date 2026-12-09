@@ -2033,7 +2033,7 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // LIM = cortes das camadas e combinações do "O que está acontecendo" (Leitura geral)
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
-  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3};
+  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9};
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
@@ -2117,7 +2117,7 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
   window.__halvCalc = () => { const HV = window.__halv; if (!(HV && HV.b > 0)) return null;
     const alvo = (Math.floor(HV.b / 210000) + 1) * 210000, fx = alvo - HV.b, di = Math.max(0, fx * HV.s / 86400 - (Date.now() - HV.t) / 864e5), dH = new Date(Date.now() + di * 864e5);
     return {di, fx, mes: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][dH.getMonth()] + '/' + dH.getFullYear(), vivo: HV.vivo, t: HV.t}; };
-  const pub = () => { window.__halv = A.halv || null; window.__agenda = A.ag || null; window.__bolsa = A.bo || null; window.__stable = A.st || null; window.__opcoes = A.op || null;
+  const pub = () => { window.__halv = A.halv || null; window.__agenda = A.ag || null; window.__bolsa = A.bo || null; window.__stable = A.st || null; window.__opcoes = A.op || null; window.__cex = A.cx || null;
     try { window.__leitura && window.__leitura(); } catch (e) {} try { window.__cicAgora && window.__cicAgora(); } catch (e) {} };
   const txt = async (u, ms = 9000) => { const c = new AbortController(), to = setTimeout(() => c.abort(), ms);
     try { const r = await fetch(u, {cache: 'no-store', signal: c.signal}); return r.ok ? await r.text() : null; } catch (e) { return null; } finally { clearTimeout(to); } };
@@ -2136,7 +2136,10 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
     if (!(j && j.agora > 0 && isFinite(j.d7) && isFinite(j.d30))) return false; A.st = {agora: j.agora, d7: j.d7, d30: j.d30, t: j.t || Date.now(), tb: Date.now()}; return true; };
   const op = async () => { if (A.op && Date.now() - A.op.tb < 36e5) return false; const j = await js(BASE + '/api/okx?q=opcoes');
     if (!(j && Array.isArray(j.venc) && j.venc[j.grande])) return false; A.op = {g: j.venc[j.grande], idx: j.idx, t: j.t || Date.now(), tb: Date.now()}; return true; };
-  const vai = async () => { const r = await Promise.all([halv(), ag(), bo(), st(), op()].map(p => p.catch(() => false))); if (r.some(Boolean)) grava(); pub(); };
+  // v161: BTC e stablecoins nas carteiras das corretoras (DefiLlama, via /api/onchain?q=cex), no máximo 1 vez a cada 6 horas
+  const cx = async () => { if (A.cx && Date.now() - A.cx.tb < 6 * 36e5) return false; const j = await js(BASE + '/api/onchain?q=cex');
+    if (!(j && j.btc > 0 && j.btc7 > 0 && j.st > 0 && j.st7 > 0 && Array.isArray(j.cx))) return false; A.cx = Object.assign({}, j, {tb: Date.now()}); return true; };
+  const vai = async () => { const r = await Promise.all([halv(), ag(), bo(), st(), op(), cx()].map(p => p.catch(() => false))); if (r.some(Boolean)) grava(); pub(); };
   pub(); vai(); setInterval(vai, 30 * 60e3);
 })();
 try { (() => {
@@ -2665,7 +2668,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 160. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 161. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5318,6 +5321,26 @@ try { (() => {
           tp(TP, 'stab', az ? 'f' : vm ? 'c' : '', az ? `Dinheiro novo entrando (stablecoins ${f1(ST.d30)} em 30 dias)` : vm ? `Stablecoins encolhendo (${f1(ST.d30)} em 30 dias)` : `Stablecoins estáveis (${f1(ST.d30)} em 30 dias)`,
             `Oferta de USDT + USDC: US$ ${nf(ST.agora / 1e9, 1)} bi (DefiLlama). ${f1(ST.d7)} em 7 dias e ${f1(ST.d30)} em 30 dias. Stablecoin nova é dólar que entra no cripto e pode virar compra; encolhendo, é dólar saindo. Azul com +1,5% ou mais em 30 dias e alta em 7.` + vel); }
         else tp(TP, 'stab', '', 'Stablecoins: sem dado', 'A DefiLlama não respondeu agora.'); }
+      // v161 (pedido do Diego 09/12): corretoras. BTC saindo = gente tirando para guardar (médio e longo prazo); stablecoin entrando = dólar pronto para comprar.
+      // Soma das carteiras públicas de Binance, OKX, Bybit e Bitfinex (DefiLlama), 7 dias. Médio prazo: fica fora da soma do curto prazo.
+      { const X = window.__cex;
+        if (X && X.btc7 > 0 && X.st7 > 0) { const dB = X.btc - X.btc7, dS = X.st - X.st7, bS = dB <= -LIM.cexBtc, bE = dB >= LIM.cexBtc, sE = dS >= LIM.cexSt, sS = dS <= -LIM.cexSt;
+          const sc = (bS ? 1 : 0) + (sE ? 1 : 0) - (bE ? 1 : 0) - (sS ? 1 : 0), k = sc >= 1 ? 'f' : sc <= -1 ? 'c' : '';
+          const kb = v => nf(Math.abs(v) / 1000, 1) + ' mil BTC', bi = v => 'US$ ' + nf(Math.abs(v) / 1e9, 1) + ' bi', dia = t => new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+          const tB = bS ? `BTC saindo (−${kb(dB)})` : bE ? `BTC entrando (+${kb(dB)})` : `BTC estável (${dB < 0 ? '−' : '+'}${kb(dB)})`;
+          const tS = sE ? `stablecoins entrando (+${bi(dS)})` : sS ? `stablecoins saindo (−${bi(dS)})` : `stablecoins estáveis (${dS < 0 ? '−' : '+'}${bi(dS)})`;
+          const con = bS && sE ? 'acumulação: Bitcoin saindo para guardar e dólar chegando para comprar'
+            : bE && sS ? 'distribuição: Bitcoin chegando para vender e dólar indo embora'
+            : bS && sS ? 'sinais trocados: Bitcoin saindo para guardar, mas o dólar também sai'
+            : bE && sE ? 'sinais trocados: chega Bitcoin para vender e também dólar para comprar; a briga fica no preço'
+            : bS ? 'Bitcoin saindo para guardar, sem mudança grande no dólar' : bE ? 'Bitcoin chegando, o que costuma preparar venda; dólar sem mudança grande'
+            : sE ? 'dólar chegando para comprar, sem mudança grande no Bitcoin' : sS ? 'dólar indo embora, sem mudança grande no Bitcoin' : 'sem movimento grande nas corretoras';
+          const vel = Date.now() - X.d > 2 * 864e5 ? ' O dado está mais atrasado que o normal.' : '';
+          tp(TP, 'cex', k, `Corretoras: ${tB} · ${tS} em 7 dias`,
+            `Em resumo: ${con}.\n• Bitcoin nas corretoras: ${nf(X.btc / 1000)} mil BTC, ${dB < 0 ? '−' : '+'}${kb(dB)} desde ${dia(X.d7)}. Saindo, costuma ir para guardar (médio e longo prazo); entrando, costuma ser para vender.\n` +
+            `• Stablecoins (USDT + USDC) nas corretoras: US$ ${nf(X.st / 1e9, 1)} bi, ${dS < 0 ? '−' : '+'}${bi(dS)} desde ${dia(X.d7)}. Entrando, é dólar pronto para comprar.\n` +
+            `Conta só movimentos de 5 mil BTC ou US$ 1 bi para cima. Carteiras públicas de ${X.cx.join(', ')} (DefiLlama, saldo até ${dia(X.d)}); trocas internas de carteira podem parecer fluxo. Médio prazo: fica fora da soma do curto prazo.` + vel); }
+        else tp(TP, 'cex', '', 'Corretoras: sem dado', 'A DefiLlama não respondeu agora.' + (window.__cex && window.__cex.d ? ` Último dado de ${new Date(window.__cex.d).toLocaleDateString('pt-BR')}.` : '')); }
       // v159: opções (Deribit): maior vencimento dos próximos 35 dias. Só informação: sem cor e fora da soma.
       { const OP = window.__opcoes, g = OP && OP.g;
         if (g) { const nD = Math.max(0, Math.ceil((Date.parse(g.d + 'T08:00:00Z') - Date.now()) / 864e5)), vel = Date.now() - OP.t > 6 * 36e5 ? ` Dado de ${new Date(OP.t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}.` : '';
@@ -6402,7 +6425,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 160; let ult = 0;
+(() => { const VERSAO = 161; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

@@ -6,6 +6,7 @@
 // GET /api/onchain  →  {fonte, g10k: [[AAAA-MM-DD, BTC], ...], g1k: [...], sth: [[AAAA-MM-DD, US$], ...]}
 // GET /api/onchain?q=stable  →  oferta de USDT + USDC (DefiLlama, grátis, sem chave; não gasta o limite da BGeometrics), cache de 1 hora:
 //   {fonte, t, agora, sem, mes, d7, d30} (US$ e variação % de 7 e 30 dias)
+// GET /api/onchain?q=cex  →  BTC e stablecoins nas corretoras (veja cex() abaixo)
 const SERIES = {g10k: 'coins-addr-10K-BTC', g1k: 'coins-addr-10K-1K-BTC', sth: 'sth-realized-price'};
 async function stable(res) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
@@ -30,7 +31,35 @@ async function serie(nome, ini) {
       .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1] > 0).sort((a, b) => a[0] < b[0] ? -1 : 1);
   } catch (e) { return null; } finally { clearTimeout(to); }
 }
+// v161: BTC e stablecoins (USDT + USDC) nas carteiras públicas das maiores corretoras (DefiLlama, transparência de corretoras, grátis).
+// A resposta grátis de cada corretora é grande (15 a 50 MB, histórico inteiro); só a parte final (saldo dos últimos dias) é lida.
+// GET /api/onchain?q=cex  →  {fonte, t, cx: [nomes], btc, btc7 (BTC), st, st7 (US$), d (data do último saldo), d7 (data de 7 dias antes)}. Cache de 6 horas.
+const CEX = [['binance-cex', 'Binance'], ['okx', 'OKX'], ['bybit', 'Bybit'], ['bitfinex', 'Bitfinex']];
+async function saldos(slug) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(`https://api.llama.fi/protocol/${slug}`, {headers: {Accept: 'application/json'}, signal: ctl.signal}); if (!r.ok) return null;
+    const tx = await r.text(); let T = null;
+    // o "tokens" de cima fica logo antes de "currentChainTvls"; se o formato mudar, lê o JSON inteiro
+    const fim = tx.lastIndexOf('],"currentChainTvls"'), ini = fim > 0 ? tx.lastIndexOf('"tokens":[', fim) : -1;
+    try { T = ini > 0 ? JSON.parse(tx.slice(ini + 9, fim + 1)) : null; } catch (e) { T = null; }
+    if (!Array.isArray(T)) { const j = JSON.parse(tx); T = j && j.tokens; }
+    if (!Array.isArray(T) || T.length < 10) return null;
+    return T.slice(-12).map(x => { const k = x.tokens || {}; return [+x.date * 1000, (+k.BTC || 0), (+k.USDT || 0) + (+k.USDC || 0)]; }).filter(x => x[0] > 0 && x[1] > 0);
+  } catch (e) { return null; } finally { clearTimeout(to); }
+}
+async function cex(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  let btc = 0, btc7 = 0, st = 0, st7 = 0, d = 0, d7 = 0; const cx = [];
+  for (const [slug, nome] of CEX) { // uma por vez, para não juntar 130 MB na memória
+    const S = await saldos(slug); if (!S || S.length < 8) continue; const u = S[S.length - 1], b = S.filter(x => x[0] <= u[0] - 7 * 864e5 + 6 * 36e5).pop();
+    if (!b) continue; btc += u[1]; btc7 += b[1]; st += u[2]; st7 += b[2]; d = Math.max(d, u[0]); d7 = Math.max(d7, b[0]); cx.push(nome); }
+  if (cx.length < 2) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'DefiLlama não respondeu'}); }
+  res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
+  return res.status(200).json({fonte: 'DefiLlama (carteiras públicas das corretoras)', t: Date.now(), cx, btc: Math.round(btc), btc7: Math.round(btc7), st: Math.round(st), st7: Math.round(st7), d, d7});
+}
 export default async function handler(req, res) {
+  if (req.query && req.query.q === 'cex') return cex(res);
   if (req.query && req.query.q === 'stable') return stable(res);
   const ini = new Date(Date.now() - 75 * 864e5).toISOString().slice(0, 10);
   const [g10k, g1k, sth] = await Promise.all([serie(SERIES.g10k, ini), serie(SERIES.g1k, ini), serie(SERIES.sth, ini)]);
