@@ -659,7 +659,8 @@ code{border-radius:6px}
 .cmL{margin:0;padding:0;list-style:none}.cmL li{font:500 14px/1.45 var(--ui);color:var(--ink);padding:2px 0}.cmL li.ok{font-weight:700}
 .cmX i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mut);vertical-align:1px}.cmX i.f{background:var(--up)}.cmX i.c{background:var(--dn)}
 .cmB{padding:6px 0;border-bottom:1px solid var(--rule)}.cmB>b{font:700 14.5px/1.4 var(--ui);color:var(--ink)}.cmB em{font-style:normal;font-size:12px;color:var(--mut);font-weight:600;margin-left:4px}
-.cmB p{margin:2px 0 0;font:600 14px/1.45 var(--ui);color:var(--ink)}
+.cmB p{margin:2px 0 0;font:600 14px/1.45 var(--ui);color:var(--ink)}.cmB p.cmT2{font:500 13px/1.45 var(--ui);color:var(--mut)}
+.cmAg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cmAg em{font:700 12.5px/1.2 var(--ui);font-style:normal;padding:3px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--ink)}
 .cmN{margin:6px 0 0;font:500 13.5px/1.45 var(--ui);color:var(--mut)}
 .lgTp{border-top:1px solid var(--rule)}
 .lgTp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 0;font:600 14.5px/1.35 var(--ui);color:var(--ink)}
@@ -2010,10 +2011,103 @@ $('etfNota').textContent = EF.vivo ? `Valores diários em US$ milhões, da Farsi
 const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // LIM = cortes das camadas e combinações do "O que está acontecendo" (Leitura geral)
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
-  p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5}, caixaMax: 25, caixaMin: 2};
+  p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1}, caixaMax: 25, caixaMin: 2,
+  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14};
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
+// v157 (pedido do Diego 09/12): teste histórico das combinações do "O que está acontecendo", calculado no aparelho, com cache de 24 h (btc-comb-teste-v1).
+// Só entram os sinais que têm histórico grátis: preço diário e Pressão de capitulação (Binance, desde 2017), preço realizado e médias de 200/300 semanas
+// (Coin Metrics), RSI semanal e medo e ganância (alternative.me, desde 2018). Open interest, à vista/CVD, ETFs, Coinbase, funding, liquidações, divergência,
+// zonas de volume e degrau da escada não têm passado: ficam fora e o texto diz "teste parcial: sem …". Nada de dado passado inventado.
+// Dias seguidos ligados = 1 episódio; outro episódio só depois de 14 dias desligada. Por episódio: preço 30 e 90 dias depois e a pior queda (mínima) no meio.
+(() => { const KT = 'btc-comb-teste-v1'; let mem = null, tent = 0;
+  const md = A => { const o = A.slice().sort((a, b) => a - b), n = o.length; return n ? (n % 2 ? o[n >> 1] : (o[n / 2 - 1] + o[n / 2]) / 2) : null; };
+  const jn = A => A.length > 1 ? A.slice(0, -1).join(', ') + ' e ' + A[A.length - 1] : A[0] || '', pc = x => (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x)) + '%';
+  const calc = () => {
+    const S = window.__PRESS && window.__PRESS.ser; if (!S || !S.c || S.c.length < 400) return null;
+    const RS = window.__rp && Array.isArray(window.__rp.S) && window.__rp.S.length > 2500 ? window.__rp.S.filter(r => r[1] > 0 && r[2] > 0) : null;
+    const FG = typeof VIVO !== 'undefined' && VIVO && VIVO.partes && VIVO.partes.fng && Array.isArray(VIVO.partes.fng.v) ? VIVO.partes.fng.v : [];
+    const fg = new Map(FG.map(r => [r[0], r[1]])), temFG = fg.size > 500, temRS = !!RS;
+    // série longa (Coin Metrics desde 2010): topo, médias de 200 e 300 semanas e RSI semanal; sem ela, a própria série da Binance
+    const L = RS ? RS.map(r => [r[0], r[2], r[1]]) : S.t.map((t, i) => [new Date(t).toISOString().slice(0, 10), S.c[i], null]);
+    const cs = [0]; L.forEach((r, i) => { cs[i + 1] = cs[i] + r[1]; });
+    const LX = new Map(); let ag = null, al = null, g0 = 0, l0 = 0, topo = 0; const wc = [];
+    // RSI semanal (Wilder 14), semana fechando no domingo; no meio da semana o preço do dia faz de fechamento
+    L.forEach((r, i) => { topo = Math.max(topo, r[1]); const pv = wc[wc.length - 1]; let rsi = null;
+      if (ag != null) { const ch = r[1] - pv, a = (ag * 13 + Math.max(ch, 0)) / 14, b = (al * 13 + Math.max(-ch, 0)) / 14; rsi = b === 0 ? 100 : 100 - 100 / (1 + a / b); }
+      LX.set(r[0], {rsi, topo, rp: r[2], m200: i >= 1399 ? (cs[i + 1] - cs[i - 1399]) / 1400 : null, m300: i >= 2099 ? (cs[i + 1] - cs[i - 2099]) / 2100 : null});
+      if (new Date(r[0] + 'T00:00:00Z').getUTCDay() === 0) { if (pv != null) { const ch = r[1] - pv, up = Math.max(ch, 0), dn = Math.max(-ch, 0), k = wc.length;
+          if (ag == null) { g0 += up; l0 += dn; if (k === 14) { ag = g0 / 14; al = l0 / 14; } } else { ag = (ag * 13 + up) / 14; al = (al * 13 + dn) / 14; } }
+        wc.push(r[1]); } });
+    const n = S.c.length, C = S.c, Lo = S.l, P = S.P, i0 = Math.max(S.i0 || 200, 7), dia = S.t.map(t => new Date(t).toISOString().slice(0, 10));
+    const m21 = C.map((_, i) => { let m = 0; for (let k = Math.max(0, i - 20); k <= i; k++) m = Math.max(m, P[k] || 0); return m; });
+    const perto = (v, x) => v > 0 && Math.abs(x / v - 1) <= LIM.apoio, X = i => LX.get(dia[i]) || null, F = i => fg.has(dia[i]) ? fg.get(dia[i]) : null;
+    // cada sinal: função do dia (true/false; null = sem dado naquele dia) e se tem fonte
+    const sg = {
+      rsi: [i => { const x = X(i); return x && x.rsi != null ? x.rsi >= LIM.rsiW : null; }, true],
+      gan: [i => F(i) == null ? null : F(i) >= LIM.ganancia, temFG, 'medo e ganância'],
+      queda: [i => { const x = X(i); return x && x.topo > 0 ? (C[i] / x.topo - 1) * 100 <= -LIM.queda : null; }, true],
+      pr20: [i => m21[i] >= LIM.pressao, true], pr30: [i => m21[i] >= LIM.capit, true],
+      apoio: [i => { const x = X(i); if (!x || (!x.rp && !x.m200)) return null; return (x.rp > 0 && (C[i] < x.rp || perto(x.rp, C[i]))) || perto(x.m200, C[i]); }, true],
+      fundo: [i => { const x = X(i); if (!x || !x.rp) return null; return [C[i] < x.rp, x.m200 > 0 && C[i] <= x.m200 * 1.05, x.m300 > 0 && C[i] <= x.m300 * 1.05].filter(Boolean).length >= LIM.fundoN; }, temRS, 'preço realizado e médias de 200/300 semanas'],
+      medo: [i => F(i) == null ? null : F(i) <= LIM.medo, temFG, 'medo e ganância']};
+    const CBT = [
+      ['Venda do plano', ['rsi', 'gan'], ['degrau da escada', 'medidor de esticado', 'divergência', 'funding']],
+      ['Recompra do plano', ['queda', 'pr20', 'apoio'], ['zonas de volume', 'à vista (CVD)']],
+      ['Fundo de ciclo se formando', ['fundo', 'medo', 'pr30'], ['divergência', 'parte dos sinais de fundo do placar']],
+      ['Limpeza com compra à vista', [], ['open interest', 'à vista (CVD)']],
+      ['Queda com venda real', [], ['à vista (CVD)', 'ETFs/Coinbase']],
+      ['Alta frágil', [], ['open interest', 'à vista (CVD)']],
+      ['Alta com comprador de verdade', [], ['à vista (CVD)', 'ETFs/Coinbase']]];
+    const r = {};
+    CBT.forEach(([nome, ids, falta0]) => {
+      const usa = ids.filter(id => sg[id][1]), falta = falta0.concat(ids.filter(id => !sg[id][1]).map(id => sg[id][2]).filter((v, k, A) => v && A.indexOf(v) === k));
+      if (usa.length < 2) { r[nome] = `Sem teste histórico: fora o preço, os sinais dela (${jn(falta)}) não têm passado grátis.`; return; }
+      const eps = []; let ult = -1e9, ini = null;
+      for (let i = i0; i < n; i++) { const v = usa.map(id => sg[id][0](i)); if (v.some(b => b == null)) continue; if (ini == null) ini = dia[i];
+        if (v.every(Boolean)) { if (i - ult > LIM.episodio) eps.push(i); ult = i; } }
+      const R = eps.map(i => ({r30: i + 30 < n ? (C[i + 30] / C[i] - 1) * 100 : null, r90: i + 90 < n ? (C[i + 90] / C[i] - 1) * 100 : null,
+        pior: i + 90 < n ? (Math.min(...Lo.slice(i + 1, i + 91)) / C[i] - 1) * 100 : null}));
+      const N = R.length, c90 = R.filter(x => x.r90 != null), c30 = R.filter(x => x.r30 != null), up = c90.filter(x => x.r90 > 0).length, desde = ini ? ini.slice(0, 4) : '';
+      let t = !N ? `No passado (desde ${desde}): nenhuma vez.` : `No passado (desde ${desde}): ${N} ${N > 1 ? 'vezes' : 'vez'}` +
+        (c90.length ? ` · 90 dias depois subiu em ${up}${c90.length < N ? ' de ' + c90.length : ''} (mediana ${pc(md(c90.map(x => x.r90)))}) · pior queda no meio ${pc(Math.min(0, ...c90.map(x => x.pior)))}` : ' · ainda sem 90 dias depois') +
+        (c30.length ? ` · 30 dias depois: mediana ${pc(md(c30.map(x => x.r30)))}` : '') + (N < 5 ? ' · poucos casos' : '') + '.';
+      if (falta.length) t += ` Teste parcial: sem ${jn(falta)}.`;
+      r[nome] = t; });
+    return {t: Date.now(), v: 1, ok: temFG && temRS, r};
+  };
+  window.__combTeste = () => {
+    if (mem && Date.now() - mem.t < 864e5) return mem.r;
+    if (!mem) try { const c = JSON.parse(localStorage.getItem(KT) || 'null'); if (c && c.v === 1 && c.r && Date.now() - c.t < 864e5) { mem = c; return c.r; } } catch (e) {}
+    if (Date.now() - tent < 90e3) return mem ? mem.r : null; tent = Date.now();
+    const o = calc(); if (!o) return mem ? mem.r : null;
+    // com alguma fonte faltando, o resultado vale só 10 minutos e não vai para o cache de 24 h
+    if (o.ok) { mem = o; try { localStorage.setItem(KT, JSON.stringify(o)); } catch (e) {} } else mem = Object.assign(o, {t: Date.now() - 864e5 + 600e3});
+    return mem.r; };
+})();
+// v157: dados ao vivo novos da Leitura geral, guardados em btc-agenda-v1 (cache ao vivo) para mostrar a data do último dado se a fonte falhar.
+// halv: altura do bloco e tempo médio por bloco (blockchain.info). ag: próximas reuniões do Fed e inflação americana (/api/agenda, cache de 24 h).
+// bo: últimos fechamentos diários do Nasdaq 100 e do DXY (/api/velas.js?n=60, barras da CNBC).
+(() => { const KA = 'btc-agenda-v1', BASE = /bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app';
+  let A = {}; try { A = JSON.parse(localStorage.getItem(KA) || '{}') || {}; } catch (e) {}
+  const grava = () => { try { localStorage.setItem(KA, JSON.stringify(A)); } catch (e) {} };
+  const pub = () => { window.__halv = A.halv || null; window.__agenda = A.ag || null; window.__bolsa = A.bo || null; try { window.__leitura && window.__leitura(); } catch (e) {} };
+  const txt = async (u, ms = 9000) => { const c = new AbortController(), to = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(u, {cache: 'no-store', signal: c.signal}); return r.ok ? await r.text() : null; } catch (e) { return null; } finally { clearTimeout(to); } };
+  const js = async u => { const t = await txt(u); try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
+  const halv = async () => { const [h, iv] = await Promise.all([txt('https://blockchain.info/q/getblockcount?cors=true'), txt('https://blockchain.info/q/interval?cors=true')]);
+    const b = parseInt(h, 10); if (!(b > 800000)) return false; let s = parseFloat(iv); const vivo = s >= 300 && s <= 1200; if (!vivo) s = 600;
+    A.halv = {b, s, vivo, t: Date.now()}; return true; };
+  const ag = async () => { const o = A.ag || {}; if (o.t && Date.now() - o.t < 6 * 36e5 && (o.fed || []).length && (o.cpi || []).length) return false;
+    const j = await js(BASE + '/api/agenda'); if (!j) return false; const f = Array.isArray(j.fed) && j.fed.length, c = Array.isArray(j.cpi) && j.cpi.length; if (!f && !c) return false;
+    A.ag = {fed: f ? j.fed : o.fed || [], cpi: c ? j.cpi : o.cpi || [], tf: f ? Date.now() : o.tf, tc: c ? Date.now() : o.tc, t: Date.now()}; return true; };
+  const bo = async () => { const ok = j => j && Array.isArray(j.d) && j.d.length >= 20;
+    const [n, x] = await Promise.all(['.NDX', '.DXY'].map(s => js(`${BASE}/api/velas.js?s=${encodeURIComponent(s)}&n=60`))); if (!ok(n) && !ok(x)) return false;
+    const o = A.bo || {}; A.bo = {ndx: ok(n) ? n.d : o.ndx, dxy: ok(x) ? x.d : o.dxy, tn: ok(n) ? Date.now() : o.tn, tx: ok(x) ? Date.now() : o.tx}; return true; };
+  const vai = async () => { const r = await Promise.all([halv(), ag(), bo()].map(p => p.catch(() => false))); if (r.some(Boolean)) grava(); pub(); };
+  pub(); vai(); setInterval(vai, 30 * 60e3);
+})();
 try { (() => {
   const K = 'btc-baleias-v1', BASE = /bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app';
   const ler = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } };
@@ -2516,7 +2610,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 157. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 158. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2881,7 +2975,7 @@ try { (() => {
   const pubRp = () => { const rpD = r => r.rc * r.pr / r.mc, u = D[D.length - 1], ep = [];
     D.filter(r => r.d >= '2012-01-01').forEach(r => { if (r.pr >= rpD(r)) return; const l = ep[ep.length - 1];
       if (l && Date.parse(r.d) - Date.parse(l.b) < 90 * 864e5) { l.b = r.d; if (r.pr < l.min) { l.min = r.pr; l.dm = r.d; } } else ep.push({a: r.d, b: r.d, p0: r.pr, min: r.pr, dm: r.d}); });
-    window.__rp = {v: rpD(u), d: u.d, S: D.map(r => [r.d, rpD(r)]), ep};
+    window.__rp = {v: rpD(u), d: u.d, S: D.map(r => [r.d, rpD(r), r.pr]), ep}; // v157: S = [dia, preço realizado, preço]
     try { window.__rpGraf && window.__rpGraf(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} };
   const usa = rows => { D = monta(rows); if (D.length > 1000) { pinta(); nPinta(); pubRp(); } };
   const c = leCache(); if (c) usa(c.rows);
@@ -5127,6 +5221,24 @@ try { (() => {
       { const PR = window.__PRESS; if (PR && PR.pico >= 20 && Date.now() - PR.picoT < 21 * 864e5) tp(TP, 'press', '', `Pressão de capitulação ${PR.nivel.toLowerCase()} (${PR.v.toLocaleString('pt-BR', {maximumFractionDigits: 1})})`, `Conta própria do app com queda, volume, amplitude, distância do topo, média de 200 dias e RSI (velas da Binance, ao vivo). Pico desta queda: ${PR.pico.toLocaleString('pt-BR', {maximumFractionDigits: 1})} em ${new Date(PR.picoT).toISOString().slice(0, 10).split('-').reverse().join('/')}, ${PR.rank === 1 ? 'o maior desde 2018' : PR.rank + 'º maior desde 2018'}. Mostra venda forçada; nos picos passados o preço muitas vezes ainda caiu depois, então não marca o fundo.`); }
       if (I.est === 'baixa') tp(TP, 'tend', 'c', 'Tendência semanal de baixa', 'Preço abaixo da média de 50 semanas e RSI semanal abaixo de 50. Só vira para cima com um fundo mais alto e a semana fechando acima da última máxima.');
       else if (I.est === 'alta') tp(TP, 'tend', 'f', 'Tendência semanal de alta', 'Preço acima da média de 50 semanas e RSI semanal acima de 50.');
+      // v157 (pedido do Diego 09/12): bolsa e dólar. Correlação de 30 pregões dos retornos diários do BTC (Binance) com o Nasdaq 100 e a variação de 7 dias
+      // do Nasdaq 100 e do DXY. Junto (0,5+) com a bolsa subindo = azul, caindo = vermelho; descolado (0,2 ou menos) ou fraco = sem cor. Peso 1 no curto prazo.
+      try { const BO = window.__bolsa, ndx = BO && BO.ndx, dxy = BO && BO.dxy, SB = window.__PRESS && window.__PRESS.ser;
+        const v7 = A => { if (!A || A.length < 6) return null; const u = A[A.length - 1], r = A.filter(q => q[0] <= u[0] - 7 * 864e5).pop(); return r ? (u[1] / r[1] - 1) * 100 : null; };
+        const diaU = t => new Date(t).toISOString().slice(0, 10), velho = t => t && Date.now() - t > 2 * 864e5 ? ` Último dado de ${dd(diaU(t))}.` : '';
+        let R30 = []; if (ndx && SB) { const bm = new Map(SB.t.map((t, i) => [t, SB.c[i]]));
+          for (let k = 1; k < ndx.length; k++) { const a = bm.get(ndx[k - 1][0]), b = bm.get(ndx[k][0]); if (a > 0 && b > 0) R30.push([b / a - 1, ndx[k][1] / ndx[k - 1][1] - 1]); }
+          R30 = R30.slice(-30); }
+        if (R30.length >= 20) { const m = R30.length, mx = R30.reduce((a, q) => a + q[0], 0) / m, my = R30.reduce((a, q) => a + q[1], 0) / m;
+          let sxy = 0, sxx = 0, syy = 0; R30.forEach(q => { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; syy += (q[1] - my) ** 2; });
+          const r = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0, n7 = v7(ndx), x7 = v7(dxy), jt = r >= LIM.bolsaJunto, so = r <= LIM.bolsaSolto;
+          const k = jt && n7 > 0 ? 'f' : jt && n7 < 0 ? 'c' : '';
+          tp(TP, 'bolsa', k, `${jt ? 'BTC andando junto com a bolsa' : so ? 'BTC descolado da bolsa' : 'Ligação fraca com a bolsa'} (correlação ${nf(r, 2)})`,
+            `Correlação dos retornos diários do BTC com o Nasdaq 100 nos últimos ${m} pregões: ${nf(r, 2)} (vai de −1 a 1). Nasdaq 100 ${n7 != null ? pct(n7, 1) : 'sem dado'} em 7 dias; dólar (DXY) ${x7 != null ? pct(x7, 1) : 'sem dado'}.` +
+            (jt ? (n7 > 0 ? ' Andando junto, a bolsa subindo ajuda o BTC.' : n7 < 0 ? ' Andando junto, a bolsa caindo puxa o BTC.' : '') : so ? ' Descolado: a bolsa pesa pouco agora.' : ' Ligação fraca: a bolsa pesa pouco.') +
+            (x7 != null && x7 > LIM.dxy7 ? ' Ponto contra: dólar subindo mais de 1% em 7 dias costuma pesar no BTC.' : '') + velho(BO.tn)); }
+        else tp(TP, 'bolsa', '', 'Bolsa: sem dado', 'Nasdaq 100 e dólar (CNBC) não vieram agora.' + (BO && BO.tn ? ` Último dado de ${dd(diaU(BO.tn))}.` : ''));
+      } catch (e) { console.error(e); }
       // gatilhos: o nível mais perto acima para melhorar; para piorar o nó, o fim do bloco de liquidação e o próximo nó abaixo
       const sobre = [V.aqui > p * .99 ? [V.aqui, `${mk(V.aqui)}`, 'zona de muito volume'] : null, V.ac ? [V.ac, `${mk(V.ac)}`, 'zona de muito volume'] : null,
         I.e500 > p && I.e500 < p * 1.2 ? [I.e500, `${mil(I.e500)}`, 'EMA 500 semanas'] : null].filter(Boolean).sort((a, b) => a[0] - b[0])[0];
@@ -5146,7 +5258,7 @@ try { (() => {
       // (leitura cruzada); 2) o que pesa contra e a favor no quadro maior (os títulos dos tópicos, sem os números entre parênteses);
       // 3) em resumo, pela soma dos pontos azuis e vermelhos e se o curto prazo tem compra à vista. Nunca fala em alvo ou fundo.
       let CONC = '';
-      try { const rot = x => { const t = x.t.replace(/\s*\([^)]*\)/g, '').trim(); return /^(ETFs|CVD)/.test(t) ? t : t[0].toLowerCase() + t.slice(1); };
+      try { const rot = x => { const t = x.t.replace(/\s*\([^)]*\)/g, '').trim(); return /^(ETFs|CVD|BTC)/.test(t) ? t : t[0].toLowerCase() + t.slice(1); };
         const pri = ['tend', 'av', 'cvd', 'etf', 'liq', 'vazio', 'vol', 'no', 'medo'], so = A => A.slice().sort((a, b) => pri.indexOf(a.id) - pri.indexOf(b.id));
         const RT = TP.filter(x => x.id !== 'cruz'), C0 = RT.filter(x => x.k === 'c'), CC = so(C0.some(x => x.id === 'av') ? C0.filter(x => x.id !== 'cvd') : C0), FF = so(RT.filter(x => x.k === 'f'));
         const lista = (A, n) => { const L = A.slice(0, n).map(rot), m = A.length - L.length; if (m > 0) L.push(`mais ${m} ${m > 1 ? 'pontos' : 'ponto'}`); return L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0] || ''; };
@@ -5186,6 +5298,15 @@ try { (() => {
         if (mv && isFinite(mv.z)) cD.push(`MVRV Z-score ${nf(mv.z, 2)}${mv.z < 0 ? ', abaixo do custo médio de quem tem Bitcoin' : ''}.`);
         if (RP && RP.v > 0) cD.push(`Preço ${pct((p / RP.v - 1) * 100)} do preço realizado (${mil(RP.v)}).`);
         if (cb) cD.push(`CBBI ${cb.v} (dado de ${cb.d}).`);
+        // v157 (pedido do Diego 09/12): tempo de ciclo. Dias desde o topo contra a janela dos fundos anteriores (a mesma conta da tela Ciclos)
+        // e o próximo halving pela altura do bloco ao vivo. Só informação: não muda as combinações.
+        let tJ = null; try { const lc = (CY && CY.linhas || []).filter(l => l.completo && l.dias_topo_fundo > 0), dT = CY && CY.hoje ? CY.hoje.dias_desde_topo : null;
+          if (dT != null && lc.length) { tJ = {d: dT, a: Math.min(...lc.map(l => l.dias_topo_fundo)), b: Math.max(...lc.map(l => l.dias_topo_fundo))};
+            cD.push(`Dias desde o topo: ${nf(tJ.d)} (fundos anteriores entre ${nf(tJ.a)} e ${nf(tJ.b)} dias depois).`); } } catch (e) {}
+        { const HV = window.__halv; if (HV && HV.b > 0) { const alvo = (Math.floor(HV.b / 210000) + 1) * 210000, fx = alvo - HV.b, di = Math.max(0, fx * HV.s / 86400 - (Date.now() - HV.t) / 864e5), dH = new Date(Date.now() + di * 864e5);
+            cD.push(`Próximo halving: ~${nf(di)} dias (${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][dH.getMonth()]}/${dH.getFullYear()} estimado) · faltam ${nf(fx)} blocos.` +
+              (HV.vivo ? '' : ' Tempo por bloco: 10 min (padrão).') + (Date.now() - HV.t > 3 * 36e5 ? ` Dado de ${new Date(HV.t).toLocaleDateString('pt-BR')}.` : '')); }
+          else cD.push('Próximo halving: sem dado.'); }
         // camada 2: tendência semanal
         const tK = I.est === 'alta' ? 'f' : I.est === 'baixa' ? 'c' : '', tS = I.est === 'alta' ? 'De alta' : I.est === 'baixa' ? 'De baixa' : 'Sem direção';
         const tD = [`Tendência semanal ${I.tdTit}.`, I.s50 ? `Preço ${pct((p / I.s50 - 1) * 100)} da média de 50 semanas (${mil(I.s50)}).` : '', I.rsiW != null ? `RSI semanal ${nf(I.rsiW, 1)}, ${I.rsiW >= 50 ? 'acima' : 'abaixo'} de 50.` : ''].filter(Boolean);
@@ -5230,6 +5351,15 @@ try { (() => {
           : !fav.length ? (con.length === 3 ? 'As três camadas contra o preço.' : `Contra: ${jn(con)}. Nada a favor.`) : `Conflito: ${jn(fav)} a favor, ${jn(con)} contra.`;
         if (cK === 'f' && tK === 'c') ver += ' Barato, mas falta a tendência virar.'; else if (cK === 'c' && tK === 'f') ver += ' Caro e ainda subindo: zona das vendas em partes.';
         else if (tK === 'c' && sK === 'f') ver += ' Repique dentro da baixa até a semana virar.'; else if (tK === 'f' && sK === 'c') ver += ' Correção dentro da alta.';
+        if (tJ && (cS === 'Barato' || cS === 'Perto do barato')) ver += tJ.d >= tJ.a && tJ.d <= tJ.b ? ' Dentro da janela de tempo dos fundos anteriores.' : tJ.d > tJ.b ? ' Já passou do tempo típico do fundo.' : '';
+        // v157: agenda americana. Chip quando faltam 3 dias ou menos; no dia e na véspera o Plano pede para não decidir no meio do barulho
+        const AGx = window.__agenda, hjB = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), dAte = s => Math.round((Date.parse(s) - Date.parse(hjB)) / 864e5);
+        const agPr = A => (A || []).filter(s => s >= hjB)[0] || null, pFd = AGx && agPr(AGx.fed), pCp = AGx && agPr(AGx.cpi), nFd = pFd ? dAte(pFd) : null, nCp = pCp ? dAte(pCp) : null;
+        const emD = (r, n) => n === 0 ? `${r} hoje` : n === 1 ? `${r} amanhã` : `${r} em ${n} dias`;
+        const agC = [nFd != null && nFd <= 3 ? emD('Fed', nFd) : '', nCp != null && nCp <= 3 ? emD('Inflação EUA', nCp) : ''].filter(Boolean);
+        const barulho = [nFd != null && nFd <= 1 ? 'Fed' : '', nCp != null && nCp <= 1 ? 'inflação' : ''].filter(Boolean);
+        const agL = !AGx ? 'Agenda EUA: sem dado.' : `Agenda EUA: ${pFd ? 'Fed em ' + dd(pFd) : 'Fed sem dado'} · ${pCp ? 'inflação (CPI) em ' + dd(pCp) : 'inflação sem dado'}.` +
+          (AGx.t && Date.now() - AGx.t > 2 * 864e5 ? ` Dado de ${new Date(AGx.t).toLocaleDateString('pt-BR')}.` : '');
         const cm = ON.length ? `${ON.length > 1 ? 'Combinações' : 'Combinação'}: ${jn(ON.slice(0, 2).map(x => x.n.toLowerCase()))}${ON.length > 2 ? ` (e mais ${ON.length - 2})` : ''}.` : QS.length ? `Perto de: ${QS[0].n.toLowerCase()} (falta ${QS[0].c.find(c => !c[1])[0].replace(/ \(.*\)$/, '')}).` : 'Nenhuma combinação ligada.';
         // v157: "Plano:" é a única linha que diz a ação: ação da 1ª combinação ligada + ritmo, olhando o caixa de Minha posição.
         // Ritmo devagar: "Queda com venda real" ligada ou baleias com mais vermelho que azul. Acelerar: baleias com 2+ azuis, sem vermelho.
@@ -5254,15 +5384,20 @@ try { (() => {
         else { plK = POx ? (POx.cls === 'n' ? '' : POx.cls) : ''; plT = (POx ? POx.tit : 'Seguir o plano') + (ritmo === 'normal' ? '.' : '. ' + RIT[ritmo]); }
         // resumos do Cenário e das Baleias: com combinação, a mesma linha do "Plano:"; sem combinação, só o ritmo
         ACAO = P1 ? 'Plano: ' + plT : RIT[ritmo];
+        if (barulho.length) plT = plT.replace(/\.\s*$/, '') + ` — dia de ${barulho.join(' e ')}: evitar decidir no meio do barulho.`;
         window.__PLANO = {plano: plT, acao: ACAO, ritmo, ciclo: cS, tend: tS, curto: sS, comb: P1 ? P1.n : '', cx: cxP};
-        const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p></div>`;
+        // v157: teste histórico de cada combinação (calculado no aparelho, cache de 24 h)
+        const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
+        const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
+          `<p class="cmT2">${esc(TST && TST[x.n] ? TST[x.n] : 'Teste histórico: carregando o histórico diário.')}</p></div>`;
         const chip = (r, s, k) => `<span class="cmC ${k}"><small>${r}</small><b>${esc(s)}</b></span>`;
         CAM = `<details class="cmX" data-id="cam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
           `<span class="cmR">${chip('Ciclo', cS, cK)}${chip('Tendência', tS, tK)}${chip('Curto prazo', sS, sK)}</span>` +
+          (agC.length ? `<span class="cmAg">${agC.map(x => `<em>${esc(x)}</em>`).join('')}</span>` : '') +
           `<span class="cmV2">${esc(cm)}</span><span class="cmP"><b class="${plK}">Plano:</b> ${esc(plT)}</span></summary>` +
           `<p class="cmH">${dot(cK)}Ciclo · ${esc(cS)}</p>${li(cD.map(esc))}<p class="cmH">${dot(tK)}Tendência · ${esc(tS)}</p>${li(tD.map(esc))}` +
           `<p class="cmH">${dot(sK)}Curto prazo · ${esc(sS)}</p>${sD.length ? li(sD) : '<p class="cmN">Carregando os dados de curto prazo.</p>'}` +
-          (cxP != null ? `<p class="cmN">Caixa: ${nf(cxP, 1)}% (limite 25–30%).</p>` : '') +
+          `<p class="cmN">${esc(agL)}</p>` + (cxP != null ? `<p class="cmN">Caixa: ${nf(cxP, 1)}% (limite 25–30%).</p>` : '') +
           `<p class="cmH">Combinações</p>${ON.concat(QS).map(cbH).join('') || '<p class="cmN">Nenhuma ligada nem perto de ligar.</p>'}` +
           (OFF.length ? `<p class="cmN">Desligadas: ${esc(OFF.map(x => `${x.n.toLowerCase()} (${x.ok} de ${x.c.length})`).join(', '))}.</p>` : '') +
           `<p class="lgTpN">A combinação só liga com todos os sinais juntos: um sinal sozinho não diz nada. Curto prazo vai de 24h a 7 dias. Leitura, não previsão; a decisão é sua.</p></details>`;
@@ -5735,7 +5870,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -6103,7 +6238,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const rank = 1 + tab.filter(x => x.v > P[iAt]).length;
     R = {em, hoje: {t: rows[hoje][0], v: P[hoje], p: C[hoje], s: S[hoje]}, pico: {t: rows[iAt][0], v: P[iAt], p: C[iAt], i: iAt}, rank, nPk: tab.length + 1,
       ini: rows[i0][0], W, tab, ult, dias: ult.slice(-3), maiorAnt: tab[0]};
-    window.__PRESS = {v: R.hoje.v, nivel: NIV(R.hoje.v), pico: R.pico.v, picoT: R.pico.t, m21: Math.max(...P.slice(Math.max(i0, hoje - 20), hoje + 1)), rank, nPk: R.nPk, em, ant: tab[0] && {v: tab[0].v, t: tab[0].t}};
+    window.__PRESS = {v: R.hoje.v, nivel: NIV(R.hoje.v), pico: R.pico.v, picoT: R.pico.t, m21: Math.max(...P.slice(Math.max(i0, hoje - 20), hoje + 1)), rank, nPk: R.nPk, em, ant: tab[0] && {v: tab[0].v, t: tab[0].t},
+      ser: {t: rows.map(r => r[0]), c: C, l: rows.map(r => r[3]), P, i0}}; // v157: série diária para o teste histórico das combinações
     pinta();
   }
 
@@ -6174,7 +6310,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 157; let ult = 0;
+(() => { const VERSAO = 158; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

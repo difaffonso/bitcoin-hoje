@@ -2,6 +2,7 @@
 // Fonte: barras públicas da CNBC (as mesmas dos gráficos do site deles), sem chave. Esta função só repassa os dados,
 // porque esse serviço não aceita chamadas feitas direto do navegador de outro site. O Yahoo recusa pedidos vindos do Vercel.
 // GET /api/velas.js?s=NVDA  (s=.SPX para o S&P 500)
+// GET /api/velas.js?s=.NDX&n=60  só os últimos n fechamentos diários (tópico Bolsa da Leitura geral): {s, nome, t, d: [[ms UTC da data do pregão, fechamento]]}
 // GET /api/velas.js?s=NVDA&p=1  só a cotação, para a tela Minha posição: {s, nome, preco, aberto, t, et}
 // Resposta: {s, nome, aberto, t, tf: {'4h': [...], '1D': [...], '3D': [...], '1W': [...], '1M': [...]}}
 // Cada vela: [início em ms UTC, abertura, máxima, mínima, fechamento, volume]
@@ -53,6 +54,15 @@ module.exports = async (req, res) => {
   try {
     const so = !!(req.query && req.query.p === '1'), agora = Date.now();
     const et = etAgora(), fim = et.slice(0, 8) + '235959';
+    if (req.query && req.query.n) {
+      const nD = Math.min(400, Math.max(10, parseInt(req.query.n, 10) || 60)), d = await cnbc(s, '1D', diaET(agora - Math.ceil(nD * 1.5 + 10) * 864e5), fim);
+      const m = new Map(); d.rows.forEach(x => m.set(diaUTC(x.et) * 1000, r4(x.c)));
+      const o = [...m.entries()].sort((a, b) => a[0] - b[0]).slice(-nD);
+      if (o.length < 10) throw new Error('poucos dados');
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
+      res.statusCode = 200; return res.end(JSON.stringify({s, nome: d.nome || s, t: agora, d: o}));
+    }
     const [d, m30] = await Promise.all([cnbc(s, '1D', so ? diaET(agora - 20 * 864e5) : '20150101000000', fim), cnbc(s, '30M', so ? diaET(agora - 7 * 864e5) : '20250101000000', fim).catch(() => null)]);
     // barras de 30 minutos só do pregão normal (9h30 a 16h de Nova York)
     // a CNBC também devolve barras paradas em fins de semana e feriados; ficam só os dias que estão no diário, mais hoje (se for dia útil),

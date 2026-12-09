@@ -29,7 +29,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1.
+- Cache ao vivo (fora da cópia de segurança): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -52,7 +52,9 @@ Bloco no topo da Leitura geral (função faz, trecho "// v155 (pedido do Diego 0
   - Sem combinação: POx.tit + ritmo. window.__PLANO guarda {plano, acao, ritmo, ciclo, tend, curto, comb, cx}.
   - "Em resumo" das Baleias e do Cenário descrevem os sinais e terminam com window.__PLANO.acao ("Plano: …" ou, sem combinação, só "Ritmo: …"). Nunca outra ação.
 - Diário (v157): o.foto guarda também ciclo, tend, curto, comb, plano e cx; o item aberto mostra "Naquele dia: …". limpaD corta os textos e aceita itens antigos.
-- Próximos passos: teste histórico de cada combinação (quantas vezes, 30/90 dias depois, número de casos) e levar camadas/combinações para Parecidos e alertas.
+- Teste das combinações (v158, window.__combTeste, cache 24 h em btc-comb-teste-v1): episódios (dias seguidos = 1; novo só após 14 dias desligada), preço 30/90 dias depois e pior mínima no meio; <5 casos = "poucos casos". Só sinais com passado (preço e Pressão da Binance desde 2017 via __PRESS.ser, preço realizado e médias 200/300 semanas via __rp.S, RSI semanal, medo e ganância); o resto vira "teste parcial: sem …"; combinações só com preço ficam "sem teste".
+- Fontes novas (v158, cache btc-agenda-v1): halving pela altura do bloco (blockchain.info/q/getblockcount e /q/interval); tópico Bolsa no Cenário (api/velas.js?s=.NDX|.DXY&n=60, correlação de 30 pregões, peso 1 no curto prazo); agenda do Fed e do CPI em api/agenda.js (páginas do Fed e do BLS, cache de 24 h na CDN), chip a ≤3 dias e aviso no "Plano:" no dia e na véspera. Tempo de ciclo (dias desde o topo × janela dos fundos) só informa.
+- Próximos passos: levar camadas/combinações para Parecidos e alertas.
 
 ## Baleias (v154)
 - Confirmação do ritmo do plano, não sinal de compra/venda.
