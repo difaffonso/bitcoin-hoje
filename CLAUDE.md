@@ -29,7 +29,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1.
+- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -38,10 +38,16 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - Abaixo do preço realizado é zona para começar compras em partes (DCA).
 
 ## Telas (v159)
-- Início: preço e alertas, "O que está acontecendo" (#lgC, fechado), Plano em ação (#iniS) + Minha posição, botão "Ver todos os sinais ›".
+- Início: preço e alertas, "Atenção agora" (v162, dentro do #lgC antes do bloco), "O que está acontecendo" (#lgC, fechado), Plano em ação (#iniS) + Minha posição, botão "Ver todos os sinais ›".
 - Sinais (data-tela="sinais", 2ª aba): #sgC com Cenário agora (#sgCn), lista de indicadores (Ciclo #sgCiclo, Tendência #sgTend…), Suporte/Resistência e "Ver os números"; #sgS com Curto e longo prazo. A mesma função faz() desenha #lgC e #sgC a cada minuto. Os quadrinhos do bloco são links data-ir="sinais" data-alvo.
 - Cenário: #cenS no topo com Medidores, Divergência, Placar e Quanto está esticado (o medidor de curto/médio prazo; os "Sinais de esticado" do Cenário são outra coisa). As sanfonas de #iniS, #sgS e #cenS usam btc-ini-sanf-v1.
 - Ciclos: cartão "Agora" (#cicAgora, window.__cicAgora) no topo: próximo halving por window.__halvCalc (a mesma conta do detalhe do Ciclo), dias desde o topo, menor preço (v160: mínima das velas, o pavio, via __planoIn.loC e .d1; queda contra a máxima das velas) e janela dos fundos (azul dentro, vermelho depois). A tabela e as barras seguem em fechamento diário.
+
+## Atenção agora (v162)
+Regra do Diego: tudo o que for importante aparece no Início e some quando a situação acaba; cada item leva à tela do detalhe. Montado em faz() (trecho "v162"), no máximo 8 itens.
+- Mudanças desde o último dia aberto (btc-aviso-v1, cache ao vivo): Ciclo, Tendência, Curto prazo, combinação que ligou ou desligou.
+- Estados ao vivo: combinação de compra/venda a 1 sinal ("Perto de ligar"), suporte/resistência a ≤1,5%, preço realizado e custo de curto prazo a ≤2%, Pressão de capitulação ≥ LIM.pressao, luzes de capitulação ≥2, divergência no RSI semanal, volume muito acima do normal, liquidação a ≤3%, ETFs ≥ 2× LIMB.etf5 em 5 pregões, Corretoras com cor.
+- Fonte nova ou alerta novo: acrescentar aqui também.
 
 ## Fontes novas (v159)
 - Custo de curto prazo (preço realizado de quem comprou nos últimos 155 dias): BGeometrics /v1/sth-realized-price, dentro de api/onchain (3 consultas por vez, cache 12 h no Vercel e no app em btc-baleias-v1, window.__sth). Nível em Suporte/Resistência, linha "Custo de curto prazo" no Gráfico (desligada), detalhe na Tendência, tópico no Cenário (fora da soma).
