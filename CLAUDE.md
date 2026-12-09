@@ -14,7 +14,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
 - limiares.json: cortes compartilhados entre app e servidor (hoje só os das baleias).
-- api/: funções serverless (alertas, alertas-checa, cbbi, coinbase, cotacoes, etf, hist, hl, okx, onchain, velas; partes comuns _alertas-comum e _baleias).
+- api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase, cotacoes, etf, hist, hl, okx, onchain, velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
 - .github/workflows/alertas.yml, sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
 
@@ -29,13 +29,25 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1.
+- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
 - Vender pouco e em partes só em resistência boa e com preço esticado; a porcentagem cresce com a força da resistência.
 - Recomprar com esse caixa numa queda de ~30%, guiada por sinais de fundo local; caixa máximo 25–30%; sem dinheiro de fora.
 - Abaixo do preço realizado é zona para começar compras em partes (DCA).
+
+## Telas (v159)
+- Início: preço e alertas, "O que está acontecendo" (#lgC, fechado), Plano em ação (#iniS) + Minha posição, botão "Ver todos os sinais ›".
+- Sinais (data-tela="sinais", 2ª aba): #sgC com Cenário agora (#sgCn), lista de indicadores (Ciclo #sgCiclo, Tendência #sgTend…), Suporte/Resistência e "Ver os números"; #sgS com Curto e longo prazo. A mesma função faz() desenha #lgC e #sgC a cada minuto. Os quadrinhos do bloco são links data-ir="sinais" data-alvo.
+- Cenário: #cenS no topo com Medidores, Divergência, Placar e Quanto está esticado (o medidor de curto/médio prazo; os "Sinais de esticado" do Cenário são outra coisa). As sanfonas de #iniS, #sgS e #cenS usam btc-ini-sanf-v1.
+- Ciclos: cartão "Agora" (#cicAgora, window.__cicAgora) no topo: próximo halving por window.__halvCalc (a mesma conta do detalhe do Ciclo), dias desde o topo, menor preço e janela dos fundos (azul dentro, vermelho depois).
+
+## Fontes novas (v159)
+- Custo de curto prazo (preço realizado de quem comprou nos últimos 155 dias): BGeometrics /v1/sth-realized-price, dentro de api/onchain (3 consultas por vez, cache 12 h no Vercel e no app em btc-baleias-v1, window.__sth). Nível em Suporte/Resistência, linha "Custo de curto prazo" no Gráfico (desligada), detalhe na Tendência, tópico no Cenário (fora da soma).
+- Stablecoins USDT + USDC: DefiLlama via api/onchain?q=stable (cache 1 h; app em btc-agenda-v1, window.__stable). Tópico "stab", peso 1 (LIM.peso.stab), azul com 30d ≥ LIM.stab30 e 7d > 0, vermelho com 30d ≤ 0. Conta como 3º sinal de "Alta com comprador de verdade".
+- Opções: Deribit via api/okx?q=opcoes (cache 1 h; window.__opcoes): maior vencimento em 35 dias, US$, put/call e dor máxima. Tópico "opc" sem cor, fora da soma; chip no bloco com ≤ LIM.opDias dias.
+- Fluxo de BTC/stablecoins nas corretoras: o BGeometrics só tem com assinatura (exchange-netflow etc. dão 403); sem fonte grátis, ficou de fora.
 
 ## Leitura geral: "O que está acontecendo" (v155–157)
 Bloco no topo da Leitura geral (função faz, trecho "// v155 (pedido do Diego 08/12)"; CSS .cmX). Fechado: 1 frase, 3 quadrinhos (Ciclo, Tendência, Curto prazo), combinação ligada e "Plano:". Aberto: detalhe de cada camada e combinações com ✓ por sinal.

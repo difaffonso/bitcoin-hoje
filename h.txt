@@ -1,0 +1,16 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/2 200 
+date: Wed, 09 Dec 2026 17:54:08 GMT
+content-type: application/json; charset=utf-8
+access-control-allow-methods: GET,PUT,POST,DELETE,OPTIONS
+access-control-allow-origin: *
+cache-control: public, max-age=300
+etag: W/"6b1985a0-924b5"
+last-modified: Wed, 09 Dec 2026 16:45:20 GMT
+server: cloudflare
+vary: Accept-Encoding
+age: 245
+cf-cache-status: HIT
+cf-ray: a675df95ae1b4ba7-IAD
+

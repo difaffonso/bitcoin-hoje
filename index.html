@@ -529,10 +529,10 @@ body{background:var(--page);-webkit-font-smoothing:antialiased;text-rendering:op
 .conteudo{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .conteudo .band,.conteudo .band.alt{background:var(--bg);border-radius:var(--rad);box-shadow:var(--sh);margin:14px 12px 0;padding-block:22px}
 .conteudo .band+.band{margin-top:12px}
-main[data-tela=inicio] .band{background:transparent;box-shadow:none;border-radius:0;margin:0;padding-block:20px 8px}
-@media(min-width:901px){.conteudo .band,.conteudo .band.alt{margin:18px 24px 0}main[data-tela=inicio] .band{margin:0}.conteudo{padding-bottom:28px}}
+main[data-tela=inicio] .band,main[data-tela=sinais] .band{background:transparent;box-shadow:none;border-radius:0;margin:0;padding-block:20px 8px}
+@media(min-width:901px){.conteudo .band,.conteudo .band.alt{margin:18px 24px 0}main[data-tela=inicio] .band,main[data-tela=sinais] .band{margin:0}.conteudo{padding-bottom:28px}}
 @media(max-width:900px){.conteudo .band,.conteudo .band.alt{padding-left:16px;padding-right:16px;margin-left:10px;margin-right:10px}
-  main[data-tela=inicio] .band{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}}
+  main[data-tela=inicio] .band,main[data-tela=sinais] .band{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}}
 
 /* títulos */
 h1{letter-spacing:-.025em}
@@ -662,6 +662,13 @@ code{border-radius:6px}
 .cmB p{margin:2px 0 0;font:600 14px/1.45 var(--ui);color:var(--ink)}.cmB p.cmT2{font:500 13px/1.45 var(--ui);color:var(--mut)}
 .cmAg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cmAg em{font:700 12.5px/1.2 var(--ui);font-style:normal;padding:3px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--ink)}
 .cmN{margin:6px 0 0;font:500 13.5px/1.45 var(--ui);color:var(--mut)}
+a.cmC{text-decoration:none;color:inherit;cursor:pointer}a.cmC:active{transform:scale(.97)}
+.iniVer b{color:var(--accI)}#cenS{margin-bottom:18px}
+/* v159: cartão "Agora" da tela Ciclos */
+.cicAg{margin:4px 0 16px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--accI) 6%,transparent);font-family:var(--ui)}
+.cicAg .k{margin:0 0 6px;font:700 12px/1.2 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--accI)}
+.cicAg .g{margin:0;font:700 18px/1.35 var(--ui);color:var(--ink)}.cicAg .s{margin:2px 0 8px;font:500 13.5px/1.4 var(--ui);color:var(--mut)}
+.cicAg p.l{margin:6px 0 0;font:500 14.5px/1.45 var(--ui);color:var(--ink)}.cicAg b{font-weight:700}.cicAg b.f{color:var(--up)}.cicAg b.c{color:var(--dn)}
 .lgTp{border-top:1px solid var(--rule)}
 .lgTp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 0;font:600 14.5px/1.35 var(--ui);color:var(--ink)}
 .lgTp>summary::-webkit-details-marker{display:none}
@@ -722,15 +729,24 @@ code{border-radius:6px}
   <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
   <p class="mudou" id="mudou" hidden></p>
   <p class="lede" id="iniLede"></p>
-  <section class="lgC" id="lgC" hidden aria-label="Leitura geral"></section>
   <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
-  <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
+  <section class="lgC" id="lgC" hidden aria-label="O que está acontecendo"></section>
   <div class="iniS" id="iniS">
   <details class="sanf ini" data-k="plano" hidden><summary><b class="rot">Plano em ação</b><span class="res"></span></summary><div><section class="plano" id="plano" hidden></section></div></details>
-  <details class="sanf ini" data-k="medidores"><summary><b class="rot">Medidores</b><span class="res"></span></summary><div><div class="resumo" id="resumo"></div></div></details>
-  <details class="sanf ini" data-k="diverg" hidden><summary><b class="rot">Divergência</b><span class="res"></span></summary><div><div id="divAv" hidden></div></div></details>
-  <details class="sanf ini" data-k="placar" hidden><summary><b class="rot">Placar de confluência</b><span class="res"></span></summary><div><div class="placar" id="placar" hidden></div></div></details>
-  <details class="sanf ini" data-k="esticado" id="pcEst" hidden><summary><b class="rot">Quanto está esticado</b><span class="res"></span></summary><div><div class="placar" id="esticado"></div></div></details>
+  </div>
+  <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
+  <a class="posAt iniVer" href="#sinais" data-ir="sinais"><b>Ver todos os sinais ›</b><span>cenário agora, indicadores, suporte e resistência</span></a>
+  <p class="note" id="iniAviso"></p>
+  <p class="fresco" id="fresco"></p>
+</div></section>
+</main>
+
+<!-- ============================================================ SINAIS (v159: o detalhe que saiu do Início) -->
+<main class="tela" data-tela="sinais" hidden>
+<section class="band"><div class="wrap">
+  <h1 class="h1s" id="sgTitulo">Todos os sinais</h1>
+  <section class="lgC" id="sgC" hidden aria-label="Sinais"><p class="note">Carregando os sinais…</p></section>
+  <div class="iniS" id="sgS">
   <details class="sanf ini" data-k="horiz"><summary><b class="rot">Curto e longo prazo</b><span class="res"></span></summary><div>
   <div class="concl">
     <article class="card">
@@ -746,8 +762,6 @@ code{border-radius:6px}
   </div>
   </div></details>
   </div>
-  <p class="note" id="iniAviso"></p>
-  <p class="fresco" id="fresco"></p>
 </div></section>
 </main>
 
@@ -1020,6 +1034,12 @@ code{border-radius:6px}
 <section class="band"><div class="wrap">
   <h1 class="h1s" id="cenTitulo">Cenário</h1>
   <p class="lede" id="cenLede"></p>
+  <div class="iniS" id="cenS">
+  <details class="sanf ini" data-k="medidores"><summary><b class="rot">Medidores</b><span class="res"></span></summary><div><div class="resumo" id="resumo"></div></div></details>
+  <details class="sanf ini" data-k="diverg" hidden><summary><b class="rot">Divergência</b><span class="res"></span></summary><div><div id="divAv" hidden></div></div></details>
+  <details class="sanf ini" data-k="placar" hidden><summary><b class="rot">Placar de confluência</b><span class="res"></span></summary><div><div class="placar" id="placar" hidden></div></div></details>
+  <details class="sanf ini" data-k="esticado" id="pcEst" hidden><summary><b class="rot">Quanto está esticado</b><span class="res"></span></summary><div><div class="placar" id="esticado"></div></div></details>
+  </div>
   <h2>Mapa das zonas grandes</h2>
   <div class="legend" id="cenLeg"></div>
   <div class="chart cenMapa" id="cenMapa" role="img" aria-label="Preço do Bitcoin desde 2024 com as zonas de suporte e resistência pintadas e o seu cenário tracejado"></div>
@@ -1086,6 +1106,7 @@ code{border-radius:6px}
 <main class="tela" data-tela="ciclos" hidden>
 <section class="band"><div class="wrap">
   <h1 class="h1s" id="cicTitulo">Ciclos de halving</h1>
+  <section class="cicAg" id="cicAgora" aria-label="Agora"></section>
   <p class="lede" id="cicLede"></p>
   <div class="bh" id="cicBar"></div>
   <details class="mais"><summary>Ver a tabela completa</summary><div class="scroll"><table class="stack" id="cicTab"></table></div></details>
@@ -2011,8 +2032,8 @@ $('etfNota').textContent = EF.vivo ? `Valores diários em US$ milhões, da Farsi
 const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // LIM = cortes das camadas e combinações do "O que está acontecendo" (Leitura geral)
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
-  p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1}, caixaMax: 25, caixaMin: 2,
-  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14};
+  p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
+  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3};
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
@@ -2059,7 +2080,7 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
       ['Limpeza com compra à vista', [], ['open interest', 'à vista (CVD)']],
       ['Queda com venda real', [], ['à vista (CVD)', 'ETFs/Coinbase']],
       ['Alta frágil', [], ['open interest', 'à vista (CVD)']],
-      ['Alta com comprador de verdade', [], ['à vista (CVD)', 'ETFs/Coinbase']]];
+      ['Alta com comprador de verdade', [], ['à vista (CVD)', 'ETFs/Coinbase/stablecoins']]];
     const r = {};
     CBT.forEach(([nome, ids, falta0]) => {
       const usa = ids.filter(id => sg[id][1]), falta = falta0.concat(ids.filter(id => !sg[id][1]).map(id => sg[id][2]).filter((v, k, A) => v && A.indexOf(v) === k));
@@ -2092,7 +2113,12 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
 (() => { const KA = 'btc-agenda-v1', BASE = /bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app';
   let A = {}; try { A = JSON.parse(localStorage.getItem(KA) || '{}') || {}; } catch (e) {}
   const grava = () => { try { localStorage.setItem(KA, JSON.stringify(A)); } catch (e) {} };
-  const pub = () => { window.__halv = A.halv || null; window.__agenda = A.ag || null; window.__bolsa = A.bo || null; try { window.__leitura && window.__leitura(); } catch (e) {} };
+  // v159: conta do próximo halving, a mesma no detalhe do Ciclo e no cartão da tela Ciclos: {di (dias), mes ('abr/2028'), fx (blocos), vivo, t}
+  window.__halvCalc = () => { const HV = window.__halv; if (!(HV && HV.b > 0)) return null;
+    const alvo = (Math.floor(HV.b / 210000) + 1) * 210000, fx = alvo - HV.b, di = Math.max(0, fx * HV.s / 86400 - (Date.now() - HV.t) / 864e5), dH = new Date(Date.now() + di * 864e5);
+    return {di, fx, mes: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][dH.getMonth()] + '/' + dH.getFullYear(), vivo: HV.vivo, t: HV.t}; };
+  const pub = () => { window.__halv = A.halv || null; window.__agenda = A.ag || null; window.__bolsa = A.bo || null; window.__stable = A.st || null; window.__opcoes = A.op || null;
+    try { window.__leitura && window.__leitura(); } catch (e) {} try { window.__cicAgora && window.__cicAgora(); } catch (e) {} };
   const txt = async (u, ms = 9000) => { const c = new AbortController(), to = setTimeout(() => c.abort(), ms);
     try { const r = await fetch(u, {cache: 'no-store', signal: c.signal}); return r.ok ? await r.text() : null; } catch (e) { return null; } finally { clearTimeout(to); } };
   const js = async u => { const t = await txt(u); try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
@@ -2105,7 +2131,12 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
   const bo = async () => { const ok = j => j && Array.isArray(j.d) && j.d.length >= 20;
     const [n, x] = await Promise.all(['.NDX', '.DXY'].map(s => js(`${BASE}/api/velas.js?s=${encodeURIComponent(s)}&n=60`))); if (!ok(n) && !ok(x)) return false;
     const o = A.bo || {}; A.bo = {ndx: ok(n) ? n.d : o.ndx, dxy: ok(x) ? x.d : o.dxy, tn: ok(n) ? Date.now() : o.tn, tx: ok(x) ? Date.now() : o.tx}; return true; };
-  const vai = async () => { const r = await Promise.all([halv(), ag(), bo()].map(p => p.catch(() => false))); if (r.some(Boolean)) grava(); pub(); };
+  // v159: stablecoins USDT + USDC (DefiLlama, via /api/onchain?q=stable) e opções da Deribit (via /api/okx?q=opcoes), cada um no máximo 1 vez por hora
+  const st = async () => { if (A.st && Date.now() - A.st.tb < 36e5) return false; const j = await js(BASE + '/api/onchain?q=stable');
+    if (!(j && j.agora > 0 && isFinite(j.d7) && isFinite(j.d30))) return false; A.st = {agora: j.agora, d7: j.d7, d30: j.d30, t: j.t || Date.now(), tb: Date.now()}; return true; };
+  const op = async () => { if (A.op && Date.now() - A.op.tb < 36e5) return false; const j = await js(BASE + '/api/okx?q=opcoes');
+    if (!(j && Array.isArray(j.venc) && j.venc[j.grande])) return false; A.op = {g: j.venc[j.grande], idx: j.idx, t: j.t || Date.now(), tb: Date.now()}; return true; };
+  const vai = async () => { const r = await Promise.all([halv(), ag(), bo(), st(), op()].map(p => p.catch(() => false))); if (r.some(Boolean)) grava(); pub(); };
   pub(); vai(); setInterval(vai, 30 * 60e3);
 })();
 try { (() => {
@@ -2120,8 +2151,11 @@ try { (() => {
   const p2 = v => { const r = r2(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + nf(Math.abs(r), 2) + '%'; };
   const kB = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v) / 1000, 0) + ' mil BTC';
   let S = ler() || {}, buscando = false;
+  // v159: custo de quem comprou nos últimos 155 dias (preço realizado de curto prazo, BGeometrics): {v, d (data do dado), t (quando foi lido)}
+  const pubSth = () => { const A = S.sth, u = A && A.length ? A[A.length - 1] : null; window.__sth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.sthT} : null; try { window.__sthGraf && window.__sthGraf(); } catch (e) {} };
+  pubSth();
   const busca = async () => { if (buscando) return; buscando = true;
-    try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3;
+    try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3 || (!S.sth && Date.now() - S.ocT > 36e5);
       const [cb, bn, top, oc] = await Promise.all([pega(BASE + '/api/coinbase'), pega('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=320'),
         pega(BASE + '/api/okx?q=top&period=1D'), ocVelho ? pega(BASE + '/api/onchain', 15000) : Promise.resolve(null)]);
       const n = {t: Date.now()};
@@ -2129,9 +2163,11 @@ try { (() => {
         const pr = cb.horas.filter(h => B.get(h[0]) > 0).map(h => [h[0], (h[1] / B.get(h[0]) - 1) * 100]); if (pr.length >= 48) n.pr = pr; }
       if (top && top.code === '0' && Array.isArray(top.data) && top.data.length >= 14) n.top = top.data.map(a => [+a[0], +a[1]]).filter(a => a[0] > 0 && a[1] > 0).sort((a, b) => a[0] - b[0]);
       if (oc && Array.isArray(oc.g10k) && oc.g10k.length > 8) n.oc = {g10k: oc.g10k, g1k: oc.g1k};
+      if (oc && Array.isArray(oc.sth) && oc.sth.length > 3) n.sth = oc.sth.slice(-30); // v159: custo de curto prazo (BGeometrics)
       // guarda o que veio; o que falhou fica com o último bom (com a hora em que foi lido)
-      S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT, oc: n.oc || S.oc, ocT: n.oc ? n.t : (oc === null && ocVelho ? S.ocT : S.ocT)};
-      if (ocVelho && !n.oc) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
+      S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT, oc: n.oc || S.oc, ocT: n.oc ? n.t : (oc === null && ocVelho ? S.ocT : S.ocT), sth: n.sth || S.sth, sthT: n.sth ? n.t : S.sthT};
+      if (n.sth && !n.oc) S.ocT = n.t; pubSth();
+      if (ocVelho && !n.oc && !n.sth) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
       try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
     } finally { buscando = false; pinta(); try { window.__leitura && window.__leitura(); } catch (e) {} } };
   // dias seguidos (até hoje) com o prêmio médio do dia do mesmo lado
@@ -2226,7 +2262,17 @@ $('cicTab').innerHTML = `<thead><tr><th>Halving</th><th>Topo</th><th class="n">D
   CY.linhas.map(l => `<tr><td>${dt(l.halving)}</td><td data-l="Topo">${dt(l.topo)} · ${nf(l.preco_topo)}</td><td class="n" data-l="Dias do halving ao topo">${l.dias_halving_topo}</td><td data-l="Fundo">${l.completo ? '' : 'menor até agora: '}${dt(l.fundo)} · ${nf(l.preco_fundo)}</td><td class="n" data-l="Dias do topo ao fundo">${l.dias_topo_fundo}${l.completo ? '' : ` (hoje ${CH.dias_desde_topo})`}</td><td class="n neg" data-l="Queda">${pct(l.queda_pct)}</td></tr>`).join('') + '</tbody>';
 barrasH($('cicBar'), CY.linhas.map(l => ({rot: `Topo de ${dt(l.topo)}`, sub: l.completo ? `fundo ${l.dias_topo_fundo} dias depois` : `menor preço até agora, ${l.dias_topo_fundo} dias depois`, v: l.queda_pct, cls: l.completo ? 'dn' : ''})),
   {min: -100, max: 0, fmt: v => pct(v), leg: 'Queda do topo ao fundo em cada ciclo. A barra cinza é o ciclo atual, que ainda não terminou.'});
-$('cicTexto').textContent = `A queda deste ciclo foi bem menor: ${pct(atual.queda_pct)} no ponto mais baixo (${dt(atual.fundo)}), contra ${pct(q1)} a ${pct(q0)} nos anteriores, e o preço de hoje está perto daquele mínimo. Ou o fundo de julho foi o fundo, ou o ciclo mudou de ritmo, ou ainda falta cair; três ciclos são pouco para escolher entre essas leituras. O próximo halving está previsto para cerca de ${dt(CY.proximo_halving_estimado)}, daqui a uns ${nf(CH.dias_ate_proximo_halving)} dias.`;
+$('cicTexto').textContent = `A queda deste ciclo foi bem menor: ${pct(atual.queda_pct)} no ponto mais baixo (${dt(atual.fundo)}), contra ${pct(q1)} a ${pct(q0)} nos anteriores, e o preço de hoje está perto daquele mínimo. Ou o fundo de ${dt(atual.fundo)} foi o fundo, ou o ciclo mudou de ritmo, ou ainda falta cair; três ciclos são pouco para escolher entre essas leituras. O próximo halving está previsto para cerca de ${dt(CY.proximo_halving_estimado)}, daqui a uns ${nf(CH.dias_ate_proximo_halving)} dias.`;
+// v159 (pedido do Diego 09/12): cartão "Agora" no topo da tela Ciclos. Halving pela mesma conta do Início (window.__halvCalc).
+window.__cicAgora = () => { const el = $('cicAgora'); if (!el) return; const HC = window.__halvCalc && window.__halvCalc(), us = v => 'US$ ' + nf(v), dT = CH.dias_desde_topo;
+  const g = HC ? `Próximo halving: ~${HC.mes} · daqui a ~${nf(HC.di)} dias` : 'Próximo halving: sem dado';
+  const sub = HC ? `faltam ${nf(HC.fx)} blocos` + (Date.now() - HC.t > 3 * 36e5 ? ` · dado de ${new Date(HC.t).toLocaleDateString('pt-BR')}` : '') + (HC.vivo ? '' : ' · 10 min por bloco (padrão)') : (window.__halv === undefined ? 'buscando a altura do bloco…' : 'a altura do bloco não veio agora');
+  const den = dT < tf0 ? ['', `hoje estamos <b>${nf(tf0 - dT)} dias antes</b> dessa janela`] : dT <= tf1 ? ['f', `hoje estamos <b class="f">dentro da janela</b> (${nf(dT - tf0)} dias depois do início)`] : ['c', `hoje estamos <b class="c">${nf(dT - tf1)} dias além</b> dessa janela`];
+  el.innerHTML = `<p class="k">Agora</p><p class="g">${esc(g)}</p><p class="s">${esc(sub)}</p>` +
+    `<p class="l">Ciclo atual: <b>${nf(dT)} dias</b> desde o topo (${dt(atual.topo)} · <b>${us(atual.preco_topo)}</b>).</p>` +
+    `<p class="l">Menor preço até agora: <b>${us(atual.preco_fundo)}</b> em ${dt(atual.fundo)} (<b class="c">${pct(atual.queda_pct)}</b> do topo).</p>` +
+    `<p class="l">Fundos anteriores caíram entre <b>${nf(tf0)}</b> e <b>${nf(tf1)}</b> dias depois do topo: ${den[1]}.</p>`; };
+try { window.__cicAgora(); } catch (e) { console.error(e); }
 // ciclos sobrepostos: queda desde o topo pelos dias depois do topo
 {
 const CV = CY.curvas || [], COR = ['var(--s1)', 'var(--s3)', 'var(--s5)', 'var(--ink)'];
@@ -2610,7 +2656,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 158. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 159. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3129,6 +3175,7 @@ const IC = {
   liquidacoes: '<path d="M4 5h9M4 9h13M4 13h6M4 17h11"/><path d="M20 3v18" stroke-dasharray="2 2"/>',
   alavancagem: '<path d="M3 18h18"/><path d="M12 18l-7-9h14z"/><circle cx="12" cy="6" r="2"/>',
   fluxos: '<path d="M4 8h12l-3-3M4 8l0 0"/><path d="M20 16H8l3 3"/>',
+  sinais: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   cenario: '<path d="M3 20l6-9 4 5 3-4 5 8z"/><path d="M3 7h18" stroke-dasharray="2 2.5"/>',
   ciclos: '<path d="M20 12a8 8 0 1 1-3-6.3"/><path d="M20 4v5h-5"/>',
   longo: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -3137,6 +3184,7 @@ const IC = {
 };
 const dist50 = (H.price / H.sma50 - 1) * 100;
 const tiles = [
+  ['sinais', 'Sinais', '', 'cenário agora, indicadores e níveis'],
   ['posicao', 'Minha posição', '', 'BTC, ordens e caixa'],
   ['cotacoes', 'Cotações', '', 'ações, cripto, índices e câmbio ao vivo'],
   ['cenario', 'Cenário e zonas', window.__cenResumo || '', 'fase do ciclo, zonas e quedas'],
@@ -3152,7 +3200,7 @@ const tiles = [
   ['sobre', 'Como ler e fontes', '', 'o que é cada número e o que ficou de fora']
 ];
 const NOMES = Object.fromEntries(tiles.map(t => [t[0], t[1]]));
-const CURTO = {inicio: 'Início', posicao: 'Posição', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
+const CURTO = {inicio: 'Início', sinais: 'Sinais', posicao: 'Posição', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
 NOMES.inicio = 'Início';
 $('lado').innerHTML = [['inicio', 'Início', '', 'conclusão de curto e longo prazo'], ...tiles].map(([id, t, v, s2]) =>
   `<a href="#${id}" data-ir="${id}" title="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg><b><span class="ln">${esc(t)}</span><span class="cu" hidden>${esc(CURTO[id])}</span></b><small>${esc(v ? v + ' · ' + s2 : s2)}</small></a>`).join('');
@@ -3329,6 +3377,7 @@ try { velasTV = (() => {
   if (typeof st.ind.arco !== 'boolean') st.ind.arco = false;
   if (typeof st.ind.cvd !== 'boolean') st.ind.cvd = true;
   if (typeof st.ind.rp !== 'boolean') st.ind.rp = true;
+  if (typeof st.ind.sth !== 'boolean') st.ind.sth = false; // v159: custo de curto prazo, desligado por padrão
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
@@ -3514,6 +3563,11 @@ try { velasTV = (() => {
     if (d < S[0][0]) return null; let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m][0] <= d) lo = m; else hi = m - 1; } return S[lo][1]; };
   const rpPinta = () => { try { rpS.setData(ehBTC() && window.__rp ? realT.map((t, i) => { const v = rpVal(i); return v > 0 ? {time: vis[i], value: v} : {time: vis[i]}; }) : []); } catch (e) {} };
   window.__rpGraf = () => { rpPinta(); try { legenda(); } catch (e) {} };
+  // v159: custo de quem comprou nos últimos 155 dias (BGeometrics), linha tracejada no valor de hoje; só no Bitcoin
+  let sthPL = null;
+  const sthLinha = () => { try { if (sthPL) { velas.removePriceLine(sthPL); sthPL = null; } const H = window.__sth;
+    if (st.ind.sth === true && ehBTC() && H && H.v > 0) sthPL = velas.createPriceLine({price: H.v, color: getComputedStyle(document.documentElement).getPropertyValue('--s4').trim() || '#888', lineWidth: 2, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: 'curto prazo'}); } catch (e) {} };
+  window.__sthGraf = sthLinha;
   const rsiS = lin(1, {lastValueVisible: true}), rsiMaS = lin(1, {});
   const kS = lin(2, {lastValueVisible: true}), dS = lin(2, {});
   const histS = chart.addSeries(LW.HistogramSeries, {priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fP)}, 3);
@@ -3766,7 +3820,7 @@ try { velasTV = (() => {
     if (LGx && LGx.lei && LGx.lei.hoje) T.push({on: LGx.lei.hoje.razao >= LGx.lei.banda_alta, nome: 'Lei de potência na banda de topo', txt: `Liga em ${f2(LGx.lei.banda_alta)}×. Os topos foram caindo: ${LGx.lei.topos.map(t => `${t.data.slice(0, 4)} ${f2(t.razao)}×`).join(', ')}.`, ir: 'ciclos'});
     const cb = window.__cbbi || null;
     T.push({on: !!cb && cb.v >= 80, nome: 'CBBI 80 ou mais', txt: cb ? `Hoje ${cb.v}, dado de ${cb.d}.${cb.pico ? ` O máximo deste ciclo foi ${cb.pico.v}, em ${cb.pico.d}.` : ''} É alerta de topo, não sinal de venda: os autores recalibram a nota a cada ciclo.` : 'Carregando o CBBI.', ir: 'ciclos', alvo: 'cbTit'});
-    T.push({on: nota >= 1.4, nome: 'Muito esticado no médio prazo', txt: `Medidor abaixo: ${pcNome(nota)}.`, alvo: 'pcEst', ir: 'inicio'});
+    T.push({on: nota >= 1.4, nome: 'Muito esticado no médio prazo', txt: `Medidor abaixo: ${pcNome(nota)}.`, alvo: 'pcEst', ir: 'cenario'});
     const nF = F.filter(s => s.on).length, nT = T.filter(s => s.on).length;
     const linha = s => `<a class="pcL${s.on ? ' on' : ''}${s.meio ? ' meio' : ''}" href="#${s.tf ? 'tecnica' : s.ir}" data-ir="${s.tf ? 'tecnica' : s.ir}"${s.tf ? ` data-pctf="${s.tf}"` : ''}${s.alvo ? ` data-alvo="${s.alvo}"` : ''}><i></i><span><b>${esc(s.nome)}${s.meio ? ' <em>em formação</em>' : ''}</b><small>${esc(s.txt)}</small></span></a>`;
     // ---- tendência semanal: fica fora da contagem. "Virada" é só o momento em que perde ou recupera o nível; depois disso é tendência em andamento
@@ -4722,17 +4776,17 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]]];
-  const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {}
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]]];
+  const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {} sthLinha();
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', rp: 'Só no Bitcoin. Linha tracejada: o preço médio pelo qual cada bitcoin se moveu pela última vez, o custo médio de quem tem (Coin Metrics, atualiza 1 vez por dia). Abaixo dela, na média, o mercado está no prejuízo; nos ciclos passados foi zona de compra em partes, mas o preço ficou meses abaixo e ainda caiu mais antes de virar', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'rp', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'rp', 'sth', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return;
@@ -5074,7 +5128,7 @@ try { (() => {
           ` · ETFs ${EF.soma_musd < 0 ? 'saíram' : 'entraram'} US$ ${nf(Math.abs(EF.soma_musd) / 1000, 1)} bi em ${EF.n_dias} pregões${typeof eu === 'string' && eu ? `, até ${dd(eu)}` : ''}`}); } catch (e) { console.error(e); }
     // 5. seu plano (a escada que ele mesmo definiu)
     const PO = window.__planoOut, E = (window.__escadaD || []).find(x => !x.feito);
-    if (PO) B.push({n: 'Seu plano', s: PO.tit, k: PO.cls === 'n' ? '' : PO.cls, ir: 'inicio', alvo: 'plano', d: E ? `próximo degrau da escada em ${mil(E.v)} (${pct((E.v / p - 1) * 100)}), vender ${nf(E.pct, 1)}%` : 'sem degrau da escada acima do preço'});
+    if (false && PO) B.push({n: 'Seu plano', s: PO.tit, k: PO.cls === 'n' ? '' : PO.cls, ir: 'inicio', alvo: 'plano', d: E ? `próximo degrau da escada em ${mil(E.v)} (${pct((E.v / p - 1) * 100)}), vender ${nf(E.pct, 1)}%` : 'sem degrau da escada acima do preço'});
     // síntese: onde os blocos concordam ou discordam
     const v = ci[0] === 'Barato' || ci[0] === 'Perto do barato' ? 'b' : ci[0] === 'Caro' ? 'c' : 'n';
     const sin = v === 'b' ? (I.est === 'baixa' ? 'Barato no ciclo, mas a tendência ainda é de baixa.' : I.est === 'alta' ? 'Barato no ciclo e com tendência de alta.' : 'Barato no ciclo, tendência sem direção.')
@@ -5089,6 +5143,9 @@ try { (() => {
     piv(I.w1, 4, Date.UTC(2017, 0, 1), 2, mes); piv(I.d1, 8, Date.now() - 400 * 864e5, 1, dmc);
     [['EMA 500 semanas', I.e500], ['EMA 400 semanas', I.e400], ['média de 300 semanas', I.s300], ['média de 200 semanas', I.s200], ['média de 50 semanas', I.s50]].forEach(x => x[1] > 0 && NV.push({v: x[1], w: 3, n: x[0]}));
     if (I.loC > 0) NV.push({v: I.loC, w: 3, n: 'mínima desde o topo'});
+    // v159: custo de quem comprou nos últimos 155 dias (preço realizado de curto prazo, BGeometrics). Leitura, não alvo.
+    const STH = window.__sth && window.__sth.v > 0 ? window.__sth : null;
+    if (STH) NV.push({v: STH.v, w: 4, n: 'custo de quem comprou nos últimos 155 dias'});
     const pa = (I.d1 && I.d1.length ? I.d1[I.d1.length - 1][4] : 0) || p;
     // junta níveis a menos de 1,5% um do outro; fica o de maior peso (médias e mínima pesam mais, depois semanal)
     const grupo = L => { const o = L.slice().sort((a, b) => a.v - b.v), G = []; o.forEach(x => { const g = G[G.length - 1]; if (g && x.v <= g.lo * 1.015) { g.it.push(x); } else G.push({lo: x.v, it: [x]}); });
@@ -5239,10 +5296,29 @@ try { (() => {
             (x7 != null && x7 > LIM.dxy7 ? ' Ponto contra: dólar subindo mais de 1% em 7 dias costuma pesar no BTC.' : '') + velho(BO.tn)); }
         else tp(TP, 'bolsa', '', 'Bolsa: sem dado', 'Nasdaq 100 e dólar (CNBC) não vieram agora.' + (BO && BO.tn ? ` Último dado de ${dd(diaU(BO.tn))}.` : ''));
       } catch (e) { console.error(e); }
+      // v159: custo de quem comprou nos últimos 155 dias (médio prazo: fora da soma do Curto prazo)
+      if (STH) { const ab = p < STH.v, dS = (p / STH.v - 1) * 100, vel = Date.now() - Date.parse(STH.d) > 10 * 864e5 ? ' O dado está mais atrasado que o normal.' : '';
+        tp(TP, 'sth', ab ? 'c' : 'f', ab ? `Abaixo do custo de quem comprou recente: altas costumam travar perto de ${mk(STH.v)}` : `Acima do custo de quem comprou recente (${mk(STH.v)})`,
+          `Custo médio de quem comprou nos últimos 155 dias (preço realizado de curto prazo, BGeometrics): ${mil(STH.v)}, dado de ${dd(STH.d)} (o plano grátis sai com alguns dias de atraso). Preço ${pct(dS, 1)} dele. ` +
+          (ab ? 'Abaixo, quem comprou recente está no prejuízo e tende a vender quando o preço volta ao seu custo.' : 'Acima, quem comprou recente está no lucro e costuma defender esse nível nas quedas.') + ' É médio prazo: fica fora da soma do curto prazo. Leitura, não alvo.' + vel); }
+      else tp(TP, 'sth', '', 'Custo de curto prazo: sem dado', 'A BGeometrics não respondeu (pode ser o limite diário do plano grátis). Tenta de novo em cerca de 1 hora.');
+      // v159: stablecoins (USDT + USDC, DefiLlama): dinheiro novo entrando no cripto. Peso 1 no curto prazo.
+      { const ST = window.__stable, f1 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), 1) + '%';
+        if (ST && isFinite(ST.d30)) { const az = ST.d30 >= LIM.stab30 && ST.d7 > 0, vm = ST.d30 <= 0, vel = Date.now() - ST.t > 2 * 864e5 ? ` Último dado de ${new Date(ST.t).toLocaleDateString('pt-BR')}.` : '';
+          tp(TP, 'stab', az ? 'f' : vm ? 'c' : '', az ? `Dinheiro novo entrando (stablecoins ${f1(ST.d30)} em 30 dias)` : vm ? `Stablecoins encolhendo (${f1(ST.d30)} em 30 dias)` : `Stablecoins estáveis (${f1(ST.d30)} em 30 dias)`,
+            `Oferta de USDT + USDC: US$ ${nf(ST.agora / 1e9, 1)} bi (DefiLlama). ${f1(ST.d7)} em 7 dias e ${f1(ST.d30)} em 30 dias. Stablecoin nova é dólar que entra no cripto e pode virar compra; encolhendo, é dólar saindo. Azul com +1,5% ou mais em 30 dias e alta em 7.` + vel); }
+        else tp(TP, 'stab', '', 'Stablecoins: sem dado', 'A DefiLlama não respondeu agora.'); }
+      // v159: opções (Deribit): maior vencimento dos próximos 35 dias. Só informação: sem cor e fora da soma.
+      { const OP = window.__opcoes, g = OP && OP.g;
+        if (g) { const nD = Math.max(0, Math.ceil((Date.parse(g.d + 'T08:00:00Z') - Date.now()) / 864e5)), vel = Date.now() - OP.t > 6 * 36e5 ? ` Dado de ${new Date(OP.t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}.` : '';
+          tp(TP, 'opc', '', `Vencimento grande de opções ${nD === 0 ? 'hoje' : nD === 1 ? 'amanhã' : `em ${nD} dias`} (US$ ${nf(g.usd / 1e9, 1)} bi) · dor máxima ~${mil(g.dor)}`,
+            `Deribit, vencimento de ${dd(g.d)} às 5h de Brasília: ${nf(g.oi)} BTC em aberto (US$ ${nf(g.usd / 1e9, 1)} bi), put/call ${g.pc != null ? nf(g.pc, 2) : '?'} (${nf(g.puts)} puts e ${nf(g.calls)} calls). Dor máxima ${mil(g.dor)}: o preço em que as opções abertas valem menos para quem comprou; perto do vencimento o preço às vezes gruda nele. Só informação, fora da soma.` + vel); }
+        else tp(TP, 'opc', '', 'Opções: sem dado', 'A Deribit não respondeu agora.'); }
       // gatilhos: o nível mais perto acima para melhorar; para piorar o nó, o fim do bloco de liquidação e o próximo nó abaixo
       const sobre = [V.aqui > p * .99 ? [V.aqui, `${mk(V.aqui)}`, 'zona de muito volume'] : null, V.ac ? [V.ac, `${mk(V.ac)}`, 'zona de muito volume'] : null,
         I.e500 > p && I.e500 < p * 1.2 ? [I.e500, `${mil(I.e500)}`, 'EMA 500 semanas'] : null].filter(Boolean).sort((a, b) => a[0] - b[0])[0];
-      if (sobre) tp(MEL, 'm-sobre', 'f', `Semana fechar acima de ${sobre[1]}`, `É o nível mais perto acima (${sobre[2]}).` + (vdir ? ' Vale mais se vier com volume acima da média: repique com volume fraco é pouco confiável.' : ''));
+      const sthJ = sobre && STH && STH.v > sobre[0] && STH.v <= sobre[0] * (1 + LIM.sthPerto) ? ` e acima do custo de curto prazo (${mk(STH.v)})` : '';
+      if (sobre) tp(MEL, 'm-sobre', 'f', `Semana fechar acima de ${sobre[1]}${sthJ}`, `É o nível mais perto acima (${sobre[2]}).` + (vdir ? ' Vale mais se vier com volume acima da média: repique com volume fraco é pouco confiável.' : ''));
       if (desce && vR != null && vR >= 1.3) tp(MEL, 'm-vol', 'f', 'Volume voltar para perto da média com o preço segurando', `Hoje está ${nf(vR, 1)}× a média de 21 dias. Perto de 1×${vNb ? ` com o preço acima de ${mk(vNb)}` : ''} mostraria vendedores sem força: aí sim seria cansaço.`);
       if (e5 != null && e5 < 0) tp(MEL, 'm-etf', 'f', 'ETFs voltarem a entrar', 'A saída dos ETFs é um dos principais pontos contra hoje. Entrada de novo tiraria esse peso.');
       if (D.s === 'Vendedores dominando') tp(MEL, 'm-cvd', 'f', 'CVD à vista voltar a subir', 'Mostraria comprador voltando no à vista.');
@@ -5272,7 +5348,7 @@ try { (() => {
               : C > 0 ? 'o preço cai, mas o à vista compra' : O < 0 ? 'o preço cai por limpeza de alavancagem, sem venda forte no à vista' : O > 0 ? 'o preço cai com vendidos abrindo posição' : 'o preço cai sem força clara')
             : C > 0 ? 'o preço anda de lado com compra no à vista' : C < 0 ? 'o preço anda de lado com venda no à vista' : O > 0 ? 'o preço anda de lado com alavancagem montando' : 'o preço anda de lado, sem pressão clara'; }
         const s2 = (CC.length ? `contra: ${lista(CC, 3)}` : 'nada pesa contra') + (FF.length ? `; a favor: ${lista(FF, 2)}` : '; nada pesa a favor');
-        const msob = MEL.find(x => x.id === 'm-sobre'), sob = msob ? ` falta a ${rot(msob)}` : '';
+        const msob = MEL.find(x => x.id === 'm-sobre'), sob = msob ? ` falta a ${msob.t[0].toLowerCase() + msob.t.slice(1)}` : '';
         const nc = CC.length, nF = FF.length, semCompra = CZ && CZ.C <= 0;
         const s3 = !CZ ? (nc > nF ? 'o quadro ainda pesa mais contra o preço' : nF > nc ? 'o quadro pesa mais a favor do preço' : 'quadro dividido, sem direção clara por enquanto') : nc > nF ? (CZ && CZ.P > 0 ? (semCompra ? 'a alta de agora tende a ser frágil; só ganha força se o à vista passar a comprar' : `é um primeiro sinal de compra real, mas o quadro maior ainda pesa contra;${sob || ' falta a tendência virar'}`)
               : CZ && CZ.C < 0 ? 'a pressão segue para baixo enquanto o à vista vender' : 'a pressão maior ainda é de baixa, mas o à vista não acompanha a venda agora')
@@ -5283,7 +5359,7 @@ try { (() => {
       const abC = AB.has('cn'); let ACAO = '';
       // v157: o Cenário continua descrevendo os sinais; a frase de ação é a mesma do "Plano:" (montado depois do bloco abaixo)
       const mkCN = () => { const CC2 = CONC ? CONC + (ACAO ? ' ' + ACAO : '') : '';
-      CN = `<details class="lgCn" data-id="cn"${abC ? ' open' : ''}><summary><span class="lgCnT">Cenário agora</span>${CC2 ? `<span class="lgCnS">${esc(CC2)}</span>` : ''}</summary><p class="lgCnL">${esc(cap(D.sub ? D.sub + ' (últimos 7 dias)' : motor) + '.')}</p>` + ord(TP).map(it).join('') +
+      CN = `<details class="lgCn" data-id="cn" id="sgCn"${abC ? ' open' : ''}><summary><span class="lgCnT">Cenário agora</span>${CC2 ? `<span class="lgCnS">${esc(CC2)}</span>` : ''}</summary><p class="lgCnL">${esc(cap(D.sub ? D.sub + ' (últimos 7 dias)' : motor) + '.')}</p>` + ord(TP).map(it).join('') +
         gat('Melhora se', 'f', MEL) + gat('Piora se', 'c', PIO) + (CC2 ? `<p class="lgTpH">Conclusão</p><p class="lgCnC">${esc(CC2)}</p>` : '') + `<p class="lgTpN">Azul pesa a favor do preço, vermelho contra. Toque para ver os números. É leitura, não previsão.</p></details>`; };
       // v155 (pedido do Diego 08/12): três camadas (ciclo, tendência, curto prazo) e combinações com nome.
       // No topo fica só o essencial (uma frase, as três camadas e o que o plano diz); o resto abre ao tocar.
@@ -5303,13 +5379,14 @@ try { (() => {
         let tJ = null; try { const lc = (CY && CY.linhas || []).filter(l => l.completo && l.dias_topo_fundo > 0), dT = CY && CY.hoje ? CY.hoje.dias_desde_topo : null;
           if (dT != null && lc.length) { tJ = {d: dT, a: Math.min(...lc.map(l => l.dias_topo_fundo)), b: Math.max(...lc.map(l => l.dias_topo_fundo))};
             cD.push(`Dias desde o topo: ${nf(tJ.d)} (fundos anteriores entre ${nf(tJ.a)} e ${nf(tJ.b)} dias depois).`); } } catch (e) {}
-        { const HV = window.__halv; if (HV && HV.b > 0) { const alvo = (Math.floor(HV.b / 210000) + 1) * 210000, fx = alvo - HV.b, di = Math.max(0, fx * HV.s / 86400 - (Date.now() - HV.t) / 864e5), dH = new Date(Date.now() + di * 864e5);
-            cD.push(`Próximo halving: ~${nf(di)} dias (${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][dH.getMonth()]}/${dH.getFullYear()} estimado) · faltam ${nf(fx)} blocos.` +
-              (HV.vivo ? '' : ' Tempo por bloco: 10 min (padrão).') + (Date.now() - HV.t > 3 * 36e5 ? ` Dado de ${new Date(HV.t).toLocaleDateString('pt-BR')}.` : '')); }
+        { const HC = window.__halvCalc && window.__halvCalc(); if (HC) {
+            cD.push(`Próximo halving: ~${nf(HC.di)} dias (${HC.mes} estimado) · faltam ${nf(HC.fx)} blocos.` +
+              (HC.vivo ? '' : ' Tempo por bloco: 10 min (padrão).') + (Date.now() - HC.t > 3 * 36e5 ? ` Dado de ${new Date(HC.t).toLocaleDateString('pt-BR')}.` : '')); }
           else cD.push('Próximo halving: sem dado.'); }
         // camada 2: tendência semanal
         const tK = I.est === 'alta' ? 'f' : I.est === 'baixa' ? 'c' : '', tS = I.est === 'alta' ? 'De alta' : I.est === 'baixa' ? 'De baixa' : 'Sem direção';
-        const tD = [`Tendência semanal ${I.tdTit}.`, I.s50 ? `Preço ${pct((p / I.s50 - 1) * 100)} da média de 50 semanas (${mil(I.s50)}).` : '', I.rsiW != null ? `RSI semanal ${nf(I.rsiW, 1)}, ${I.rsiW >= 50 ? 'acima' : 'abaixo'} de 50.` : ''].filter(Boolean);
+        const tD = [`Tendência semanal ${I.tdTit}.`, I.s50 ? `Preço ${pct((p / I.s50 - 1) * 100)} da média de 50 semanas (${mil(I.s50)}).` : '', I.rsiW != null ? `RSI semanal ${nf(I.rsiW, 1)}, ${I.rsiW >= 50 ? 'acima' : 'abaixo'} de 50.` : '',
+          STH ? `Preço ${p < STH.v ? 'abaixo' : 'acima'} do custo de curto prazo (${mil(STH.v)}, ${pct((p / STH.v - 1) * 100)}; dado de ${dd(STH.d)}).` : 'Custo de curto prazo: sem dado.'].filter(Boolean);
         // camada 3: curto prazo (24h a 7 dias). Pesos: leitura cruzada de 24h vale 2, liquidação 0,5, o resto 1
         const PESO = LIM.peso, CT = TP.filter(x => x.id in PESO || /^b-/.test(x.id));
         let sc = 0; CT.forEach(x => { const w = PESO[x.id] || 1; sc += x.k === 'f' ? w : x.k === 'c' ? -w : 0; });
@@ -5341,7 +5418,7 @@ try { (() => {
           {n: 'Alta frágil', k: 'c', tp: 'venda', pl: 'não correr atrás; num degrau da escada, vender a parte planejada.', c: [
             ['preço subindo em 7 dias', sobe], ['alavancagem nova (open interest subindo)', (dO7 != null && dO7 >= LIM.oiEntra) || (!!CZ && CZ.O > 0)], ['à vista sem comprar', avOk && avD <= 0]]},
           {n: 'Alta com comprador de verdade', k: 'f', pl: 'segurar; vender só nos degraus da escada, quando esticar.', c: [
-            ['preço subindo em 7 dias', sobe], ['à vista comprando', avOk && avD > 0], ['dinheiro grande entrando (ETFs ou prêmio da Coinbase)', (e5 != null && e5 >= LIMB.etf5) || cbK === 'f']]}];
+            ['preço subindo em 7 dias', sobe], ['à vista comprando', avOk && avD > 0], ['dinheiro grande entrando (ETFs, prêmio da Coinbase ou stablecoins)', (e5 != null && e5 >= LIMB.etf5) || cbK === 'f' || (TP.find(x => x.id === 'stab') || {}).k === 'f']]}];
         CB.forEach(x => { x.ok = x.c.filter(c => c[1]).length; x.on = x.ok === x.c.length; x.quase = !x.on && x.ok === x.c.length - 1; });
         const ON = CB.filter(x => x.on), QS = CB.filter(x => x.quase), OFF = CB.filter(x => !x.on && !x.quase);
         // frase curta: onde as camadas concordam ou brigam
@@ -5356,7 +5433,8 @@ try { (() => {
         const AGx = window.__agenda, hjB = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), dAte = s => Math.round((Date.parse(s) - Date.parse(hjB)) / 864e5);
         const agPr = A => (A || []).filter(s => s >= hjB)[0] || null, pFd = AGx && agPr(AGx.fed), pCp = AGx && agPr(AGx.cpi), nFd = pFd ? dAte(pFd) : null, nCp = pCp ? dAte(pCp) : null;
         const emD = (r, n) => n === 0 ? `${r} hoje` : n === 1 ? `${r} amanhã` : `${r} em ${n} dias`;
-        const agC = [nFd != null && nFd <= 3 ? emD('Fed', nFd) : '', nCp != null && nCp <= 3 ? emD('Inflação EUA', nCp) : ''].filter(Boolean);
+        const OPg = window.__opcoes && window.__opcoes.g, nOp = OPg ? Math.max(0, Math.ceil((Date.parse(OPg.d + 'T08:00:00Z') - Date.now()) / 864e5)) : null;
+        const agC = [nFd != null && nFd <= 3 ? emD('Fed', nFd) : '', nCp != null && nCp <= 3 ? emD('Inflação EUA', nCp) : '', nOp != null && nOp <= LIM.opDias ? emD('Opções vencem', nOp) : ''].filter(Boolean);
         const barulho = [nFd != null && nFd <= 1 ? 'Fed' : '', nCp != null && nCp <= 1 ? 'inflação' : ''].filter(Boolean);
         const agL = !AGx ? 'Agenda EUA: sem dado.' : `Agenda EUA: ${pFd ? 'Fed em ' + dd(pFd) : 'Fed sem dado'} · ${pCp ? 'inflação (CPI) em ' + dd(pCp) : 'inflação sem dado'}.` +
           (AGx.t && Date.now() - AGx.t > 2 * 864e5 ? ` Dado de ${new Date(AGx.t).toLocaleDateString('pt-BR')}.` : '');
@@ -5390,9 +5468,10 @@ try { (() => {
         const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
         const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
           `<p class="cmT2">${esc(TST && TST[x.n] ? TST[x.n] : 'Teste histórico: carregando o histórico diário.')}</p></div>`;
-        const chip = (r, s, k) => `<span class="cmC ${k}"><small>${r}</small><b>${esc(s)}</b></span>`;
+        // v159: tocar num quadrinho abre a aba Sinais na parte dele
+        const chip = (r, s, k, a) => `<a class="cmC ${k}" href="#sinais" data-ir="sinais" data-alvo="${a}"><small>${r}</small><b>${esc(s)}</b></a>`;
         CAM = `<details class="cmX" data-id="cam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
-          `<span class="cmR">${chip('Ciclo', cS, cK)}${chip('Tendência', tS, tK)}${chip('Curto prazo', sS, sK)}</span>` +
+          `<span class="cmR">${chip('Ciclo', cS, cK, 'sgCiclo')}${chip('Tendência', tS, tK, 'sgTend')}${chip('Curto prazo', sS, sK, 'sgCn')}</span>` +
           (agC.length ? `<span class="cmAg">${agC.map(x => `<em>${esc(x)}</em>`).join('')}</span>` : '') +
           `<span class="cmV2">${esc(cm)}</span><span class="cmP"><b class="${plK}">Plano:</b> ${esc(plT)}</span></summary>` +
           `<p class="cmH">${dot(cK)}Ciclo · ${esc(cS)}</p>${li(cD.map(esc))}<p class="cmH">${dot(tK)}Tendência · ${esc(tS)}</p>${li(tD.map(esc))}` +
@@ -5404,14 +5483,16 @@ try { (() => {
       } catch (e) { console.error(e); }
       try { mkCN(); } catch (e) { console.error(e); } try { window.__balRes && window.__balRes(); } catch (e) {}
       B.unshift({n: 'Cenário agora', d: `Junta CVD à vista (Binance), derivativos e open interest (OKX), ETFs, liquidação (Hyperliquid + OKX), perfil de volume, tendência semanal e medo. O tópico de alavancagem cruza o open interest da OKX com o CVD à vista e o preço em 7 dias, e o volume negociado recente (Binance à vista: as últimas 24h contra a média de 21 dias, a mesma linha do gráfico diário, com as velas de 4h de apoio; OKX no semanal): queda com open interest caindo e CVD segurando é limpeza de alavancagem; com o CVD caindo é venda real. Azul é a favor e vermelho contra o preço. Os níveis são leitura, não alvo, e mudam com os dados.`, so: 1}); } catch (e) { console.error(e); }
-    el.hidden = false;
-    el.innerHTML = `<p class="lgK">Leitura geral</p>` + CAM + CN +
-      B.filter(b => !b.so).map(b => b.sanf ? `<details class="lgTp lgR" data-id="${b.id}"${(window.__lgAb || new Set()).has(b.id) ? ' open' : ''}><summary><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></summary><p>${esc(b.sanf)}</p></details>` : `<a class="lgL" href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
+    // v159: o Início fica só com o "O que está acontecendo"; o resto vai para a aba Sinais (#sgC)
+    const SGID = {Ciclo: 'sgCiclo', 'Tendência': 'sgTend'}, sid = b => SGID[b.n] ? ` id="${SGID[b.n]}"` : '';
+    el.hidden = false; el.innerHTML = `<p class="lgK">Leitura geral</p>` + CAM;
+    const el2 = $('sgC'); if (el2) { el2.hidden = false; el2.innerHTML = CN +
+      B.filter(b => !b.so).map(b => b.sanf ? `<details class="lgTp lgR" data-id="${b.id}"${sid(b)}${(window.__lgAb || new Set()).has(b.id) ? ' open' : ''}><summary><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></summary><p>${esc(b.sanf)}</p></details>` : `<a class="lgL"${sid(b)} href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
       `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
-      `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`;
-    const dl = el.querySelector('details.lgD'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; });
-    el.querySelectorAll('details.lgTp, details.lgCn, details.cmX').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); })); };
+      `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`; }
+    const dl = el2 && el2.querySelector('details.lgD'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; });
+    [el, el2].filter(Boolean).forEach(E => E.querySelectorAll('details.lgTp, details.lgCn, details.cmX').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); }))); };
   window.__leitura = faz; faz(); setInterval(() => { try { faz(); } catch (e) {} }, 60000);
   window.addEventListener('hl-pronto', () => { try { faz(); } catch (e) {} });
 })(); } catch (e) { console.error(e); }
@@ -5746,9 +5827,10 @@ try { (() => {
   (() => { const W = $('posS'); if (!W) return; const KS = 'btc-pos-sanf-v1'; let E = {}; try { E = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
     W.querySelectorAll('details.ini').forEach(d => { const k = d.dataset.k; d.open = !!E[k];
       d.addEventListener('toggle', () => { E[k] = d.open; try { localStorage.setItem(KS, JSON.stringify(E)); } catch (e) {} }); }); })();
-  (() => { const W = $('iniS'); if (!W) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
+  // v159: as sanfonas do Início, de Sinais (Curto e longo prazo) e do Cenário (Medidores, Divergência, Placar, Esticado) usam a mesma regra
+  (() => { const WS = ['iniS', 'sgS', 'cenS'].map(id => $(id)).filter(Boolean); if (!WS.length) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
     let E = {}; try { E = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
-    const DS = [...W.querySelectorAll('details.ini')];
+    const DS = WS.flatMap(W => [...W.querySelectorAll('details.ini')]);
     DS.forEach(d => { const k = d.dataset.k; d.open = k in E ? !!E[k] : !!PAD[k];
       d.addEventListener('toggle', () => { E[k] = d.open; try { localStorage.setItem(KS, JSON.stringify(E)); } catch (e) {} }); });
     const tx = el => el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
@@ -5766,7 +5848,7 @@ try { (() => {
       const cls = Array.isArray(v) ? v[1] : ''; if (Array.isArray(v)) v = v[0];
       const r = d.querySelector('summary .res'); if (r && r.textContent !== v) r.textContent = v; if (r) r.className = 'res' + (cls ? ' ' + cls : '');
       const corpo = d.querySelector(':scope>div'), vazio = !v && !tx(corpo); if (d.hidden !== vazio) d.hidden = vazio; }); };
-    new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(atu); }).observe(W, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden']});
+    const MO = new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(atu); }); WS.forEach(W => MO.observe(W, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden']}));
     atu(); })();
 
   // ---------- diário de decisões: compras e vendas que o Diego anota, com a foto dos sinais do dia; fica só no localStorage deste aparelho
@@ -6310,7 +6392,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 158; let ult = 0;
+(() => { const VERSAO = 159; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

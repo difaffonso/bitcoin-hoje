@@ -1,9 +1,25 @@
 // Saldo das carteiras grandes (on-chain), da API grátis da BGeometrics (bitcoin-data.com), sem chave (v154).
 // É o mesmo tipo de dado do gráfico "Mega Whale": quanto BTC está em endereços com mais de 10 mil BTC e com 1 mil a 10 mil.
 // Inclui carteiras de corretoras e de custódia (ETFs), e o plano grátis vem com alguns dias de atraso e limite de 15 consultas
-// por dia por endereço; por isso a resposta fica 6 horas no cache do Vercel.
-// GET /api/onchain  →  {fonte, g10k: [[AAAA-MM-DD, BTC], ...], g1k: [[AAAA-MM-DD, BTC], ...]}
-const SERIES = {g10k: 'coins-addr-10K-BTC', g1k: 'coins-addr-10K-1K-BTC'};
+// por dia por endereço; por isso a resposta fica 12 horas no cache do Vercel (v159; 3 consultas por vez).
+// v159: inclui o preço realizado dos detentores de curto prazo (sth-realized-price: custo médio de quem comprou nos últimos 155 dias).
+// GET /api/onchain  →  {fonte, g10k: [[AAAA-MM-DD, BTC], ...], g1k: [...], sth: [[AAAA-MM-DD, US$], ...]}
+// GET /api/onchain?q=stable  →  oferta de USDT + USDC (DefiLlama, grátis, sem chave; não gasta o limite da BGeometrics), cache de 1 hora:
+//   {fonte, t, agora, sem, mes, d7, d30} (US$ e variação % de 7 e 30 dias)
+const SERIES = {g10k: 'coins-addr-10K-BTC', g1k: 'coins-addr-10K-1K-BTC', sth: 'sth-realized-price'};
+async function stable(res) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  try {
+    const r = await fetch('https://stablecoins.llama.fi/stablecoins?includePrices=false', {headers: {Accept: 'application/json'}, signal: ctl.signal});
+    const j = r.ok ? await r.json() : null, A = j && Array.isArray(j.peggedAssets) ? j.peggedAssets.filter(a => a.symbol === 'USDT' || a.symbol === 'USDC') : [];
+    const v = k => A.reduce((s, a) => s + (+(a[k] && a[k].peggedUSD) || 0), 0), agora = v('circulating'), sem = v('circulatingPrevWeek'), mes = v('circulatingPrevMonth');
+    if (A.length < 2 || !(agora > 1e10) || !(sem > 0) || !(mes > 0)) throw new Error('sem dado');
+    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=21600');
+    return res.status(200).json({fonte: 'DefiLlama (USDT + USDC)', t: Date.now(), agora, sem, mes, d7: (agora / sem - 1) * 100, d30: (agora / mes - 1) * 100});
+  } catch (e) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'DefiLlama não respondeu'}); }
+  finally { clearTimeout(to); }
+}
 async function serie(nome, ini) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
   try {
@@ -15,10 +31,12 @@ async function serie(nome, ini) {
   } catch (e) { return null; } finally { clearTimeout(to); }
 }
 export default async function handler(req, res) {
+  if (req.query && req.query.q === 'stable') return stable(res);
   const ini = new Date(Date.now() - 75 * 864e5).toISOString().slice(0, 10);
-  const [g10k, g1k] = await Promise.all([serie(SERIES.g10k, ini), serie(SERIES.g1k, ini)]);
+  const [g10k, g1k, sth] = await Promise.all([serie(SERIES.g10k, ini), serie(SERIES.g1k, ini), serie(SERIES.sth, ini)]);
   res.setHeader('Access-Control-Allow-Origin', '*');
-  if (!(g10k && g10k.length > 8)) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'BGeometrics não respondeu (pode ser o limite diário do plano grátis)'}); }
-  res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
-  return res.status(200).json({fonte: 'BGeometrics (bitcoin-data.com)', g10k, g1k: g1k && g1k.length > 8 ? g1k : null});
+  const okS = sth && sth.length > 3;
+  if (!(g10k && g10k.length > 8) && !okS) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'BGeometrics não respondeu (pode ser o limite diário do plano grátis)'}); }
+  res.setHeader('Cache-Control', 's-maxage=43200, stale-while-revalidate=86400');
+  return res.status(200).json({fonte: 'BGeometrics (bitcoin-data.com)', g10k: g10k && g10k.length > 8 ? g10k : null, g1k: g1k && g1k.length > 8 ? g1k : null, sth: okS ? sth : null});
 }
