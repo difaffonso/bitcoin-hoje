@@ -2040,7 +2040,7 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // LIM = cortes das camadas e combinações do "O que está acontecendo" (Leitura geral)
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
-  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9};
+  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04};
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
@@ -2675,7 +2675,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 163. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 164. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5493,12 +5493,20 @@ try { (() => {
               BS.on.filter(n => !SN.on.includes(n)).forEach(n => av(`Desligou: ${n.toLowerCase()}`, '', 'sinais', 'sgCn')); } }
           // perto de ligar: só as combinações que mexem no plano (compra ou venda)
           { const Q = QS.filter(x => x.tp); if (Q.length) av('Perto de ligar: ' + Q.map(x => `${x.n.toLowerCase()} (falta ${x.c.find(c => !c[1])[0].replace(/ \(.*\)$/, '')})`).join('; '), '', 'sinais', 'sgCn'); }
-          // suporte e resistência a até 1,5% do preço
-          { const r = acima[0], u = abaixo[0];
-            if (r && perto(r.v, 0.015)) av(`Preço encostado na resistência ${mil(r.v)} (${r.n})`, '', 'sinais', 'sgSR');
-            if (u && perto(u.v, 0.015)) av(`Preço testando o suporte ${mil(u.v)} (${u.n})`, '', 'sinais', 'sgSR'); }
-          if (RP && RP.v > 0 && perto(RP.v, 0.02)) av(`Preço perto do preço realizado (${mil(RP.v)}): ${p < RP.v ? 'abaixo' : 'acima'} dele`, p < RP.v ? 'f' : '', 'sinais', 'sgCiclo');
-          if (STH && perto(STH.v, 0.02)) av(`Preço perto do custo de curto prazo (${mil(STH.v)})`, '', 'sinais', 'sgCn');
+          // v164 (pedido do Diego 09/12): níveis importantes a até 4% do preço (preço realizado, custo de curto prazo, médias longas,
+          // média de 200 dias, resistência e suporte mais perto). Níveis a menos de 1% um do outro viram um item só. "Testando" a até 1%.
+          // Rejeição: a máxima do dia encostou no nível de cima (até 0,5%) e o preço já voltou 1,5% ou mais abaixo dele.
+          { let m200d = null; try { const D1 = (I.d1 || []).filter(q => q[4] > 0); if (D1.length >= 200) m200d = D1.slice(-200).reduce((a, q) => a + q[4], 0) / 200; } catch (e) {}
+            const hD = (() => { try { const u = I.d1[I.d1.length - 1]; return Date.now() - u[0] < 864e5 ? Math.max(u[2], p) : p; } catch (e) { return p; } })();
+            const r = acima[0], u = abaixo[0];
+            const NK = [['preço realizado', RP && RP.v, 'sinais', 'sgCiclo'], ['custo de curto prazo', STH && STH.v, 'sinais', 'sgCn'], ['média de 50 semanas', I.s50, 'tecnica'],
+              ['média de 200 semanas', I.s200, 'tecnica'], ['média de 300 semanas', I.s300, 'tecnica'], ['EMA 400 semanas', I.e400, 'tecnica'], ['EMA 500 semanas', I.e500, 'tecnica'],
+              ['média de 200 dias', m200d, 'tecnica'], r ? [`resistência (${r.n})`, r.v, 'sinais', 'sgSR'] : null, u ? [`suporte (${u.n})`, u.v, 'sinais', 'sgSR'] : null]
+              .filter(x => x && x[1] > 0 && Math.abs(p / x[1] - 1) <= LIM.nivelPerto).sort((a, b) => Math.abs(p / a[1] - 1) - Math.abs(p / b[1] - 1));
+            const G = []; NK.forEach(x => { const g = G.find(y => Math.abs(y[1] / x[1] - 1) <= 0.01); if (g) { if (!g[0].includes(x[0])) g[0] += ' e ' + x[0]; } else G.push(x.slice()); });
+            G.slice(0, 3).forEach(([n, v, ir, alvo]) => { const d = (p / v - 1) * 100, ad = Math.abs(d), o = /^(preço|custo|suporte)/.test(n);
+              if (v > p && hD >= v * 0.995 && p <= v * 0.985) av(`Repique rejeitado ${o ? 'no' : 'na'} ${n} (${mil(v)}): a máxima de hoje encostou e o preço voltou ${nf(ad, 1)}%`, 'c', ir, alvo);
+              else av(ad <= 1 ? `Preço testando ${o ? 'o' : 'a'} ${n} (${mil(v)})` : `Preço ${nf(ad, 1)}% ${d < 0 ? 'abaixo' : 'acima'} ${o ? 'do' : 'da'} ${n} (${mil(v)})`, '', ir, alvo); }); }
           if (PR && PR.v >= LIM.pressao) av(`Pressão de capitulação ${PR.nivel.toLowerCase()} (${nf(PR.v, 1)})`, '', 'capitulacao');
           if (I.luzes >= 2) av(`Sinais de capitulação: ${I.luzes} de 4 acesos`, '', 'capitulacao');
           if (tem(fL, 'Divergência de alta')) av('Divergência de alta no RSI semanal', 'f', 'cenario', 'divAv');
@@ -6468,7 +6476,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 163; let ult = 0;
+(() => { const VERSAO = 164; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

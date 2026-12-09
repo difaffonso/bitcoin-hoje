@@ -46,7 +46,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 ## Atenção agora (v162)
 Regra do Diego: tudo o que for importante aparece no Início e some quando a situação acaba; cada item leva à tela do detalhe. Montado em faz() (trecho "v162"), no máximo 8 itens; os "Perto de ligar" ficam numa linha só.
 - Mudanças desde o último dia aberto (btc-aviso-v1, cache ao vivo): Ciclo, Tendência, Curto prazo, combinação que ligou ou desligou.
-- Estados ao vivo: combinação de compra/venda a 1 sinal ("Perto de ligar"), suporte/resistência a ≤1,5%, preço realizado e custo de curto prazo a ≤2%, Pressão de capitulação ≥ LIM.pressao, luzes de capitulação ≥2, divergência no RSI semanal, volume muito acima do normal, liquidação a ≤3%, ETFs ≥ 2× LIMB.etf5 em 5 pregões, Corretoras com cor.
+- Estados ao vivo: combinação de compra/venda a 1 sinal ("Perto de ligar"), níveis a ≤ LIM.nivelPerto (4%: preço realizado, custo de curto prazo, médias de 50/200/300 semanas, EMA 400/500, média de 200 dias, resistência e suporte; "testando" a ≤1%; v164: "repique rejeitado" quando a máxima do dia encosta (0,5%) e o preço volta 1,5%), Pressão de capitulação ≥ LIM.pressao, luzes de capitulação ≥2, divergência no RSI semanal, volume muito acima do normal, liquidação a ≤3%, ETFs ≥ 2× LIMB.etf5 em 5 pregões, Corretoras com cor.
 - Fonte nova ou alerta novo: acrescentar aqui também.
 
 ## Fontes novas (v159)
