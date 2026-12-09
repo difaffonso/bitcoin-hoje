@@ -663,11 +663,12 @@ code{border-radius:6px}
 .cmAg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cmAg em{font:700 12.5px/1.2 var(--ui);font-style:normal;padding:3px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--ink)}
 .cmN{margin:6px 0 0;font:500 13.5px/1.45 var(--ui);color:var(--mut)}
 a.cmC{text-decoration:none;color:inherit;cursor:pointer}
-.avI{margin:2px 0 10px;padding:8px 12px 6px;border:1px solid color-mix(in srgb,var(--accI) 45%,var(--rule));border-radius:10px;font-family:var(--ui)}
-.avT{margin:0 0 4px;font:700 13px/1.3 var(--ui);color:var(--accI)}
-.avI a{display:grid;grid-template-columns:14px 1fr auto;align-items:baseline;gap:4px;padding:6px 0;border-top:1px solid var(--rule);text-decoration:none;color:var(--ink);font:600 14px/1.4 var(--ui)}
-.avI a:first-of-type{border-top:0}.avI a em{font-style:normal;color:var(--mut);font-size:17px}
-.avI i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut)}.avI i.f{background:var(--up)}.avI i.c{background:var(--dn)}a.cmC:active{transform:scale(.97)}
+.avTop{margin:0 0 14px;padding:10px 14px 6px;border:1.5px solid var(--dn);border-radius:14px;background:color-mix(in srgb,var(--dn) 12%,transparent);font-family:var(--ui)}
+.avTop:not([hidden])+.mudou.zero{display:none}
+.avT{margin:0 0 4px;font:800 13px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--dn)}
+.avTop a{display:grid;grid-template-columns:14px 1fr auto;align-items:baseline;gap:4px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--dn) 25%,transparent);text-decoration:none;color:var(--ink);font:600 14.5px/1.4 var(--ui)}
+.avTop a:first-of-type{border-top:0}.avTop a em{font-style:normal;color:var(--mut);font-size:17px}
+.avTop i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut)}.avTop i.f{background:var(--up)}.avTop i.c{background:var(--dn)}
 .iniVer b{color:var(--accI)}#cenS{margin-bottom:18px}
 /* v159: cartão "Agora" da tela Ciclos */
 .cicAg{margin:4px 0 16px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--accI) 6%,transparent);font-family:var(--ui)}
@@ -732,6 +733,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 <main class="tela" data-tela="inicio">
 <section class="band"><div class="wrap">
   <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
+  <div class="avTop" id="avTop" hidden></div>
   <p class="mudou" id="mudou" hidden></p>
   <p class="lede" id="iniLede"></p>
   <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
@@ -2673,7 +2675,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 162. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 163. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5490,7 +5492,7 @@ try { (() => {
             if (Array.isArray(BS.on)) { ON.filter(x => !BS.on.includes(x.n)).forEach(x => av(`Ligou: ${x.n.toLowerCase()}`, x.k, 'sinais', 'sgCn'));
               BS.on.filter(n => !SN.on.includes(n)).forEach(n => av(`Desligou: ${n.toLowerCase()}`, '', 'sinais', 'sgCn')); } }
           // perto de ligar: só as combinações que mexem no plano (compra ou venda)
-          QS.filter(x => x.tp).forEach(x => av(`Perto de ligar: ${x.n.toLowerCase()} (falta ${x.c.find(c => !c[1])[0].replace(/ \(.*\)$/, '')})`, '', 'sinais', 'sgCn'));
+          { const Q = QS.filter(x => x.tp); if (Q.length) av('Perto de ligar: ' + Q.map(x => `${x.n.toLowerCase()} (falta ${x.c.find(c => !c[1])[0].replace(/ \(.*\)$/, '')})`).join('; '), '', 'sinais', 'sgCn'); }
           // suporte e resistência a até 1,5% do preço
           { const r = acima[0], u = abaixo[0];
             if (r && perto(r.v, 0.015)) av(`Preço encostado na resistência ${mil(r.v)} (${r.n})`, '', 'sinais', 'sgSR');
@@ -5506,9 +5508,11 @@ try { (() => {
           if (L && L.ac && perto(L.ac.ini, 0.03) && L.ac.ini > p) av(`Vendidas para liquidar logo acima (a partir de ${mk(L.ac.ini)})`, 'f', 'liquidacoes');
           if (e5 != null && Math.abs(e5) >= 2 * LIMB.etf5) av(`ETFs ${e5 > 0 ? 'entrando' : 'saindo'} forte (${usd(Math.abs(e5) * 1e6)} em 5 pregões)`, e5 > 0 ? 'f' : 'c', 'fluxos');
           { const xT = TP.find(x => x.id === 'cex'); if (xT && xT.k) av(xT.t, xT.k, 'sinais', 'sgCn'); }
-          AVH = AV.length ? `<div class="avI"><p class="avT">Atenção agora</p>${AV.slice(0, 8).map(x => `<a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${x.alvo}"` : ''}><i class="${x.k}"></i><span>${esc(x.t)}</span><em>›</em></a>`).join('')}` +
-            (AV.length > 8 ? `<p class="cmN">E mais ${AV.length - 8} em Sinais.</p>` : '') + '</div>'
-            : `<div class="avI"><p class="avT">Atenção agora</p><p class="cmN">Nada fora do normal e nada mudou desde ontem.</p></div>`;
+          // v163 (pedido do Diego 09/12): com algo relevante, a lista vai para o quadro do topo, em vermelho (no lugar do "nada mudou");
+          // sem nada, fica só a linha cinza de sempre.
+          const avT = $('avTop'); AVH = '';
+          if (avT) { avT.hidden = !AV.length; avT.innerHTML = !AV.length ? '' : `<p class="avT">Atenção agora · ${AV.length} ${AV.length > 1 ? 'pontos' : 'ponto'}</p>${AV.slice(0, 8).map(x => `<a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${x.alvo}"` : ''}><i class="${x.k}"></i><span>${esc(x.t)}</span><em>›</em></a>`).join('')}` +
+            (AV.length > 8 ? `<p class="cmN">E mais ${AV.length - 8} em Sinais.</p>` : ''); }
         } catch (e) { console.error(e); }
         const cm = ON.length ? `${ON.length > 1 ? 'Combinações' : 'Combinação'}: ${jn(ON.slice(0, 2).map(x => x.n.toLowerCase()))}${ON.length > 2 ? ` (e mais ${ON.length - 2})` : ''}.` : QS.length ? `Perto de: ${QS[0].n.toLowerCase()} (falta ${QS[0].c.find(c => !c[1])[0].replace(/ \(.*\)$/, '')}).` : 'Nenhuma combinação ligada.';
         // v157: "Plano:" é a única linha que diz a ação: ação da 1ª combinação ligada + ritmo, olhando o caixa de Minha posição.
@@ -6464,7 +6468,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 162; let ult = 0;
+(() => { const VERSAO = 163; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
