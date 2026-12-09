@@ -2264,14 +2264,23 @@ barrasH($('cicBar'), CY.linhas.map(l => ({rot: `Topo de ${dt(l.topo)}`, sub: l.c
   {min: -100, max: 0, fmt: v => pct(v), leg: 'Queda do topo ao fundo em cada ciclo. A barra cinza é o ciclo atual, que ainda não terminou.'});
 $('cicTexto').textContent = `A queda deste ciclo foi bem menor: ${pct(atual.queda_pct)} no ponto mais baixo (${dt(atual.fundo)}), contra ${pct(q1)} a ${pct(q0)} nos anteriores, e o preço de hoje está perto daquele mínimo. Ou o fundo de ${dt(atual.fundo)} foi o fundo, ou o ciclo mudou de ritmo, ou ainda falta cair; três ciclos são pouco para escolher entre essas leituras. O próximo halving está previsto para cerca de ${dt(CY.proximo_halving_estimado)}, daqui a uns ${nf(CH.dias_ate_proximo_halving)} dias.`;
 // v159 (pedido do Diego 09/12): cartão "Agora" no topo da tela Ciclos. Halving pela mesma conta do Início (window.__halvCalc).
-window.__cicAgora = () => { const el = $('cicAgora'); if (!el) return; const HC = window.__halvCalc && window.__halvCalc(), us = v => 'US$ ' + nf(v), dT = CH.dias_desde_topo;
+// v160 (pedido do Diego 09/12): a mínima é a das velas (o pavio, mínima intradiária), não o fechamento diário; a queda é contra a máxima das velas.
+const cicMin = () => { const I = window.__planoIn, r = {v: atual.preco_fundo, d: atual.fundo, ref: atual.preco_topo, vela: false};
+  try { if (I && I.loC > 0 && I.loC < r.v * 1.001) { r.v = I.loC; r.vela = true; if (I.ath > 0) r.ref = I.ath;
+      const t0 = Date.parse(atual.topo), D = (I.d1 || []).filter(q => q[0] >= t0 && q[3] > 0);
+      if (D.length) { const m = D.reduce((a, q) => q[3] < a[3] ? q : a); if (m[3] <= r.v * 1.001) { r.v = Math.min(r.v, m[3]); r.d = new Date(m[0]).toISOString().slice(0, 10); } }
+      if (I.p > 0 && I.p < r.v) { r.v = I.p; r.d = new Date().toISOString().slice(0, 10); } } } catch (e) {}
+  r.q = (r.v / r.ref - 1) * 100; return r; };
+window.__cicAgora = () => { const el = $('cicAgora'); if (!el) return; const HC = window.__halvCalc && window.__halvCalc(), us = v => 'US$ ' + nf(v), dT = CH.dias_desde_topo, MN = cicMin();
   const g = HC ? `Próximo halving: ~${HC.mes} · daqui a ~${nf(HC.di)} dias` : 'Próximo halving: sem dado';
   const sub = HC ? `faltam ${nf(HC.fx)} blocos` + (Date.now() - HC.t > 3 * 36e5 ? ` · dado de ${new Date(HC.t).toLocaleDateString('pt-BR')}` : '') + (HC.vivo ? '' : ' · 10 min por bloco (padrão)') : (window.__halv === undefined ? 'buscando a altura do bloco…' : 'a altura do bloco não veio agora');
   const den = dT < tf0 ? ['', `hoje estamos <b>${nf(tf0 - dT)} dias antes</b> dessa janela`] : dT <= tf1 ? ['f', `hoje estamos <b class="f">dentro da janela</b> (${nf(dT - tf0)} dias depois do início)`] : ['c', `hoje estamos <b class="c">${nf(dT - tf1)} dias além</b> dessa janela`];
   el.innerHTML = `<p class="k">Agora</p><p class="g">${esc(g)}</p><p class="s">${esc(sub)}</p>` +
     `<p class="l">Ciclo atual: <b>${nf(dT)} dias</b> desde o topo (${dt(atual.topo)} · <b>${us(atual.preco_topo)}</b>).</p>` +
-    `<p class="l">Menor preço até agora: <b>${us(atual.preco_fundo)}</b> em ${dt(atual.fundo)} (<b class="c">${pct(atual.queda_pct)}</b> do topo).</p>` +
-    `<p class="l">Fundos anteriores caíram entre <b>${nf(tf0)}</b> e <b>${nf(tf1)}</b> dias depois do topo: ${den[1]}.</p>`; };
+    `<p class="l">Menor preço até agora: <b>${us(MN.v)}</b> em ${dt(MN.d)} (<b class="c">${pct(MN.q)}</b> do topo${MN.vela ? `, máxima de ${us(MN.ref)}` : ''}).</p>` +
+    `<p class="l">Fundos anteriores caíram entre <b>${nf(tf0)}</b> e <b>${nf(tf1)}</b> dias depois do topo: ${den[1]}.</p>`;
+  const tx = $('cicTexto'); if (tx) tx.textContent = `A queda deste ciclo foi bem menor: ${pct(MN.q)} no ponto mais baixo (${dt(MN.d)}${MN.vela ? ', mínima das velas' : ''}), contra ${pct(q1)} a ${pct(q0)} nos anteriores (fechamentos diários). Ou o fundo de ${dt(MN.d)} foi o fundo, ou o ciclo mudou de ritmo, ou ainda falta cair; três ciclos são pouco para escolher entre essas leituras.` +
+    (HC ? ` O próximo halving deve vir por volta de ${HC.mes}, daqui a uns ${nf(HC.di)} dias.` : ''); };
 try { window.__cicAgora(); } catch (e) { console.error(e); }
 // ciclos sobrepostos: queda desde o topo pelos dias depois do topo
 {
@@ -2656,7 +2665,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 159. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 160. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3900,7 +3909,8 @@ try { velasTV = (() => {
     } catch (e) { console.error(e); }
     window.__planoIn = {serie, cand, loC, ult: ultT, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
       s200: R.s200, s300: R.s300, s50: R.s50, e400, e500, d1: dados['1D'].rows, w1: wL, ath: (() => { try { return Math.max(...dados['1W'].rows.map(r => r[2])); } catch (e) { return null; } })(), m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
-    if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); } }
+    if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); }
+    try { window.__cicAgora && window.__cicAgora(); } catch (e) {} }
   window.__placar = () => { try { placar(); } catch (e) { console.error(e); } };
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-pctf]'); if (!a || !dados[a.dataset.pctf]) return;
     if (st.tf !== a.dataset.pctf || !ehBTC()) { poeAtivo('BTC'); st.tf = a.dataset.pctf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }, true);
@@ -6392,7 +6402,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 159; let ult = 0;
+(() => { const VERSAO = 160; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

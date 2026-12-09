@@ -41,7 +41,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - Início: preço e alertas, "O que está acontecendo" (#lgC, fechado), Plano em ação (#iniS) + Minha posição, botão "Ver todos os sinais ›".
 - Sinais (data-tela="sinais", 2ª aba): #sgC com Cenário agora (#sgCn), lista de indicadores (Ciclo #sgCiclo, Tendência #sgTend…), Suporte/Resistência e "Ver os números"; #sgS com Curto e longo prazo. A mesma função faz() desenha #lgC e #sgC a cada minuto. Os quadrinhos do bloco são links data-ir="sinais" data-alvo.
 - Cenário: #cenS no topo com Medidores, Divergência, Placar e Quanto está esticado (o medidor de curto/médio prazo; os "Sinais de esticado" do Cenário são outra coisa). As sanfonas de #iniS, #sgS e #cenS usam btc-ini-sanf-v1.
-- Ciclos: cartão "Agora" (#cicAgora, window.__cicAgora) no topo: próximo halving por window.__halvCalc (a mesma conta do detalhe do Ciclo), dias desde o topo, menor preço e janela dos fundos (azul dentro, vermelho depois).
+- Ciclos: cartão "Agora" (#cicAgora, window.__cicAgora) no topo: próximo halving por window.__halvCalc (a mesma conta do detalhe do Ciclo), dias desde o topo, menor preço (v160: mínima das velas, o pavio, via __planoIn.loC e .d1; queda contra a máxima das velas) e janela dos fundos (azul dentro, vermelho depois). A tabela e as barras seguem em fechamento diário.
 
 ## Fontes novas (v159)
 - Custo de curto prazo (preço realizado de quem comprou nos últimos 155 dias): BGeometrics /v1/sth-realized-price, dentro de api/onchain (3 consultas por vez, cache 12 h no Vercel e no app em btc-baleias-v1, window.__sth). Nível em Suporte/Resistência, linha "Custo de curto prazo" no Gráfico (desligada), detalhe na Tendência, tópico no Cenário (fora da soma).
