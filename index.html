@@ -2677,7 +2677,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 169. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 170. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4296,7 +4296,7 @@ try { velasTV = (() => {
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
     });
     if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: esW('des', 2), lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
-    if (realT.length) alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return;
+    if (realT.length && !st.oculto) alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return;
       vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: Math.min(4, esW('des', 2) + (a.id === alrSel ? 1 : 0)), lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
         axisLabelVisible: true, title: a.disp ? '🔔 tocou' : a.dir === 'acima' ? '🔔 ↑' : '🔔 ↓'})}); });
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: esW('des', 1), lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : '1º ponto'})});
@@ -4450,7 +4450,7 @@ try { velasTV = (() => {
   const lePreco = t => parseFloat(String(t || '').trim().replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
   function alertaDoCampo(inp) { const p = lePreco(inp.value);
     if (!isFinite(p) || p <= 0) { dica('Digite um preço, por exemplo 80.000, e toque em Pôr alerta.'); return null; }
-    const a = criaAlerta(p); if (a) { inp.value = ''; fim(); dica(alCriadoTxt(a)); } return a; }
+    const a = criaAlerta(p); if (a) { if (st.oculto) { st.oculto = false; salvaSt(); } inp.value = ''; fim(); dica(alCriadoTxt(a)); } return a; }
   let ultBtPreco = 'linha';
   $('tvPrecoF').addEventListener('click', ev => { const b = ev.target.closest('button[value]'); if (b) ultBtPreco = b.value; });
   $('tvPrecoF').addEventListener('submit', ev => { ev.preventDefault(); const qual = ev.submitter && ev.submitter.value ? ev.submitter.value : ultBtPreco; ultBtPreco = 'linha';
@@ -4892,7 +4892,7 @@ try { velasTV = (() => {
         : bt(`data-m="${at}" aria-pressed="${modo === at}"`, ICO[at], f[1]); });
     h += '<hr>' + bt(`data-l="ima" aria-pressed="${st.ima !== false}"`, ICO.ima, st.ima !== false ? 'Ímã ligado' : 'Ímã desligado')
       + bt(`data-l="trava" aria-pressed="${!!st.trav}"`, st.trav ? ICO.cad : ICO.cadA, st.trav ? 'Marcações travadas: toque para destravar' : 'Travar marcações')
-      + bt(`data-l="olho" aria-pressed="${!!st.oculto}"`, st.oculto ? ICO.olhoX : ICO.olho, st.oculto ? 'Marcações escondidas: toque para mostrar' : 'Esconder marcações')
+      + bt(`data-l="olho" aria-pressed="${!!st.oculto}"`, st.oculto ? ICO.olhoX : ICO.olho, st.oculto ? 'Marcações e alertas escondidos: toque para mostrar' : 'Esconder marcações e alertas')
       + '<hr>' + bt(`data-l="desfazer"${hist.length ? '' : ' disabled'}`, ICO.desf, 'Desfazer')
       + bt(`data-l="lixo" aria-expanded="${fly === 'lixo'}"${sel != null || des.length ? '' : ' disabled'}`, ICO.lixo, sel != null ? 'Apagar a selecionada' : 'Apagar marcações')
       + bt('data-l="hoje"', ICO.hoje, 'Ir para a última vela');
@@ -4920,7 +4920,7 @@ try { velasTV = (() => {
     else if (l === 'ima') alternaIma();
     else if (l === 'trava') { st.trav = !st.trav; salvaSt(); if (st.trav && sel != null) { sel = null; desenha(); }
       dica(st.trav ? 'Marcações travadas: tocar nelas não seleciona nem arrasta. Toque no cadeado para destravar.' : 'Marcações destravadas: toque numa marcação para ajustar ou apagar.'); }
-    else if (l === 'olho') { st.oculto = !st.oculto; salvaSt(); sel = null; desenha(); dica(st.oculto ? 'Marcações escondidas. Toque no olho para mostrar de novo.' : 'Marcações à mostra.'); }
+    else if (l === 'olho') { st.oculto = !st.oculto; salvaSt(); sel = null; if (st.oculto && alrSel) fechaAlrEd(); desenha(); dica(st.oculto ? 'Marcações e linhas de alerta escondidas (os alertas continuam valendo). Toque no olho para mostrar de novo.' : 'Marcações e alertas à mostra.'); }
     else if (l === 'desfazer') acao('desfazer');
     else if (l === 'lixo') { if (sel != null) { fly = null; acao('apagar'); } else fly = fly === 'lixo' ? null : 'lixo'; }
     else if (l === 'hoje') acao('hoje');
@@ -6536,7 +6536,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 169; let ult = 0;
+(() => { const VERSAO = 170; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
