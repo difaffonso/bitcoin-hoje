@@ -2677,7 +2677,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 167. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 168. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3243,6 +3243,7 @@ function mostrar(id) {
 }
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir]'); if (!a) return;
   ev.preventDefault(); const id = a.dataset.ir; mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {}
+  if (a.dataset.ativo) try { window.__alAbre && window.__alAbre(a.dataset.ativo); } catch (e) {}
   const alvo = a.dataset.alvo && document.getElementById(a.dataset.alvo);
   if (alvo) { for (let d = alvo.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; }
   if (alvo) setTimeout(() => { try { const topo = [...document.querySelectorAll('header, #lado, .barra')].reduce((m, e) => { const ps = getComputedStyle(e).position; return ps === 'sticky' || ps === 'fixed' ? Math.max(m, e.getBoundingClientRect().bottom) : m; }, 0);
@@ -4645,11 +4646,17 @@ try { velasTV = (() => {
     document.querySelectorAll('#lado a[data-ir="tecnica"]').forEach(a => { let b = a.querySelector('.selo');
       if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'selo'; a.appendChild(b); }
       b.textContent = txt; b.setAttribute('aria-label', `${n} ${n === 1 ? 'alerta tocou' : 'alertas tocaram'} e ainda não foi visto`); });
-    const ini = $('alrIni'); if (ini) { ini.hidden = !n; if (n) { $('alrIniN').textContent = txt;
-      $('alrIniT').textContent = n === 1 ? 'Um alerta de preço tocou.' : `${n} alertas de preço tocaram.`; } }
+    // v168 (pedido do Diego 10/12): os alertas que tocaram entram no "Atenção agora" do Início, um por linha, e o toque abre o gráfico no ativo.
+    const ini = $('alrIni'); if (ini) ini.hidden = true;
+    const sig = alLista().filter(a => a.disp && !a.vis).map(a => a.id).join(',');
+    if (sig !== alSelo.sig) { alSelo.sig = sig; try { window.__leitura && window.__leitura(); } catch (e) {} }
     try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   }
   document.addEventListener('tela', () => alSelo());
+  window.__alTocados = () => alLista().filter(a => a.disp && !a.vis).sort((x, y) => y.disp - x.disp).map(a => ({id: a.id, ativo: a.ativo, sobe: alSobe(a),
+    t: `Alerta tocou: ${nomeAt(a.ativo)} ${alSobe(a) ? 'subiu até' : 'caiu até'} ${fPa(a.ativo, a.p)} · ${quandoAl(a.disp)}`}));
+  window.__alAbre = k => { if (!ATIVOS.some(a => a.k === k) || k === st.ativo) return; poeAtivo(k); monta();
+    if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); };
   function pintaAlr() {
     const el = $('tvAlrL'); if (!el) return; try { $('alrRot').textContent = `Avisar quando ${nomeAt(st.ativo)} chegar em`; } catch (e) {}
     const l = alLista().sort((x, y) => (x.disp ? 1 : 0) - (y.disp ? 1 : 0) || x.ativo.localeCompare(y.ativo) || x.p - y.p);
@@ -5522,20 +5529,22 @@ try { (() => {
           if (L && L.ac && perto(L.ac.ini, 0.03) && L.ac.ini > p) av(`Vendidas para liquidar logo acima (a partir de ${mk(L.ac.ini)})`, 'f', 'liquidacoes');
           if (e5 != null && Math.abs(e5) >= 2 * LIMB.etf5) av(`ETFs ${e5 > 0 ? 'entrando' : 'saindo'} forte (${usd(Math.abs(e5) * 1e6)} em 5 pregões)`, e5 > 0 ? 'f' : 'c', 'fluxos');
           { const xT = TP.find(x => x.id === 'cex'); if (xT && xT.k) av(xT.t, xT.k, 'sinais', 'sgCn'); }
+          // v168: alertas de preço que tocaram e ainda não foram vistos (BTC e ações), sempre no topo; somem ao abrir o Gráfico
+          try { (window.__alTocados ? window.__alTocados() : []).forEach(a => AV.push({t: a.t, k: a.sobe ? 'f' : 'c', ir: 'tecnica', alvo: 'tvAlr', ativo: a.ativo, al: 'al-' + a.id})); } catch (e) {}
           // v163 (pedido do Diego 09/12): com algo relevante, a lista vai para o quadro do topo, em vermelho (no lugar do "nada mudou");
           // sem nada, fica só a linha cinza de sempre.
           // v165 (pedido do Diego 09/12): × para dispensar. A chave é o texto sem os números que mudam a cada minuto; o item volta se a situação
           // mudar (outra faixa, outro lado, outra luz), se ficar 6 horas sem aparecer ou depois de 7 dias. Mostra os 5 mais relevantes:
           // vermelho primeiro, depois o que mudou desde ontem, depois "perto de ligar", "testando" e "rejeitado", depois o resto.
           const chave = t => t.replace(/\([^)]*\)/g, '').replace(/US\$\s*[\d.,]+\s*(bi|mi)?/g, '').replace(/[\d.,]+\s*%/g, '').replace(/[\d.,]+\s*mil( BTC)?/g, '').replace(/\s+/g, ' ').trim();
-          const pri = x => x.k === 'c' ? 0 : /mudou desde ontem|^Ligou|^Desligou/.test(x.t) ? 1 : /^Perto de ligar|testando|rejeitado/.test(x.t) ? 2 : 3;
+          const pri = x => x.al ? -1 : x.k === 'c' ? 0 : /mudou desde ontem|^Ligou|^Desligou/.test(x.t) ? 1 : /^Perto de ligar|testando|rejeitado/.test(x.t) ? 2 : 3;
           let DSP = {}; try { DSP = JSON.parse(localStorage.getItem('btc-aviso-ok-v1') || '{}') || {}; } catch (e) {}
-          const agoraT = Date.now(); AV.forEach(x => { x.id = chave(x.t); if (DSP[x.id]) DSP[x.id].v = agoraT; });
+          const agoraT = Date.now(); AV.forEach(x => { x.id = x.al || chave(x.t); if (DSP[x.id]) DSP[x.id].v = agoraT; });
           Object.keys(DSP).forEach(id => { const o = DSP[id]; if (!o || agoraT - o.v > 6 * 36e5 || agoraT - o.t > 7 * 864e5) delete DSP[id]; });
           try { localStorage.setItem('btc-aviso-ok-v1', JSON.stringify(DSP)); } catch (e) {}
           const VIS = AV.filter(x => !DSP[x.id]).map((x, i) => [x, i]).sort((a, b) => pri(a[0]) - pri(b[0]) || a[1] - b[1]).map(a => a[0]), nD = AV.length - VIS.length;
           const avT = $('avTop'); AVH = '';
-          if (avT) { avT.hidden = !VIS.length; avT.innerHTML = !VIS.length ? '' : `<p class="avT">Atenção agora · ${VIS.length} ${VIS.length > 1 ? 'pontos' : 'ponto'}</p>${VIS.slice(0, 5).map(x => `<div class="avL"><a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${x.alvo}"` : ''}><i class="${x.k}"></i><span>${esc(x.t)}</span><em>›</em></a><button type="button" class="avX" data-av="${esc(x.id)}" aria-label="Dispensar este aviso">×</button></div>`).join('')}` +
+          if (avT) { avT.hidden = !VIS.length; avT.innerHTML = !VIS.length ? '' : `<p class="avT">Atenção agora · ${VIS.length} ${VIS.length > 1 ? 'pontos' : 'ponto'}</p>${VIS.slice(0, 5).map(x => `<div class="avL"><a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${x.alvo}"` : ''}${x.ativo ? ` data-ativo="${esc(x.ativo)}"` : ''}><i class="${x.k}"></i><span>${esc(x.t)}</span><em>›</em></a><button type="button" class="avX" data-av="${esc(x.id)}" aria-label="Dispensar este aviso">×</button></div>`).join('')}` +
             (VIS.length > 5 || nD ? `<p class="avM">${VIS.length > 5 ? `E mais ${VIS.length - 5} menos importantes. ` : ''}${nD ? `<button type="button" class="avR">Mostrar ${nD} ${nD > 1 ? 'dispensados' : 'dispensado'}</button>` : ''}</p>` : '');
             if (!avT.__ok) { avT.__ok = 1; avT.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.avX, .avR'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
               let D = {}; try { D = JSON.parse(localStorage.getItem('btc-aviso-ok-v1') || '{}') || {}; } catch (e) {}
@@ -6496,7 +6505,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 167; let ult = 0;
+(() => { const VERSAO = 168; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
