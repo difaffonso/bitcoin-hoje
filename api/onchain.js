@@ -1,16 +1,18 @@
 // Saldo das carteiras grandes (on-chain), da API grátis da BGeometrics (bitcoin-data.com), sem chave (v154).
 // É o mesmo tipo de dado do gráfico "Mega Whale": quanto BTC está em endereços com mais de 10 mil BTC e com 1 mil a 10 mil.
 // Inclui carteiras de corretoras e de custódia (ETFs), e o plano grátis vem com alguns dias de atraso e limite de 15 consultas
-// por dia por endereço; por isso a resposta fica 12 horas no cache do Vercel (v159; v171: 4 consultas por vez, até ~8 por dia com o cache de 12 h, dentro das 15).
+// por dia por endereço; por isso a resposta fica 12 horas no cache do Vercel (v159; 3 consultas por vez, mais 1 do custo de longo prazo em ?q=lth, até ~8 por dia com o cache de 12 h, dentro das 15).
 // v159: inclui o preço realizado dos detentores de curto prazo (sth-realized-price: custo médio de quem comprou nos últimos 155 dias).
-// v171: inclui o preço realizado dos detentores de longo prazo (lth-realized-price: custo médio de quem segura há 155+ dias), histórico inteiro desde 2012.
-//   Se essa série falhar, tenta /v1/lth-mvrv (5ª consulta, só nesse caso) e devolve lthM: o app calcula custo = preço do dia ÷ MVRV LTH.
+// GET /api/onchain  →  {fonte, g10k: [[AAAA-MM-DD, BTC], ...], g1k: [...], sth: [[AAAA-MM-DD, US$], ...]}
+// GET /api/onchain?q=lth  →  v171: preço realizado dos detentores de longo prazo (lth-realized-price: custo médio de quem segura há 155+ dias), histórico
+//   inteiro desde 2012, numa consulta separada (é lenta e não pode atrasar as outras). Se falhar: /v1/lth-mvrv (lthM; o app faz custo = preço do dia ÷ MVRV LTH);
+//   se falhar de novo: lth-realized-price só dos últimos 400 dias. {fonte, via, lth: [[AAAA-MM-DD, US$], ...] ou null, lthM: [[AAAA-MM-DD, MVRV], ...] ou null}.
 //   O plano grátis tem os últimos 7 dias pagos (desde set/2026): o dado chega com ~1 semana de atraso; o app mostra a data do último valor.
-// GET /api/onchain  →  {fonte, g10k: [[AAAA-MM-DD, BTC], ...], g1k: [...], sth: [[AAAA-MM-DD, US$], ...], lth: [[AAAA-MM-DD, US$], ...] ou null, lthM: [[AAAA-MM-DD, MVRV]] ou null}
 // GET /api/onchain?q=stable  →  oferta de USDT + USDC (DefiLlama, grátis, sem chave; não gasta o limite da BGeometrics), cache de 1 hora:
 //   {fonte, t, agora, sem, mes, d7, d30} (US$ e variação % de 7 e 30 dias)
 // GET /api/onchain?q=cex  →  BTC e stablecoins nas corretoras (veja cex() abaixo)
 const SERIES = {g10k: 'coins-addr-10K-BTC', g1k: 'coins-addr-10K-1K-BTC', sth: 'sth-realized-price', lth: 'lth-realized-price', lthM: 'lth-mvrv'};
+const ERR = [];
 async function stable(res) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -28,11 +30,22 @@ async function serie(nome, ini, ms = 9000) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(`https://bitcoin-data.com/v1/${nome}?startday=${ini}`, {headers: {Accept: 'application/json', 'User-Agent': 'bitcoin-hoje'}, signal: ctl.signal});
-    if (!r.ok) return null; const j = await r.json(); if (!Array.isArray(j)) return null;
+    if (!r.ok) { ERR.push(`${nome}: HTTP ${r.status}`); return null; } const j = await r.json(); if (!Array.isArray(j)) { ERR.push(`${nome}: resposta sem lista`); return null; }
     // o nome do campo do valor muda por série: pega o campo que não é a data
     return j.map(x => { const k = Object.keys(x).find(c => c !== 'd' && c !== 'unixTs'); return [String(x.d), +x[k]]; })
       .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1] > 0).sort((a, b) => a[0] < b[0] ? -1 : 1);
-  } catch (e) { return null; } finally { clearTimeout(to); }
+  } catch (e) { ERR.push(`${nome}: ${e && e.name === 'AbortError' ? 'demorou demais' : 'falhou'}`); return null; } finally { clearTimeout(to); }
+}
+// v171: custo do longo prazo, separado (veja o topo)
+async function lth(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*'); ERR.length = 0;
+  const ok = a => a && a.length > 30, ano = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
+  let L = await serie(SERIES.lth, '2012-01-01', 25000), M = null, via = 'lth-realized-price';
+  if (!ok(L)) { L = null; M = await serie(SERIES.lthM, '2012-01-01', 15000); via = 'lth-mvrv'; if (!ok(M)) M = null; }
+  if (!L && !M) { L = await serie(SERIES.lth, ano, 12000); via = 'lth-realized-price (400 dias)'; if (!ok(L)) L = null; }
+  if (!L && !M) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'BGeometrics não respondeu (pode ser o limite diário do plano grátis)', det: ERR.slice(0, 3)}); }
+  res.setHeader('Cache-Control', 's-maxage=43200, stale-while-revalidate=86400');
+  return res.status(200).json({fonte: 'BGeometrics (bitcoin-data.com)', via, t: Date.now(), lth: L ? L.map(x => [x[0], Math.round(x[1])]) : null, lthM: M ? M.map(x => [x[0], Math.round(x[1] * 1e4) / 1e4]) : null});
 }
 // v161: BTC e stablecoins (USDT + USDC) nas carteiras públicas das maiores corretoras (DefiLlama, transparência de corretoras, grátis).
 // A resposta grátis de cada corretora é grande (15 a 50 MB, histórico inteiro); só a parte final (saldo dos últimos dias) é lida.
@@ -64,14 +77,12 @@ async function cex(res) {
 export default async function handler(req, res) {
   if (req.query && req.query.q === 'cex') return cex(res);
   if (req.query && req.query.q === 'stable') return stable(res);
+  if (req.query && req.query.q === 'lth') return lth(res);
   const ini = new Date(Date.now() - 75 * 864e5).toISOString().slice(0, 10);
-  const [g10k, g1k, sth, lth0] = await Promise.all([serie(SERIES.g10k, ini), serie(SERIES.g1k, ini), serie(SERIES.sth, ini), serie(SERIES.lth, '2012-01-01', 12000)]);
-  const okL = a => a && a.length > 30, lth = okL(lth0) ? lth0.map(x => [x[0], Math.round(x[1])]) : null;
-  // sem a série de custo: MVRV LTH (o app divide o preço do dia por ele)
-  const lthM0 = lth ? null : await serie(SERIES.lthM, '2012-01-01', 12000), lthM = okL(lthM0) ? lthM0.map(x => [x[0], Math.round(x[1] * 1e4) / 1e4]) : null;
+  const [g10k, g1k, sth] = await Promise.all([serie(SERIES.g10k, ini), serie(SERIES.g1k, ini), serie(SERIES.sth, ini)]);
   res.setHeader('Access-Control-Allow-Origin', '*');
   const okS = sth && sth.length > 3;
-  if (!(g10k && g10k.length > 8) && !okS && !lth && !lthM) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'BGeometrics não respondeu (pode ser o limite diário do plano grátis)'}); }
+  if (!(g10k && g10k.length > 8) && !okS) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'BGeometrics não respondeu (pode ser o limite diário do plano grátis)'}); }
   res.setHeader('Cache-Control', 's-maxage=43200, stale-while-revalidate=86400');
-  return res.status(200).json({fonte: 'BGeometrics (bitcoin-data.com)', g10k: g10k && g10k.length > 8 ? g10k : null, g1k: g1k && g1k.length > 8 ? g1k : null, sth: okS ? sth : null, lth, lthM});
+  return res.status(200).json({fonte: 'BGeometrics (bitcoin-data.com)', g10k: g10k && g10k.length > 8 ? g10k : null, g1k: g1k && g1k.length > 8 ? g1k : null, sth: okS ? sth : null});
 }

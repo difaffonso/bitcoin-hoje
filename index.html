@@ -2178,10 +2178,18 @@ try { (() => {
     if (!A && S.lthM && S.lthM.length) { const R = window.__rp && window.__rp.S; if (R && R.length) { const P = new Map(R.map(r => [r[0], r[2]]));
       A = S.lthM.map(x => { const pr = P.get(x[0]); return pr > 0 && x[1] > 0 ? [x[0], Math.round(pr / x[1])] : null; }).filter(Boolean); } }
     const u = A && A.length ? A[A.length - 1] : null; window.__lth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.lthT, S: A} : null;
+    window.__lthEst = window.__lth ? '' : S.lthM && S.lthM.length ? 'esperando o preço diário (Coin Metrics) para converter o MVRV LTH' : S.lthTry ? `a BGeometrics não respondeu na última tentativa (${hm(S.lthTry)}${S.lthErr ? ': ' + S.lthErr : ''}); tenta de novo em cerca de 2 horas` : 'buscando';
     try { window.__lthGraf && window.__lthGraf(); } catch (e) {} try { window.__placar && window.__placar(); } catch (e) {} };
   window.__lthPub = pubLth; pubLth();
   const busca = async () => { if (buscando) return; buscando = true;
-    try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3 || ((!S.sth || !(S.lth || S.lthM)) && Date.now() - S.ocT > 36e5);
+    try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3 || (!S.sth && Date.now() - S.ocT > 36e5);
+      // v171: custo do longo prazo numa busca separada e lenta (histórico desde 2012): a cada 12 h; se falhou, de novo em 2 h
+      const temL = !!(S.lth || S.lthM), lthVelho = (!temL || !S.lthT || Date.now() - S.lthT > 12 * 3600e3) && (!S.lthTry || Date.now() - S.lthTry > (temL ? 12 : 2) * 3600e3);
+      if (lthVelho) { S.lthTry = Date.now(); window.__lthEst = 'buscando'; pega(BASE + '/api/onchain?q=lth', 45000).then(j => {
+        if (j && Array.isArray(j.lth) && j.lth.length > 30) { S.lth = j.lth; S.lthM = null; S.lthT = Date.now(); S.lthErr = ''; }
+        else if (j && Array.isArray(j.lthM) && j.lthM.length > 30) { S.lthM = j.lthM; S.lth = null; S.lthT = Date.now(); S.lthErr = ''; }
+        else S.lthErr = 'sem resposta';
+        try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} pubLth(); try { window.__leitura && window.__leitura(); } catch (e) {} }); }
       const [cb, bn, top, oc] = await Promise.all([pega(BASE + '/api/coinbase'), pega('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=320'),
         pega(BASE + '/api/okx?q=top&period=1D'), ocVelho ? pega(BASE + '/api/onchain', 15000) : Promise.resolve(null)]);
       const n = {t: Date.now()};
@@ -2190,12 +2198,11 @@ try { (() => {
       if (top && top.code === '0' && Array.isArray(top.data) && top.data.length >= 14) n.top = top.data.map(a => [+a[0], +a[1]]).filter(a => a[0] > 0 && a[1] > 0).sort((a, b) => a[0] - b[0]);
       if (oc && Array.isArray(oc.g10k) && oc.g10k.length > 8) n.oc = {g10k: oc.g10k, g1k: oc.g1k};
       if (oc && Array.isArray(oc.sth) && oc.sth.length > 3) n.sth = oc.sth.slice(-30); // v159: custo de curto prazo (BGeometrics)
-      if (oc && Array.isArray(oc.lth) && oc.lth.length > 30) n.lth = oc.lth; else if (oc && Array.isArray(oc.lthM) && oc.lthM.length > 30) n.lthM = oc.lthM; // v171: custo de longo prazo
       // guarda o que veio; o que falhou fica com o último bom (com a hora em que foi lido)
       S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT, oc: n.oc || S.oc, ocT: n.oc ? n.t : (oc === null && ocVelho ? S.ocT : S.ocT), sth: n.sth || S.sth, sthT: n.sth ? n.t : S.sthT,
-        lth: n.lth || (n.lthM ? null : S.lth), lthM: n.lth ? null : n.lthM || S.lthM, lthT: n.lth || n.lthM ? n.t : S.lthT};
-      if ((n.sth || n.lth || n.lthM) && !n.oc) S.ocT = n.t; pubSth(); pubLth();
-      if (ocVelho && !n.oc && !n.sth && !n.lth && !n.lthM) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
+        lth: S.lth, lthM: S.lthM, lthT: S.lthT, lthTry: S.lthTry, lthErr: S.lthErr};
+      if (n.sth && !n.oc) S.ocT = n.t; pubSth();
+      if (ocVelho && !n.oc && !n.sth) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
       try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
     } finally { buscando = false; pinta(); try { window.__leitura && window.__leitura(); } catch (e) {} } };
   // dias seguidos (até hoje) com o prêmio médio do dia do mesmo lado
@@ -2693,7 +2700,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 171. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 172. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4505,7 +4512,8 @@ try { velasTV = (() => {
       (st.ind.arco && ehBTC() ? (M => { if (!M) return ''; const t = realT[i] * 1000, f = M.faixa(t, r[4]);
         const lb = M.borda(t, 0), nm = f === 0 && r[4] > 0 ? Math.round((1 - r[4] / lb) * 100) + '% abaixo da linha roxa (' + fP(lb) + ')' : arcoNome(f); return `<span>${sw(arcoCor(f))}Arco-íris <b>${nm} · teto ${fP(M.borda(t, ARCO.n))}</b></span>`; })(arco()) : '') +
       (st.ind.rp !== false && ehBTC() && rpVal(i) > 0 ? `<span>${sw(alfa(C.ink, .85))}Preço realizado <b>${fP(rpVal(i))}</b>${window.__rp ? ' (dado de ' + window.__rp.d.slice(8, 10) + '/' + window.__rp.d.slice(5, 7) + ')' : ''}</span>` : '') +
-      (st.ind.lth === true && ehBTC() && lthVal(i) > 0 ? `<span>${sw(C.up)}Custo do longo prazo <b>${fP(lthVal(i))}</b>${window.__lth ? ' (dado de ' + window.__lth.d.slice(8, 10) + '/' + window.__lth.d.slice(5, 7) + ')' : ''}</span>` : '') +
+      (st.ind.lth === true && ehBTC() ? (lthVal(i) > 0 ? `<span>${sw(C.up)}Custo do longo prazo <b>${fP(lthVal(i))}</b>${window.__lth ? ' (dado de ' + window.__lth.d.slice(8, 10) + '/' + window.__lth.d.slice(5, 7) + ')' : ''}</span>`
+        : `<span>${sw(C.up)}Custo do longo prazo <b>${window.__lth ? '–' : 'sem dado'}</b>${window.__lth ? '' : ' (' + esc(window.__lthEst || 'buscando') + ')'}</span>`) : '') +
       (st.ind.vol && A.semVol ? `<span>Vol <b>–</b> (índice, sem volume)</span>` : '') + (st.ind.vol && !A.semVol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
     const dvU = st.ind.div !== false && A.div && A.div.length ? A.div[A.div.length - 1] : null, nn = A.c.length;
@@ -6576,7 +6584,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 171; let ult = 0;
+(() => { const VERSAO = 172; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
