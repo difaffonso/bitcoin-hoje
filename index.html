@@ -2063,7 +2063,7 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
     const FG = typeof VIVO !== 'undefined' && VIVO && VIVO.partes && VIVO.partes.fng && Array.isArray(VIVO.partes.fng.v) ? VIVO.partes.fng.v : [];
     const fg = new Map(FG.map(r => [r[0], r[1]])), temFG = fg.size > 500, temRS = !!RS;
     // v171: custo de quem segura há 155+ dias (BGeometrics, desde 2012): apoio da Recompra e 1 sinal de fundo do ciclo
-    const LTS = window.__lth && Array.isArray(window.__lth.S) && window.__lth.S.length > 1000 ? window.__lth.S : null, lt = new Map(LTS || []), temLT = !!LTS;
+    const LTS = window.__lth && Array.isArray(window.__lth.S) && window.__lth.S.length > 700 ? window.__lth.S : null, lt = new Map(LTS || []), temLT = !!LTS;
     // série longa (Coin Metrics desde 2010): topo, médias de 200 e 300 semanas e RSI semanal; sem ela, a própria série da Binance
     const L = RS ? RS.map(r => [r[0], r[2], r[1]]) : S.t.map((t, i) => [new Date(t).toISOString().slice(0, 10), S.c[i], null]);
     const cs = [0]; L.forEach((r, i) => { cs[i + 1] = cs[i] + r[1]; });
@@ -2098,7 +2098,7 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
     const r = {};
     CBT.forEach(([nome, ids, falta0]) => {
       const usa = ids.filter(id => sg[id][1]), falta = falta0.concat(ids.filter(id => !sg[id][1]).map(id => sg[id][2]).filter((v, k, A) => v && A.indexOf(v) === k),
-        !temLT && ids.some(id => id === 'apoio' || id === 'fundo') ? ['custo do longo prazo'] : []);
+        ids.some(id => id === 'apoio' || id === 'fundo') ? (!temLT ? ['custo do longo prazo'] : LTS[0][0] > '2013-01-01' ? [`custo do longo prazo antes de ${LTS[0][0].slice(0, 4)}`] : []) : []);
       if (usa.length < 2) { r[nome] = `Sem teste histórico: fora o preço, os sinais dela (${jn(falta)}) não têm passado grátis.`; return; }
       const eps = []; let ult = -1e9, ini = null;
       for (let i = i0; i < n; i++) { const v = usa.map(id => sg[id][0](i)); if (v.some(b => b == null)) continue; if (ini == null) ini = dia[i];
@@ -2177,7 +2177,7 @@ try { (() => {
   // A BGeometrics grátis tem limite de 10 consultas por hora e 15 por dia: o histórico vem à parte e, se falhar, tenta de novo só em 6 h.
   const pubLth = () => { const H = S.lth && S.lth.length ? S.lth : [], R = S.lthR && S.lthR.length ? S.lthR : [], uH = H.length ? H[H.length - 1][0] : '';
     const A = H.concat(R.filter(x => x[0] > uH)), u = A.length ? A[A.length - 1] : null;
-    window.__lth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.lthRT || S.lthT, S: A, hist: H.length > 1000} : null;
+    window.__lth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.lthRT || S.lthT, S: A, hist: H.length > 700} : null;
     window.__lthEst = window.__lth ? '' : S.lthRTry || S.lthTry ? `a BGeometrics não respondeu (${hm(Math.max(S.lthRTry || 0, S.lthTry || 0))}${S.lthErr ? ': ' + S.lthErr : ''}; o plano grátis tem limite de 10 consultas por hora); tenta de novo sozinho` : 'buscando';
     try { window.__lthGraf && window.__lthGraf(); } catch (e) {} try { window.__placar && window.__placar(); } catch (e) {} };
   window.__lthPub = pubLth; pubLth();
@@ -2185,9 +2185,12 @@ try { (() => {
     try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3 || (!S.sth && Date.now() - S.ocT > 36e5) || (!(S.lthR && S.lthR.length) && Date.now() - (S.lthRTry || 0) > 36e5);
       if (ocVelho) S.lthRTry = Date.now();
       // histórico do longo prazo: 1 vez por dia; se falhou, de novo em 6 h
-      if ((!S.lthT || Date.now() - S.lthT > 864e5) && Date.now() - (S.lthTry || 0) > 6 * 3600e3) { S.lthTry = Date.now();
-        pega(BASE + '/api/onchain?q=lth', 45000).then(j => {
-          if (j && Array.isArray(j.lth) && j.lth.length > 30) { S.lth = j.lth; S.lthT = Date.now(); S.lthErr = ''; } else S.lthErr = 'histórico sem resposta';
+      // v174: busca direto da BGeometrics no aparelho (libera CORS; usa o limite do IP do Diego, 1 consulta por dia); se falhar, pelo servidor
+      if ((!S.lthT || Date.now() - S.lthT > 864e5) && Date.now() - (S.lthTry2 || 0) > 2 * 3600e3) { S.lthTry2 = S.lthTry = Date.now();
+        const lthDir = async () => { const j = await pega('https://bitcoin-data.com/v1/lth-realized-price?startday=2012-01-01', 30000);
+          if (!Array.isArray(j)) return null; return j.map(x => [String(x.d), Math.round(+x.lthRealizedPrice)]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1] > 0).sort((a, b) => a[0] < b[0] ? -1 : 1); };
+        lthDir().then(async L => { if (!(L && L.length > 30)) { const j = await pega(BASE + '/api/onchain?q=lth', 45000); L = j && Array.isArray(j.lth) ? j.lth : null; }
+          if (L && L.length > 30) { S.lth = L; S.lthT = Date.now(); S.lthErr = ''; } else S.lthErr = 'sem resposta';
           try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} pubLth(); try { window.__leitura && window.__leitura(); } catch (e) {} }); }
       const [cb, bn, top, oc] = await Promise.all([pega(BASE + '/api/coinbase'), pega('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=320'),
         pega(BASE + '/api/okx?q=top&period=1D'), ocVelho ? pega(BASE + '/api/onchain', 15000) : Promise.resolve(null)]);
@@ -2200,7 +2203,7 @@ try { (() => {
       if (oc && Array.isArray(oc.lth) && oc.lth.length > 3) n.lthR = oc.lth.slice(-30); // v172: custo de longo prazo recente
       // guarda o que veio; o que falhou fica com o último bom (com a hora em que foi lido)
       S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT, oc: n.oc || S.oc, ocT: n.oc ? n.t : (oc === null && ocVelho ? S.ocT : S.ocT), sth: n.sth || S.sth, sthT: n.sth ? n.t : S.sthT,
-        lth: S.lth, lthT: S.lthT, lthTry: S.lthTry, lthErr: S.lthErr, lthR: n.lthR || S.lthR, lthRT: n.lthR ? n.t : S.lthRT, lthRTry: S.lthRTry};
+        lth: S.lth, lthT: S.lthT, lthTry: S.lthTry, lthTry2: S.lthTry2, lthErr: S.lthErr, lthR: n.lthR || S.lthR, lthRT: n.lthR ? n.t : S.lthRT, lthRTry: S.lthRTry};
       if ((n.sth || n.lthR) && !n.oc) S.ocT = n.t; pubSth(); pubLth();
       if (ocVelho && !n.oc && !n.sth) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
       try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
@@ -2700,7 +2703,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 173. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 174. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6584,7 +6587,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 173; let ult = 0;
+(() => { const VERSAO = 174; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
