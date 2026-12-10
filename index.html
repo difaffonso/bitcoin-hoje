@@ -2172,24 +2172,23 @@ try { (() => {
   // v159: custo de quem comprou nos últimos 155 dias (preço realizado de curto prazo, BGeometrics): {v, d (data do dado), t (quando foi lido)}
   const pubSth = () => { const A = S.sth, u = A && A.length ? A[A.length - 1] : null; window.__sth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.sthT} : null; try { window.__sthGraf && window.__sthGraf(); } catch (e) {} };
   pubSth();
-  // v171: custo de quem segura há 155+ dias (preço realizado de longo prazo, BGeometrics), histórico inteiro: {v, d, t, S: [[dia, US$]]}.
-  // Se a fonte mandou só o MVRV LTH (lthM), o custo do dia = preço do dia (Coin Metrics, __rp.S) ÷ MVRV LTH.
-  const pubLth = () => { let A = S.lth && S.lth.length ? S.lth : null;
-    if (!A && S.lthM && S.lthM.length) { const R = window.__rp && window.__rp.S; if (R && R.length) { const P = new Map(R.map(r => [r[0], r[2]]));
-      A = S.lthM.map(x => { const pr = P.get(x[0]); return pr > 0 && x[1] > 0 ? [x[0], Math.round(pr / x[1])] : null; }).filter(Boolean); } }
-    const u = A && A.length ? A[A.length - 1] : null; window.__lth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.lthT, S: A} : null;
-    window.__lthEst = window.__lth ? '' : S.lthM && S.lthM.length ? 'esperando o preço diário (Coin Metrics) para converter o MVRV LTH' : S.lthTry ? `a BGeometrics não respondeu na última tentativa (${hm(S.lthTry)}${S.lthErr ? ': ' + S.lthErr : ''}); tenta de novo em cerca de 2 horas` : 'buscando';
+  // v171/v172: custo de quem segura há 155+ dias (preço realizado de longo prazo, BGeometrics): {v, d, t, S: [[dia, US$]]}.
+  // S.lthR = últimos 75 dias (vem junto do custo de curto prazo, a cada 12 h); S.lth = histórico desde 2012 (?q=lth, 1 vez por dia; para a linha e o teste).
+  // A BGeometrics grátis tem limite de 10 consultas por hora e 15 por dia: o histórico vem à parte e, se falhar, tenta de novo só em 6 h.
+  const pubLth = () => { const H = S.lth && S.lth.length ? S.lth : [], R = S.lthR && S.lthR.length ? S.lthR : [], uH = H.length ? H[H.length - 1][0] : '';
+    const A = H.concat(R.filter(x => x[0] > uH)), u = A.length ? A[A.length - 1] : null;
+    window.__lth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.lthRT || S.lthT, S: A, hist: H.length > 1000} : null;
+    window.__lthEst = window.__lth ? '' : S.lthRTry || S.lthTry ? `a BGeometrics não respondeu (${hm(Math.max(S.lthRTry || 0, S.lthTry || 0))}${S.lthErr ? ': ' + S.lthErr : ''}; o plano grátis tem limite de 10 consultas por hora); tenta de novo sozinho` : 'buscando';
     try { window.__lthGraf && window.__lthGraf(); } catch (e) {} try { window.__placar && window.__placar(); } catch (e) {} };
   window.__lthPub = pubLth; pubLth();
   const busca = async () => { if (buscando) return; buscando = true;
-    try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3 || (!S.sth && Date.now() - S.ocT > 36e5);
-      // v171: custo do longo prazo numa busca separada e lenta (histórico desde 2012): a cada 12 h; se falhou, de novo em 2 h
-      const temL = !!(S.lth || S.lthM), lthVelho = (!temL || !S.lthT || Date.now() - S.lthT > 12 * 3600e3) && (!S.lthTry || Date.now() - S.lthTry > (temL ? 12 : 2) * 3600e3);
-      if (lthVelho) { S.lthTry = Date.now(); window.__lthEst = 'buscando'; pega(BASE + '/api/onchain?q=lth', 45000).then(j => {
-        if (j && Array.isArray(j.lth) && j.lth.length > 30) { S.lth = j.lth; S.lthM = null; S.lthT = Date.now(); S.lthErr = ''; }
-        else if (j && Array.isArray(j.lthM) && j.lthM.length > 30) { S.lthM = j.lthM; S.lth = null; S.lthT = Date.now(); S.lthErr = ''; }
-        else S.lthErr = 'sem resposta';
-        try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} pubLth(); try { window.__leitura && window.__leitura(); } catch (e) {} }); }
+    try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3 || (!S.sth && Date.now() - S.ocT > 36e5) || (!(S.lthR && S.lthR.length) && Date.now() - (S.lthRTry || 0) > 36e5);
+      if (ocVelho) S.lthRTry = Date.now();
+      // histórico do longo prazo: 1 vez por dia; se falhou, de novo em 6 h
+      if ((!S.lthT || Date.now() - S.lthT > 864e5) && Date.now() - (S.lthTry || 0) > 6 * 3600e3) { S.lthTry = Date.now();
+        pega(BASE + '/api/onchain?q=lth', 45000).then(j => {
+          if (j && Array.isArray(j.lth) && j.lth.length > 30) { S.lth = j.lth; S.lthT = Date.now(); S.lthErr = ''; } else S.lthErr = 'histórico sem resposta';
+          try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} pubLth(); try { window.__leitura && window.__leitura(); } catch (e) {} }); }
       const [cb, bn, top, oc] = await Promise.all([pega(BASE + '/api/coinbase'), pega('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=320'),
         pega(BASE + '/api/okx?q=top&period=1D'), ocVelho ? pega(BASE + '/api/onchain', 15000) : Promise.resolve(null)]);
       const n = {t: Date.now()};
@@ -2198,10 +2197,11 @@ try { (() => {
       if (top && top.code === '0' && Array.isArray(top.data) && top.data.length >= 14) n.top = top.data.map(a => [+a[0], +a[1]]).filter(a => a[0] > 0 && a[1] > 0).sort((a, b) => a[0] - b[0]);
       if (oc && Array.isArray(oc.g10k) && oc.g10k.length > 8) n.oc = {g10k: oc.g10k, g1k: oc.g1k};
       if (oc && Array.isArray(oc.sth) && oc.sth.length > 3) n.sth = oc.sth.slice(-30); // v159: custo de curto prazo (BGeometrics)
+      if (oc && Array.isArray(oc.lth) && oc.lth.length > 3) n.lthR = oc.lth.slice(-30); // v172: custo de longo prazo recente
       // guarda o que veio; o que falhou fica com o último bom (com a hora em que foi lido)
       S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT, oc: n.oc || S.oc, ocT: n.oc ? n.t : (oc === null && ocVelho ? S.ocT : S.ocT), sth: n.sth || S.sth, sthT: n.sth ? n.t : S.sthT,
-        lth: S.lth, lthM: S.lthM, lthT: S.lthT, lthTry: S.lthTry, lthErr: S.lthErr};
-      if (n.sth && !n.oc) S.ocT = n.t; pubSth();
+        lth: S.lth, lthT: S.lthT, lthTry: S.lthTry, lthErr: S.lthErr, lthR: n.lthR || S.lthR, lthRT: n.lthR ? n.t : S.lthRT, lthRTry: S.lthRTry};
+      if ((n.sth || n.lthR) && !n.oc) S.ocT = n.t; pubSth(); pubLth();
       if (ocVelho && !n.oc && !n.sth) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
       try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
     } finally { buscando = false; pinta(); try { window.__leitura && window.__leitura(); } catch (e) {} } };
@@ -2700,7 +2700,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 172. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 173. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6584,7 +6584,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 172; let ult = 0;
+(() => { const VERSAO = 173; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
