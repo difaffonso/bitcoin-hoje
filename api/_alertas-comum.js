@@ -1,10 +1,12 @@
 // Partes comuns dos alertas de preço: guarda (Vercel Blob privado), chaves do aviso (Web Push) e preços.
 // O estado fica num só arquivo privado, alertas/estado.json:
-// {v: 1, vapid: {pub, priv}, devs: {<aparelho>: {h, sub, alertas: [{id, ativo, p, dir, criado, disp?, dp?}], visto}}}
+// {v: 1, vapid: {pub, priv}, devs: {<aparelho>: {h, sub, alertas: [{id, ativo, p, dir, criado, disp?, dp?, o?, rot?, rea?}], visto}}}
 // - h: hash da chave secreta do aparelho (só quem tem a chave muda os alertas daquele aparelho)
 // - sub: a inscrição de aviso do navegador (Web Push), ou null
 // - dir: 'acima' (avisa quando o preço sobe até p) ou 'abaixo' (quando cai até p)
 // - disp: quando o servidor viu o preço tocar (ms), dp: o preço naquele momento
+// - v169: o: 'plano' marca os alertas automáticos dos degraus da escada; rot: rótulo curto (até 40 letras, ex. "2º degrau de venda");
+//   rea: quando o servidor rearmou o alerta do plano (o preço se afastou 5% do nível depois de tocar)
 // Arquivos que começam com _ não viram endereço no Vercel.
 
 const {get, put} = require('@vercel/blob');
@@ -91,9 +93,15 @@ function tocou(a, ex) {
   return null;
 }
 const fP = v => v >= 1000 ? Math.round(v).toLocaleString('pt-BR') : v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const textoAviso = (a, ult) => ({
-  titulo: `${ATIVOS[a.ativo] || a.ativo} ${a.dir === 'acima' ? 'subiu até' : 'caiu até'} ${fP(a.p)}`,
-  corpo: `Seu alerta de preço tocou. Agora: ${fP(ult)}.`, tag: a.id, url: '/?alerta=' + encodeURIComponent(a.ativo)});
+// alertas do plano (v169): venda a 3% abaixo do degrau (o mesmo corte LIM.degrau do app), então o degrau é p / 0,97; recompra no alvo
+const DEG = 0.03;
+const textoAviso = (a, ult) => Object.assign(a.o === 'plano' && a.rot ? (a.dir === 'acima'
+  ? {titulo: `Bitcoin a 3% do ${a.rot} (US$ ${fP(a.p / (1 - DEG))})`, corpo: `Veja se a Venda do plano ligou. Agora: ${fP(ult)}.`}
+  : {titulo: `Bitcoin no ${a.rot} (US$ ${fP(a.p)})`, corpo: `Pelo plano, recomprar o que vendeu nesse degrau. Agora: ${fP(ult)}.`})
+  : {titulo: `${ATIVOS[a.ativo] || a.ativo} ${a.dir === 'acima' ? 'subiu até' : 'caiu até'} ${fP(a.p)}`, corpo: `Seu alerta de preço tocou. Agora: ${fP(ult)}.`},
+  {tag: a.id, url: '/?alerta=' + encodeURIComponent(a.ativo)});
+// depois de tocar, o alerta do plano volta a armar quando o preço se afasta 5% do nível (para baixo na venda, para cima na recompra)
+const rearma = (a, ult) => a.o === 'plano' && !!a.disp && ult > 0 && (a.dir === 'acima' ? ult <= a.p * 0.95 : ult >= a.p * 1.05);
 
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -109,4 +117,4 @@ async function corpo(req) {
   return await new Promise(ok => { let s = ''; req.on('data', c => { s += c; if (s.length > 100000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { ok(null); } }); req.on('error', () => ok(null)); });
 }
 
-module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, avisa, motivo, extremosBTC, extremosAcao, tocou, textoAviso, ATIVOS, cors, manda, corpo};
+module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, avisa, motivo, extremosBTC, extremosAcao, tocou, textoAviso, rearma, ATIVOS, cors, manda, corpo};

@@ -1,16 +1,20 @@
 // Alertas de preço do gráfico: o app manda daqui a lista de alertas deste aparelho e a inscrição de aviso (Web Push).
 // GET  /api/alertas.js?q=chave            → {chave}: a chave pública para o navegador se inscrever nos avisos
 // POST /api/alertas.js {dev, k, sub, alertas}  → guarda; devolve {ok, disparados: [{id, disp, dp}]} (os que o servidor já viu tocar)
+//   e rearmados: [{id, criado}] (alertas do plano que o servidor rearmou e o aparelho ainda via como tocados)
+//   v169: alerta com o: 'plano' e rot (até 40 letras) é dos degraus da escada; até 8, fora do limite de 60 dos manuais
 // POST /api/alertas.js {dev, k, teste: true}  → manda um aviso de teste para este aparelho
 // POST /api/alertas.js {dev, k, sair: true}   → apaga este aparelho
 // POST /api/alertas.js {dev, k, bal: true|false} → liga/desliga o aviso das baleias neste aparelho (v154)
 // dev: 32 hex, k: 64 hex, gerados no aparelho. Só quem tem k muda os alertas de dev.
 
 const A = require('./_alertas-comum.js');
-const MAX_DEVS = 8, MAX_AL = 60;
+const MAX_DEVS = 8, MAX_AL = 60, MAX_PL = 8;
 
+const rotOk = r => typeof r === 'string' && r.length >= 1 && r.length <= 40 && /^[\p{L}\p{N}ºª .,-]+$/u.test(r);
 const alertaOk = a => a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && A.ATIVOS[a.ativo] && typeof a.p === 'number' && isFinite(a.p) && a.p > 0 && a.p < 1e8
-  && (a.dir === 'acima' || a.dir === 'abaixo') && typeof a.criado === 'number' && isFinite(a.criado) && a.criado > 1.6e12;
+  && (a.dir === 'acima' || a.dir === 'abaixo') && typeof a.criado === 'number' && isFinite(a.criado) && a.criado > 1.6e12
+  && (a.o === undefined || (a.o === 'plano' && a.ativo === 'BTC' && rotOk(a.rot)));
 
 module.exports = async (req, res) => {
   A.cors(res);
@@ -47,12 +51,16 @@ module.exports = async (req, res) => {
       if (s === undefined) return A.manda(res, 400, {erro: 'inscrição inválida'});
       if (JSON.stringify(s) !== JSON.stringify(d.sub)) { d.sub = s; mudou = true; } }
     if ('bal' in b) { const v = b.bal === true; if (!!d.bal !== v) { if (v) d.bal = true; else delete d.bal; mudou = true; } }
-    let disparados = []; const tocouNoApp = [];
+    let disparados = []; const tocouNoApp = [], rearmados = [];
     if (Array.isArray(b.alertas)) {
-      const novos = b.alertas.filter(alertaOk).slice(0, MAX_AL), velhos = new Map((d.alertas || []).map(a => [a.id, a]));
+      const ok = b.alertas.filter(alertaOk), velhos = new Map((d.alertas || []).map(a => [a.id, a]));
+      const novos = ok.filter(a => !a.o).slice(0, MAX_AL).concat(ok.filter(a => a.o === 'plano').slice(0, MAX_PL));
       const lista = novos.map(a => { const v = velhos.get(a.id), x = {id: a.id, ativo: a.ativo, p: a.p, dir: a.dir, criado: a.criado};
+        if (a.o === 'plano') { x.o = 'plano'; x.rot = a.rot; }
+        // o servidor rearmou o alerta do plano e o aparelho ainda o via como tocado: vale o do servidor, e devolve
+        if (v && v.rea && !v.disp && a.disp && a.disp <= v.rea && v.p === a.p && v.dir === a.dir) { x.criado = v.criado; x.rea = v.rea; rearmados.push({id: a.id, criado: v.criado}); }
         // o servidor viu tocar e o aparelho ainda não sabia: devolve
-        if (v && v.disp && v.p === a.p && v.dir === a.dir && v.criado === a.criado) { x.disp = v.disp; x.dp = v.dp; if (!a.disp) disparados.push({id: a.id, disp: v.disp, dp: v.dp}); }
+        else if (v && v.disp && v.p === a.p && v.dir === a.dir && v.criado === a.criado) { x.disp = v.disp; x.dp = v.dp; if (!a.disp) disparados.push({id: a.id, disp: v.disp, dp: v.dp}); }
         else if (a.disp) { x.disp = +a.disp || agora; if (typeof a.dp === 'number') x.dp = a.dp;
           // o app aberto viu tocar antes do servidor: manda o aviso para o iPhone também (só se tocou há pouco)
           if (d.sub && !(v && v.disp) && x.disp > agora - 15 * 60000 && x.disp <= agora + 60000) tocouNoApp.push(x); }
@@ -69,7 +77,7 @@ module.exports = async (req, res) => {
     }
     if (enviados && d.falha) { delete d.falha; await A.grava(e); }
     // falha: o último aviso que o serviço da Apple (ou do navegador) recusou para este aparelho, com o motivo
-    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, bal: !!d.bal, disparados, enviados, falha: d.falha || null});
+    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, bal: !!d.bal, disparados, rearmados, enviados, falha: d.falha || null});
   } catch (er) {
     return A.manda(res, 500, {erro: 'falha ao guardar os alertas', detalhe: String(er && er.message || er).slice(0, 200)});
   }
