@@ -630,6 +630,7 @@ code{border-radius:6px}
 .lgL{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui);font-size:15px}
 .lgL:last-of-type{border-bottom:0}
 .lgSub{flex-basis:100%;text-align:right;font-size:13px;font-weight:600;color:var(--mut);margin-top:1px}
+.lgLthH{margin:2px 0 4px;font:600 14px/1.45 var(--ui);color:var(--ink)}.lgLthH b.f{color:var(--up)}#sgLth>.note{margin:0 0 10px}
 .lgS{font-weight:700;text-align:right;color:var(--mut)}.lgS.f{color:var(--up)}.lgS.c{color:var(--dn)}
 .lgCn{margin:2px 0 10px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:color-mix(in srgb,var(--accI) 6%,transparent);font-family:var(--ui)}
 .lgCnT{margin:0 0 4px;font:700 15px/1.3 var(--ui);color:var(--ink)}
@@ -707,6 +708,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 .idxBusca{display:block;margin:6px 0 14px}.idxBusca input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink)}
 .idxT>summary .rot{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}.idxT>summary .rot small{font-weight:400;font-size:13px;color:var(--mut)}.idxT>summary .res{flex:none}
 .idxL{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui)}
+.idxW{display:flex;align-items:center;border-top:1px solid var(--rule)}.idxW>.idxL{flex:1;min-width:0;border-top:0}.idxG{flex:none;margin-left:10px;padding:9px 0 9px 10px;border-left:1px solid var(--rule);font:600 13px var(--ui);color:var(--ink);text-decoration:none;white-space:nowrap}
 .idxL>span{display:flex;flex-direction:column;min-width:0}.idxL small{font-size:13px;color:var(--mut)}.idxL em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
 .idxNada{color:var(--mut);font-size:14px}
 /* v177: cor por tema (sem azul nem vermelho, que são a favor/contra) e valor de hoje */
@@ -770,6 +772,9 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 <section class="band"><div class="wrap">
   <h1 class="h1s" id="sgTitulo">Todos os sinais</h1>
   <section class="lgC" id="sgC" hidden aria-label="Sinais"><p class="note">Carregando os sinais…</p></section>
+  <details class="lgTp lgR" id="sgLth" data-id="lthG" hidden><summary><span>MVRV LTH: preço ÷ custo do longo prazo</span><b class="lgS" id="sgLthS"></b></summary>
+    <div class="legend" id="sgLthLeg"></div><div class="chart" id="sgLthG" role="img" aria-label="MVRV LTH desde dez/2022: preço diário dividido pelo custo de quem segura há 155 dias ou mais, com a zona de fundo e o fundo profundo pintados"></div>
+    <p class="lgLthH" id="sgLthH"></p><p class="note" id="sgLthN"></p></details>
   <div class="iniS" id="sgS">
   <details class="sanf ini" data-k="horiz"><summary><b class="rot">Curto e longo prazo</b><span class="res"></span></summary><div>
   <div class="concl">
@@ -1772,15 +1777,16 @@ function tipper(el) {
 }
 
 // linha simples com cruz e dica; pts = [[data, valor], ...]
-function lineChart(el, pts, o) {
-  const tip = tipper(el);
-  const draw = () => {
-    el.querySelectorAll('svg').forEach(n => n.remove());
+function lineChart(el, pts0, o0) {
+  if (el.__lc) { el.__lc.pts = pts0; el.__lc.o = o0; el.__lc.draw(); return; } // v181: chamar de novo só troca os dados
+  const tip = tipper(el), L = el.__lc = {pts: pts0, o: o0};
+  const draw = L.draw = () => { const pts = L.pts, o = L.o;
+    el.querySelectorAll('svg').forEach(n => n.remove()); if (!pts || pts.length < 2) return;
     if (!el.clientWidth) return; const W = el.clientWidth, Hh = el.clientHeight, m = {l: 40, r: 10, t: 10, b: 26};
     const t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]);
     const x = t => m.l + (Date.parse(t) - t0) / (t1 - t0) * (W - m.l - m.r);
     const y = v => m.t + (o.ymax - v) / (o.ymax - o.ymin) * (Hh - m.t - m.b);
-    const bands = (o.bands || []).map(b => `<rect x="${m.l}" width="${W - m.l - m.r}" y="${y(b[1])}" height="${y(b[0]) - y(b[1])}" fill="${b[2]}" fill-opacity=".09"/>`).join('');
+    const bands = (o.bands || []).map(b => `<rect x="${m.l}" width="${W - m.l - m.r}" y="${y(b[1])}" height="${y(b[0]) - y(b[1])}" fill="${b[2]}" fill-opacity="${b[3] || .09}"/>`).join('');
     const grid = o.yticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${o.yfmt(v)}</text>`).join('');
     const xt = o.xticks(W).map(t => `<text x="${x(t[0])}" y="${Hh - 6}" text-anchor="middle">${t[1]}</text>`).join('');
     const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
@@ -2074,6 +2080,29 @@ const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pres
 // v180: ≤ LIM.lthProf (0,77, onde o fundo de nov/2022 parou) = "fundo profundo"; vp = custo × LIM.lthProf. Leitura, não alvo.
 const lthLe = p => { const L = window.__lth; if (!(L && L.v > 0 && p > 0)) return null; const m = p / L.v, prof = m <= LIM.lthProf;
   return {m, v: L.v, d: L.d, vp: L.v * LIM.lthProf, prof, k: m <= LIM.lthFundo ? 'f' : m <= LIM.lthPerto ? 'p' : '', fx: prof ? 'longo prazo bem no prejuízo (fundo profundo)' : m <= LIM.lthFundo ? 'longo prazo no prejuízo (zona de fundo)' : m <= LIM.lthPerto ? 'perto do empate' : 'longo prazo no lucro'}; };
+// v181: gráfico do MVRV LTH em Sinais (#sgLth, logo depois da linha do Ciclo): preço diário (Binance, __PRESS.ser) ÷ custo do longo prazo do dia (__lth.S).
+// Sem consulta nova; o ponto de hoje é o preço ao vivo ÷ o último custo. Desenho e dica = lineChart (o mesmo tipper dos outros gráficos).
+window.__lthMv = () => { const box = window.__sgLthB || (window.__sgLthB = document.getElementById('sgLth')); if (!box) return; const q = i => box.querySelector('#' + i);
+  const G = q('sgLthG'), H = q('sgLthH'), N = q('sgLthN'), Sx = q('sgLthS'), L = window.__lth, P = window.__PRESS && window.__PRESS.ser;
+  const pv = window.__planoIn && window.__planoIn.p > 0 ? window.__planoIn.p : 0, LT = lthLe(pv), us = v => 'US$ ' + nf(v), dd = s => s.split('-').reverse().join('/');
+  q('sgLthLeg').innerHTML = `<span><i style="background:var(--up);opacity:.25;height:10px"></i>≤ ${nf(LIM.lthFundo, 1)}: zona de fundo</span><span><i style="background:var(--up);opacity:.55;height:10px"></i>≤ ${nf(LIM.lthProf, 2)}: fundo profundo</span><span><i style="background:var(--ink);height:2px"></i>MVRV LTH</span>`;
+  if (!L) { Sx.textContent = 'sem dado'; Sx.className = 'lgS'; H.textContent = `Sem dado do custo do longo prazo: ${window.__lthEst || 'buscando'}.`; N.textContent = ''; G.hidden = true; return; }
+  const fx = !LT ? '' : LT.prof ? 'fundo profundo' : LT.m <= LIM.lthFundo ? 'zona de fundo' : 'acima do custo';
+  Sx.textContent = LT ? `${nf(LT.m, 2)} · ${fx}` : ''; Sx.className = 'lgS' + (LT && LT.k === 'f' ? ' f' : '');
+  H.innerHTML = LT ? `Hoje <b class="${LT.k === 'f' ? 'f' : ''}">${nf(LT.m, 2)} (${fx})</b> · custo ${us(LT.v)} · fundo profundo ${us(LT.vp)}` : `Custo do longo prazo ${us(L.v)} · fundo profundo ${us(L.v * LIM.lthProf)} (sem preço ao vivo ainda)`;
+  // preço de fechamento por dia (UTC) e a série do custo desde dez/2022
+  const C = {}; if (P && P.t) P.t.forEach((t, i) => { if (P.c[i] > 0) C[new Date(t).toISOString().slice(0, 10)] = P.c[i]; });
+  const pts = (L.S || []).filter(r => r[0] >= '2022-12-01' && r[1] > 0 && C[r[0]]).map(r => [r[0], C[r[0]] / r[1], C[r[0]], r[1]]);
+  const hoje = new Date().toISOString().slice(0, 10); if (LT && pts.length) { if (pts[pts.length - 1][0] === hoje) pts.pop(); pts.push([hoje, LT.m, pv, LT.v, 1]); }
+  N.textContent = (pts.length > 1 ? `Desde ${dd(pts[0][0]).slice(3)}: o plano grátis da BGeometrics não tem antes${L.hist ? '' : ' (o histórico ainda não veio; só os últimos dias)'}. ` : P ? 'Sem a série do custo para desenhar. ' : 'Esperando o preço diário para desenhar. ') +
+    `Custo do dado de ${dd(L.d)} (cerca de 1 semana de atraso); o ponto de hoje usa o preço ao vivo ÷ esse custo. Leitura, não alvo.`;
+  G.hidden = pts.length < 2; if (G.hidden) return;
+  const vs = pts.map(p => p[1]), ymin = Math.min(0.7, Math.floor(Math.min(...vs) * 10) / 10), ymax = Math.max(1.5, Math.ceil(Math.max(...vs) * 2) / 2), yt = [];
+  for (let v = Math.ceil(ymin * 2) / 2; v <= ymax + 1e-9; v += 0.5) yt.push(+v.toFixed(2));
+  lineChart(G, pts, {ymin, ymax, yticks: yt, yfmt: v => nf(v, 1), xticks: anos(+pts[0][0].slice(0, 4) + 1, +hoje.slice(0, 4)),
+    bands: [[ymin, LIM.lthFundo, 'var(--up)', .14], [ymin, LIM.lthProf, 'var(--up)', .2]],
+    lastLabel: p => `${p[4] ? 'agora' : dd(p[0])} ${nf(p[1], 2)}`,
+    tip: p => `<b>${p[4] ? 'agora' : dd(p[0])}</b><br>MVRV LTH ${nf(p[1], 2)}<br>preço ${us(p[2])}<br>custo ${us(p[3])}`}); };
 // v179: lucro/prejuízo realizado on-chain (NRPL, BGeometrics, ~1 semana de atraso; window.__nrpl). Confirmação de fundo, nunca gatilho sozinho.
 // "Perda realizada forte": algum dia das últimas 3 semanas com NRPL ≤ percentil LIM.nrplP dos 2 anos (percentil, porque o tamanho cresce com o mercado).
 // Quem vendeu no prejuízo (7 dias): longo prazo quando a perda LTH de 7 dias ≥ percentil LIM.nrplLth dos 2 anos; senão curto prazo.
@@ -2229,7 +2258,7 @@ try { (() => {
     const A = H.concat(R.filter(x => x[0] > uH)), u = A.length ? A[A.length - 1] : null;
     window.__lth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.lthRT || S.lthT, S: A, hist: H.length > 700} : null;
     window.__lthEst = window.__lth ? '' : S.lthRTry || S.lthTry ? `a BGeometrics não respondeu (${hm(Math.max(S.lthRTry || 0, S.lthTry || 0))}${S.lthErr ? ': ' + S.lthErr : ''}; o plano grátis tem limite de 10 consultas por hora); tenta de novo sozinho` : 'buscando';
-    try { window.__lthGraf && window.__lthGraf(); } catch (e) {} try { window.__placar && window.__placar(); } catch (e) {} };
+    try { window.__lthGraf && window.__lthGraf(); } catch (e) {} try { window.__placar && window.__placar(); } catch (e) {} try { window.__lthMv && window.__lthMv(); } catch (e) {} };
   window.__lthPub = pubLth; pubLth();
   // v174: busca direto da BGeometrics no aparelho (libera CORS; usa o limite do IP do Diego, 1 consulta por dia); se falhar, pelo servidor
   const lthBusca = () => { if ((!S.lthT || Date.now() - S.lthT > 864e5) && Date.now() - (S.lthTry2 || 0) > 2 * 3600e3) { S.lthTry2 = S.lthTry = Date.now();
@@ -2774,7 +2803,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 180. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 181. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3404,8 +3433,8 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'fundo', nome: 'Qual sinal se repetiu', serve: 'sinais que valeram antes e depois de 2020', tela: 'capitulacao', alvo: 'consTit', apelidos: 'consistencia confianca'},
     {tema: 'fundo', nome: 'Força da queda', serve: 'se a queda está perdendo força', tela: 'cenario', alvo: 'exTit', apelidos: 'exaustao queda'},
     {tema: 'fundo', nome: 'Queda em curso', serve: 'esta queda contra as do passado', tela: 'cenario', alvo: 'cenQTit', apelidos: 'drawdown queda do topo', val: () => vf('queda')},
-    {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado lth ×0,77 lth x0,77 fundo profundo', val: () => vf('lth', 0)},
-    {tema: 'fundo', nome: 'Lucro/prejuízo realizado (NRPL)', serve: 'se tem gente vendendo no prejuízo de verdade', tela: 'sinais', alvo: 'sgT-nrpl|sgCn', apelidos: 'nrpl realized profit loss prejuizo realizado capitulacao on-chain onchain', val: () => vf('nrpl', 0)},
+    {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgLth|sgCiclo', gr: 'lth', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado lth ×0,77 lth x0,77 fundo profundo', val: () => vf('lth', 0)},
+    {tema: 'fundo', nome: 'Lucro/prejuízo realizado (NRPL)', serve: 'se tem gente vendendo no prejuízo de verdade', tela: 'sinais', alvo: 'sgT-nrpl|sgCn', gr: 'nrpl', apelidos: 'nrpl realized profit loss prejuizo realizado capitulacao on-chain onchain', val: () => vf('nrpl', 0)},
     {tema: 'fundo', nome: 'Sequências de medo extremo', serve: 'medo longo e o que veio depois', tela: 'sentimento', alvo: 'fgSeqTit', apelidos: 'medo extremo fear'},
     // 4) Tendência
     {tema: 'tend', nome: 'Tendência semanal', serve: 'de alta, de baixa ou sem direção', tela: 'sinais', alvo: 'sgTend', apelidos: 'tendencia semanal', val: () => vf('tend')},
@@ -3482,11 +3511,13 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
   const box = $('idxS'), q = $('idxQ'), nada = $('idxNada'), volta = $('idxVolta'); if (!box || !q) return;
   const linha = x => `<a class="idxL" href="#${x.tela}" data-ir="${x.tela}" data-idx="1"${x.val ? ` data-v="${CAT.indexOf(x)}"` : ''}${x.alvo ? ` data-alvos="${esc(x.alvo)}"` : ''}${x.fx ? ' data-fx="1"' : ''} data-b="${esc(sem(x.nome + ' ' + x.serve + ' ' + (x.apelidos || '')))}">` +
     `<span><b>${esc(x.nome)}</b><small>${esc(x.serve)}</small></span><em>${x.val ? '<b class="idxV" hidden></b>' : ''}${esc(CURTO[x.tela] || NOMES[x.tela] || '')} ›</em></a>`;
+  // v181: 2º toque "no Gráfico ›" abre o Gráfico do Bitcoin já com a linha/painel ligado (gr = chave do indicador no Gráfico)
+  const linhaG = x => x.gr ? `<div class="idxW">${linha(x)}<a class="idxG" href="#tecnica" data-ir="tecnica" data-idx="1" data-gr="${esc(x.gr)}">no Gráfico ›</a></div>` : linha(x);
   box.innerHTML = TEMAS.map(([id, n, s]) => { const L = CAT.filter(x => temas(x).includes(id));
-    return `<details class="sanf ini idxT" data-t="${id}" style="--tc:var(--tc-${id})"><summary><span class="rot"><b>${esc(n)}</b><small class="idxC" data-s="${esc(s)}">${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div><p class="idxD" hidden>${esc(s)}</p>${L.map(linha).join('')}</div></details>`; }).join('');
+    return `<details class="sanf ini idxT" data-t="${id}" style="--tc:var(--tc-${id})"><summary><span class="rot"><b>${esc(n)}</b><small class="idxC" data-s="${esc(s)}">${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div><p class="idxD" hidden>${esc(s)}</p>${L.map(linhaG).join('')}</div></details>`; }).join('');
   const filtra = () => { const t = sem(q.value).trim(), P = t.split(/\s+/).filter(Boolean); let tot = 0;
     box.querySelectorAll('details.idxT').forEach(d => { let n = 0;
-      d.querySelectorAll('.idxL').forEach(a => { const ok = !P.length || P.every(p => a.dataset.b.includes(p)); a.hidden = !ok; if (ok) n++; });
+      d.querySelectorAll('.idxL').forEach(a => { const ok = !P.length || P.every(p => a.dataset.b.includes(p)); a.hidden = !ok; if (a.parentElement.classList.contains('idxW')) a.parentElement.hidden = !ok; if (ok) n++; });
       const r = d.querySelector('.res'); r.textContent = P.length ? n : r.dataset.n; d.hidden = P.length > 0 && !n; d.open = P.length > 0 && n > 0; tot += n; });
     nada.hidden = !P.length || tot > 0; };
   const zera = () => { q.value = ''; filtra(); };
@@ -3514,6 +3545,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     setTimeout(() => { if (volta) volta.hidden = false;
       const e = id && document.getElementById(id);
       if (e) { if (e.tagName === 'DETAILS') e.open = true; e.classList.remove('idxPisca'); void e.offsetWidth; e.classList.add('idxPisca'); setTimeout(() => e.classList.remove('idxPisca'), 1600); }
+      if (a.dataset.gr) try { window.__grLiga && window.__grLiga(a.dataset.gr); } catch (e) {} // v181
       if (a.dataset.fx) setTimeout(() => { const b = $('tvFxBt'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, 250); }, 80); }, true);
   let deVolta = false;
   document.addEventListener('tela', ev => { if (ev.detail !== 'indice') return; if (volta) volta.hidden = true;
@@ -5160,6 +5192,9 @@ try { velasTV = (() => {
     const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
     if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } if (k === 'cvd' && st.ind.cvd) cvdBusca(st.tf, true); };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
+  // v181: o Índice ("no Gráfico ›") liga um indicador só no gráfico do Bitcoin; em outro ativo, troca para o BTC antes
+  window.__grLiga = k => { if (!IND.some(x => x[0] === k)) return; if (!ehBTC()) { try { window.__alAbre('BTC'); } catch (e) {} }
+    st.ind[k] = true; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); };
 
   // espessura das linhas: as séries fixas mudam na hora; marcações, alertas e divergências são redesenhados
   function aplicaEsp() {
@@ -5995,6 +6030,8 @@ try { (() => {
       `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs" id="sgSR"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`; }
+    { const LB = window.__sgLthB || (window.__sgLthB = $('sgLth')), ci = el2 && el2.querySelector('#sgCiclo'); // v181: o bloco vive fora do innerHTML; volta para depois do Ciclo a cada faz()
+      if (LB && ci) { ci.after(LB); LB.hidden = false; try { window.__lthMv && window.__lthMv(); } catch (e) {} } else if (LB && el2) { el2.after(LB); LB.hidden = true; } }
     const dl = el2 && el2.querySelector('details.lgD'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; });
     [el, el2].filter(Boolean).forEach(E => E.querySelectorAll('details.lgTp, details.lgCn, details.cmX').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); }))); };
   const fazI = () => { faz(); try { window.__idxVal && window.__idxVal(); } catch (e) {} }; // v177: índice relê os valores
@@ -6898,7 +6935,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 180; let ult = 0;
+(() => { const VERSAO = 181; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
