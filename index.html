@@ -713,7 +713,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 :root{--tc-ciclo:light-dark(#7a42c9,#b892f0);--tc-esticado:light-dark(#c75f0e,#f4a259);--tc-fundo:light-dark(#00857a,#45c9bc);--tc-tend:light-dark(#23854a,#6fcf90);--tc-curto:light-dark(#a82c94,#e383d2);
 --tc-niveis:light-dark(#87572b,#caa07a);--tc-grande:light-dark(#9c7600,#e2bf45);--tc-fora:light-dark(#5b8a00,#a9d24e);--tc-hist:light-dark(#c03a72,#f28db4);--tc-tudo:light-dark(#4e6e5c,#a3c4b0)}
 .idxT{border-left:3px solid var(--tc,var(--rule));padding-left:10px}.idxT>summary .rot b{color:var(--tc,var(--ink))}
-.idxL em .idxV{font-weight:700;font-size:13px}.idxV.az{color:var(--up)}.idxV.vm{color:var(--dn)}.idxV.ci{color:var(--mut)}.idxV span{font-weight:400;color:var(--mut)}
+.idxL em .idxV{font-weight:700;font-size:13px}.idxT>summary .rot small.idxC{font-weight:700}.idxC.az{color:var(--up)!important}.idxC.vm{color:var(--dn)!important}.idxC.ci{color:var(--mut)}.idxD{margin:2px 0 6px;font:13px var(--ui);color:var(--mut)}.idxV.az{color:var(--up)}.idxV.vm{color:var(--dn)}.idxV.ci{color:var(--mut)}.idxV span{font-weight:400;color:var(--mut)}
 .idxVolta{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;font:600 14px var(--ui);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
 .idxPisca{animation:idxP 1.5s ease;border-radius:8px}
 @keyframes idxP{0%,100%{box-shadow:0 0 0 0 transparent}20%,65%{box-shadow:0 0 0 3px var(--up)}}
@@ -1369,6 +1369,7 @@ function parecidosVivo(D, P, o = {}) {
   const t = N, fimHoje = Math.min(N - GAP, D.findIndex(d => d >= somaD(D[N], -45)));
   const V = vizinhos(t, fimHoje), sel = V.sel.slice().sort((a, b) => a - b), anos = [...new Set(sel.map(i => D[i].slice(0, 4)))];
   const par = {}; for (const h of [7, 30]) { const r = resumo(sel, h, V.eps); par[h + 'd'] = Object.assign(r, {ic95: wilson(r.pct_alta / 100, V.eps), periodos: anos, todos: sel.map(i => ({data: D[i], fut_pct: r1(fut(i, h))}))}); }
+  { const s90 = sel.filter(i => i + 90 <= N); if (s90.length >= 5) par['90d'] = resumo(s90, 90, V.eps); } // v178: só para a conclusão do índice
   const todos = []; for (let i = i0; i <= N - GAP; i++) if (ok(i)) todos.push(i);
   const base = {}; for (const h of [7, 30]) base[h + 'd'] = Object.assign(resumo(todos.filter(i => i + h <= N), h, 1));
   const xh = Array.from({length: NF}, (_, q) => X[t * NF + q]);
@@ -1621,7 +1622,7 @@ const VIVO = await (async () => {
     const ini = F[0][0], h = histV.filter(r => r[0] < ini && r[0] >= '2010-08-18' && r[1] > 0), DD = h.map(r => r[0]).concat(D), PP = h.map(r => r[1]).concat(P);
     const KO = 'btc-parec-oos-v1', semana = domingo(somaDias(DD[DD.length - 1], -7)), co = ler(KO), guardado = co && co.semana === semana && co.v;
     const r = parecidosVivo(DD, PP, {oos: !guardado});
-    R.parecidos = r.parecidos; R.base = r.base; R.parecidos_vivo = {dia: r.hoje.data, t: Date.now()};
+    R.parecidos = r.parecidos; R.base = r.base; window.__par90 = r.parecidos['90d'] || null; R.parecidos_vivo = {dia: r.hoje.data, t: Date.now()};
     if (guardado) R.fora_da_amostra = co.v; else { R.fora_da_amostra = r.fora_da_amostra; grava(KO, {semana, v: r.fora_da_amostra, t: Date.now()}); }
     R.oos_vivo = {t: guardado ? co.t : Date.now(), semana};
     marca('parecidos', true, Date.now());
@@ -2732,7 +2733,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 177. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 178. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -2943,7 +2944,7 @@ try { (() => {
       ['Medo e ganância', `${nf(fng)}${preco > 0 ? '' : ' (retrato)'}`, '75 ou mais', fng >= 75, retro(SG.fg)],
       ['Funding (juros dos alavancados)', `${nf(DV.funding.ultimo_anual_pct, 1)}% ao ano`, `10% ao ano ou mais · ${DV.vivo ? 'OKX ao vivo' : 'retrato de ' + dt(DVd)}`, DV.funding.ultimo_anual_pct >= 10, 'sem histórico longo aqui'],
       ['Contas compradas por vendida', `${nf(DV.long_short_contas.hoje, 2)} · percentil ${DV.long_short_contas.percentil_180d}`, `percentil 90 ou mais · ${DV.vivo ? 'OKX ao vivo' : 'retrato de ' + dt(DVd)}`, DV.long_short_contas.percentil_180d >= 90, 'sem histórico longo aqui']];
-    const on = lin.filter(l => l[3]).length; window.__cenResumo = `${on} de ${lin.length} sinais`;
+    const on = lin.filter(l => l[3]).length; window.__cenResumo = `${on} de ${lin.length} sinais`; window.__cenEst = {on, n: lin.length, fng};
     $('cenAgTit').textContent = `${on} de ${lin.length} sinais de esticado ligados ${preco > 0 ? 'agora' : 'no retrato'}`;
     $('cenMed').innerHTML = lin.map(l => `<i${l[3] ? ' class="on"' : ''}></i>`).join('');
     $('cenAgLede').textContent = 'A ideia: vender aos poucos quando o preço chega a uma resistência grande e várias luzes acendem juntas.';
@@ -3415,13 +3416,31 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'tudo', nome: 'Diário de decisões', serve: 'compras e vendas com a foto do dia', tela: 'posicao', alvo: 'diario', apelidos: 'diario anotacoes'},
     {tema: 'tudo', nome: 'Alertas de preço', serve: 'avisos quando o preço chegar', tela: 'tecnica', alvo: 'tvAlr', apelidos: 'alerta aviso notificacao'}
   ];
+  // v178 (pedido do Diego 11/12): conclusão de 2 a 4 palavras por tema, no lugar da descrição (que vira a 1ª linha do tema aberto).
+  // Reusa as camadas do Início (Ciclo, Tendência, Curto prazo, Plano, Baleias); os outros temas somam os sinais do próprio tema. Sem dado = null.
+  const cz = (t, c) => t ? {t, c: c || 'ci'} : null;
+  const CONC = {
+    ciclo: () => vf('ciclo'), tend: () => vf('tend'), curto: () => vf('curto'), tudo: () => vf('planoC'), niveis: () => vf('nivC'),
+    grande: () => { const B = window.__baleias; if (!B || !B.tp || !B.tp.length) return null; const f = B.f || 0, c = B.c || 0;
+      return f >= 2 && !c ? cz('Baleias comprando', 'az') : c >= 2 && !f ? cz('Baleias vendendo', 'vm') : f > c ? cz('Baleias começando a comprar') : c > f ? cz('Baleias sem comprar') : cz(f ? 'Baleias divididas' : 'Baleias paradas'); },
+    esticado: () => { const E = window.__cenEst; if (!E) return null; const m = window.__planoIn && window.__planoIn.medo != null ? window.__planoIn.medo : E.fng, g = m >= LIM.ganancia;
+      return E.on >= 3 || (E.on >= 2 && g) ? cz('Esticado', 'vm') : E.on >= 1 || g ? cz('Começando a esticar') : cz('Sem sinal de topo'); },
+    fundo: () => { const P = window.__PRESS, I = window.__planoIn, on = window.__combOn || []; if (!P && !I) return null;
+      if (on.includes('Fundo de ciclo se formando')) return cz('Fundo se formando', 'az');
+      if (P && isFinite(P.v) && P.v >= LIM.pressao) return cz('Capitulação ' + P.nivel.toLowerCase(), 'az');
+      if (I && (I.luzes >= 2 || I.nF >= 2)) return cz('Sinais de fundo acesos', 'az');
+      return P && isFinite(P.v) && P.v >= 10 ? cz('Capitulação baixa') : cz('Sem capitulação'); },
+    fora: () => vf('agC', 9) || vf('bolsaC', 4),
+    hist: () => { const h = window.__par90; if (!h || !isFinite(h.pct_alta)) return null;
+      return h.pct_alta >= 60 ? cz('Parecidos: maioria subiu', 'az') : h.pct_alta <= 40 ? cz('Parecidos: maioria caiu', 'vm') : cz('Parecidos: dividido'); }
+  };
   const sem = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const temas = x => Array.isArray(x.tema) ? x.tema : [x.tema];
   const box = $('idxS'), q = $('idxQ'), nada = $('idxNada'), volta = $('idxVolta'); if (!box || !q) return;
   const linha = x => `<a class="idxL" href="#${x.tela}" data-ir="${x.tela}" data-idx="1"${x.val ? ` data-v="${CAT.indexOf(x)}"` : ''}${x.alvo ? ` data-alvos="${esc(x.alvo)}"` : ''}${x.fx ? ' data-fx="1"' : ''} data-b="${esc(sem(x.nome + ' ' + x.serve + ' ' + (x.apelidos || '')))}">` +
     `<span><b>${esc(x.nome)}</b><small>${esc(x.serve)}</small></span><em>${x.val ? '<b class="idxV" hidden></b>' : ''}${esc(CURTO[x.tela] || NOMES[x.tela] || '')} ›</em></a>`;
   box.innerHTML = TEMAS.map(([id, n, s]) => { const L = CAT.filter(x => temas(x).includes(id));
-    return `<details class="sanf ini idxT" data-t="${id}" style="--tc:var(--tc-${id})"><summary><span class="rot"><b>${esc(n)}</b><small>${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div>${L.map(linha).join('')}</div></details>`; }).join('');
+    return `<details class="sanf ini idxT" data-t="${id}" style="--tc:var(--tc-${id})"><summary><span class="rot"><b>${esc(n)}</b><small class="idxC" data-s="${esc(s)}">${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div><p class="idxD" hidden>${esc(s)}</p>${L.map(linha).join('')}</div></details>`; }).join('');
   const filtra = () => { const t = sem(q.value).trim(), P = t.split(/\s+/).filter(Boolean); let tot = 0;
     box.querySelectorAll('details.idxT').forEach(d => { let n = 0;
       d.querySelectorAll('.idxL').forEach(a => { const ok = !P.length || P.every(p => a.dataset.b.includes(p)); a.hidden = !ok; if (ok) n++; });
@@ -3433,7 +3452,12 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
   const vals = () => { box.querySelectorAll('a.idxL[data-v]').forEach(a => { const b = a.querySelector('.idxV'); if (!b) return; let v = null;
       try { v = CAT[+a.dataset.v].val(); } catch (e) {}
       if (!v || v.t == null || v.t === '') { b.hidden = true; b.textContent = ''; return; }
-      b.className = 'idxV ' + (v.c === 'az' || v.c === 'vm' ? v.c : 'ci'); b.innerHTML = esc(String(v.t)) + (v.d ? ` <span>(${esc(v.d)})</span>` : '') + ' · '; b.hidden = false; }); };
+      b.className = 'idxV ' + (v.c === 'az' || v.c === 'vm' ? v.c : 'ci'); b.innerHTML = esc(String(v.t)) + (v.d ? ` <span>(${esc(v.d)})</span>` : '') + ' · '; b.hidden = false; });
+    // v178: conclusão de cada tema; sem dado, volta a descrição
+    box.querySelectorAll('details.idxT').forEach(d => { const sm = d.querySelector('small.idxC'), dl = d.querySelector('.idxD'); if (!sm) return; let v = null;
+      try { v = CONC[d.dataset.t] ? CONC[d.dataset.t]() : null; } catch (e) {}
+      if (!v || !v.t) { sm.textContent = sm.dataset.s; sm.className = 'idxC'; if (dl) dl.hidden = true; return; }
+      sm.textContent = v.t + (v.d ? ` (${v.d})` : ''); sm.className = 'idxC ' + (v.c === 'az' || v.c === 'vm' ? v.c : 'ci'); if (dl) dl.hidden = false; }); };
   window.__idxVal = () => { if (!tIdx || !tIdx.hidden) vals(); };
   q.addEventListener('input', filtra);
   let yIdx = 0;
@@ -5447,6 +5471,10 @@ try { (() => {
       return G.map(g => { const r = g.it.slice().sort((a, b) => b.w - a.w || b.v - a.v)[0], outros = g.it.filter(x => x !== r && x.n !== r.n).length; return {v: r.v, n: r.n + (outros ? ` e mais ${outros}` : ''), forte: g.it.length >= 3 || g.it.some(x => x.w >= 2)}; }); };
     const acima = grupo(NV.filter(x => x.v > pa * 1.004)), abaixo = grupo(NV.filter(x => x.v < pa * 0.996)).reverse();
     const SR = [acima[0] ? ['Resistência', acima[0], 'c'] : null, abaixo[0] ? ['Suporte', abaixo[0], 'f'] : null, abaixo[1] ? ['Se perder', abaixo[1], 'f'] : null].filter(Boolean);
+    // v178: conclusão do tema Níveis no índice
+    { const dr = acima[0] ? (acima[0].v / pa - 1) * 100 : null, ds = abaixo[0] ? (1 - abaixo[0].v / pa) * 100 : null;
+      if (dr != null || ds != null) iv('nivC', dr == null ? 'Acima de todos os níveis' : dr <= 1 ? 'Testando resistência' : ds != null && ds <= 1 ? 'Testando suporte' : dr <= LIM.nivelPerto * 100 && (ds == null || dr <= ds) ? 'Perto da resistência' : ds != null && ds <= LIM.nivelPerto * 100 ? 'Perto do suporte' : 'No meio do caminho',
+        dr == null ? 'f' : dr <= LIM.nivelPerto * 100 && (ds == null || dr <= ds) ? 'c' : ds != null && ds <= LIM.nivelPerto * 100 ? 'f' : ''); }
     const mu = SR.map(([r, x, c]) => `<div class="lgSR"><span>${r}</span><b class="${c}">${mil(x.v)}</b><em>${pct((x.v / pa - 1) * 100)}</em><small>${esc(x.n)}</small></div>`).join('');
     if (SR.length) B.push({n: 'Suporte e resistência', d: SR.map(([r, x]) => `${r.toLowerCase()} ${mil(x.v)} (${x.n})`).join(' · ') + '. Vêm dos topos e fundos semanais desde 2017, dos diários do último ano, das médias longas e da mínima desde o topo; níveis a menos de 1,5% um do outro contam como um só.', so: 1});
     // cenário agora (pedido do Diego 06/12): junta CVD, derivativos, open interest, ETFs, liquidação, volume, tendência e medo
@@ -5587,7 +5615,7 @@ try { (() => {
           let sxy = 0, sxx = 0, syy = 0; R30.forEach(q => { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; syy += (q[1] - my) ** 2; });
           const r = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0, n7 = v7(ndx), x7 = v7(dxy), jt = r >= LIM.bolsaJunto, so = r <= LIM.bolsaSolto;
           const k = jt && n7 > 0 ? 'f' : jt && n7 < 0 ? 'c' : '';
-          iv('bolsa', nf(r, 2), k, BO && BO.tn ? diaU(BO.tn) : null);
+          iv('bolsa', nf(r, 2), k, BO && BO.tn ? diaU(BO.tn) : null); iv('bolsaC', jt ? 'Andando com a bolsa' : so ? 'Descolado da bolsa' : 'Pouco ligado à bolsa', k, BO && BO.tn ? diaU(BO.tn) : null);
           tp(TP, 'bolsa', k, `${jt ? 'BTC andando junto com a bolsa' : so ? 'BTC descolado da bolsa' : 'Ligação fraca com a bolsa'} (correlação ${nf(r, 2)})`,
             `Correlação dos retornos diários do BTC com o Nasdaq 100 nos últimos ${m} pregões: ${nf(r, 2)} (vai de −1 a 1). Nasdaq 100 ${n7 != null ? pct(n7, 1) : 'sem dado'} em 7 dias; dólar (DXY) ${x7 != null ? pct(x7, 1) : 'sem dado'}.` +
             (jt ? (n7 > 0 ? ' Andando junto, a bolsa subindo ajuda o BTC.' : n7 < 0 ? ' Andando junto, a bolsa caindo puxa o BTC.' : '') : so ? ' Descolado: a bolsa pesa pouco agora.' : ' Ligação fraca: a bolsa pesa pouco.') +
@@ -5767,6 +5795,7 @@ try { (() => {
         const OPg = window.__opcoes && window.__opcoes.g, nOp = OPg ? Math.max(0, Math.ceil((Date.parse(OPg.d + 'T08:00:00Z') - Date.now()) / 864e5)) : null;
         const agC = [nFd != null && nFd <= 3 ? emD('Fed', nFd) : '', nCp != null && nCp <= 3 ? emD('Inflação EUA', nCp) : '', nOp != null && nOp <= LIM.opDias ? emD('Opções vencem', nOp) : ''].filter(Boolean);
         const barulho = [nFd != null && nFd <= 1 ? 'Fed' : '', nCp != null && nCp <= 1 ? 'inflação' : ''].filter(Boolean);
+        { const a = [nFd != null && nFd <= 3 ? [emD('Fed', nFd), nFd] : null, nCp != null && nCp <= 3 ? [emD('CPI', nCp), nCp] : null].filter(Boolean).sort((x, y) => x[1] - y[1]); if (a.length) iv('agC', a[0][0], ''); } // v178: índice
         const agL = !AGx ? 'Agenda EUA: sem dado.' : `Agenda EUA: ${pFd ? 'Fed em ' + dd(pFd) : 'Fed sem dado'} · ${pCp ? 'inflação (CPI) em ' + dd(pCp) : 'inflação sem dado'}.` +
           (AGx.t && Date.now() - AGx.t > 2 * 864e5 ? ` Dado de ${new Date(AGx.t).toLocaleDateString('pt-BR')}.` : '');
         // v162 (pedido do Diego 09/12): "Atenção agora" no Início. Tudo o que mudou desde ontem ou está fora do normal agora aparece aqui,
@@ -5855,6 +5884,14 @@ try { (() => {
         ACAO = P1 ? 'Plano: ' + plT : RIT[ritmo];
         if (barulho.length) plT = plT.replace(/\.\s*$/, '') + ` — dia de ${barulho.join(' e ')}: evitar decidir no meio do barulho.`;
         window.__PLANO = {plano: plT, acao: ACAO, ritmo, ciclo: cS, tend: tS, curto: sS, comb: P1 ? P1.n : '', cx: cxP};
+        // v178: ação do "Plano:" encurtada para o índice (mesmos ramos do plT acima)
+        { let c;
+          if (P1) c = P1.tp === 'venda' && cxP != null && cxP >= LIM.caixaMax ? 'Não vender mais' : P1.tp === 'compra' && cxP != null && cxP < LIM.caixaMin ? 'Manter a posição'
+            : P1.tp === 'compra' ? (ritmo === 'devagar' ? 'Recomprar devagar' : ritmo === 'acelerar' ? 'Recomprar mais rápido' : P1.n === 'Fundo de ciclo se formando' ? 'Começar DCA em partes' : 'Recomprar em partes')
+            : ({'Venda do plano': 'Vender o degrau', 'Alta frágil': 'Não correr atrás', 'Queda com venda real': 'Sem pressa para comprar', 'Alta com comprador de verdade': 'Segurar'})[P1.n] || 'Seguir o plano';
+          else { const t = POx ? POx.tit : ''; c = /segurar, sem caixa/.test(t) ? 'Segurar, sem caixa' : /recompra/i.test(t) ? (ritmo === 'devagar' ? 'Recomprar devagar' : 'Recomprar em partes')
+            : /^Muito esticado/.test(t) ? 'Venda parcial maior' : /^Esticado/.test(t) ? 'Venda parcial pequena' : /dois lados/.test(t) ? 'Esperar ficar claro' : 'Manter a posição'; }
+          iv('planoC', c, plK); window.__combOn = ON.map(x => x.n); }
         iv('ciclo', cS, cK); iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
         // v157: teste histórico de cada combinação (calculado no aparelho, cache de 24 h)
         const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
@@ -6786,7 +6823,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 177; let ult = 0;
+(() => { const VERSAO = 178; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
