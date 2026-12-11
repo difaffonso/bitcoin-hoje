@@ -14,7 +14,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
 - limiares.json: cortes compartilhados entre app e servidor (hoje só os das baleias).
-- api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase, cotacoes, etf, hist, hl, okx, onchain, velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
+- api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase, cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
 - .github/workflows/alertas.yml, sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
 
@@ -65,6 +65,13 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - Stablecoins USDT + USDC: DefiLlama via api/onchain?q=stable (cache 1 h; app em btc-agenda-v1, window.__stable). Tópico "stab", peso 1 (LIM.peso.stab), azul com 30d ≥ LIM.stab30 e 7d > 0, vermelho com 30d ≤ 0. Conta como 3º sinal de "Alta com comprador de verdade".
 - Opções: Deribit via api/okx?q=opcoes (cache 1 h; window.__opcoes): maior vencimento em 35 dias, US$, put/call e dor máxima. Tópico "opc" sem cor, fora da soma; chip no bloco com ≤ LIM.opDias dias.
 - Corretoras (v161): BTC e USDT+USDC nas carteiras públicas de Binance, OKX, Bybit e Bitfinex (DefiLlama /protocol/{slug}, grátis; o /inflows é pago e o BGeometrics também). Via api/onchain?q=cex (lê só o fim de cada resposta de 15–50 MB, uma corretora por vez, maxDuration 60, cache 6 h; app em btc-agenda-v1, window.__cex). Tópico "cex" no Cenário com 7 dias: BTC saindo e stablecoin entrando = azul, o contrário = vermelho, trocados = sem cor; cortes LIM.cexBtc (5 mil BTC) e LIM.cexSt (US$ 1 bi). Médio prazo: fora da soma do curto prazo.
+
+## Lucro/prejuízo realizado (v179)
+- Regra: confirmação de fundo (gente vendendo no prejuízo de verdade), nunca gatilho de compra sozinho.
+- BGeometrics grátis, direto do aparelho (bitcoin-data.com, junto da lthBusca ao abrir o app, 1 vez por dia; falha: de novo em 2 h): /v1/nrpl-usd (campo nrplUsd, US$, ±; startday=2012 → o plano grátis dá desde dez/2022, ~1 semana de atraso), /v1/realized_loss_lth e /v1/realized_loss_sth (realizedLossLth/Sth, US$ negativos, às vezes em texto; 2 anos). 3 consultas no IP do Diego (4 com o custo do longo prazo). Reserva: api/onchain?q=nrpl, só o nrpl-usd, 1 consulta, cache 24 h na CDN.
+- Guardado em btc-baleias-v1 (S.np); window.__nrpl = {S: [[dia, líquido US$]], lth, sth (perda em US$, positiva), d, est}. Leitura em nrplLe() (logo depois do LIM).
+- Cortes: "perda realizada forte" = algum dia das últimas 3 semanas com NRPL ≤ percentil LIM.nrplP (5) dos 2 anos; "longo prazo entregando no prejuízo" quando a perda LTH de 7 dias ≥ percentil LIM.nrplLth (90) das somas de 7 dias dos 2 anos, senão "prejuízo concentrado no curto prazo"; parte do longo prazo = LTH ÷ (LTH + STH) em 7 dias.
+- Onde aparece: tópico "nrpl" no Cenário (azul só com perda forte; fora da soma do curto prazo); "Fundo de ciclo se formando" aceita perda forte no lugar da divergência/Pressão ≥30 (não entra no placar de sinais de fundo); "✓ capitulação confirmada on-chain" no detalhe da Recompra (regra não muda); 1 linha no detalhe do Ciclo; painel de barras no Gráfico (st.ind.nrpl, desligado; legenda com a data ou __nrpl.est); índice no tema Fundo (val e conclusão depois de Pressão ≥ LIM.pressao); teste das combinações (sinal "cap" = Pressão 30+ ou perda forte; percentil só com o passado, a partir de 180 dias de série; cache btc-comb-teste-v1 v: 3).
 
 ## Leitura geral: "O que está acontecendo" (v155–157)
 Bloco no topo da Leitura geral (função faz, trecho "// v155 (pedido do Diego 08/12)"; CSS .cmX). Fechado: 1 frase, 3 quadrinhos (Ciclo, Tendência, Curto prazo), combinação ligada e "Plano:". Aberto: detalhe de cada camada e combinações com ✓ por sinal.

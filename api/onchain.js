@@ -8,6 +8,8 @@
 //   histórico inteiro desde 2012, para a linha do Gráfico e o teste das combinações. Uma consulta só, sem tentativa extra: a BGeometrics grátis também tem
 //   limite de 10 consultas por HORA por IP (429 RATE_LIMIT_HOUR_EXCEEDED) e o IP do Vercel é dividido. Cache de 24 h. {fonte, t, lth: [[AAAA-MM-DD, US$], ...]}
 //   O plano grátis tem os últimos 7 dias pagos (desde set/2026): o dado chega com ~1 semana de atraso; o app mostra a data do último valor.
+// GET /api/onchain?q=nrpl  →  v179: reserva do lucro/prejuízo realizado líquido (nrpl-usd, campo nrplUsd, US$, pode ser negativo), desde dez/2022 no plano grátis.
+//   O app busca direto do aparelho; aqui é só a reserva: 1 consulta, sem tentativa extra, cache 24 h na CDN. {fonte, t, nrpl: [[AAAA-MM-DD, US$], ...]}
 // GET /api/onchain?q=stable  →  oferta de USDT + USDC (DefiLlama, grátis, sem chave; não gasta o limite da BGeometrics), cache de 1 hora:
 //   {fonte, t, agora, sem, mes, d7, d30} (US$ e variação % de 7 e 30 dias)
 // GET /api/onchain?q=cex  →  BTC e stablecoins nas corretoras (veja cex() abaixo)
@@ -26,14 +28,14 @@ async function stable(res) {
   } catch (e) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'DefiLlama não respondeu'}); }
   finally { clearTimeout(to); }
 }
-async function serie(nome, ini, ms = 9000) {
+async function serie(nome, ini, ms = 9000, neg = false) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(`https://bitcoin-data.com/v1/${nome}?startday=${ini}`, {headers: {Accept: 'application/json', 'User-Agent': 'bitcoin-hoje'}, signal: ctl.signal});
     if (!r.ok) { ERR.push(`${nome}: HTTP ${r.status}`); return null; } const j = await r.json(); if (!Array.isArray(j)) { ERR.push(`${nome}: resposta sem lista`); return null; }
     // o nome do campo do valor muda por série: pega o campo que não é a data
-    return j.map(x => { const k = Object.keys(x).find(c => c !== 'd' && c !== 'unixTs'); return [String(x.d), +x[k]]; })
-      .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1] > 0).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    return j.map(x => { const k = Object.keys(x).find(c => c !== 'd' && c !== 'unixTs' && isFinite(parseFloat(x[c]))); return [String(x.d), k ? parseFloat(x[k]) : NaN]; })
+      .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && (neg ? isFinite(x[1]) : x[1] > 0)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   } catch (e) { ERR.push(`${nome}: ${e && e.name === 'AbortError' ? 'demorou demais' : 'falhou'}`); return null; } finally { clearTimeout(to); }
 }
 // v171: custo do longo prazo, separado (veja o topo)
@@ -43,6 +45,14 @@ async function lth(res) {
   if (!(L && L.length > 30)) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'BGeometrics não respondeu (pode ser o limite do plano grátis: 10 por hora, 15 por dia)', det: ERR.slice(0, 2)}); }
   res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=172800');
   return res.status(200).json({fonte: 'BGeometrics (bitcoin-data.com)', t: Date.now(), lth: L.map(x => [x[0], Math.round(x[1])])});
+}
+// v179: lucro/prejuízo realizado líquido (reserva; veja o topo)
+async function nrpl(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*'); ERR.length = 0;
+  const L = await serie('nrpl-usd', '2012-01-01', 25000, true);
+  if (!(L && L.length > 200)) { res.setHeader('Cache-Control', 'no-store'); return res.status(502).json({erro: 'BGeometrics não respondeu (pode ser o limite do plano grátis: 10 por hora, 15 por dia)', det: ERR.slice(0, 2)}); }
+  res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=172800');
+  return res.status(200).json({fonte: 'BGeometrics (bitcoin-data.com)', t: Date.now(), nrpl: L.map(x => [x[0], Math.round(x[1])])});
 }
 // v161: BTC e stablecoins (USDT + USDC) nas carteiras públicas das maiores corretoras (DefiLlama, transparência de corretoras, grátis).
 // A resposta grátis de cada corretora é grande (15 a 50 MB, histórico inteiro); só a parte final (saldo dos últimos dias) é lida.
@@ -75,6 +85,7 @@ export default async function handler(req, res) {
   if (req.query && req.query.q === 'cex') return cex(res);
   if (req.query && req.query.q === 'stable') return stable(res);
   if (req.query && req.query.q === 'lth') return lth(res);
+  if (req.query && req.query.q === 'nrpl') return nrpl(res);
   const ini = new Date(Date.now() - 75 * 864e5).toISOString().slice(0, 10);
   const [g10k, g1k, sth, lthR] = await Promise.all([serie(SERIES.g10k, ini), serie(SERIES.g1k, ini), serie(SERIES.sth, ini), serie(SERIES.lth, ini)]);
   const okL = lthR && lthR.length > 3;

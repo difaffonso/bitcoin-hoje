@@ -2069,10 +2069,26 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // LIM = cortes das camadas e combinações do "O que está acontecendo" (Leitura geral)
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
-  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1};
+  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, nrplP: 5, nrplLth: 90};
 // v171: MVRV LTH = preço ÷ custo de quem segura há 155+ dias (window.__lth). Faixas: ≤ LIM.lthFundo azul (zona de fundo), ≤ LIM.lthPerto perto do empate, acima cinza.
 const lthLe = p => { const L = window.__lth; if (!(L && L.v > 0 && p > 0)) return null; const m = p / L.v;
   return {m, v: L.v, d: L.d, k: m <= LIM.lthFundo ? 'f' : m <= LIM.lthPerto ? 'p' : '', fx: m <= LIM.lthFundo ? 'longo prazo no prejuízo (zona de fundo)' : m <= LIM.lthPerto ? 'perto do empate' : 'longo prazo no lucro'}; };
+// v179: lucro/prejuízo realizado on-chain (NRPL, BGeometrics, ~1 semana de atraso; window.__nrpl). Confirmação de fundo, nunca gatilho sozinho.
+// "Perda realizada forte": algum dia das últimas 3 semanas com NRPL ≤ percentil LIM.nrplP dos 2 anos (percentil, porque o tamanho cresce com o mercado).
+// Quem vendeu no prejuízo (7 dias): longo prazo quando a perda LTH de 7 dias ≥ percentil LIM.nrplLth dos 2 anos; senão curto prazo.
+const fBi = v => (v < 0 ? '−' : '') + 'US$ ' + nf(Math.abs(v) / 1e9, Math.abs(v) >= 1e10 ? 0 : 1) + ' bi';
+const nrplLe = () => { const N = window.__nrpl, S = N && N.S; if (!S || S.length < 200) return null;
+  const dmy = s => s.slice(8, 10) + '/' + s.slice(5, 7), ds = ms => new Date(ms).toISOString().slice(0, 10), pc = (A, q) => { const o = A.slice().sort((a, b) => a - b); return o[Math.min(o.length - 1, Math.floor(o.length * q / 100))]; };
+  const u = S[S.length - 1], d2 = ds(Date.parse(u[0] + 'T00:00:00Z') - 730 * 864e5), p5 = pc(S.filter(x => x[0] > d2).map(x => x[1]), LIM.nrplP);
+  const R = S.filter(x => x[0] >= ds(Date.now() - 21 * 864e5)), pior = R.length ? R.reduce((m, x) => x[1] < m[1] ? x : m) : null, hit = R.filter(x => x[1] <= p5), forte = hit.length > 0;
+  const dias = forte ? Math.max(0, Math.round((Date.now() - Date.parse(hit[hit.length - 1][0] + 'T00:00:00Z')) / 864e5)) : null;
+  // perda realizada de 7 dias por grupo (US$, valor positivo); percentil das somas de 7 dias dos 2 anos
+  const s7 = A => A && A.length >= 7 ? A.slice(-7).reduce((s, x) => s + x[1], 0) : null; let lthAlto = false;
+  const L7 = s7(N.lth), S7 = s7(N.sth), parte = L7 != null && S7 != null && L7 + S7 > 0 ? L7 / (L7 + S7) * 100 : null;
+  if (N.lth && N.lth.length >= 60) { const A = N.lth, W = []; for (let i = 6; i < A.length; i++) { let t = 0; for (let k = i - 6; k <= i; k++) t += A[k][1]; W.push(t); } lthAlto = L7 >= pc(W.slice(-730), LIM.nrplLth); }
+  const liq7 = S.slice(-7).reduce((s, x) => s + x[1], 0), quem = L7 == null && S7 == null ? '' : lthAlto ? 'longo prazo entregando no prejuízo' : 'prejuízo concentrado no curto prazo';
+  const tit = forte ? `perda realizada forte há ${dias} dia${dias === 1 ? '' : 's'}` : liq7 < 0 && quem ? quem : liq7 < 0 ? 'prejuízo realizado' : 'lucro realizado normal';
+  return {forte, k: forte ? 'f' : '', tit, p5, pior, ult: u, d: u[0], dias, lthAlto, quem, parte, L7, S7, liq7, dG: N.lthD || N.sthD || '', dmy}; };
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
@@ -2091,6 +2107,10 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
     const fg = new Map(FG.map(r => [r[0], r[1]])), temFG = fg.size > 500, temRS = !!RS;
     // v171: custo de quem segura há 155+ dias (BGeometrics, desde 2012): apoio da Recompra e 1 sinal de fundo do ciclo
     const LTS = window.__lth && Array.isArray(window.__lth.S) && window.__lth.S.length > 700 ? window.__lth.S : null, lt = new Map(LTS || []), temLT = !!LTS;
+    // v179: lucro/prejuízo realizado (BGeometrics, desde dez/2022): dia com NRPL ≤ percentil LIM.nrplP dos 2 anos anteriores (só com o que se sabia no dia)
+    const NRS = window.__nrpl && Array.isArray(window.__nrpl.S) && window.__nrpl.S.length > 200 ? window.__nrpl.S : null, temNR = !!NRS, nrHit = new Set();
+    if (NRS) NRS.forEach((x, j) => { if (j < 180) return; const o = NRS.slice(Math.max(0, j - 729), j + 1).map(y => y[1]).sort((a, b) => a - b); if (x[1] <= o[Math.min(o.length - 1, Math.floor(o.length * LIM.nrplP / 100))]) nrHit.add(x[0]); });
+    const NR0 = NRS ? NRS[Math.min(180, NRS.length - 1)][0] : null, MESx = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     // série longa (Coin Metrics desde 2010): topo, médias de 200 e 300 semanas e RSI semanal; sem ela, a própria série da Binance
     const L = RS ? RS.map(r => [r[0], r[2], r[1]]) : S.t.map((t, i) => [new Date(t).toISOString().slice(0, 10), S.c[i], null]);
     const cs = [0]; L.forEach((r, i) => { cs[i + 1] = cs[i] + r[1]; });
@@ -2104,20 +2124,21 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
         wc.push(r[1]); } });
     const n = S.c.length, C = S.c, Lo = S.l, P = S.P, i0 = Math.max(S.i0 || 200, 7), dia = S.t.map(t => new Date(t).toISOString().slice(0, 10));
     const m21 = C.map((_, i) => { let m = 0; for (let k = Math.max(0, i - 20); k <= i; k++) m = Math.max(m, P[k] || 0); return m; });
+    const nr21 = i => { for (let k = Math.max(0, i - 20); k <= i; k++) if (nrHit.has(dia[k])) return true; return false; };
     const perto = (v, x) => v > 0 && Math.abs(x / v - 1) <= LIM.apoio, X = i => LX.get(dia[i]) || null, F = i => fg.has(dia[i]) ? fg.get(dia[i]) : null, LT = i => lt.get(dia[i]) || null;
     // cada sinal: função do dia (true/false; null = sem dado naquele dia) e se tem fonte
     const sg = {
       rsi: [i => { const x = X(i); return x && x.rsi != null ? x.rsi >= LIM.rsiW : null; }, true],
       gan: [i => F(i) == null ? null : F(i) >= LIM.ganancia, temFG, 'medo e ganância'],
       queda: [i => { const x = X(i); return x && x.topo > 0 ? (C[i] / x.topo - 1) * 100 <= -LIM.queda : null; }, true],
-      pr20: [i => m21[i] >= LIM.pressao, true], pr30: [i => m21[i] >= LIM.capit, true],
+      pr20: [i => m21[i] >= LIM.pressao, true], pr30: [i => m21[i] >= LIM.capit, true], cap: [i => m21[i] >= LIM.capit || nr21(i), true],
       apoio: [i => { const x = X(i); if (!x || (!x.rp && !x.m200)) return null; return (x.rp > 0 && (C[i] < x.rp || perto(x.rp, C[i]))) || perto(x.m200, C[i]) || (LT(i) > 0 && (C[i] < LT(i) || perto(LT(i), C[i]))); }, true],
       fundo: [i => { const x = X(i); if (!x || !x.rp) return null; return [C[i] < x.rp, x.m200 > 0 && C[i] <= x.m200 * 1.05, x.m300 > 0 && C[i] <= x.m300 * 1.05, LT(i) > 0 && C[i] / LT(i) <= LIM.lthFundo].filter(Boolean).length >= LIM.fundoN; }, temRS, 'preço realizado e médias de 200/300 semanas'],
       medo: [i => F(i) == null ? null : F(i) <= LIM.medo, temFG, 'medo e ganância']};
     const CBT = [
       ['Venda do plano', ['rsi', 'gan'], ['degrau da escada', 'medidor de esticado', 'divergência', 'funding']],
       ['Recompra do plano', ['queda', 'pr20', 'apoio'], ['zonas de volume', 'à vista (CVD)']],
-      ['Fundo de ciclo se formando', ['fundo', 'medo', 'pr30'], ['divergência', 'parte dos sinais de fundo do placar']],
+      ['Fundo de ciclo se formando', ['fundo', 'medo', 'cap'], ['divergência', 'parte dos sinais de fundo do placar']],
       ['Limpeza com compra à vista', [], ['open interest', 'à vista (CVD)']],
       ['Queda com venda real', [], ['à vista (CVD)', 'ETFs/Coinbase']],
       ['Alta frágil', [], ['open interest', 'à vista (CVD)']],
@@ -2125,7 +2146,8 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
     const r = {};
     CBT.forEach(([nome, ids, falta0]) => {
       const usa = ids.filter(id => sg[id][1]), falta = falta0.concat(ids.filter(id => !sg[id][1]).map(id => sg[id][2]).filter((v, k, A) => v && A.indexOf(v) === k),
-        ids.some(id => id === 'apoio' || id === 'fundo') ? (!temLT ? ['custo do longo prazo'] : LTS[0][0] > '2013-01-01' ? [`custo do longo prazo antes de ${LTS[0][0].slice(0, 4)}`] : []) : []);
+        ids.some(id => id === 'apoio' || id === 'fundo') ? (!temLT ? ['custo do longo prazo'] : LTS[0][0] > '2013-01-01' ? [`custo do longo prazo antes de ${LTS[0][0].slice(0, 4)}`] : []) : [],
+        ids.includes('cap') ? [!temNR ? 'lucro/prejuízo realizado' : `lucro/prejuízo realizado antes de ${MESx[+NR0.slice(5, 7) - 1]}/${NR0.slice(0, 4)}`] : []);
       if (usa.length < 2) { r[nome] = `Sem teste histórico: fora o preço, os sinais dela (${jn(falta)}) não têm passado grátis.`; return; }
       const eps = []; let ult = -1e9, ini = null;
       for (let i = i0; i < n; i++) { const v = usa.map(id => sg[id][0](i)); if (v.some(b => b == null)) continue; if (ini == null) ini = dia[i];
@@ -2138,11 +2160,11 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
         (c30.length ? ` · 30 dias depois: mediana ${pc(md(c30.map(x => x.r30)))}` : '') + (N < 5 ? ' · poucos casos' : '') + '.';
       if (falta.length) t += ` Teste parcial: sem ${jn(falta)}.`;
       r[nome] = t; });
-    return {t: Date.now(), v: 2, ok: temFG && temRS && temLT, r};
+    return {t: Date.now(), v: 3, ok: temFG && temRS && temLT && temNR, r};
   };
   window.__combTeste = () => {
     if (mem && Date.now() - mem.t < 864e5) return mem.r;
-    if (!mem) try { const c = JSON.parse(localStorage.getItem(KT) || 'null'); if (c && c.v === 2 && c.r && Date.now() - c.t < 864e5) { mem = c; return c.r; } } catch (e) {}
+    if (!mem) try { const c = JSON.parse(localStorage.getItem(KT) || 'null'); if (c && c.v === 3 && c.r && Date.now() - c.t < 864e5) { mem = c; return c.r; } } catch (e) {}
     if (Date.now() - tent < 90e3) return mem ? mem.r : null; tent = Date.now();
     const o = calc(); if (!o) return mem ? mem.r : null;
     // com alguma fonte faltando, o resultado vale só 10 minutos e não vai para o cache de 24 h
@@ -2215,11 +2237,29 @@ try { (() => {
         lthDir().then(async L => { if (!(L && L.length > 30)) { const j = await pega(BASE + '/api/onchain?q=lth', 45000); L = j && Array.isArray(j.lth) ? j.lth : null; }
           if (L && L.length > 30) { S.lth = L; S.lthT = Date.now(); S.lthErr = ''; } else S.lthErr = 'sem resposta';
           try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} pubLth(); try { window.__leitura && window.__leitura(); } catch (e) {} }); } };
+  // v179: lucro/prejuízo realizado on-chain (BGeometrics grátis): NRPL líquido (US$, desde dez/2022, ~1 semana de atraso) e perda realizada do curto
+  // e do longo prazo (US$, 2 anos). Direto do aparelho, junto do custo do longo prazo: 3 consultas por dia no IP do Diego; falha: de novo em 2 h.
+  // Reserva: só o NRPL líquido por /api/onchain?q=nrpl (1 consulta, cache 24 h na CDN). S.np = {S, lth, sth, t, try, err}. window.__nrpl = {S, lth, sth, d, est}.
+  const pubNrpl = () => { const N = S.np || {}, ok = Array.isArray(N.S) && N.S.length > 200;
+    window.__nrpl = {S: ok ? N.S : null, lth: N.lth || null, sth: N.sth || null, d: ok ? N.S[N.S.length - 1][0] : '', lthD: N.lth && N.lth.length ? N.lth[N.lth.length - 1][0] : '', sthD: N.sth && N.sth.length ? N.sth[N.sth.length - 1][0] : '',
+      est: ok ? '' : N.try ? `a BGeometrics não respondeu (${hm(N.try)}${N.err ? ': ' + N.err : ''}; o plano grátis tem limite de 10 consultas por hora); tenta de novo sozinho` : 'buscando'};
+    try { window.__nrplGraf && window.__nrplGraf(); } catch (e) {} };
+  pubNrpl();
+  const nrplBusca = () => { const N = S.np || {}; if ((N.t && Date.now() - N.t < 864e5) || Date.now() - (N.try || 0) < 2 * 3600e3) return; N.try = Date.now(); S.np = N;
+    const ini = new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10);
+    const lista = (j, abs) => !Array.isArray(j) ? null : j.map(x => { const k = Object.keys(x).find(c => c !== 'd' && c !== 'unixTs' && isFinite(parseFloat(x[c]))); const v = k ? parseFloat(x[k]) : NaN; return [String(x.d), Math.round(abs ? Math.abs(v) : v)]; })
+      .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && isFinite(x[1])).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    Promise.all([pega('https://bitcoin-data.com/v1/nrpl-usd?startday=2012-01-01', 30000), pega(`https://bitcoin-data.com/v1/realized_loss_lth?startday=${ini}`, 30000), pega(`https://bitcoin-data.com/v1/realized_loss_sth?startday=${ini}`, 30000)])
+      .then(async ([n, l, s]) => { let A = lista(n, false); const L = lista(l, true), H = lista(s, true);
+        if (!(A && A.length > 200)) { const j = await pega(BASE + '/api/onchain?q=nrpl', 45000); A = j && Array.isArray(j.nrpl) ? j.nrpl : null; }
+        const M = S.np || {}; if (L && L.length > 30) M.lth = L; if (H && H.length > 30) M.sth = H;
+        if (A && A.length > 200) { M.S = A; M.t = Date.now(); M.err = ''; } else M.err = 'sem resposta';
+        S.np = M; try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} pubNrpl(); try { window.__leitura && window.__leitura(); } catch (e) {} }); };
   const busca = async () => { if (buscando) return; buscando = true;
     try { const ocVelho = !S.ocT || Date.now() - S.ocT > 12 * 3600e3 || (!S.sth && Date.now() - S.ocT > 36e5) || (!(S.lthR && S.lthR.length) && Date.now() - (S.lthRTry || 0) > 36e5);
       if (ocVelho) S.lthRTry = Date.now();
       // histórico do longo prazo: 1 vez por dia; se falhou, de novo em 6 h
-      lthBusca();
+      lthBusca(); nrplBusca();
       const [cb, bn, top, oc] = await Promise.all([pega(BASE + '/api/coinbase'), pega('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=320'),
         pega(BASE + '/api/okx?q=top&period=1D'), ocVelho ? pega(BASE + '/api/onchain', 15000) : Promise.resolve(null)]);
       const n = {t: Date.now()};
@@ -2231,7 +2271,7 @@ try { (() => {
       if (oc && Array.isArray(oc.lth) && oc.lth.length > 3) n.lthR = oc.lth.slice(-30); // v172: custo de longo prazo recente
       // guarda o que veio; o que falhou fica com o último bom (com a hora em que foi lido)
       S = {t: n.t, pr: n.pr || S.pr, prT: n.pr ? n.t : S.prT, top: n.top || S.top, topT: n.top ? n.t : S.topT, oc: n.oc || S.oc, ocT: n.oc ? n.t : (oc === null && ocVelho ? S.ocT : S.ocT), sth: n.sth || S.sth, sthT: n.sth ? n.t : S.sthT,
-        lth: S.lth, lthT: S.lthT, lthTry: S.lthTry, lthTry2: S.lthTry2, lthErr: S.lthErr, lthR: n.lthR || S.lthR, lthRT: n.lthR ? n.t : S.lthRT, lthRTry: S.lthRTry};
+        lth: S.lth, lthT: S.lthT, lthTry: S.lthTry, lthTry2: S.lthTry2, lthErr: S.lthErr, lthR: n.lthR || S.lthR, lthRT: n.lthR ? n.t : S.lthRT, lthRTry: S.lthRTry, np: S.np};
       if ((n.sth || n.lthR) && !n.oc) S.ocT = n.t; pubSth(); pubLth();
       if (ocVelho && !n.oc && !n.sth) S.ocT = Date.now() - 11 * 3600e3; // falhou: tenta de novo em ~1 hora, sem gastar o limite diário
       try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
@@ -2314,7 +2354,7 @@ try { (() => {
   window.__balRes = pintaRes; window.__balPinta = pinta;
   pinta(); const el = $('balChart'); if (el) new ResizeObserver(barras).observe(el);
   if (!S.t || Date.now() - S.t > 10 * 60e3) busca();
-  lthBusca(); // v175: o custo do longo prazo não espera os 10 minutos da busca das baleias
+  lthBusca(); nrplBusca(); // v175: o custo do longo prazo não espera os 10 minutos da busca das baleias (v179: nem o lucro/prejuízo realizado)
   setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - (S.t || 0) > 10 * 60e3) busca(); }, 60e3);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pintaAv(); if (Date.now() - (S.t || 0) > 10 * 60e3) busca(); } });
 })(); } catch (e) { console.error(e); }
@@ -2733,7 +2773,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 178. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 179. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3364,6 +3404,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'fundo', nome: 'Força da queda', serve: 'se a queda está perdendo força', tela: 'cenario', alvo: 'exTit', apelidos: 'exaustao queda'},
     {tema: 'fundo', nome: 'Queda em curso', serve: 'esta queda contra as do passado', tela: 'cenario', alvo: 'cenQTit', apelidos: 'drawdown queda do topo', val: () => vf('queda')},
     {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado', val: () => vf('lth', 0)},
+    {tema: 'fundo', nome: 'Lucro/prejuízo realizado (NRPL)', serve: 'se tem gente vendendo no prejuízo de verdade', tela: 'sinais', alvo: 'sgT-nrpl|sgCn', apelidos: 'nrpl realized profit loss prejuizo realizado capitulacao on-chain onchain', val: () => vf('nrpl', 0)},
     {tema: 'fundo', nome: 'Sequências de medo extremo', serve: 'medo longo e o que veio depois', tela: 'sentimento', alvo: 'fgSeqTit', apelidos: 'medo extremo fear'},
     // 4) Tendência
     {tema: 'tend', nome: 'Tendência semanal', serve: 'de alta, de baixa ou sem direção', tela: 'sinais', alvo: 'sgTend', apelidos: 'tendencia semanal', val: () => vf('tend')},
@@ -3428,6 +3469,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     fundo: () => { const P = window.__PRESS, I = window.__planoIn, on = window.__combOn || []; if (!P && !I) return null;
       if (on.includes('Fundo de ciclo se formando')) return cz('Fundo se formando', 'az');
       if (P && isFinite(P.v) && P.v >= LIM.pressao) return cz('Capitulação ' + P.nivel.toLowerCase(), 'az');
+      { const N = nrplLe(); if (N && N.forte) return cz('Perda realizada forte', 'az'); } // v179
       if (I && (I.luzes >= 2 || I.nF >= 2)) return cz('Sinais de fundo acesos', 'az');
       return P && isFinite(P.v) && P.v >= 10 ? cz('Capitulação baixa') : cz('Sem capitulação'); },
     fora: () => vf('agC', 9) || vf('bolsaC', 4),
@@ -3632,13 +3674,14 @@ try { velasTV = (() => {
   if (typeof st.ind.rp !== 'boolean') st.ind.rp = true;
   if (typeof st.ind.sth !== 'boolean') st.ind.sth = false; // v159: custo de curto prazo, desligado por padrão
   if (typeof st.ind.lth !== 'boolean') st.ind.lth = false; // v171: custo de longo prazo, desligado por padrão
+  if (typeof st.ind.nrpl !== 'boolean') st.ind.nrpl = false; // v179: lucro/prejuízo realizado, desligado por padrão
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
   // aberto pelo widget da tela de início (?g=) no Safari, que não tem as escolhas do app: na 1ª vez o gráfico vem limpo, só velas;
   // o que ele ligar depois fica guardado neste navegador. O atalho da tela de início não recebe ?g, então não muda.
   try { if ((window.__gW || new URLSearchParams(location.search).get('g')) && !navigator.standalone && !localStorage.getItem('btc-grafico-widget-v1')) {
-    st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, arco: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false, cvd: false, rp: false};
+    st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, arco: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false, cvd: false, rp: false, nrpl: false};
     st.ema = []; st.m500 = 1; guarda.por('btc-grafico-v1', st); localStorage.setItem('btc-grafico-widget-v1', '1'); } } catch (e) {}
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
   const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
@@ -3833,13 +3876,23 @@ try { velasTV = (() => {
   const histS = chart.addSeries(LW.HistogramSeries, {priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fP)}, 3);
   const macdS = lin(3, {priceFormat: pf(fP), lastValueVisible: true}), sinS = lin(3, {priceFormat: pf(fP)});
   const fCvd = v => (v < 0 ? '−' : '') + nfp.format(Math.abs(Math.round(v))), cvdS = lin(4, {priceFormat: pf(fCvd), lastValueVisible: true, lineWidth: 2});
+  // v179: lucro/prejuízo realizado on-chain (BGeometrics, desde dez/2022), barras diárias num painel próprio; cada vela soma os dias que começam nela
+  const fNb = v => (v < 0 ? '−' : '') + nf1.format(Math.abs(v) / 1e9) + ' bi';
+  const nrplS = chart.addSeries(LW.HistogramSeries, {priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fNb), visible: false}, 5);
+  let nrplV = [];
+  const nrplPinta = () => { nrplV = []; try { const N = window.__nrpl, S = N && N.S; if (!S || !ehBTC() || !realT.length) { nrplS.setData([]); return; }
+      const M = new Map(S.map(x => [Date.parse(x[0] + 'T00:00:00Z') / 1000, x[1]])), K0 = [...M.keys()]; let j = 0;
+      nrplV = realT.map((t, i) => { const fim = i < realT.length - 1 ? realT[i + 1] : Infinity; let v = null; while (j < K0.length && K0[j] < t) j++;
+        for (let q = j; q < K0.length && K0[q] < fim; q++) v = (v || 0) + M.get(K0[q]); return v; });
+      nrplS.setData(nrplV.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(v >= 0 ? C.up : C.dn, .8)})); } catch (e) {} };
+  window.__nrplGraf = () => { nrplPinta(); try { legenda(); } catch (e) {} };
   const tracos = DASH => ({lineStyle: DASH ? LW.LineStyle.Dashed : LW.LineStyle.Dotted, lineWidth: 1, axisLabelVisible: false});
   const refs = [[rsiS, 70, 1], [rsiS, 50, 0], [rsiS, 30, 1], [kS, 80, 1], [kS, 20, 1], [macdS, 0, 0]].map(([s, v, d]) => ({s, l: s.createPriceLine(Object.assign({price: v}, tracos(d)))}));
   // divergências: linhas no preço e no RSI, rótulos com marcadores
   let dvVivos = []; const mkVelas = LW.createSeriesMarkers ? LW.createSeriesMarkers(velas, []) : null, mkRsi = LW.createSeriesMarkers ? LW.createSeriesMarkers(rsiS, []) : null;
   // trava as escalas de RSI e Stoch em 0 a 100
   [rsiS, kS].forEach(s => s.applyOptions({autoscaleInfoProvider: () => ({priceRange: {minValue: 0, maxValue: 100}})}));
-  try { const ps = chart.panes(); [3, 1, 1, 1.15, 1].forEach((f, i) => ps[i] && ps[i].setStretchFactor(f)); } catch (e) {}
+  try { const ps = chart.panes(); [3, 1, 1, 1.15, 1, 1].forEach((f, i) => ps[i] && ps[i].setStretchFactor(f)); } catch (e) {}
 
   let A = null, realT = [], vis = [], tF = [], visF = [], C = {}; const FUT = 60;
   // janela visível: a biblioteca só aplica a mudança no próximo quadro, e trocar as séries desloca a janela por um instante.
@@ -3903,7 +3956,7 @@ try { velasTV = (() => {
     const rows = DA()[st.tf].rows, off = st.tf === '4h' ? OFF : 0;
     if (!rows.length) { // ação ainda sem velas: gráfico vazio até a busca responder
       A = null; realT = []; vis = []; tF = []; visF = [];
-      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS, rpS, lthS].forEach(x => { try { x.setData([]); } catch (e) {} });
+      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS, rpS, lthS, nrplS].forEach(x => { try { x.setData([]); } catch (e) {} });
       autoEscala(); desenha(); divDesenha(); legenda(); fonte(); pintaVar(); legs[0].innerHTML = selo() + `<span><b>${esc(atv().nome)}</b> carregando…</span>`;
       const D0 = DA(); avisoCarr(D0.erro && !D0.buscando ? `Não consegui buscar ${atv().nome} agora. Tento de novo em instantes.` : `Carregando ${atv().nome}…`); return; }
     avisoCarr('');
@@ -3914,7 +3967,7 @@ try { velasTV = (() => {
     EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n)}); });
     bbAS.setData(pt(A.bbA)); bbMS.setData(pt(A.bbM)); bbBS.setData(pt(A.bbB.map(v => v > 0 ? v : null))); // com o histórico de 2011 a banda de baixo pode ficar negativa e esticar o eixo
     const ptGc = (arr, k) => arr.map((v, i) => !(v > 0) ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.gc, k)});
-    gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7)); rpPinta(); lthPinta();
+    gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7)); rpPinta(); lthPinta(); nrplPinta();
     volS.setData(A.vol.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(rows[i][4] >= rows[i][1] ? C.up : C.dn, .45)})); volMaS.setData(pt(A.volMa));
     rsiS.setData(pt(A.rsi)); rsiMaS.setData(pt(A.rsiMa)); kS.setData(pt(A.k)); dS.setData(pt(A.d)); macdS.setData(pt(A.macd)); sinS.setData(pt(A.sinal));
     histS.setData(A.hist.map((v, i) => { if (v == null) return {time: vis[i]}; const ant = A.hist[i - 1], sobe = ant == null || v >= ant;
@@ -4701,7 +4754,7 @@ try { velasTV = (() => {
     if (a) { AV.msg = `Alerta criado: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.`; pintaAlr(); try { inp.blur(); } catch (e) {} } });
 
   // legenda de cada painel (valores da vela sob o cursor, ou da última)
-  const legs = [0, 1, 2, 3, 4].map(() => { const d = document.createElement('div'); legBox.appendChild(d); return d; });
+  const legs = [0, 1, 2, 3, 4, 5].map(() => { const d = document.createElement('div'); legBox.appendChild(d); return d; });
   const sw = c => `<i style="background:${c}"></i>`;
   function selo() {
     const v = DA()[st.tf].vivo, c = VELAS._capturado_em ? new Date(VELAS._capturado_em) : null;
@@ -4732,6 +4785,9 @@ try { velasTV = (() => {
     { const cv = A.cvd && A.cvd[i], dd = A.cvdD && A.cvdD[i];
       legs[4].innerHTML = cv == null ? `<span>${sw(C.ink)}CVD (Binance à vista) <b>${ehBTC() ? (A.cvd ? 'antes de ago/2017 não há' : 'carregando…') : 'só no Bitcoin'}</b></span>`
         : `<span>${sw(C.ink)}CVD (Binance à vista) <b>${fCvd(cv)} BTC</b></span><span>${sw(alfa(dd >= 0 ? C.up : C.dn, .8))}nesta vela <b style="color:${dd >= 0 ? C.up : C.dn}">${dd >= 0 ? '+' : '−'}${nfp.format(Math.abs(Math.round(dd || 0)))} BTC</b></span>`; }
+    { const N = window.__nrpl, v = nrplV[i], dN = N && N.d ? ' (último dado ' + N.d.slice(8, 10) + '/' + N.d.slice(5, 7) + ')' : '';
+      legs[5].innerHTML = !ehBTC() ? `<span>Lucro/prejuízo realizado <b>só no Bitcoin</b></span>` : !(N && N.S) ? `<span>Lucro/prejuízo realizado <b>sem dado</b> (${esc(N && N.est || 'buscando')})</span>`
+        : `<span>${sw(alfa(v != null && v < 0 ? C.dn : C.up, .8))}Lucro/prejuízo realizado <b${v != null ? ` style="color:${v < 0 ? C.dn : C.up}"` : ''}>${v == null ? '–' : fNb(v)}</b>${dN}</span>`; }
     let top = 0; legs.forEach((d, k) => { d.style.top = (top + 4) + 'px'; try { top += chart.paneSize(k).height + 1; } catch (e) { top += 0; } });
   }
   chart.subscribeCrosshairMove(par => legenda(par.logical != null ? Math.round(par.logical) : null));
@@ -5082,17 +5138,17 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {} sthLinha();
-    IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp' && k !== 'lth') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
+    IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp' && k !== 'lth' && k !== 'nrpl') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {nrpl: 'Só no Bitcoin. Painel de barras diárias: lucro menos prejuízo de quem vendeu no dia (BGeometrics, desde dez/2022, cerca de 1 semana de atraso; a data está na legenda). Azul acima de zero, vermelho abaixo. Barra vermelha funda = gente vendendo no prejuízo de verdade: confirma capitulação, nunca é gatilho de compra sozinha', zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', rp: 'Só no Bitcoin. Linha tracejada: o preço médio pelo qual cada bitcoin se moveu pela última vez, o custo médio de quem tem (Coin Metrics, atualiza 1 vez por dia). Abaixo dela, na média, o mercado está no prejuízo; nos ciclos passados foi zona de compra em partes, mas o preço ficou meses abaixo e ainda caiu mais antes de virar', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'rp', 'sth', 'lth', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'rp', 'sth', 'lth', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return;
@@ -5323,7 +5379,8 @@ try { (() => {
     const mv = window.__mvZ, cb = window.__cbbi, ddTopo = I.ath ? (p / I.ath - 1) * 100 : null;
     const ci = I.nT >= 2 ? ['Caro', 'c'] : I.nF >= 3 ? ['Barato', 'f'] : I.nF >= 2 ? ['Perto do barato', 'f'] : ['Neutro', ''];
     B.push({n: 'Ciclo', s: ci[0], k: ci[1], ir: 'capitulacao', d: `${I.nF} de ${I.F} sinais de fundo, ${I.nT} de ${I.T} de topo` + (ddTopo != null ? ` · ${pct(ddTopo)} do topo` : '') + (mv && isFinite(mv.z) ? ` · MVRV ${nf(mv.z, 2)}` : '') + (cb ? ` · CBBI ${cb.v} (dado de ${cb.d})` : '') +
-      (() => { const LT = lthLe(p); return LT ? ` · MVRV LTH ${nf(LT.m, 2)} (${LT.fx}) · custo do longo prazo US$ ${mil(LT.v)} (dado de ${dd(LT.d)})` : ''; })()});
+      (() => { const LT = lthLe(p); return LT ? ` · MVRV LTH ${nf(LT.m, 2)} (${LT.fx}) · custo do longo prazo US$ ${mil(LT.v)} (dado de ${dd(LT.d)})` : ''; })() +
+      (() => { const N = nrplLe(); return N && N.pior ? ` · Lucro/prejuízo realizado: ${fBi(N.pior[1])} em ${dd(N.pior[0])}${N.parte != null ? ` · longo prazo ${nf(N.parte)}% da perda` : ''}` : ''; })()});
     // 1a. queda do topo (pedido dele 06/12): quanto já caiu do topo, a mínima desta queda e, de referência, a queda dos fundos antigos. Contexto, não alvo.
     if (ddTopo != null) iv('queda', pct(ddTopo), 'c');
     if (ddTopo != null) { const ddMin = I.loC > 0 ? Math.min(I.loC / I.ath - 1, p / I.ath - 1) * 100 : null, qA = (CY && CY.linhas || []).filter(l => l.completo && l.fundo);
@@ -5637,6 +5694,15 @@ try { (() => {
           (LTH.k === 'f' ? 'Em 1 ou menos quem segura há mais tempo está no prejuízo: nos ciclos passados foi zona de fundo, conta como 1 sinal de fundo do ciclo.' : LTH.k === 'p' ? `Até ${nf(LIM.lthPerto, 1)} o longo prazo está perto do empate; em 1 ou menos conta como sinal de fundo.` : 'Acima, o longo prazo está no lucro.') +
           ' É leitura de ciclo: fica fora da soma do curto prazo. Leitura, não alvo.' + vel); }
       else tp(TP, 'lth', '', 'MVRV LTH: sem dado', 'A BGeometrics não respondeu (pode ser o limite diário do plano grátis). Tenta de novo em cerca de 1 hora.');
+      // v179: lucro/prejuízo realizado on-chain (NRPL). Confirma capitulação de verdade; dado atrasado: fora da soma do Curto prazo.
+      { const N = nrplLe();
+        if (N) iv('nrpl', fBi(N.ult[1]), N.k, N.d);
+        if (N) { const vel = Date.now() - Date.parse(N.d) > 14 * 864e5 ? ' O dado está mais atrasado que o normal.' : '';
+          tp(TP, 'nrpl', N.k, `Lucro/prejuízo realizado: ${N.tit}`,
+            `Pior dia das últimas 3 semanas: ${fBi(N.pior ? N.pior[1] : N.ult[1])} em ${dd(N.pior ? N.pior[0] : N.ult[0])} (líquido do que foi vendido com lucro menos com prejuízo, BGeometrics; último dado de ${dd(N.d)}, cerca de 1 semana de atraso). ` +
+            (N.forte ? `Abaixo do pior 5% dos últimos 2 anos (${fBi(N.p5)}): gente vendendo no prejuízo de verdade, confirma capitulação. ` : `Forte seria ${fBi(N.p5)} ou menos (pior 5% dos 2 anos). `) +
+            (N.quem ? `7 dias: ${N.quem}${N.parte != null ? ` (longo prazo ${nf(N.parte)}% da perda${N.dG ? ', até ' + dd(N.dG) : ''})` : ''}. ` : '') + 'Confirmação de fundo, nunca gatilho de compra sozinho.' + vel); }
+        else tp(TP, 'nrpl', '', 'Lucro/prejuízo realizado: sem dado', 'A BGeometrics não respondeu' + (window.__nrpl && window.__nrpl.est ? ` (${window.__nrpl.est})` : '') + '.'); }
       // v159: stablecoins (USDT + USDC, DefiLlama): dinheiro novo entrando no cripto. Peso 1 no curto prazo.
       { const ST = window.__stable, f1 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), 1) + '%';
         if (ST && isFinite(ST.d30)) iv('stab', f1(ST.d30) + ' 30d', ST.d30 >= LIM.stab30 && ST.d7 > 0 ? 'f' : ST.d30 <= 0 ? 'c' : '', new Date(ST.t).toISOString().slice(0, 10));
@@ -5733,6 +5799,8 @@ try { (() => {
         if (cb) cD.push(`CBBI ${cb.v} (dado de ${cb.d}).`);
         // v171: MVRV LTH (preço ao vivo ÷ último custo de quem segura há 155+ dias)
         { const LT = lthLe(p); cD.push(LT ? `MVRV LTH ${nf(LT.m, 2)} · custo do longo prazo US$ ${mil(LT.v)} (dado de ${dd(LT.d)}): ${LT.fx}.` : 'MVRV LTH: sem dado (BGeometrics).'); }
+        // v179: lucro/prejuízo realizado on-chain (pior dia das últimas 3 semanas e a parte do longo prazo na perda de 7 dias)
+        { const N = nrplLe(); if (N && N.pior) cD.push(`Lucro/prejuízo realizado: ${fBi(N.pior[1])} em ${dd(N.pior[0])}${N.parte != null ? ` · longo prazo ${nf(N.parte)}% da perda` : ''}.`); }
         // v157 (pedido do Diego 09/12): tempo de ciclo. Dias desde o topo contra a janela dos fundos anteriores (a mesma conta da tela Ciclos)
         // e o próximo halving pela altura do bloco ao vivo. Só informação: não muda as combinações.
         let tJ = null; try { const lc = (CY && CY.linhas || []).filter(l => l.completo && l.dias_topo_fundo > 0), dT = CY && CY.hoje ? CY.hoje.dias_desde_topo : null;
@@ -5759,17 +5827,19 @@ try { (() => {
         const perto = (v, t) => v > 0 && Math.abs(p / v - 1) <= t, pr20 = !!PR && PR.pico >= LIM.pressao && Date.now() - PR.picoT < 21 * 864e5;
         // v157: capitulação com uma régua só (a Pressão de capitulação): 30+ em algum dia das últimas 3 semanas
         const pr30 = !!PR && (PR.m21 != null ? PR.m21 >= LIM.capit : PR.pico >= LIM.capit && Date.now() - PR.picoT < 21 * 864e5);
+        // v179: perda realizada forte (NRPL on-chain) nas últimas 3 semanas: confirma a capitulação; não entra no placar de sinais de fundo
+        const nrplF = (() => { try { const N = nrplLe(); return !!N && N.forte; } catch (e) { return false; } })();
         const apoio = !!V.aqui || (RP && RP.v > 0 && (p < RP.v || perto(RP.v, LIM.apoio))) || perto(I.s200, LIM.apoio) || (!!LTH && (p < LTH.v || perto(LTH.v, LIM.apoio)));
         const CB = [
           {n: 'Venda do plano', k: 'c', tp: 'venda', pl: `vender ${Es ? nf(Es.pct, 1) + '% no degrau de ' + mil(Es.v) : 'a parte do degrau'}, em partes.`, c: [
             ['preço no degrau da escada (até 3% abaixo)', noDeg], ['esticado (medidor ou RSI semanal 65+)', I.nota >= LIM.esticado || I.rsiW >= LIM.rsiW],
             ['cansaço: divergência de baixa, ganância 70+ ou funding alto', tem(tL, 'Divergência de baixa') || (I.medo != null && I.medo >= LIM.ganancia) || (fr != null && fr >= LIM.funding)]]},
-          {n: 'Recompra do plano', k: 'f', tp: 'compra', pl: 'recomprar com o caixa das vendas, em partes.', c: [
+          {n: 'Recompra do plano', k: 'f', tp: 'compra', pl: 'recomprar com o caixa das vendas, em partes.', ex: nrplF ? 'capitulação confirmada on-chain' : '', c: [
             ['queda de 25% ou mais do topo', ddTopo != null && ddTopo <= -LIM.queda], ['pressão de capitulação alta nas últimas 3 semanas', pr20],
             ['preço num apoio (zona de volume, preço realizado, média de 200 semanas ou custo do longo prazo)', apoio], ['à vista sem venda forte', avOk && avD >= 0]]},
           {n: 'Fundo de ciclo se formando', k: 'f', tp: 'compra', pl: 'zona de começar compras em partes (DCA).', c: [
             ['2 ou mais sinais de fundo do ciclo', I.nF >= LIM.fundoN], ['medo 25 ou menos', I.medo != null && I.medo <= LIM.medo],
-            ['divergência de alta ou pressão de capitulação 30+ nas últimas 3 semanas', tem(fL, 'Divergência de alta') || pr30]]},
+            ['divergência de alta, pressão de capitulação 30+ ou perda realizada forte nas últimas 3 semanas', tem(fL, 'Divergência de alta') || pr30 || nrplF]]},
           {n: 'Limpeza com compra à vista', k: 'f', tp: 'compra', pl: 'fundo local mais provável; com o caixa das vendas, dá para recomprar em partes.', c: [
             ['preço caindo em 7 dias', cai], ['alavancagem saindo (open interest −5% ou mais em 7 dias)', dO7 != null && dO7 <= LIM.oiSai], ['à vista comprando ou segurando', avOk && avD > 0]]},
           {n: 'Queda com venda real', k: 'c', pl: 'sem pressa; se recomprar, só partes pequenas e espaçadas.', c: [
@@ -5895,7 +5965,7 @@ try { (() => {
         iv('ciclo', cS, cK); iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
         // v157: teste histórico de cada combinação (calculado no aparelho, cache de 24 h)
         const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
-        const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
+        const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}${x.ex ? `<li class="ok">✓ ${esc(x.ex)}</li>` : ''}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
           `<p class="cmT2">${esc(TST && TST[x.n] ? TST[x.n] : 'Teste histórico: carregando o histórico diário.')}</p></div>`;
         // v159: tocar num quadrinho abre a aba Sinais na parte dele
         const chip = (r, s, k, a) => `<a class="cmC ${k}" href="#sinais" data-ir="sinais" data-alvo="${a}"><small>${r}</small><b>${esc(s)}</b></a>`;
@@ -6823,7 +6893,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 178; let ult = 0;
+(() => { const VERSAO = 179; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
