@@ -2069,10 +2069,11 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // LIM = cortes das camadas e combinações do "O que está acontecendo" (Leitura geral)
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
-  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, nrplP: 5, nrplLth: 90};
+  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
 // v171: MVRV LTH = preço ÷ custo de quem segura há 155+ dias (window.__lth). Faixas: ≤ LIM.lthFundo azul (zona de fundo), ≤ LIM.lthPerto perto do empate, acima cinza.
-const lthLe = p => { const L = window.__lth; if (!(L && L.v > 0 && p > 0)) return null; const m = p / L.v;
-  return {m, v: L.v, d: L.d, k: m <= LIM.lthFundo ? 'f' : m <= LIM.lthPerto ? 'p' : '', fx: m <= LIM.lthFundo ? 'longo prazo no prejuízo (zona de fundo)' : m <= LIM.lthPerto ? 'perto do empate' : 'longo prazo no lucro'}; };
+// v180: ≤ LIM.lthProf (0,77, onde o fundo de nov/2022 parou) = "fundo profundo"; vp = custo × LIM.lthProf. Leitura, não alvo.
+const lthLe = p => { const L = window.__lth; if (!(L && L.v > 0 && p > 0)) return null; const m = p / L.v, prof = m <= LIM.lthProf;
+  return {m, v: L.v, d: L.d, vp: L.v * LIM.lthProf, prof, k: m <= LIM.lthFundo ? 'f' : m <= LIM.lthPerto ? 'p' : '', fx: prof ? 'longo prazo bem no prejuízo (fundo profundo)' : m <= LIM.lthFundo ? 'longo prazo no prejuízo (zona de fundo)' : m <= LIM.lthPerto ? 'perto do empate' : 'longo prazo no lucro'}; };
 // v179: lucro/prejuízo realizado on-chain (NRPL, BGeometrics, ~1 semana de atraso; window.__nrpl). Confirmação de fundo, nunca gatilho sozinho.
 // "Perda realizada forte": algum dia das últimas 3 semanas com NRPL ≤ percentil LIM.nrplP dos 2 anos (percentil, porque o tamanho cresce com o mercado).
 // Quem vendeu no prejuízo (7 dias): longo prazo quando a perda LTH de 7 dias ≥ percentil LIM.nrplLth dos 2 anos; senão curto prazo.
@@ -2773,7 +2774,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 179. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 180. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3403,7 +3404,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'fundo', nome: 'Qual sinal se repetiu', serve: 'sinais que valeram antes e depois de 2020', tela: 'capitulacao', alvo: 'consTit', apelidos: 'consistencia confianca'},
     {tema: 'fundo', nome: 'Força da queda', serve: 'se a queda está perdendo força', tela: 'cenario', alvo: 'exTit', apelidos: 'exaustao queda'},
     {tema: 'fundo', nome: 'Queda em curso', serve: 'esta queda contra as do passado', tela: 'cenario', alvo: 'cenQTit', apelidos: 'drawdown queda do topo', val: () => vf('queda')},
-    {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado', val: () => vf('lth', 0)},
+    {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado lth ×0,77 lth x0,77 fundo profundo', val: () => vf('lth', 0)},
     {tema: 'fundo', nome: 'Lucro/prejuízo realizado (NRPL)', serve: 'se tem gente vendendo no prejuízo de verdade', tela: 'sinais', alvo: 'sgT-nrpl|sgCn', apelidos: 'nrpl realized profit loss prejuizo realizado capitulacao on-chain onchain', val: () => vf('nrpl', 0)},
     {tema: 'fundo', nome: 'Sequências de medo extremo', serve: 'medo longo e o que veio depois', tela: 'sentimento', alvo: 'fgSeqTit', apelidos: 'medo extremo fear'},
     // 4) Tendência
@@ -3864,7 +3865,10 @@ try { velasTV = (() => {
   const lthS = lin(0, {priceFormat: pf(fP), lineWidth: 2, lastValueVisible: true, title: 'longo prazo', autoscaleInfoProvider: () => null, visible: false});
   const lthVal = i => { const L = window.__lth, S = L && L.S; if (!S || !S.length || !ehBTC() || !realT.length) return null; const d = i < realT.length - 1 ? new Date(realT[i + 1] * 1000 - 1).toISOString().slice(0, 10) : '9999-12-31';
     if (d < S[0][0]) return null; let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m][0] <= d) lo = m; else hi = m - 1; } return S[lo][1]; };
-  const lthPinta = () => { try { lthS.setData(ehBTC() && window.__lth ? realT.map((t, i) => { const v = lthVal(i); return v > 0 ? {time: vis[i], value: v} : {time: vis[i]}; }) : []); } catch (e) {} };
+  const lthPinta0 = () => { try { lthS.setData(ehBTC() && window.__lth ? realT.map((t, i) => { const v = lthVal(i); return v > 0 ? {time: vis[i], value: v} : {time: vis[i]}; }) : []); } catch (e) {} };
+  // v180: faixa de fundo profundo = custo × LIM.lthProf, tracejada, liga e desliga junto com a do custo
+  const lthPS = lin(0, {priceFormat: pf(fP), lineWidth: 1, lineStyle: LW.LineStyle.Dashed, lastValueVisible: true, title: 'LP ×0,77', autoscaleInfoProvider: () => null, visible: false});
+  const lthPinta = () => { lthPinta0(); try { lthPS.setData(ehBTC() && window.__lth ? realT.map((t, i) => { const v = lthVal(i); return v > 0 ? {time: vis[i], value: v * LIM.lthProf} : {time: vis[i]}; }) : []); } catch (e) {} };
   window.__lthGraf = () => { lthPinta(); try { legenda(); } catch (e) {} };
   // v159: custo de quem comprou nos últimos 155 dias (BGeometrics), linha tracejada no valor de hoje; só no Bitcoin
   let sthPL = null;
@@ -3910,7 +3914,7 @@ try { velasTV = (() => {
     velas.applyOptions({upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn});
     EMAS.forEach(([n, v]) => emaS[n].applyOptions({color: cor(v)}));
     rsiS.applyOptions({color: ink}); rsiMaS.applyOptions({color: cor('--s2')}); kS.applyOptions({color: ink}); dS.applyOptions({color: cor('--s2')});
-    macdS.applyOptions({color: ink}); sinS.applyOptions({color: cor('--s2')}); cvdS.applyOptions({color: ink}); rpS.applyOptions({color: alfa(ink, .85)}); lthS.applyOptions({color: up});
+    macdS.applyOptions({color: ink}); sinS.applyOptions({color: cor('--s2')}); cvdS.applyOptions({color: ink}); rpS.applyOptions({color: alfa(ink, .85)}); lthS.applyOptions({color: up}); lthPS.applyOptions({color: up});
     [bbAS, bbBS].forEach(x => x.applyOptions({color: alfa(cor('--s1'), .75)})); bbMS.applyOptions({color: alfa(cor('--s1'), .55)});
     refs.forEach(r => r.l.applyOptions({color: alfa(mut, .8)})); volMaS.applyOptions({color: alfa(ink, .75)});
     C = {ink, mut, up, dn, gc: cor('--gc'), ten: cor('--s1'), zr: cor('--s6'), zs: cor('--s3')};
@@ -3956,7 +3960,7 @@ try { velasTV = (() => {
     const rows = DA()[st.tf].rows, off = st.tf === '4h' ? OFF : 0;
     if (!rows.length) { // ação ainda sem velas: gráfico vazio até a busca responder
       A = null; realT = []; vis = []; tF = []; visF = [];
-      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS, rpS, lthS, nrplS].forEach(x => { try { x.setData([]); } catch (e) {} });
+      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS, rpS, lthS, lthPS, nrplS].forEach(x => { try { x.setData([]); } catch (e) {} });
       autoEscala(); desenha(); divDesenha(); legenda(); fonte(); pintaVar(); legs[0].innerHTML = selo() + `<span><b>${esc(atv().nome)}</b> carregando…</span>`;
       const D0 = DA(); avisoCarr(D0.erro && !D0.buscando ? `Não consegui buscar ${atv().nome} agora. Tento de novo em instantes.` : `Carregando ${atv().nome}…`); return; }
     avisoCarr('');
@@ -4773,7 +4777,7 @@ try { velasTV = (() => {
       (st.ind.arco && ehBTC() ? (M => { if (!M) return ''; const t = realT[i] * 1000, f = M.faixa(t, r[4]);
         const lb = M.borda(t, 0), nm = f === 0 && r[4] > 0 ? Math.round((1 - r[4] / lb) * 100) + '% abaixo da linha roxa (' + fP(lb) + ')' : arcoNome(f); return `<span>${sw(arcoCor(f))}Arco-íris <b>${nm} · teto ${fP(M.borda(t, ARCO.n))}</b></span>`; })(arco()) : '') +
       (st.ind.rp !== false && ehBTC() && rpVal(i) > 0 ? `<span>${sw(alfa(C.ink, .85))}Preço realizado <b>${fP(rpVal(i))}</b>${window.__rp ? ' (dado de ' + window.__rp.d.slice(8, 10) + '/' + window.__rp.d.slice(5, 7) + ')' : ''}</span>` : '') +
-      (st.ind.lth === true && ehBTC() ? (lthVal(i) > 0 ? `<span>${sw(C.up)}Custo do longo prazo <b>${fP(lthVal(i))}</b>${window.__lth ? ' (dado de ' + window.__lth.d.slice(8, 10) + '/' + window.__lth.d.slice(5, 7) + ')' : ''}</span>`
+      (st.ind.lth === true && ehBTC() ? (lthVal(i) > 0 ? `<span>${sw(C.up)}Custo do longo prazo <b>${fP(lthVal(i))}</b>${window.__lth ? ' (dado de ' + window.__lth.d.slice(8, 10) + '/' + window.__lth.d.slice(5, 7) + ')' : ''}</span><span>${sw(C.up)}Custo do longo prazo ×0,77 <b>${fP(lthVal(i) * LIM.lthProf)}</b></span>`
         : `<span>${sw(C.up)}Custo do longo prazo <b>${window.__lth ? '–' : 'sem dado'}</b>${window.__lth ? '' : ' (' + esc(window.__lthEst || 'buscando') + ')'}</span>`) : '') +
       (st.ind.vol && A.semVol ? `<span>Vol <b>–</b> (índice, sem volume)</span>` : '') + (st.ind.vol && !A.semVol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
@@ -5138,7 +5142,7 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS, lthPS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {} sthLinha();
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp' && k !== 'lth' && k !== 'nrpl') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
@@ -5522,6 +5526,7 @@ try { (() => {
     // v171: custo de quem segura há 155+ dias (preço realizado de longo prazo, BGeometrics). Leitura, não alvo.
     const LTH = lthLe(p);
     if (LTH) NV.push({v: LTH.v, w: 4, n: 'custo do longo prazo'});
+    if (LTH) NV.push({v: LTH.vp, w: 4, n: 'fundo profundo (custo LP ×0,77)'}); // v180
     const pa = (I.d1 && I.d1.length ? I.d1[I.d1.length - 1][4] : 0) || p;
     // junta níveis a menos de 1,5% um do outro; fica o de maior peso (médias e mínima pesam mais, depois semanal)
     const grupo = L => { const o = L.slice().sort((a, b) => a.v - b.v), G = []; o.forEach(x => { const g = G[G.length - 1]; if (g && x.v <= g.lo * 1.015) { g.it.push(x); } else G.push({lo: x.v, it: [x]}); });
@@ -5687,11 +5692,11 @@ try { (() => {
           (ab ? 'Abaixo, quem comprou recente está no prejuízo e tende a vender quando o preço volta ao seu custo.' : 'Acima, quem comprou recente está no lucro e costuma defender esse nível nas quedas.') + ' É médio prazo: fica fora da soma do curto prazo. Leitura, não alvo.' + vel); }
       else tp(TP, 'sth', '', 'Custo de curto prazo: sem dado', 'A BGeometrics não respondeu (pode ser o limite diário do plano grátis). Tenta de novo em cerca de 1 hora.');
       // v171: MVRV LTH (preço ÷ custo de quem segura há 155+ dias). Leitura de ciclo: fora da soma do Curto prazo.
-      if (LTH) iv('lth', nf(LTH.m, 2), LTH.k === 'f' ? 'f' : '', LTH.d);
+      if (LTH) iv('lth', nf(LTH.m, 2) + (LTH.prof ? ' · fundo profundo' : ''), LTH.k === 'f' ? 'f' : '', LTH.d);
       if (LTH) { const vel = Date.now() - Date.parse(LTH.d) > 14 * 864e5 ? ' O dado está mais atrasado que o normal.' : '';
         tp(TP, 'lth', LTH.k === 'f' ? 'f' : '', `MVRV LTH ${nf(LTH.m, 2)}: ${LTH.fx}`,
           `Preço ÷ custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics): custo ${mil(LTH.v)}, dado de ${dd(LTH.d)} (o plano grátis sai com cerca de 1 semana de atraso; o custo anda devagar). Preço ${pct((LTH.m - 1) * 100, 1)} dele. ` +
-          (LTH.k === 'f' ? 'Em 1 ou menos quem segura há mais tempo está no prejuízo: nos ciclos passados foi zona de fundo, conta como 1 sinal de fundo do ciclo.' : LTH.k === 'p' ? `Até ${nf(LIM.lthPerto, 1)} o longo prazo está perto do empate; em 1 ou menos conta como sinal de fundo.` : 'Acima, o longo prazo está no lucro.') +
+          (LTH.prof ? `Em ${nf(LIM.lthProf, 2)} ou menos é fundo profundo: foi onde o fundo de nov/2022 parou. ` : '') + (LTH.k === 'f' ? 'Em 1 ou menos quem segura há mais tempo está no prejuízo: nos ciclos passados foi zona de fundo, conta como 1 sinal de fundo do ciclo.' : LTH.k === 'p' ? `Até ${nf(LIM.lthPerto, 1)} o longo prazo está perto do empate; em 1 ou menos conta como sinal de fundo.` : 'Acima, o longo prazo está no lucro.') +
           ' É leitura de ciclo: fica fora da soma do curto prazo. Leitura, não alvo.' + vel); }
       else tp(TP, 'lth', '', 'MVRV LTH: sem dado', 'A BGeometrics não respondeu (pode ser o limite diário do plano grátis). Tenta de novo em cerca de 1 hora.');
       // v179: lucro/prejuízo realizado on-chain (NRPL). Confirma capitulação de verdade; dado atrasado: fora da soma do Curto prazo.
@@ -5798,7 +5803,7 @@ try { (() => {
         if (RP && RP.v > 0) cD.push(`Preço ${pct((p / RP.v - 1) * 100)} do preço realizado (${mil(RP.v)}).`);
         if (cb) cD.push(`CBBI ${cb.v} (dado de ${cb.d}).`);
         // v171: MVRV LTH (preço ao vivo ÷ último custo de quem segura há 155+ dias)
-        { const LT = lthLe(p); cD.push(LT ? `MVRV LTH ${nf(LT.m, 2)} · custo do longo prazo US$ ${mil(LT.v)} (dado de ${dd(LT.d)}): ${LT.fx}.` : 'MVRV LTH: sem dado (BGeometrics).'); }
+        { const LT = lthLe(p); cD.push(LT ? `MVRV LTH ${nf(LT.m, 2)} · custo do longo prazo US$ ${mil(LT.v)} (dado de ${dd(LT.d)}): ${LT.fx} · fundo profundo em US$ ${mil(LT.vp)} (${LT.vp < p ? '−' : '+'}${nf(Math.abs(LT.vp / p - 1) * 100, 1)}% do preço).` : 'MVRV LTH: sem dado (BGeometrics).'); }
         // v179: lucro/prejuízo realizado on-chain (pior dia das últimas 3 semanas e a parte do longo prazo na perda de 7 dias)
         { const N = nrplLe(); if (N && N.pior) cD.push(`Lucro/prejuízo realizado: ${fBi(N.pior[1])} em ${dd(N.pior[0])}${N.parte != null ? ` · longo prazo ${nf(N.parte)}% da perda` : ''}.`); }
         // v157 (pedido do Diego 09/12): tempo de ciclo. Dias desde o topo contra a janela dos fundos anteriores (a mesma conta da tela Ciclos)
@@ -5834,7 +5839,7 @@ try { (() => {
           {n: 'Venda do plano', k: 'c', tp: 'venda', pl: `vender ${Es ? nf(Es.pct, 1) + '% no degrau de ' + mil(Es.v) : 'a parte do degrau'}, em partes.`, c: [
             ['preço no degrau da escada (até 3% abaixo)', noDeg], ['esticado (medidor ou RSI semanal 65+)', I.nota >= LIM.esticado || I.rsiW >= LIM.rsiW],
             ['cansaço: divergência de baixa, ganância 70+ ou funding alto', tem(tL, 'Divergência de baixa') || (I.medo != null && I.medo >= LIM.ganancia) || (fr != null && fr >= LIM.funding)]]},
-          {n: 'Recompra do plano', k: 'f', tp: 'compra', pl: 'recomprar com o caixa das vendas, em partes.', ex: nrplF ? 'capitulação confirmada on-chain' : '', c: [
+          {n: 'Recompra do plano', k: 'f', tp: 'compra', pl: 'recomprar com o caixa das vendas, em partes.', ex: [nrplF ? 'capitulação confirmada on-chain' : '', LTH && LTH.prof ? 'na faixa de fundo profundo' : ''].filter(Boolean).join(' · '), c: [
             ['queda de 25% ou mais do topo', ddTopo != null && ddTopo <= -LIM.queda], ['pressão de capitulação alta nas últimas 3 semanas', pr20],
             ['preço num apoio (zona de volume, preço realizado, média de 200 semanas ou custo do longo prazo)', apoio], ['à vista sem venda forte', avOk && avD >= 0]]},
           {n: 'Fundo de ciclo se formando', k: 'f', tp: 'compra', pl: 'zona de começar compras em partes (DCA).', c: [
@@ -5889,7 +5894,7 @@ try { (() => {
           { let m200d = null; try { const D1 = (I.d1 || []).filter(q => q[4] > 0); if (D1.length >= 200) m200d = D1.slice(-200).reduce((a, q) => a + q[4], 0) / 200; } catch (e) {}
             const hD = (() => { try { const u = I.d1[I.d1.length - 1]; return Date.now() - u[0] < 864e5 ? Math.max(u[2], p) : p; } catch (e) { return p; } })();
             const r = acima[0], u = abaixo[0];
-            const NK = [['preço realizado', RP && RP.v, 'sinais', 'sgCiclo'], ['custo de curto prazo', STH && STH.v, 'sinais', 'sgCn'], ['custo do longo prazo', LTH && LTH.v, 'sinais', 'sgCiclo'], ['média de 50 semanas', I.s50, 'tecnica'],
+            const NK = [['preço realizado', RP && RP.v, 'sinais', 'sgCiclo'], ['custo de curto prazo', STH && STH.v, 'sinais', 'sgCn'], ['custo do longo prazo', LTH && LTH.v, 'sinais', 'sgCiclo'], ['fundo profundo (custo LP ×0,77)', LTH && LTH.vp, 'sinais', 'sgCiclo'], ['média de 50 semanas', I.s50, 'tecnica'],
               ['média de 200 semanas', I.s200, 'tecnica'], ['média de 300 semanas', I.s300, 'tecnica'], ['EMA 400 semanas', I.e400, 'tecnica'], ['EMA 500 semanas', I.e500, 'tecnica'],
               ['média de 200 dias', m200d, 'tecnica'], r ? [`resistência (${r.n})`, r.v, 'sinais', 'sgSR'] : null, u ? [`suporte (${u.n})`, u.v, 'sinais', 'sgSR'] : null]
               .filter(x => x && x[1] > 0 && Math.abs(p / x[1] - 1) <= LIM.nivelPerto).sort((a, b) => Math.abs(p / a[1] - 1) - Math.abs(p / b[1] - 1));
@@ -6893,7 +6898,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 179; let ult = 0;
+(() => { const VERSAO = 180; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
