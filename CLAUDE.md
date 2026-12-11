@@ -13,7 +13,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
-- limiares.json: cortes compartilhados entre app e servidor (hoje só os das baleias).
+- limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW).
 - api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase, cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
 - .github/workflows/alertas.yml, sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
@@ -29,7 +29,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1.
+- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -50,6 +50,7 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - v165: mostra os 5 mais relevantes (vermelho, depois mudanças, depois "perto de ligar"/"testando"/"rejeitado", depois o resto). × dispensa (btc-aviso-ok-v1, cache ao vivo): a chave é o texto sem os números; volta se a situação mudar, se ficar 6 h sem aparecer ou após 7 dias; "Mostrar N dispensados" desfaz.
 - v168: alertas de preço que tocaram (BTC e ações) e ainda não foram vistos entram no topo, um por linha (azul se subiu, vermelho se caiu), via window.__alTocados; o toque abre o Gráfico já no ativo (data-ativo → window.__alAbre) e o alerta some (vira visto). O quadro antigo #alrIni não aparece mais. O número no ícone e na aba Gráfico continua.
 - v169: alertas do plano (degraus da escada) que tocaram entram do mesmo jeito, com o texto "Alerta do plano: …".
+- v182: fase do Wyckoff mudou desde ontem; "possível Spring em andamento".
 - Fonte nova ou alerta novo: acrescentar aqui também.
 - v167: o preço do resumo (__planoIn.p) é o fechamento da última vela semanal. Por isso as velas 1D e 1W se renovam a cada minuto (vivoTodos, junto do tempo aberto no gráfico) e ao voltar o app para a frente (visibilitychange/pageshow). Antes só eram buscadas ao abrir o app e o resumo ficava com preço velho.
 
@@ -115,7 +116,17 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 
 - v178 — regra: índice: conclusão por tema reusa as camadas do Início. Tema fechado mostra 2 a 4 palavras coloridas (CONC no trecho do índice); a descrição vira a 1ª linha (.idxD) do tema aberto; sem dado, volta a descrição. Ciclo/Tendência/Curto = __idxF ciclo/tend/curto; Juntando tudo = __idxF.planoC (ação do "Plano:" encurtada em faz(), mesmos ramos do plT); Dinheiro grande = f/c das Baleias; Esticado = __cenEst (sinais de esticado ligados) + medo ≥ LIM.ganancia; Fundo = combinação "Fundo de ciclo se formando" (__combOn) > Pressão ≥ LIM.pressao > luzes/sinais de fundo ≥2; Níveis = __idxF.nivC (suporte/resistência de faz()); Lá fora = __idxF.agC (Fed/CPI a ≤3 dias) senão bolsaC; Histórico = __par90 (Parecidos em 90 dias, calculado só nos dias com 90 dias depois). Atualiza junto com os val.
 
-- v181 — regra: indicador com série histórica: gráfico próprio ou "no Gráfico ›". No CAT, gr: '<chave do IND do Gráfico>' cria o 2º toque "no Gráfico ›", que abre o Gráfico do Bitcoin com aquilo LIGADO (window.__grLiga; em outro ativo troca para o BTC). Hoje: lth e nrpl.
+- v181 — regra: indicador com série histórica: gráfico próprio ou "no Gráfico ›". No CAT, gr: '<chave do IND do Gráfico>' cria o 2º toque "no Gráfico ›", que abre o Gráfico do Bitcoin com aquilo LIGADO (window.__grLiga; em outro ativo troca para o BTC). Hoje: lth, nrpl e wy.
 
 ## Gráfico: olho (v170)
 - O olho da barra lateral (st.oculto) esconde as marcações e também as linhas de alerta manuais; os alertas continuam valendo. Criar alerta pelo campo de preço mostra tudo de novo.
+
+## Wyckoff (v182)
+- Detector no aparelho (bloco "v182" logo depois do teste das combinações): window.__wy() (memória + cache btc-wyckoff-v1), window.__wyLe(preço, tendência) monta o texto. Velas diárias: Bitstamp (btc-hist-v1) antes da Binance + __PRESS.ser (agora com h e v); volume da Bitstamp na escala da Binance pela mediana dos dias em comum; Pressão da Binance igual à do app, antes dela a mesma conta (wyPress). Cada dia usa só dados até ele.
+- Cortes em limiares.json "wyckoff" = LIMW (o app troca pelos do arquivo). SC: mínima ≥20% abaixo do topo de 90 dias + volume ≥2× a média de 21 + Pressão ≥20 (janela de 5 dias); SC = menor mínima dos ±5 dias. AR: maior pivô (3 dias de cada lado) entre 3 e 30 dias; altura 10–40%. ST: até 5% do suporte, volume de 3 dias < o do SC, sem fechar abaixo de −3% → B. B: mínimo 15 dias; fechar abaixo do suporte depois disso = Spring (C), vale se voltar em 7 dias; semana abaixo de −15% ou 7 dias fora = "perdeu a faixa — queda continua". Sem Spring: 60 dias de B + 2 fundos mais altos + fechamento acima do meio, ou fechamento acima da resistência +3%, → D. D: LPS (pivô de fundo acima do suporte), SOS (fechamento acima da resistência com volume ≥1,5×). E: 2 semanas fechando acima da resistência ou recuo pós-SOS acima de −3% → etapa 2.
+- Etapa (1 de 4): faixa ativa = Acumulação; lateral de 30 dias (≤20% de largura) a até 25% do topo de 1 ano, vinda de alta de 50%+ = "pode ser distribuição" (só rótulo); E há ≤180 dias ou tendência De alta = Alta; De baixa = Queda.
+- "O que está acontecendo": chip "Wyckoff: fase X · dia N" (dia da fase); aberto: etapa, A ✓ B ● C ○…, faixa e H (preço e %), Próximo esperado / Confirma / Invalida com os preços, "No passado" e medidas (mediana e faixa típica; "poucos casos" com <5; com 5+ casos o Spring esperado usa a mediana em % de H, senão ~1/3 de H). Depois do E: régua mínima resistência + H (régua, não alvo).
+- Combinação "Possível Spring" (tp compra, mesma ação da Recompra do plano): Spring em andamento ou confirmado há ≤10 dias + Pressão ≥20 nas últimas 3 semanas (m21) + à vista sem venda forte. No teste das combinações (cache btc-comb-teste-v1 v: 4; sem à vista).
+- Gráfico: interruptor "Wyckoff" (st.ind.wy, desligado): linhas da faixa ativa (suporte verde --gc, resistência azul) e rótulos/fases das faixas (marcadores junto das divergências, divDesenha). Índice: linha "Wyckoff (acumulação)" com val e gr: 'wy'.
+- Aviso no iPhone do Wyckoff: ainda não (o servidor precisaria do histórico diário inteiro e da Pressão; fica para depois).
+

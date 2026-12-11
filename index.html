@@ -661,7 +661,7 @@ code{border-radius:6px}
 .cmX i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mut);vertical-align:1px}.cmX i.f{background:var(--up)}.cmX i.c{background:var(--dn)}
 .cmB{padding:6px 0;border-bottom:1px solid var(--rule)}.cmB>b{font:700 14.5px/1.4 var(--ui);color:var(--ink)}.cmB em{font-style:normal;font-size:12px;color:var(--mut);font-weight:600;margin-left:4px}
 .cmB p{margin:2px 0 0;font:600 14px/1.45 var(--ui);color:var(--ink)}.cmB p.cmT2{font:500 13px/1.45 var(--ui);color:var(--mut)}
-.cmAg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cmAg em{font:700 12.5px/1.2 var(--ui);font-style:normal;padding:3px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--ink)}
+.cmAg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cmAg em.cmWy.f{color:var(--up);border-color:var(--up)}.cmAg em.cmWy.c{color:var(--dn);border-color:var(--dn)}.cmAg em{font:700 12.5px/1.2 var(--ui);font-style:normal;padding:3px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--ink)}
 .cmN{margin:6px 0 0;font:500 13.5px/1.45 var(--ui);color:var(--mut)}
 a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 .avTop{margin:0 0 14px;padding:10px 14px 6px;border:1.5px solid var(--dn);border-radius:14px;background:color-mix(in srgb,var(--dn) 12%,transparent);font-family:var(--ui)}
@@ -2076,6 +2076,9 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
   bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
+// v182: cortes do Wyckoff (os mesmos do limiares.json, seção "wyckoff"; o app troca pelos do arquivo se a busca der certo). % em pontos percentuais, prazos em dias.
+const LIMW = {scQueda: 20, scVol: 2, scPress: 20, scJan: 5, arMin: 3, arMax: 30, piv: 3, altMin: 10, altMax: 40, stPerto: 5, stFura: 3, faixaTol: 3, bMin: 15,
+  springMax: 15, springDias: 7, semSpB: 60, sosVol: 1.5, eSem: 2, eRecuo: 3, springRecente: 10, aMax: 120, distDias: 30, distLarg: 20, distTopo: 25, distAlta: 50, posE: 180, casos: 5};
 // v171: MVRV LTH = preço ÷ custo de quem segura há 155+ dias (window.__lth). Faixas: ≤ LIM.lthFundo azul (zona de fundo), ≤ LIM.lthPerto perto do empate, acima cinza.
 // v180: ≤ LIM.lthProf (0,77, onde o fundo de nov/2022 parou) = "fundo profundo"; vp = custo × LIM.lthProf. Leitura, não alvo.
 const lthLe = p => { const L = window.__lth; if (!(L && L.v > 0 && p > 0)) return null; const m = p / L.v, prof = m <= LIM.lthProf;
@@ -2120,6 +2123,7 @@ const nrplLe = () => { const N = window.__nrpl, S = N && N.S; if (!S || S.length
   const tit = forte ? `perda realizada forte há ${dias} dia${dias === 1 ? '' : 's'}` : liq7 < 0 && quem ? quem : liq7 < 0 ? 'prejuízo realizado' : 'lucro realizado normal';
   return {forte, k: forte ? 'f' : '', tit, p5, pior, ult: u, d: u[0], dias, lthAlto, quem, parte, L7, S7, liq7, dG: N.lthD || N.sthD || '', dmy}; };
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
+  const w = j && j.wyckoff; if (w) { let mud = false; for (const k of Object.keys(LIMW)) if (typeof w[k] === 'number' && isFinite(w[k]) && w[k] > 0 && w[k] !== LIMW[k]) { LIMW[k] = w[k]; mud = true; } if (mud) try { window.__wyLimpa && window.__wyLimpa(); } catch (e) {} }
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
 // v157 (pedido do Diego 09/12): teste histórico das combinações do "O que está acontecendo", calculado no aparelho, com cache de 24 h (btc-comb-teste-v1).
@@ -2140,6 +2144,7 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
     // v179: lucro/prejuízo realizado (BGeometrics, desde dez/2022): dia com NRPL ≤ percentil LIM.nrplP dos 2 anos anteriores (só com o que se sabia no dia)
     const NRS = window.__nrpl && Array.isArray(window.__nrpl.S) && window.__nrpl.S.length > 200 ? window.__nrpl.S : null, temNR = !!NRS, nrHit = new Set();
     if (NRS) NRS.forEach((x, j) => { if (j < 180) return; const o = NRS.slice(Math.max(0, j - 729), j + 1).map(y => y[1]).sort((a, b) => a - b); if (x[1] <= o[Math.min(o.length - 1, Math.floor(o.length * LIM.nrplP / 100))]) nrHit.add(x[0]); });
+    const WYr = window.__wy ? window.__wy() : null, WY = WYr && WYr.spr instanceof Map && WYr.spr.size > 1000 ? WYr.spr : null, temWY = !!WY;
     const NR0 = NRS ? NRS[Math.min(180, NRS.length - 1)][0] : null, MESx = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     // série longa (Coin Metrics desde 2010): topo, médias de 200 e 300 semanas e RSI semanal; sem ela, a própria série da Binance
     const L = RS ? RS.map(r => [r[0], r[2], r[1]]) : S.t.map((t, i) => [new Date(t).toISOString().slice(0, 10), S.c[i], null]);
@@ -2164,10 +2169,13 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
       pr20: [i => m21[i] >= LIM.pressao, true], pr30: [i => m21[i] >= LIM.capit, true], cap: [i => m21[i] >= LIM.capit || nr21(i), true],
       apoio: [i => { const x = X(i); if (!x || (!x.rp && !x.m200)) return null; return (x.rp > 0 && (C[i] < x.rp || perto(x.rp, C[i]))) || perto(x.m200, C[i]) || (LT(i) > 0 && (C[i] < LT(i) || perto(LT(i), C[i]))); }, true],
       fundo: [i => { const x = X(i); if (!x || !x.rp) return null; return [C[i] < x.rp, x.m200 > 0 && C[i] <= x.m200 * 1.05, x.m300 > 0 && C[i] <= x.m300 * 1.05, LT(i) > 0 && C[i] / LT(i) <= LIM.lthFundo].filter(Boolean).length >= LIM.fundoN; }, temRS, 'preço realizado e médias de 200/300 semanas'],
-      medo: [i => F(i) == null ? null : F(i) <= LIM.medo, temFG, 'medo e ganância']};
+      medo: [i => F(i) == null ? null : F(i) <= LIM.medo, temFG, 'medo e ganância'],
+      // v182: Spring do Wyckoff em andamento ou confirmado há ≤ LIMW.springRecente dias (o detector só usa dados até o dia)
+      spring: [i => WY ? (WY.has(dia[i]) ? !!WY.get(dia[i]) : null) : null, temWY, 'Wyckoff (histórico diário)']};
     const CBT = [
       ['Venda do plano', ['rsi', 'gan'], ['degrau da escada', 'medidor de esticado', 'divergência', 'funding']],
       ['Recompra do plano', ['queda', 'pr20', 'apoio'], ['zonas de volume', 'à vista (CVD)']],
+      ['Possível Spring', ['spring', 'pr20'], ['à vista (CVD)']],
       ['Fundo de ciclo se formando', ['fundo', 'medo', 'cap'], ['divergência', 'parte dos sinais de fundo do placar']],
       ['Limpeza com compra à vista', [], ['open interest', 'à vista (CVD)']],
       ['Queda com venda real', [], ['à vista (CVD)', 'ETFs/Coinbase']],
@@ -2190,16 +2198,213 @@ try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje
         (c30.length ? ` · 30 dias depois: mediana ${pc(md(c30.map(x => x.r30)))}` : '') + (N < 5 ? ' · poucos casos' : '') + '.';
       if (falta.length) t += ` Teste parcial: sem ${jn(falta)}.`;
       r[nome] = t; });
-    return {t: Date.now(), v: 3, ok: temFG && temRS && temLT && temNR, r};
+    return {t: Date.now(), v: 4, ok: temFG && temRS && temLT && temNR && temWY, r};
   };
   window.__combTeste = () => {
     if (mem && Date.now() - mem.t < 864e5) return mem.r;
-    if (!mem) try { const c = JSON.parse(localStorage.getItem(KT) || 'null'); if (c && c.v === 3 && c.r && Date.now() - c.t < 864e5) { mem = c; return c.r; } } catch (e) {}
+    if (!mem) try { const c = JSON.parse(localStorage.getItem(KT) || 'null'); if (c && c.v === 4 && c.r && Date.now() - c.t < 864e5) { mem = c; return c.r; } } catch (e) {}
     if (Date.now() - tent < 90e3) return mem ? mem.r : null; tent = Date.now();
     const o = calc(); if (!o) return mem ? mem.r : null;
     // com alguma fonte faltando, o resultado vale só 10 minutos e não vai para o cache de 24 h
     if (o.ok) { mem = o; try { localStorage.setItem(KT, JSON.stringify(o)); } catch (e) {} } else mem = Object.assign(o, {t: Date.now() - 864e5 + 600e3});
     return mem.r; };
+})();
+// v182 (Pedido 3 do Diego): Wyckoff (acumulação) automático nas velas diárias. Histórico da Bitstamp desde 2011 (btc-hist-v1, o mesmo do Gráfico)
+// antes da 1ª vela da Binance; depois, a série da Pressão de capitulação (Binance desde ago/2017, ao vivo). O volume da Bitstamp é levado à escala da
+// Binance pela mediana dos dias em comum. Cada dia usa só dados até ele (sem olhar o futuro), então o teste histórico é honesto. Cortes em LIMW.
+// Fases: A (SC, AR, ST) → B (lateral, no mínimo LIMW.bMin dias) → C (Spring) → D (LPS, SOS) → E (2 semanas acima da resistência ou recuo que segura).
+// Resultado em window.__wy() (cache btc-wyckoff-v1, cache ao vivo); leitura em window.__wyLe(preço, tendência); desenho no Gráfico por window.__wyGraf.
+(() => { const KW = 'btc-wyckoff-v1'; let mem = null, sig = '', hist = null, histT = 0, preP = null, preSig = '';
+  const md = A => { const o = A.slice().sort((a, b) => a - b), n = o.length; return n ? (n % 2 ? o[n >> 1] : (o[n / 2 - 1] + o[n / 2]) / 2) : null; };
+  const qt = (A, q) => { const o = A.slice().sort((a, b) => a - b); if (!o.length) return null; const x = (o.length - 1) * q, a = Math.floor(x); return o[a] + (o[Math.min(o.length - 1, a + 1)] - o[a]) * (x - a); };
+  // a mesma conta da Pressão de capitulação (v152), para os dias antes da Binance; linhas [t, -, máxima, mínima, fechamento, volume]
+  const wyPress = rows => { const n = rows.length, C = rows.map(r => r[4]), P = new Array(n).fill(null), cl = x => Math.max(0, Math.min(1, x)), PES = [.2, .15, .2, .2, .1, .15], DEC = Math.pow(.5, 1 / 4);
+    if (n < 260) return P; let g = 0, l = 0, soma = 0, ant = 0; const rsi = new Array(n).fill(null), R7 = new Array(n).fill(0), V7 = new Array(n).fill(0);
+    for (let i = 1; i < n; i++) { const ch = C[i] - C[i - 1], up = Math.max(ch, 0), dn = Math.max(-ch, 0);
+      if (i <= 14) { g += up / 14; l += dn / 14; } else { g = (g * 13 + up) / 14; l = (l * 13 + dn) / 14; } if (i >= 14) rsi[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    for (let i = 7; i < n; i++) { let v = 0; for (let k = i - 6; k <= i; k++) v += rows[k][5]; V7[i] = v; R7[i] = C[i] / C[i - 7] - 1; }
+    for (let i = 0; i < n; i++) { soma += C[i]; if (i >= 200) soma -= C[i - 200]; if (i < 200) continue;
+      const ret = C[i] / C[i - 1] - 1, rr = [], r7 = [], v7 = [];
+      for (let k = i - 30; k < i; k++) rr.push(C[k] / C[k - 1] - 1);
+      for (let k = i - 182; k < i - 6; k++) { r7.push(R7[k]); v7.push(V7[k]); }
+      const mr = rr.reduce((a, b) => a + b, 0) / 30, sd = Math.sqrt(rr.reduce((a, b) => a + (b - mr) ** 2, 0) / 30) || 1e-9;
+      const m7 = r7.reduce((a, b) => a + b, 0) / r7.length, sd7 = Math.sqrt(r7.reduce((a, b) => a + (b - m7) ** 2, 0) / r7.length) || 1e-9;
+      const vs = v7.sort((a, b) => a - b), medV = vs[vs.length >> 1] || 1;
+      let hi = 0; for (let k = Math.max(0, i - 730); k <= i; k++) if (rows[k][2] > hi) hi = rows[k][2];
+      const f = [cl((-ret / sd - 1) / 6), cl((-R7[i] / sd7 - .5) / 4), cl(Math.log(V7[i] / medV) / Math.log(5)), cl((1 - C[i] / hi) / .6), cl((1 - C[i] / (soma / 200)) / .5), cl((40 - rsi[i]) / 25)];
+      ant = ant * DEC + (1 - DEC) * (ret < 0 ? 100 * f.reduce((a, x, k) => a + x * PES[k], 0) : 0); P[i] = ant; }
+    return P; };
+  // detector: D = {t, h, l, c, v, P}; devolve {F: faixas encerradas, spr: Spring em andamento ou confirmado há ≤ springRecente dias (por dia), at: faixa ativa}
+  const wyDetecta = (D, W, fechUlt) => {
+    const n = D.c.length, H = D.h, L = D.l, C = D.c, V = D.v, P = D.P, T = D.t, F = [], spr = new Uint8Array(n);
+    const VA = new Float64Array(n); { let s = 0; for (let i = 0; i < n; i++) { if (i >= 21) { VA[i] = s / 21; s -= V[i - 21]; } s += V[i]; } }
+    const dom = i => new Date(T[i]).getUTCDay() === 0 && (i < n - 1 || fechUlt); // fechamento semanal = vela de domingo já fechada
+    const top90 = i => { let m = 0; for (let k = Math.max(0, i - 89); k <= i; k++) if (H[k] > m) m = H[k]; return m; };
+    const pivH = k => { const p = W.piv; if (k - p < 0 || k + p >= n) return false; for (let q = k - p; q <= k + p; q++) if (q !== k && (q < k ? H[q] >= H[k] : H[q] > H[k])) return false; return true; };
+    const pivL = k => { const p = W.piv; if (k - p < 0 || k + p >= n) return false; for (let q = k - p; q <= k + p; q++) if (q !== k && (q < k ? L[q] <= L[k] : L[q] < L[k])) return false; return true; };
+    const v3 = i => (V[i] + V[i - 1] + V[i - 2]) / 3;
+    // SC: queda ≥ scQueda% do topo de 90 dias e volume ≥ scVol× a média de 21 dias num dia dos últimos scJan; Pressão ≥ scPress nesses dias
+    const gatilho = i => { if (i < 120) return -1; let pm = 0; for (let k = i - W.scJan; k <= i; k++) pm = Math.max(pm, P[k] || 0); if (pm < W.scPress) return -1;
+      for (let j = i; j >= i - W.scJan; j--) if (VA[j] > 0 && V[j] >= W.scVol * VA[j] && 1 - L[j] / top90(j) >= W.scQueda / 100) return j; return -1; };
+    let R = null; const ev = (k, i, x) => R.ev.push(Object.assign({k, i}, x || {})), fase = (f, i) => { R.f = f; R.fi[f] = i; };
+    const fecha = (i, rz, mot) => { R.fim = i; R.rz = rz; R.mot = mot; F.push(R); R = null; };
+    for (let i = 121; i < n; i++) {
+      if (!R) { const j = gatilho(i); if (j < 0) continue;
+        let sc = j - W.scJan; for (let k = sc; k <= i; k++) if (L[k] < L[sc]) sc = k; // SC = menor mínima dos 10 dias em volta (completa em j + scJan)
+        R = {sc, sup: L[sc], scF: j + W.scJan, ar: -1, res: 0, st: [], pl: [], lps: [], ev: [], fi: {}, f: 'A', sp: null, sos: -1, semSp: false, ab: -1, wk: 0}; fase('A', sc); }
+      const r = R, B0 = r.fi.B;
+      if (r.f === 'A') {
+        if (i <= r.scF && L[i] < r.sup) { r.sc = i; r.sup = L[i]; r.fi.A = i; }
+        if (i > r.scF && C[i] < r.sup * (1 - W.stFura / 100)) { fecha(i, 'x', 'fechou abaixo do suporte antes do teste'); i--; continue; } // o mesmo dia pode ser um SC novo
+        // AR: maior máxima entre arMin e arMax dias depois do SC, pivô com piv dias de cada lado; faixa só com altura entre altMin% e altMax%
+        const k = i - W.piv; if (k >= r.sc + W.arMin && k <= r.sc + W.arMax && pivH(k) && (r.ar < 0 || H[k] > r.res)) { r.ar = k; r.res = H[k]; }
+        const alt = r.ar >= 0 ? (r.res / r.sup - 1) * 100 : 0;
+        if (alt > W.altMax) { fecha(i, 'n', 'repique alto demais para ser faixa'); continue; }
+        if (i > r.sc + W.arMax + W.piv && !(alt >= W.altMin)) { fecha(i, 'n', 'sem repique (AR) de 10% a 40%'); continue; }
+        if (alt >= W.altMin && i > r.ar) {
+          if (C[i] > r.res * (1 + W.faixaTol / 100)) { fecha(i, 'n', 'subiu direto, sem teste'); continue; }
+          // ST: volta a até stPerto% do suporte, volume médio de 3 dias menor que o do SC, sem fechar abaixo do suporte −stFura%
+          const scV = (V[r.sc - 1] + V[r.sc] + V[Math.min(n - 1, r.sc + 1)]) / 3;
+          if (L[i] <= r.sup * (1 + W.stPerto / 100) && v3(i) < scV && C[i] >= r.sup * (1 - W.stFura / 100)) { r.scV = scV; r.st.push(i); ev('SC', r.sc); ev('AR', r.ar); ev('ST', i); fase('B', i); continue; } }
+        if (i - r.sc > W.aMax) { fecha(i, 'n', 'sem teste (ST) a tempo'); continue; }
+        continue; }
+      const sup = r.sup, res = r.res, dB = i - B0;
+      { const k = i - W.piv; if (k >= B0 && pivL(k)) r.pl.push(k); }
+      const semana = dom(i) && C[i] < sup * (1 - W.springMax / 100);
+      if (r.f === 'B') {
+        if (L[i] <= sup * (1 + W.stPerto / 100) && C[i] >= sup && v3(i) < r.scV && i - r.st[r.st.length - 1] >= 10) { r.st.push(i); ev('ST', i); }
+        if (C[i] < sup) { if (dB >= W.bMin) { r.sp = {i0: i, lo: L[i], il: i, ok: -1}; fase('C', i); spr[i] = 1; continue; }
+          if (C[i] < sup * (1 - W.faixaTol / 100) && r.ab < 0) r.ab = i; }
+        else if (r.ab >= 0) r.ab = -1;
+        if (semana || (r.ab >= 0 && i - r.ab >= W.springDias)) { fecha(i, 'x', 'perdeu a faixa — queda continua'); continue; }
+        const pl = r.pl, dois = pl.length >= 2 && L[pl[pl.length - 1]] > L[pl[pl.length - 2]] && L[pl[pl.length - 2]] > sup;
+        if (dB >= W.bMin && C[i] > res * (1 + W.faixaTol / 100)) { r.semSp = true; fase('D', i); if (V[i] >= W.sosVol * VA[i]) { r.sos = i; ev('SOS', i); } continue; }
+        if (dB >= W.semSpB && dois && C[i] > (sup + res) / 2) { r.semSp = true; fase('D', i); r.lps.push(pl[pl.length - 1]); ev('LPS', pl[pl.length - 1]); continue; }
+        continue; }
+      if (r.f === 'C' && r.sp.ok < 0) { // Spring: fechou abaixo do suporte; vale se voltar a fechar dentro da faixa em até springDias dias
+        if (L[i] < r.sp.lo) { r.sp.lo = L[i]; r.sp.il = i; }
+        if (C[i] >= sup) { r.sp.ok = i; ev('Spring', r.sp.il, {ok: i}); spr[i] = 1; continue; }
+        if (semana || i - r.sp.i0 >= W.springDias) { fecha(i, 'x', 'perdeu a faixa — queda continua'); continue; }
+        spr[i] = 1; continue; }
+      // Spring confirmado ou fase D: LPS = fundo mais alto acima do suporte; SOS = fechamento acima da resistência com volume ≥ sosVol× a média de 21
+      if (r.sp && i - r.sp.ok <= W.springRecente) spr[i] = 1;
+      const piso = r.sp ? r.sp.lo : sup * (1 - W.faixaTol / 100);
+      if (C[i] < piso || semana) { spr[i] = 0; fecha(i, 'x', r.sp ? 'perdeu o fundo do Spring' : 'voltou abaixo do suporte'); continue; }
+      { const k = i - W.piv; if (k > (r.sp ? r.sp.ok : r.fi.D) && pivL(k) && L[k] > sup && (!r.sp || L[k] > r.sp.lo) && (r.sos < 0 || k < r.sos) && !r.lps.includes(k)) { r.lps.push(k); ev('LPS', k); if (r.f === 'C') fase('D', i); } }
+      if (r.sos < 0 && C[i] > res && V[i] >= W.sosVol * VA[i]) { r.sos = i; ev('SOS', i); if (r.f === 'C') fase('D', i); }
+      if (r.f !== 'D') continue;
+      // E: eSem fechamentos semanais seguidos acima da resistência, ou recuo depois do SOS que segura acima da resistência −eRecuo%
+      if (dom(i)) r.wk = C[i] > res ? r.wk + 1 : 0;
+      const k = i - W.piv, recuo = r.sos >= 0 && k > r.sos && pivL(k) && L[k] >= res * (1 - W.eRecuo / 100);
+      if (r.wk >= W.eSem || recuo) { fase('E', i); ev('E', i); fecha(i, 'E', r.wk >= W.eSem ? `${W.eSem} semanas fechando acima da resistência` : 'recuo segurou acima da resistência'); continue; }
+    }
+    return {F, spr, at: R}; };
+  // série: Bitstamp (antes da Binance) + Binance; a Pressão da Binance é a mesma do app; antes dela, a mesma conta sobre a Bitstamp
+  const dados = () => { const S = window.__PRESS && window.__PRESS.ser; if (!S || !S.c || S.c.length < 400 || !S.h || !S.v) return null;
+    if (!hist || Date.now() - histT > 30 * 60e3) { histT = Date.now(); try { const g = JSON.parse(localStorage.getItem('btc-hist-v1') || 'null');
+      if (g && Array.isArray(g.d) && g.d.length > 1000) hist = g.d.filter(q => Array.isArray(q) && q.length >= 6 && q.slice(0, 6).every(x => typeof x === 'number' && isFinite(x)) && q[3] > 0 && q[4] > 0).sort((a, b) => a[0] - b[0]); } catch (e) {} }
+    const d0 = Math.floor(S.t[0] / 864e5); let pre = [];
+    if (hist && hist.length > 1000) { const bm = new Map(S.t.map((t, i) => [Math.floor(t / 864e5), S.v[i]])), a = [], b = [];
+      for (const q of hist) { if (a.length >= 180) break; if (bm.has(q[0]) && q[5] > 0 && bm.get(q[0]) > 0) { a.push(bm.get(q[0])); b.push(q[5]); } }
+      const k = a.length > 30 ? md(a) / md(b) : 1; pre = hist.filter(q => q[0] < d0).map(q => [q[0] * 864e5, q[1], q[2], q[3], q[4], q[5] * (k > 0 ? k : 1)]); }
+    return {rows: pre.concat(S.t.map((t, i) => [t, 0, S.h[i], S.l[i], S.c[i], S.v[i]])), nPre: pre.length, S}; };
+  const calc = () => { const X = dados(); if (!X) return null; const {rows, nPre, S} = X, n = rows.length;
+    const sg = [n, rows[n - 1][0], rows[n - 1][3], rows[n - 1][4], nPre, JSON.stringify(LIMW)].join('|'); if (sg === sig && mem) return mem;
+    // Pressão antes da Binance: conta própria (cache enquanto o histórico não mudar); da Binance em diante, a do app
+    const ps = nPre + '|' + (nPre ? rows[nPre - 1][0] : 0); if (ps !== preSig) { preP = nPre ? wyPress(rows.slice(0, nPre + 260)) : []; preSig = ps; }
+    const P = rows.map((r, i) => i < nPre + 260 && preP[i] != null ? preP[i] : NaN), i0 = S.i0 || 200;
+    for (let i = i0; i < S.c.length; i++) if (S.P[i] != null) P[nPre + i] = S.P[i];
+    const D = {t: rows.map(r => r[0]), h: rows.map(r => r[2]), l: rows.map(r => r[3]), c: rows.map(r => r[4]), v: rows.map(r => r[5]), P};
+    const T = D.t, C = D.c, fech = Date.now() - T[n - 1] >= 864e5, o = wyDetecta(D, LIMW, fech), ds = i => new Date(T[i]).toISOString().slice(0, 10);
+    const cv = R => R && {sc: T[R.sc], sup: R.sup, ar: R.ar >= 0 ? T[R.ar] : null, res: R.res, alt: R.ar >= 0 ? (R.res / R.sup - 1) * 100 : null, f: R.f,
+      fi: Object.fromEntries(Object.entries(R.fi).map(([f, i]) => [f, T[i]])), ev: R.ev.map(e => ({k: e.k, t: T[e.i]})), st: R.st.map(i => T[i]), semSp: R.semSp,
+      sp: R.sp && {t0: T[R.sp.i0], lo: R.sp.lo, tl: T[R.sp.il], ok: R.sp.ok >= 0 ? T[R.sp.ok] : null, prazo: T[R.sp.i0] + LIMW.springDias * 864e5}, sos: R.sos >= 0 ? T[R.sos] : null,
+      fim: R.fim != null ? T[R.fim] : null, rz: R.rz || '', mot: R.mot || ''};
+    // medidas do passado (só faixas que chegaram à fase B)
+    const FB = o.F.filter(R => R.fi.B != null), r90 = i => i + 90 < n ? (C[i + 90] / C[i] - 1) * 100 : null;
+    const alt = FB.map(R => (R.res / R.sup - 1) * 100), dB = FB.filter(R => R.fi.C != null || R.fi.D != null).map(R => Math.min(R.fi.C != null ? R.fi.C : 1e9, R.fi.D != null ? R.fi.D : 1e9) - R.fi.B);
+    const SP = FB.filter(R => R.sp && R.sp.ok >= 0), spP = SP.map(R => (R.sup - R.sp.lo) / (R.res - R.sup) * 100), sp90 = SP.map(R => r90(R.sp.ok)).filter(x => x != null);
+    const EE = FB.filter(R => R.rz === 'E'), e90 = EE.map(R => r90(R.fim)).filter(x => x != null);
+    const ms = A => ({n: A.length, md: md(A), a: qt(A, .25), b: qt(A, .75)});
+    const iP = P.findIndex(x => x >= 0);
+    const est = {n: FB.length, x: FB.filter(R => R.rz === 'x').length, e: EE.length, nSp: SP.length, alt: ms(alt), dB: ms(dB), sp: ms(spP), sp90: Object.assign(ms(sp90), {up: sp90.filter(x => x > 0).length}),
+      e90: Object.assign(ms(e90), {up: e90.filter(x => x > 0).length}), desde: iP >= 0 ? ds(iP).slice(0, 4) : ''};
+    // distribuição (só o rótulo): lateral de distDias dias com largura ≤ distLarg%, a até distTopo% do topo de 1 ano, vinda de alta de distAlta%+
+    const dist = (() => { const N = LIMW.distDias, i = n - 1; if (n < 400) return null; let hi = 0, lo = 1e18, top = 0, low = 1e18, it = 0, il = 0;
+      for (let k = i - N + 1; k <= i; k++) { hi = Math.max(hi, D.h[k]); lo = Math.min(lo, D.l[k]); }
+      for (let k = i - 364; k <= i; k++) { if (D.h[k] > top) { top = D.h[k]; it = k; } if (D.l[k] < low) { low = D.l[k]; il = k; } }
+      return (hi / lo - 1) * 100 <= LIMW.distLarg && C[i] >= top * (1 - LIMW.distTopo / 100) && il < it && il < i - N && (top / low - 1) * 100 >= LIMW.distAlta ? {hi, lo, top} : null; })();
+    const spr = new Map(); for (let i = Math.max(0, iP); i < n; i++) spr.set(ds(i), o.spr[i]);
+    const FU = o.F.filter(R => R.fi.B != null || R.rz === 'E'), ult = FU.length ? cv(FU[FU.length - 1]) : null;
+    sig = sg; mem = {t: Date.now(), hoje: T[n - 1], p: C[n - 1], at: cv(o.at), ult, est, dist, spNow: !!o.spr[n - 1], fonte: nPre ? 'Bitstamp até 2017 + Binance' : 'Binance (desde 2017; o histórico da Bitstamp ainda não veio)',
+      todas: FU.map(cv).concat(o.at ? [cv(o.at)] : []), spr};
+    try { const {spr: _, ...guarda} = mem; localStorage.setItem(KW, JSON.stringify(guarda)); } catch (e) {}
+    try { window.__wyGraf && window.__wyGraf(); } catch (e) {}
+    return mem; };
+  window.__wyLimpa = () => { sig = ''; mem = null; try { window.__leitura && window.__leitura(); } catch (e) {} };
+  window.__wyNovo = () => { const a = sig; try { calc(); } catch (e) { console.error(e); } if (sig !== a) try { window.__leitura && window.__leitura(); } catch (e) {} };
+  // sem as velas ainda: o último resultado guardado (mostra a data do dado)
+  window.__wy = () => { try { const r = calc(); if (r) return r; } catch (e) { console.error(e); }
+    if (mem) return mem; try { const c = JSON.parse(localStorage.getItem(KW) || 'null'); if (c && c.est) return Object.assign(c, {velho: true}); } catch (e) {} return null; };
+
+  // leitura para o "O que está acontecendo" (fechado: chip; aberto: etapa, fases, faixa, próximo/confirma/invalida, passado)
+  window.__wyLe = (p, tend) => { const W = window.__wy && window.__wy(); if (!W) return null;
+    const A = W.at, E = W.est, X = LIMW, us = v => 'US$ ' + nf(Math.round(v)), dm = t => { const d = new Date(t); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+    const pc = x => (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x)) + '%', DIA = 864e5, hoje = W.hoje, dia = t => Math.floor((hoje - t) / DIA) + 1;
+    const pouco = m => m.n < X.casos, fx = (m, f, u) => m.n ? `${f(m.md)}${u}${m.n > 1 ? ` (típica de ${f(m.a)} a ${f(m.b)}${u})` : ''}${pouco(m) ? `, poucos casos (${m.n})` : ''}` : 'sem casos';
+    // etapa do ciclo (1 de 4)
+    let et = null; const uE = W.ult && W.ult.rz === 'E' && hoje - W.ult.fim <= X.posE * DIA;
+    if (A) et = [1, 'Acumulação']; else if (W.dist) et = [3, 'Distribuição']; else if (uE && tend !== 'De baixa') et = [2, 'Alta'];
+    else if (tend === 'De alta') et = [2, 'Alta']; else if (tend === 'De baixa') et = [4, 'Queda'];
+    const f = A ? A.f : '', spAnd = A && A.f === 'C' && A.sp && !A.sp.ok, spOk = A && A.sp && A.sp.ok, N = A ? dia(A.fi[f]) : 0;
+    const fNome = !A ? '' : spAnd ? 'C (possível Spring)' : f === 'C' ? 'C (Spring confirmado)' : f === 'D' && A.semSp ? 'D (sem Spring)' : f;
+    const chip = A ? `Wyckoff: fase ${f} · dia ${N}` : 'Wyckoff: sem faixa';
+    const cab = A ? `Acumulação (1 de 4) — fase ${fNome}, dia ${N}` : et ? `${et[1]} (${et[0]} de 4)${et[0] === 3 ? ' — pode ser distribuição' : ''} · sem faixa de acumulação` : 'Sem etapa clara (tendência sem direção) · sem faixa de acumulação';
+    const k = spAnd || spOk || (A && f === 'D') ? 'f' : !A && et && et[0] === 4 ? 'c' : '';
+    const L = [];
+    if (A) { const ord = ['A', 'B', 'C', 'D', 'E'], io = ord.indexOf(f);
+      L.push('Fases: ' + ord.map((x, j) => `${x} ${j < io ? (x === 'C' && A.semSp ? '–' : '✓') : j === io ? '●' : '○'}`).join(' ') + (A.semSp ? ' (sem Spring)' : '') + '.'); }
+    const H = A && A.alt >= X.altMin ? A.res - A.sup : 0, sup = A ? A.sup : 0, res = A ? A.res : 0;
+    const spF = E.sp.n >= X.casos ? E.sp.md / 100 : 1 / 3, spT = E.sp.n >= X.casos ? `${nf(E.sp.md)}% de H, a mediana do passado` : '~1/3 de H', spLo = sup - spF * H;
+    let pr = '', cf = '', iv = '';
+    if (A && !H) { L.push(`Suporte (mínima do SC, ${dm(A.sc)}): ${us(sup)}; preço ${pc((p / sup - 1) * 100)} acima dele. Resistência: esperando o repique (AR).`);
+      pr = `repique (AR) entre ${dm(A.sc + X.arMin * DIA)} e ${dm(A.sc + X.arMax * DIA)}; a faixa vale se ele subir de ${X.altMin}% a ${X.altMax}% (${us(sup * (1 + X.altMin / 100))} a ${us(sup * (1 + X.altMax / 100))}).`;
+      cf = `AR e depois um teste (ST) a até ${X.stPerto}% do suporte (${us(sup)} a ${us(sup * (1 + X.stPerto / 100))}) com volume menor que o do SC.`;
+      iv = `fechar abaixo de ${us(sup * (1 - X.stFura / 100))} (suporte −${X.stFura}%) ou ficar sem repique de ${X.altMin}% até ${dm(A.sc + (X.arMax + X.piv) * DIA)}.`; }
+    else if (A) { L.push(`Faixa: suporte ${us(sup)} · resistência ${us(res)} · H = ${us(H)} (${nf(A.alt, 1)}%). Preço ${pc((p / sup - 1) * 100)} contra o suporte.`);
+      const mid = (sup + res) / 2;
+      if (f === 'A') { pr = `teste (ST): volta a até ${X.stPerto}% do suporte (${us(sup)} a ${us(sup * (1 + X.stPerto / 100))}) com volume menor que o do SC.`;
+        cf = `o teste sem fechar abaixo de ${us(sup * (1 - X.stFura / 100))}; com ele, a fase A completa e começa a B.`;
+        iv = `fechar abaixo de ${us(sup * (1 - X.stFura / 100))}, ou acima de ${us(res * (1 + X.faixaTol / 100))} antes do teste (subida direta, sem faixa).`; }
+      else if (f === 'B') { const lib = A.fi.B + X.bMin * DIA, cedo = hoje < lib;
+        pr = `${cedo ? `lateral entre ${us(sup)} e ${us(res)}; a partir de ${dm(lib)}, ` : ''}Spring: fechar abaixo de ${us(sup)} e voltar em até ${X.springDias} dias; mínima esperada até ~${us(spLo)} (${spT} abaixo do suporte).` +
+          (E.dB.n >= X.casos ? ` A fase B costuma durar ~${nf(E.dB.md)} dias.` : '') + ` Sem Spring: depois de ${X.semSpB} dias de B (${dm(A.fi.B + X.semSpB * DIA)}), 2 fundos mais altos e fechamento acima de ${us(mid)} levam à fase D.`;
+        cf = `Spring (fechamento abaixo de ${us(sup)} que volta a fechar acima em até ${X.springDias} dias) ou, sem ele, fundos mais altos e fechamento acima de ${us(mid)}.`;
+        iv = cedo ? `fechar ${X.springDias} dias seguidos abaixo de ${us(sup * (1 - X.faixaTol / 100))} ou a semana fechar abaixo de ${us(sup * (1 - X.springMax / 100))}.`
+          : `a semana fechar abaixo de ${us(sup * (1 - X.springMax / 100))} (−${X.springMax}%) ou ficar ${X.springDias} dias abaixo do suporte sem voltar.`; }
+      else if (spAnd) { L.unshift(`Possível Spring em andamento: fechou abaixo do suporte em ${dm(A.sp.t0)}; mínima ${us(A.sp.lo)} (${nf((sup - A.sp.lo) / H * 100)}% de H).`);
+        pr = `voltar a fechar acima de ${us(sup)} até ${dm(A.sp.prazo - DIA)}.`; cf = `fechar acima de ${us(sup)} até ${dm(A.sp.prazo - DIA)} confirma o Spring.`;
+        iv = `não voltar até ${dm(A.sp.prazo - DIA)} ou a semana fechar abaixo de ${us(sup * (1 - X.springMax / 100))}: a faixa perde valor e a queda continua.`; }
+      else if (f === 'C') { L.unshift(`Spring confirmado em ${dm(A.sp.ok)} (mínima ${us(A.sp.lo)}, ${nf((sup - A.sp.lo) / H * 100)}% de H).`);
+        pr = `fundo mais alto (LPS) acima de ${us(sup)} e volta à resistência (${us(res)}): fase D.`;
+        cf = `SOS: fechar acima de ${us(res)} com volume ${nf(X.sosVol, 1)}× a média de 21 dias.`; iv = `fechar abaixo do fundo do Spring (${us(A.sp.lo)}).`; }
+      else { const piso = A.sp ? A.sp.lo : sup * (1 - X.faixaTol / 100);
+        pr = A.sos ? `${X.eSem} semanas fechando acima de ${us(res)}, ou recuo que segura acima de ${us(res * (1 - X.eRecuo / 100))}: fase E. Depois do E, régua mínima ${us(res + H)} (resistência + H; régua, não alvo).`
+          : `volta à resistência (${us(res)}); SOS = fechar acima dela com volume ${nf(X.sosVol, 1)}× a média de 21 dias.`;
+        cf = `fase E: ${X.eSem} fechamentos semanais acima de ${us(res)}, ou recuo depois do SOS que segura acima de ${us(res * (1 - X.eRecuo / 100))}.`;
+        iv = `fechar abaixo de ${us(piso)}${A.sp ? ' (fundo do Spring)' : ` (suporte −${X.faixaTol}%)`}.`; } }
+    else if (uE) { const U = W.ult, h = U.res - U.sup;
+      L.push(`Última faixa: ${us(U.sup)} a ${us(U.res)} (H ${us(h)}, ${nf(U.alt, 1)}%), fase E em ${dm(U.fim)}. Régua mínima depois do E: ${us(U.res + h)} (resistência + H; régua, não alvo).` +
+        (E.e90.n ? ` No passado, 90 dias depois do E: mediana ${pc(E.e90.md)}${pouco(E.e90) ? ' (poucos casos)' : ''}.` : ''));
+      pr = `segurar acima da resistência antiga (${us(U.res)}).`; cf = `fechar acima de ${us(U.res + h)} (resistência + H).`; iv = `voltar a fechar abaixo de ${us(U.res * (1 - X.eRecuo / 100))}.`; }
+    else { L.push(W.dist ? `Lateral de ${X.distDias} dias perto do topo de 1 ano (${us(W.dist.lo)} a ${us(W.dist.hi)}): pode ser distribuição (só o rótulo, sem fases).`
+        : `Sem faixa ativa: o detector espera um SC (queda de ${X.scQueda}%+ do topo de 90 dias, volume ${X.scVol}× a média de 21 dias e Pressão de capitulação ${X.scPress}+).`); }
+    if (pr) L.push('Próximo esperado: ' + pr); if (cf) L.push('Confirma: ' + cf); if (iv) L.push('Invalida: ' + iv);
+    L.push(`No passado (desde ${E.desde}): ${E.n} ${E.n === 1 ? 'faixa' : 'faixas'} · Spring confirmado em ${E.nSp}` +
+      (E.sp90.n ? ` · 90 dias depois do Spring subiu em ${E.sp90.up} de ${E.sp90.n} (mediana ${pc(E.sp90.md)})` : '') + ` · ${E.e} chegaram à fase E · ${E.x} falharam${E.n < X.casos ? ' · poucos casos' : ''}.`);
+    L.push(`Medidas do passado: altura ${fx(E.alt, v => nf(v), '%')} · fase B ${fx(E.dB, v => nf(v), ' dias')} · Spring ${fx(E.sp, v => nf(v), '% de H')} · 90 dias depois do E ${fx(E.e90, pc, '')}.`);
+    if (W.velho) L.push(`Dado de ${dm(W.hoje)} (as velas de agora ainda não vieram).`);
+    return {chip, cab, k, L, et, f, fNome, N, spAnd: !!spAnd, spRec: !!W.spNow, fase: A ? 'fase ' + f : 'sem faixa', A, W}; };
 })();
 // v157: dados ao vivo novos da Leitura geral, guardados em btc-agenda-v1 (cache ao vivo) para mostrar a data do último dado se a fonte falhar.
 // halv: altura do bloco e tempo médio por bloco (blockchain.info). ag: próximas reuniões do Fed e inflação americana (/api/agenda, cache de 24 h).
@@ -2803,7 +3008,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 181. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 182. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3476,6 +3681,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'hist', nome: 'Dias parecidos', serve: 'chance de alta em dias como hoje', tela: 'parecidos', alvo: 'titulo', apelidos: 'parecidos probabilidade'},
     {tema: 'hist', nome: 'Onde estavam os dias parecidos', serve: 'os dias parecidos no gráfico', tela: 'parecidos', alvo: 'parTit', apelidos: 'parecidos mapa'},
     {tema: 'hist', nome: 'Teste fora da amostra', serve: 'se os dias parecidos acertaram', tela: 'parecidos', alvo: 'oosTit', apelidos: 'oos backtest teste'},
+    {tema: ['ciclo', 'fundo'], nome: 'Wyckoff (acumulação)', serve: 'fase da faixa de acumulação e o que se espera', tela: 'inicio', alvo: 'lgWy|lgCam|lgC', gr: 'wy', apelidos: 'wyckoff acumulacao spring sc ar st lps sos faixa lateral distribuicao etapa do ciclo', val: () => vf('wy', 3)},
     {tema: 'hist', nome: 'Teste das combinações', serve: '"No passado" de cada combinação', tela: 'inicio', alvo: 'lgCam|lgC', apelidos: 'no passado backtest teste'},
     // 10) Juntando tudo
     {tema: 'tudo', nome: 'O que está acontecendo', serve: 'ciclo, tendência e curto prazo juntos', tela: 'inicio', alvo: 'lgC', apelidos: 'leitura geral resumo'},
@@ -3708,13 +3914,14 @@ try { velasTV = (() => {
   if (typeof st.ind.sth !== 'boolean') st.ind.sth = false; // v159: custo de curto prazo, desligado por padrão
   if (typeof st.ind.lth !== 'boolean') st.ind.lth = false; // v171: custo de longo prazo, desligado por padrão
   if (typeof st.ind.nrpl !== 'boolean') st.ind.nrpl = false; // v179: lucro/prejuízo realizado, desligado por padrão
+  if (typeof st.ind.wy !== 'boolean') st.ind.wy = false; // v182: Wyckoff, desligado por padrão
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
   // aberto pelo widget da tela de início (?g=) no Safari, que não tem as escolhas do app: na 1ª vez o gráfico vem limpo, só velas;
   // o que ele ligar depois fica guardado neste navegador. O atalho da tela de início não recebe ?g, então não muda.
   try { if ((window.__gW || new URLSearchParams(location.search).get('g')) && !navigator.standalone && !localStorage.getItem('btc-grafico-widget-v1')) {
-    st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, arco: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false, cvd: false, rp: false, nrpl: false};
+    st.ind = {zonas: false, liq: false, hlq: false, bb: false, gc: false, arco: false, vol: false, vp: false, pos: false, div: false, rsi: false, stoch: false, macd: false, cvd: false, rp: false, nrpl: false, wy: false};
     st.ema = []; st.m500 = 1; guarda.por('btc-grafico-v1', st); localStorage.setItem('btc-grafico-widget-v1', '1'); } } catch (e) {}
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
   const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
@@ -3907,6 +4114,22 @@ try { velasTV = (() => {
   const sthLinha = () => { try { if (sthPL) { velas.removePriceLine(sthPL); sthPL = null; } const H = window.__sth;
     if (st.ind.sth === true && ehBTC() && H && H.v > 0) sthPL = velas.createPriceLine({price: H.v, color: getComputedStyle(document.documentElement).getPropertyValue('--s4').trim() || '#888', lineWidth: 2, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: 'curto prazo'}); } catch (e) {} };
   window.__sthGraf = sthLinha;
+  // v182: Wyckoff no Gráfico do Bitcoin: linhas da faixa ativa (suporte verde, resistência azul); os rótulos (SC, AR, ST, Spring, LPS, SOS)
+  // e as letras das fases nas divisões entram junto dos marcadores das divergências (divDesenha)
+  let wyPL = [];
+  const wyLinha = () => { try { wyPL.forEach(l => velas.removePriceLine(l)); wyPL = []; const W = window.__wy && window.__wy(), A = W && W.at;
+    if (st.ind.wy !== true || !ehBTC() || !A) return; const cs = getComputedStyle(document.documentElement), gc = cs.getPropertyValue('--gc').trim() || '#2a9d5c', up = cs.getPropertyValue('--up').trim() || '#2f6fd6';
+    wyPL.push(velas.createPriceLine({price: A.sup, color: gc, lineWidth: 2, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: 'suporte Wyckoff'}));
+    if (A.alt >= LIMW.altMin) wyPL.push(velas.createPriceLine({price: A.res, color: up, lineWidth: 2, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: 'resistência Wyckoff'})); } catch (e) {} };
+  const wyMarcas = () => { const W = window.__wy && window.__wy(); if (st.ind.wy !== true || !ehBTC() || !W || !W.todas || !realT.length) return [];
+    const n = realT.length, idx = t => { const s = t / 1000; if (s < realT[0]) return -1; let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (realT[m] <= s) a = m; else b = m - 1; } return a; };
+    const out = [], baixo = {SC: 1, ST: 1, Spring: 1, LPS: 1};
+    W.todas.forEach(R => { if (!R.fi || R.fi.B == null && R !== W.todas[W.todas.length - 1]) return;
+      Object.entries(R.fi).forEach(([f, t]) => { const i = idx(t); if (i >= 0) out.push({time: vis[i], position: 'aboveBar', color: C.mut, shape: 'square', size: 0.3, text: 'fase ' + f}); });
+      (R.ev.length ? R.ev : [{k: 'SC', t: R.sc}].concat(R.ar ? [{k: 'AR', t: R.ar}] : [])).forEach(e => { const i = idx(e.t); if (i < 0 || e.k === 'E') return;
+        out.push({time: vis[i], position: baixo[e.k] ? 'belowBar' : 'aboveBar', color: baixo[e.k] ? C.gc : C.up, shape: baixo[e.k] ? 'arrowUp' : 'arrowDown', size: 0.6, text: e.k}); }); });
+    return out; };
+  window.__wyGraf = () => { try { wyLinha(); divDesenha(); } catch (e) {} };
   const rsiS = lin(1, {lastValueVisible: true}), rsiMaS = lin(1, {});
   const kS = lin(2, {lastValueVisible: true}), dS = lin(2, {});
   const histS = chart.addSeries(LW.HistogramSeries, {priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fP)}, 3);
@@ -4048,6 +4271,7 @@ try { velasTV = (() => {
       const txt = alta ? 'Div. alta' : 'Div. baixa';
       mk.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: alta ? 'arrowUp' : 'arrowDown', size: 0.6, text: txt});
       mkR.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: 'circle', size: 0.4}); });
+    try { wyMarcas().forEach(x => mk.push(x)); } catch (e) {} // v182
     const ord = x => x.sort((p, q) => p.time - q.time);
     try { mkVelas && mkVelas.setMarkers(ord(mk)); mkRsi && mkRsi.setMarkers(st.ind.rsi !== false ? ord(mkR) : []); } catch (e) {}
     poeR(r0);
@@ -5174,27 +5398,27 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS, lthPS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]]];
-  const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {} sthLinha();
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS, lthPS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]], ['wy', 'Wyckoff', null, 0, []]];
+  const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {} sthLinha(); wyLinha();
     IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp' && k !== 'lth' && k !== 'nrpl') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {nrpl: 'Só no Bitcoin. Painel de barras diárias: lucro menos prejuízo de quem vendeu no dia (BGeometrics, desde dez/2022, cerca de 1 semana de atraso; a data está na legenda). Azul acima de zero, vermelho abaixo. Barra vermelha funda = gente vendendo no prejuízo de verdade: confirma capitulação, nunca é gatilho de compra sozinha', zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {wy: 'Só no Bitcoin. Faixa de acumulação achada pelo app nas velas diárias: suporte (verde) e resistência (azul) da faixa ativa, rótulos SC, AR, ST, Spring, LPS e SOS e as letras das fases (A a E) onde cada uma começou, também nas faixas passadas. Leitura, não alvo', nrpl: 'Só no Bitcoin. Painel de barras diárias: lucro menos prejuízo de quem vendeu no dia (BGeometrics, desde dez/2022, cerca de 1 semana de atraso; a data está na legenda). Azul acima de zero, vermelho abaixo. Barra vermelha funda = gente vendendo no prejuízo de verdade: confirma capitulação, nunca é gatilho de compra sozinha', zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin vêm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', rp: 'Só no Bitcoin. Linha tracejada: o preço médio pelo qual cada bitcoin se moveu pela última vez, o custo médio de quem tem (Coin Metrics, atualiza 1 vez por dia). Abaixo dela, na média, o mercado está no prejuízo; nos ciclos passados foi zona de compra em partes, mas o preço ficou meses abaixo e ainda caiu mais antes de virar', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'rp', 'sth', 'lth', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'gc', 'arco', 'rp', 'sth', 'lth', 'vol', 'vp', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'wy', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
     const n = IND.filter(([k]) => st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.vp) { st.vpPer = b.dataset.vp; salvaSt(); pintaInd(); try { agenda(); } catch (e) {} return; }
     const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
-    if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } if (k === 'cvd' && st.ind.cvd) cvdBusca(st.tf, true); };
+    if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos') agendaDes(); if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } if (k === 'cvd' && st.ind.cvd) cvdBusca(st.tf, true); if (k === 'wy') divDesenha(); };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
   // v181: o Índice ("no Gráfico ›") liga um indicador só no gráfico do Bitcoin; em outro ativo, troca para o BTC antes
   window.__grLiga = k => { if (!IND.some(x => x[0] === k)) return; if (!ehBTC()) { try { window.__alAbre('BTC'); } catch (e) {} }
-    st.ind[k] = true; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); };
+    st.ind[k] = true; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'wy') divDesenha(); };
 
   // espessura das linhas: as séries fixas mudam na hora; marcações, alertas e divergências são redesenhados
   function aplicaEsp() {
@@ -5869,6 +6093,9 @@ try { (() => {
         const pr30 = !!PR && (PR.m21 != null ? PR.m21 >= LIM.capit : PR.pico >= LIM.capit && Date.now() - PR.picoT < 21 * 864e5);
         // v179: perda realizada forte (NRPL on-chain) nas últimas 3 semanas: confirma a capitulação; não entra no placar de sinais de fundo
         const nrplF = (() => { try { const N = nrplLe(); return !!N && N.forte; } catch (e) { return false; } })();
+        // v182: Wyckoff (fase da faixa de acumulação; window.__wyLe usa a tendência semanal para a etapa do ciclo)
+        const WYL = (() => { try { return window.__wyLe ? window.__wyLe(p, tS) : null; } catch (e) { console.error(e); return null; } })();
+        const pr20m = !!PR && (PR.m21 != null ? PR.m21 >= LIM.pressao : pr20);
         const apoio = !!V.aqui || (RP && RP.v > 0 && (p < RP.v || perto(RP.v, LIM.apoio))) || perto(I.s200, LIM.apoio) || (!!LTH && (p < LTH.v || perto(LTH.v, LIM.apoio)));
         const CB = [
           {n: 'Venda do plano', k: 'c', tp: 'venda', pl: `vender ${Es ? nf(Es.pct, 1) + '% no degrau de ' + mil(Es.v) : 'a parte do degrau'}, em partes.`, c: [
@@ -5877,6 +6104,8 @@ try { (() => {
           {n: 'Recompra do plano', k: 'f', tp: 'compra', pl: 'recomprar com o caixa das vendas, em partes.', ex: [nrplF ? 'capitulação confirmada on-chain' : '', LTH && LTH.prof ? 'na faixa de fundo profundo' : ''].filter(Boolean).join(' · '), c: [
             ['queda de 25% ou mais do topo', ddTopo != null && ddTopo <= -LIM.queda], ['pressão de capitulação alta nas últimas 3 semanas', pr20],
             ['preço num apoio (zona de volume, preço realizado, média de 200 semanas ou custo do longo prazo)', apoio], ['à vista sem venda forte', avOk && avD >= 0]]},
+          {n: 'Possível Spring', k: 'f', tp: 'compra', pl: 'recomprar com o caixa das vendas, em partes.', c: [
+            [`Spring do Wyckoff em andamento ou confirmado há até ${LIMW.springRecente} dias`, !!WYL && WYL.spRec], ['pressão de capitulação 20+ nas últimas 3 semanas', pr20m], ['à vista sem venda forte', avOk && avD >= 0]]},
           {n: 'Fundo de ciclo se formando', k: 'f', tp: 'compra', pl: 'zona de começar compras em partes (DCA).', c: [
             ['2 ou mais sinais de fundo do ciclo', I.nF >= LIM.fundoN], ['medo 25 ou menos', I.medo != null && I.medo <= LIM.medo],
             ['divergência de alta, pressão de capitulação 30+ ou perda realizada forte nas últimas 3 semanas', tem(fL, 'Divergência de alta') || pr30 || nrplF]]},
@@ -5912,13 +6141,14 @@ try { (() => {
         // com link para a tela do detalhe; o item some sozinho quando a situação acaba. Mudanças: comparadas com o último estado do dia anterior
         // aberto (btc-aviso-v1, cache ao vivo). Estados: calculados ao vivo a cada minuto.
         try { const AV = [], av = (t, k, ir, alvo) => AV.push({t, k, ir, alvo}), perto = (v, x) => v > 0 && Math.abs(p / v - 1) <= x;
-          const hjL = new Date().toLocaleDateString('sv'), SN = {c: cS, t: tS, s: sS, on: ON.map(x => x.n)};
+          const hjL = new Date().toLocaleDateString('sv'), SN = {c: cS, t: tS, s: sS, on: ON.map(x => x.n), w: WYL && !WYL.W.velho ? WYL.fase : ''};
           let AM = {}; try { AM = JSON.parse(localStorage.getItem('btc-aviso-v1') || '{}') || {}; } catch (e) {}
           if (AM.hoje && AM.hoje.dia < hjL) AM.base = AM.hoje; AM.hoje = {dia: hjL, s: SN}; try { localStorage.setItem('btc-aviso-v1', JSON.stringify(AM)); } catch (e) {}
           const BS = AM.base && AM.base.dia < hjL ? AM.base.s : null, ok = (a, b) => a && b && a !== b && a !== 'Sem dado' && b !== 'Sem dado';
           if (BS) { if (ok(BS.c, SN.c)) av(`Ciclo mudou desde ontem: ${BS.c} → ${SN.c}`, cK, 'sinais', 'sgCiclo');
             if (ok(BS.t, SN.t)) av(`Tendência mudou desde ontem: ${BS.t} → ${SN.t}`, tK, 'sinais', 'sgTend');
             if (ok(BS.s, SN.s)) av(`Curto prazo mudou desde ontem: ${BS.s} → ${SN.s}`, sK, 'sinais', 'sgCn');
+            if (ok(BS.w, SN.w)) av(`Wyckoff mudou desde ontem: ${BS.w} → ${SN.w}`, WYL.k, 'inicio', 'lgCam'); // v182
             if (Array.isArray(BS.on)) { ON.filter(x => !BS.on.includes(x.n)).forEach(x => av(`Ligou: ${x.n.toLowerCase()}`, x.k, 'sinais', 'sgCn'));
               BS.on.filter(n => !SN.on.includes(n)).forEach(n => av(`Desligou: ${n.toLowerCase()}`, '', 'sinais', 'sgCn')); } }
           // perto de ligar: só as combinações que mexem no plano (compra ou venda)
@@ -5937,6 +6167,7 @@ try { (() => {
             G.slice(0, 3).forEach(([n, v, ir, alvo]) => { const d = (p / v - 1) * 100, ad = Math.abs(d), o = /^(preço|custo|suporte)/.test(n);
               if (v > p && hD >= v * (1 - LIM.rejeita) && p <= v * 0.985) av(`Repique rejeitado ${o ? 'no' : 'na'} ${n} (${mil(v)}): a máxima de hoje encostou e o preço voltou ${nf(ad, 1)}%`, 'c', ir, alvo);
               else av(ad <= 1 ? `Preço testando ${o ? 'o' : 'a'} ${n} (${mil(v)})` : `Preço ${nf(ad, 1)}% ${d < 0 ? 'abaixo' : 'acima'} ${o ? 'do' : 'da'} ${n} (${mil(v)})`, '', ir, alvo); }); }
+          if (WYL && WYL.spAnd) av(`Wyckoff: possível Spring em andamento (voltar acima de ${mil(WYL.A.sup)} até ${new Date(WYL.A.sp.prazo - 864e5).toISOString().slice(5, 10).split('-').reverse().join('/')})`, '', 'inicio', 'lgCam'); // v182
           if (PR && PR.v >= LIM.pressao) av(`Pressão de capitulação ${PR.nivel.toLowerCase()} (${nf(PR.v, 1)})`, '', 'capitulacao');
           if (I.luzes >= 2) av(`Sinais de capitulação: ${I.luzes} de 4 acesos`, '', 'capitulacao');
           if (tem(fL, 'Divergência de alta')) av('Divergência de alta no RSI semanal', 'f', 'cenario', 'divAv');
@@ -6002,6 +6233,7 @@ try { (() => {
           else { const t = POx ? POx.tit : ''; c = /segurar, sem caixa/.test(t) ? 'Segurar, sem caixa' : /recompra/i.test(t) ? (ritmo === 'devagar' ? 'Recomprar devagar' : 'Recomprar em partes')
             : /^Muito esticado/.test(t) ? 'Venda parcial maior' : /^Esticado/.test(t) ? 'Venda parcial pequena' : /dois lados/.test(t) ? 'Esperar ficar claro' : 'Manter a posição'; }
           iv('planoC', c, plK); window.__combOn = ON.map(x => x.n); }
+        if (WYL) iv('wy', WYL.A ? `fase ${WYL.f} · dia ${WYL.N}` : 'sem faixa', WYL.k, WYL.W.velho ? WYL.W.hoje : null); // v182
         iv('ciclo', cS, cK); iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
         // v157: teste histórico de cada combinação (calculado no aparelho, cache de 24 h)
         const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
@@ -6011,10 +6243,11 @@ try { (() => {
         const chip = (r, s, k, a) => `<a class="cmC ${k}" href="#sinais" data-ir="sinais" data-alvo="${a}"><small>${r}</small><b>${esc(s)}</b></a>`;
         CAM = `<details class="cmX" data-id="cam" id="lgCam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
           `<span class="cmR">${chip('Ciclo', cS, cK, 'sgCiclo')}${chip('Tendência', tS, tK, 'sgTend')}${chip('Curto prazo', sS, sK, 'sgCn')}</span>` +
-          (agC.length ? `<span class="cmAg">${agC.map(x => `<em>${esc(x)}</em>`).join('')}</span>` : '') +
+          (agC.length || WYL ? `<span class="cmAg">${WYL ? `<em class="cmWy ${WYL.k}">${esc(WYL.chip)}</em>` : ''}${agC.map(x => `<em>${esc(x)}</em>`).join('')}</span>` : '') +
           `<span class="cmV2">${esc(cm)}</span><span class="cmP"><b class="${plK}">Plano:</b> ${esc(plT)}</span></summary>` +
           `<p class="cmH">${dot(cK)}Ciclo · ${esc(cS)}</p>${li(cD.map(esc))}<p class="cmH">${dot(tK)}Tendência · ${esc(tS)}</p>${li(tD.map(esc))}` +
           `<p class="cmH">${dot(sK)}Curto prazo · ${esc(sS)}</p>${sD.length ? li(sD) : '<p class="cmN">Carregando os dados de curto prazo.</p>'}` +
+          (WYL ? `<p class="cmH" id="lgWy">${dot(WYL.k)}Wyckoff · ${esc(WYL.cab)}</p>${li(WYL.L.map(esc))}` : '') +
           `<p class="cmN">${esc(agL)}</p>` + (cxP != null ? `<p class="cmN">Caixa: ${nf(cxP, 1)}% (limite 25–30%).</p>` : '') +
           `<p class="cmH">Combinações</p>${ON.concat(QS).map(cbH).join('') || '<p class="cmN">Nenhuma ligada nem perto de ligar.</p>'}` +
           (OFF.length ? `<p class="cmN">Desligadas: ${esc(OFF.map(x => `${x.n.toLowerCase()} (${x.ok} de ${x.c.length})`).join(', '))}.</p>` : '') +
@@ -6495,7 +6728,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -6864,7 +7097,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     R = {em, hoje: {t: rows[hoje][0], v: P[hoje], p: C[hoje], s: S[hoje]}, pico: {t: rows[iAt][0], v: P[iAt], p: C[iAt], i: iAt}, rank, nPk: tab.length + 1,
       ini: rows[i0][0], W, tab, ult, dias: ult.slice(-3), maiorAnt: tab[0]};
     window.__PRESS = {v: R.hoje.v, nivel: NIV(R.hoje.v), pico: R.pico.v, picoT: R.pico.t, m21: Math.max(...P.slice(Math.max(i0, hoje - 20), hoje + 1)), rank, nPk: R.nPk, em, ant: tab[0] && {v: tab[0].v, t: tab[0].t},
-      ser: {t: rows.map(r => r[0]), c: C, l: rows.map(r => r[3]), P, i0}}; // v157: série diária para o teste histórico das combinações
+      ser: {t: rows.map(r => r[0]), c: C, l: rows.map(r => r[3]), h: rows.map(r => r[2]), v: rows.map(r => r[5]), P, i0}}; // v157: série diária para o teste histórico das combinações (v182: + máxima e volume, para o Wyckoff)
+    try { window.__wyNovo && window.__wyNovo(); } catch (e) {} // v182: o Wyckoff refaz com as velas novas
     pinta();
   }
 
@@ -6935,7 +7169,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 181; let ult = 0;
+(() => { const VERSAO = 182; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
