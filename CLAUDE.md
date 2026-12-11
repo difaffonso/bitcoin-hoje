@@ -101,6 +101,8 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 - Regra: indicador ou bloco novo → acrescentar 1 linha no CAT (tema pode ser lista; alvo "a|b" tenta a, depois b; sem alvo visível vai só para a tela; fx: 1 = linha do Gráfico, abre o painel de indicadores sem ligar nada). Título sem id ganha id.
 - Busca ignora acento e maiúscula (nome, para que serve, apelidos). Temas fechados ao abrir pelo menu. Pílula "‹ Índice" volta com a busca e os temas como estavam; some ao trocar de tela pelo menu. Nada no localStorage.
 - Tópicos do Cenário agora têm id sgT-<id> (ex.: sgT-opc); a caixa das combinações é #lgCam.
+- v177 — regra: índice: tema com cor própria sem azul/vermelho (--tc-<tema> no CSS, light-dark; faixa à esquerda e título na cor; texto dos indicadores neutro); val opcional no CAT.
+- val: () => ({t, c: 'az'|'vm'|'ci', d}) ou null; aparece em negrito antes da tela ("7 · Sentimento ›"). Só lê o que o app já calcula: faz() grava window.__idxF (iv(nome, texto, k, data)); o resto vem de __mvZ, __nupl, __cbbi, __PRESS, __planoIn, __cicV, __baleias (vt/vd). Sem dado: nada. Dado velho (vf(nome, dias)): mostra a data curta. Atualiza ao entrar no índice e a cada faz() (window.__idxVal). Indicador novo com número: dar val também.
 
 ## Gráfico: olho (v170)
 - O olho da barra lateral (st.oculto) esconde as marcações e também as linhas de alerta manuais; os alertas continuam valendo. Criar alerta pelo campo de preço mostra tudo de novo.

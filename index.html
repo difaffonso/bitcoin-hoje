@@ -709,6 +709,11 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 .idxL{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui)}
 .idxL>span{display:flex;flex-direction:column;min-width:0}.idxL small{font-size:13px;color:var(--mut)}.idxL em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
 .idxNada{color:var(--mut);font-size:14px}
+/* v177: cor por tema (sem azul nem vermelho, que são a favor/contra) e valor de hoje */
+:root{--tc-ciclo:light-dark(#7a42c9,#b892f0);--tc-esticado:light-dark(#c75f0e,#f4a259);--tc-fundo:light-dark(#00857a,#45c9bc);--tc-tend:light-dark(#23854a,#6fcf90);--tc-curto:light-dark(#a82c94,#e383d2);
+--tc-niveis:light-dark(#87572b,#caa07a);--tc-grande:light-dark(#9c7600,#e2bf45);--tc-fora:light-dark(#5b8a00,#a9d24e);--tc-hist:light-dark(#c03a72,#f28db4);--tc-tudo:light-dark(#4e6e5c,#a3c4b0)}
+.idxT{border-left:3px solid var(--tc,var(--rule));padding-left:10px}.idxT>summary .rot b{color:var(--tc,var(--ink))}
+.idxL em .idxV{font-weight:700;font-size:13px}.idxV.az{color:var(--up)}.idxV.vm{color:var(--dn)}.idxV.ci{color:var(--mut)}.idxV span{font-weight:400;color:var(--mut)}
 .idxVolta{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;font:600 14px var(--ui);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
 .idxPisca{animation:idxP 1.5s ease;border-radius:8px}
 @keyframes idxP{0%,100%{box-shadow:0 0 0 0 transparent}20%,65%{box-shadow:0 0 0 3px var(--up)}}
@@ -2240,7 +2245,7 @@ try { (() => {
       const D = diasPr(); let seq = 0; const sg = k === 'f' ? 1 : -1; if (k) for (let i = D.length - 1; i >= 0 && Math.sign(D[i][1]) === sg; i--) seq++;
       const lado = k === 'f' ? 'positivo' : 'negativo', cheio = seq >= D.length - 1 ? `há ${seq}+ dias` : `há ${seq} dias`;
       const tit = !k ? `Prêmio da Coinbase perto de zero (${p2(p24)} em 24h)` : seq >= 3 ? `Prêmio da Coinbase ${lado} ${cheio} (${p2(k24 ? p24 : p7)} em ${k24 ? '24h' : '7 dias'})` : `Prêmio da Coinbase ${lado} (${p2(k24 ? p24 : p7)} em ${k24 ? '24h' : '7 dias'})`;
-      tp.push({id: 'b-cb', k, t: tit,
+      tp.push({id: 'b-cb', k, t: tit, vt: p2(k24 || !k ? p24 : p7), vd: S.prT,
         d: `Preço na Coinbase contra a Binance: ${p2(p24)} na média de 24h, ${p2(p7)} em 7 dias, ${p2(ag)} na última hora. ` +
           (k === 'f' ? 'Americanos e institucionais pagando mais: compra grande nos EUA.' : k === 'c' ? 'Coinbase mais barata: falta compra americana/institucional.' : 'Sem pressão clara dos EUA.') +
           ` Lido às ${hm(S.prT)}. Diferença de até ±0,05% pode ser só o dólar contra o USDT.`}); }
@@ -2250,7 +2255,7 @@ try { (() => {
       let cont = ''; try { const L = VIVO.okx.lsD; if (L && L.length > 8) { const dl = (L[L.length - 1][1] / L[L.length - 8][1] - 1) * 100;
         if (dl >= 5 && d7 <= -5) cont = ' Contas comuns aumentando compra enquanto os grandes reduzem: sinal de cuidado.';
         else if (dl <= -5 && d7 >= 5) cont = ' Contas comuns saindo enquanto os grandes compram: costuma aparecer em fundos locais.'; } } catch (e) {}
-      tp.push({id: 'b-top', k, t: `Grandes traders ${niv} (${nf(r, 2)})`,
+      tp.push({id: 'b-top', k, t: `Grandes traders ${niv} (${nf(r, 2)})`, vt: nf(r, 2), vd: T[n][0],
         d: `Nos futuros da OKX, os maiores traders têm ${nf(r, 2)} de posição comprada para cada 1 vendida (média de 30 dias: ${nf(m30, 2)}). Em 7 dias: ${pct(d7, 1)}` +
           (k === 'f' ? ', aumentando compra.' : k === 'c' ? ', reduzindo compra.' : ', sem mudança forte.') + cont + ` Dado de ${dm(T[n][0])}, lido às ${hm(S.topT)}.`}); }
     // 3) ETFs (5 pregões)
@@ -2335,6 +2340,7 @@ const cicMin = () => { const I = window.__planoIn, r = {v: atual.preco_fundo, d:
 window.__cicAgora = () => { const el = $('cicAgora'); if (!el) return; const HC = window.__halvCalc && window.__halvCalc(), us = v => 'US$ ' + nf(v), dT = CH.dias_desde_topo, MN = cicMin();
   const g = HC ? `Próximo halving: ~${HC.mes} · daqui a ~${nf(HC.di)} dias` : 'Próximo halving: sem dado';
   const sub = HC ? `faltam ${nf(HC.fx)} blocos` + (Date.now() - HC.t > 3 * 36e5 ? ` · dado de ${new Date(HC.t).toLocaleDateString('pt-BR')}` : '') + (HC.vivo ? '' : ' · 10 min por bloco (padrão)') : (window.__halv === undefined ? 'buscando a altura do bloco…' : 'a altura do bloco não veio agora');
+  window.__cicV = {dT, k: dT < tf0 ? '' : dT <= tf1 ? 'f' : 'c'};
   const den = dT < tf0 ? ['', `hoje estamos <b>${nf(tf0 - dT)} dias antes</b> dessa janela`] : dT <= tf1 ? ['f', `hoje estamos <b class="f">dentro da janela</b> (${nf(dT - tf0)} dias depois do início)`] : ['c', `hoje estamos <b class="c">${nf(dT - tf1)} dias além</b> dessa janela`];
   el.innerHTML = `<p class="k">Agora</p><p class="g">${esc(g)}</p><p class="s">${esc(sub)}</p>` +
     `<p class="l">Ciclo atual: <b>${nf(dT)} dias</b> desde o topo (${dt(atual.topo)} · <b>${us(atual.preco_topo)}</b>).</p>` +
@@ -2726,7 +2732,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 176. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 177. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3316,74 +3322,83 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     ['hist', 'Histórico e testes', 'o que aconteceu em dias parecidos'],
     ['tudo', 'Juntando tudo', 'resumo, plano e sua posição']
   ];
+  // v177 (pedido do Diego 11/12): val = valor de hoje, lido do que o app já calculou (faz() grava em window.__idxF).
+  // {t: texto, c: 'az' a favor | 'vm' contra | 'ci' neutro, d: data curta só quando o dado está velho}; sem dado = null.
+  const K = {f: 'az', c: 'vm', '': 'ci'}, dCurta = ms => { const d = new Date(ms); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+  // data do dado (ISO, dd/mm/aaaa ou ms) mais velha que "dias": devolve dd/mm; senão null
+  const velho = (d, dias) => { if (d == null || d === '') return null; let ms = typeof d === 'number' ? d : NaN;
+    if (typeof d === 'string') { const b = d.match(/^(\d{2})\/(\d{2})\/(\d{4})/); ms = b ? Date.UTC(+b[3], +b[2] - 1, +b[1]) : Date.parse(d.length === 10 ? d + 'T00:00:00Z' : d); }
+    return isFinite(ms) && Date.now() - ms > dias * 864e5 ? dCurta(ms) : null; };
+  const vf = (n, dias = 2) => { const x = window.__idxF && window.__idxF[n]; return x ? {t: x.t, c: K[x.k] || 'ci', d: velho(x.d, dias)} : null; };
+  const bal = (id, dias) => { const x = window.__baleias && (window.__baleias.tp || []).find(q => q.id === id); return x && x.vt ? {t: x.vt, c: K[x.k] || 'ci', d: velho(x.vd, dias)} : null; };
   const CAT = [
     // 1) Fase do ciclo
-    {tema: 'ciclo', nome: 'Ciclo', serve: 'fase do ciclo pelos indicadores de longo prazo', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'fase'},
-    {tema: 'ciclo', nome: 'MVRV Z-score', serve: 'preço contra o custo médio de todos', tela: 'cenario', alvo: 'mvTit', apelidos: 'mvrv z valor de mercado'},
-    {tema: 'ciclo', nome: 'NUPL', serve: 'lucro ou prejuízo de quem tem Bitcoin', tela: 'cenario', alvo: 'nuTit', apelidos: 'lucro prejuizo nao realizado euforia capitulacao'},
-    {tema: 'ciclo', nome: 'CBBI', serve: '9 indicadores de topo numa nota só', tela: 'ciclos', alvo: 'cbTit', apelidos: 'confianca topo bull run'},
-    {tema: 'ciclo', nome: 'Agora: dias desde o topo e próximo halving', serve: 'onde estamos no relógio do ciclo', tela: 'ciclos', alvo: 'cicAgora', apelidos: 'halving tempo de ciclo janela dos fundos menor preco'},
+    {tema: 'ciclo', nome: 'Ciclo', serve: 'fase do ciclo pelos indicadores de longo prazo', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'fase', val: () => vf('ciclo')},
+    {tema: 'ciclo', nome: 'MVRV Z-score', serve: 'preço contra o custo médio de todos', tela: 'cenario', alvo: 'mvTit', apelidos: 'mvrv z valor de mercado', val: () => (() => { const m = window.__mvZ; return m && isFinite(m.z) ? {t: nf(m.z, 2), c: m.z <= 0 ? 'az' : m.z >= 7 ? 'vm' : 'ci'} : null; })()},
+    {tema: 'ciclo', nome: 'NUPL', serve: 'lucro ou prejuízo de quem tem Bitcoin', tela: 'cenario', alvo: 'nuTit', apelidos: 'lucro prejuizo nao realizado euforia capitulacao', val: () => (() => { const n = window.__nupl; return n && isFinite(n.v) ? {t: nf(n.v, 2), c: n.v < 0 ? 'az' : n.v >= 0.75 ? 'vm' : 'ci'} : null; })()},
+    {tema: 'ciclo', nome: 'CBBI', serve: '9 indicadores de topo numa nota só', tela: 'ciclos', alvo: 'cbTit', apelidos: 'confianca topo bull run', val: () => (() => { const c = window.__cbbi; return c && c.v != null ? {t: String(c.v), c: c.v >= 80 ? 'vm' : 'ci', d: velho(c.d, 3)} : null; })()},
+    {tema: 'ciclo', nome: 'Agora: dias desde o topo e próximo halving', serve: 'onde estamos no relógio do ciclo', tela: 'ciclos', alvo: 'cicAgora', apelidos: 'halving tempo de ciclo janela dos fundos menor preco', val: () => (() => { const c = window.__cicV; return c && c.dT > 0 ? {t: nf(c.dT) + ' dias', c: K[c.k]} : null; })()},
     {tema: 'ciclo', nome: 'Queda de cada ciclo, dia a dia', serve: 'esta queda contra as dos ciclos passados', tela: 'ciclos', alvo: 'cvTit', apelidos: 'drawdown curva'},
     {tema: 'ciclo', nome: 'O mesmo ponto nos ciclos anteriores', serve: 'o que veio depois deste ponto antes', tela: 'ciclos', alvo: 'faseTitulo', apelidos: 'fase do ciclo comparacao'},
     {tema: 'ciclo', nome: 'Este ciclo ao lado dos anteriores', serve: 'quedas e correções de cada ciclo', tela: 'cenario', alvo: 'cenCTit', apelidos: 'comparacao topo fundo'},
     {tema: 'ciclo', nome: 'Lei de potência', serve: 'a tendência de longo prazo do preço', tela: 'ciclos', alvo: 'pwTit', apelidos: 'power law'},
-    {tema: 'ciclo', nome: 'Arco-íris', serve: 'faixas de caro e barato no longo prazo', tela: 'tecnica', fx: 1, apelidos: 'rainbow faixas arco iris'},
+    {tema: 'ciclo', nome: 'Arco-íris', serve: 'faixas de caro e barato no longo prazo', tela: 'tecnica', fx: 1, apelidos: 'rainbow faixas arco iris', val: () => vf('arco')},
     {tema: 'ciclo', nome: 'Longo prazo', serve: 'histórico em 3, 6 e 12 meses', tela: 'longo', alvo: 'lpTitulo', apelidos: 'um ano 12 meses'},
     {tema: 'ciclo', nome: 'Ciclos de halving', serve: 'quanto cada ciclo subiu e caiu', tela: 'ciclos', alvo: 'cicTitulo', apelidos: 'halving tabela'},
     // 2) Esticado
     {tema: 'esticado', nome: 'Medidores', serve: 'quão perto de topo ou fundo', tela: 'cenario', alvo: 'cenMedid|cenS', apelidos: 'medidor resumo'},
-    {tema: 'esticado', nome: 'Quanto está esticado', serve: 'esticado no curto e médio prazo', tela: 'cenario', alvo: 'pcEst|cenS', apelidos: 'sobrecomprado distancia das medias'},
+    {tema: 'esticado', nome: 'Quanto está esticado', serve: 'esticado no curto e médio prazo', tela: 'cenario', alvo: 'pcEst|cenS', apelidos: 'sobrecomprado distancia das medias', val: () => (() => { const I = window.__planoIn; return I && I.notaNome && isFinite(I.nota) ? {t: I.notaNome.replace('esticado para ', 'esticado p/ '), c: I.nota >= LIM.esticado ? 'vm' : I.nota <= -LIM.esticado ? 'az' : 'ci'} : null; })()},
     {tema: 'esticado', nome: 'Sinais de esticado', serve: 'luzes de topo e o que veio depois', tela: 'cenario', alvo: 'cenAgTit', apelidos: 'topo luzes sobrecomprado'},
-    {tema: 'esticado', nome: 'Placar de confluência', serve: 'quantos sinais apontam juntos', tela: 'cenario', alvo: 'cenPlacar|cenS', apelidos: 'confluencia placar sinais de fundo'},
+    {tema: 'esticado', nome: 'Placar de confluência', serve: 'quantos sinais apontam juntos', tela: 'cenario', alvo: 'cenPlacar|cenS', apelidos: 'confluencia placar sinais de fundo', val: () => (() => { const I = window.__planoIn; return I && I.F ? {t: `${I.nF} fundo · ${I.nT} topo`, c: I.nT >= 2 ? 'vm' : I.nF >= 2 ? 'az' : 'ci'} : null; })()},
     {tema: 'esticado', nome: 'Divergência no RSI', serve: 'preço e força andando para lados opostos', tela: 'cenario', alvo: 'cenDiv|cenS', apelidos: 'divergencia rsi semanal'},
     {tema: 'esticado', nome: 'Escada de vendas', serve: 'degraus de venda do plano', tela: 'inicio', alvo: 'iniPlano', apelidos: 'plano em acao degraus vender'},
-    {tema: 'esticado', nome: 'Medo e ganância', serve: 'humor do mercado, de 0 a 100', tela: 'sentimento', alvo: 'fgTitulo', apelidos: 'fear greed sentimento ganancia'},
+    {tema: 'esticado', nome: 'Medo e ganância', serve: 'humor do mercado, de 0 a 100', tela: 'sentimento', alvo: 'fgTitulo', apelidos: 'fear greed sentimento ganancia', val: () => vf('medo', 2)},
     // 3) Fundo e capitulação
-    {tema: 'fundo', nome: 'Pressão de capitulação', serve: 'força das quedas recentes, de 0 a 100', tela: 'capitulacao', alvo: 'prsTit', apelidos: 'capitulacao pressao'},
+    {tema: 'fundo', nome: 'Pressão de capitulação', serve: 'força das quedas recentes, de 0 a 100', tela: 'capitulacao', alvo: 'prsTit', apelidos: 'capitulacao pressao', val: () => (() => { const P = window.__PRESS; return P && isFinite(P.v) ? {t: nf(P.v, 1), c: 'ci'} : null; })()},
     {tema: 'fundo', nome: 'Sinais ligados hoje', serve: 'cada sinal de capitulação, um por um', tela: 'capitulacao', alvo: 'shTit', apelidos: 'sinais de capitulacao luzes'},
     {tema: 'fundo', nome: 'Preços de capitulação', serve: 'onde os fundos antigos pararam', tela: 'capitulacao', alvo: 'nvTit', apelidos: 'fundos medias longas'},
     {tema: 'fundo', nome: 'Pi Cycle de fundo', serve: 'cruzamento de médias que marcou fundos', tela: 'capitulacao', alvo: 'piTit', apelidos: 'pi cycle bottom'},
     {tema: 'fundo', nome: 'Quando os sinais ligaram', serve: 'mapa das capitulações por data', tela: 'capitulacao', alvo: 'cmTit', apelidos: 'mapa episodios'},
     {tema: 'fundo', nome: 'Qual sinal se repetiu', serve: 'sinais que valeram antes e depois de 2020', tela: 'capitulacao', alvo: 'consTit', apelidos: 'consistencia confianca'},
     {tema: 'fundo', nome: 'Força da queda', serve: 'se a queda está perdendo força', tela: 'cenario', alvo: 'exTit', apelidos: 'exaustao queda'},
-    {tema: 'fundo', nome: 'Queda em curso', serve: 'esta queda contra as do passado', tela: 'cenario', alvo: 'cenQTit', apelidos: 'drawdown queda do topo'},
-    {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado'},
+    {tema: 'fundo', nome: 'Queda em curso', serve: 'esta queda contra as do passado', tela: 'cenario', alvo: 'cenQTit', apelidos: 'drawdown queda do topo', val: () => vf('queda')},
+    {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado', val: () => vf('lth', 0)},
     {tema: 'fundo', nome: 'Sequências de medo extremo', serve: 'medo longo e o que veio depois', tela: 'sentimento', alvo: 'fgSeqTit', apelidos: 'medo extremo fear'},
     // 4) Tendência
-    {tema: 'tend', nome: 'Tendência semanal', serve: 'de alta, de baixa ou sem direção', tela: 'sinais', alvo: 'sgTend', apelidos: 'tendencia semanal'},
-    {tema: ['tend', 'niveis'], nome: 'Custo de curto prazo', serve: 'custo de quem comprou nos últimos 155 dias', tela: 'sinais', alvo: 'sgT-sth|sgCn', apelidos: 'sth short term holder preco realizado'},
-    {tema: 'tend', nome: 'Seus indicadores hoje', serve: 'médias e RSI de hoje, em números', tela: 'tecnica', alvo: 'masTit', apelidos: 'medias moveis rsi macd'},
+    {tema: 'tend', nome: 'Tendência semanal', serve: 'de alta, de baixa ou sem direção', tela: 'sinais', alvo: 'sgTend', apelidos: 'tendencia semanal', val: () => vf('tend')},
+    {tema: ['tend', 'niveis'], nome: 'Custo de curto prazo', serve: 'custo de quem comprou nos últimos 155 dias', tela: 'sinais', alvo: 'sgT-sth|sgCn', apelidos: 'sth short term holder preco realizado', val: () => vf('sth', 10)},
+    {tema: 'tend', nome: 'Seus indicadores hoje', serve: 'médias e RSI de hoje, em números', tela: 'tecnica', alvo: 'masTit', apelidos: 'medias moveis rsi macd', val: () => (() => { const r = window.__planoIn && window.__planoIn.rsiW; return isFinite(r) && r > 0 ? {t: 'RSI sem. ' + nf(r), c: r <= 30 ? 'az' : r >= 70 ? 'vm' : 'ci'} : null; })()},
     {tema: 'tend', nome: 'Médias e RSI no Gráfico', serve: 'linhas e RSI nas velas', tela: 'tecnica', fx: 1, apelidos: 'media movel ema sma rsi grafico velas'},
     // 5) Curto prazo
-    {tema: 'curto', nome: 'Cenário agora', serve: 'leitura cruzada das últimas 24 h e 7 dias', tela: 'sinais', alvo: 'sgCn', apelidos: 'cenario agora curto prazo'},
+    {tema: 'curto', nome: 'Cenário agora', serve: 'leitura cruzada das últimas 24 h e 7 dias', tela: 'sinais', alvo: 'sgCn', apelidos: 'cenario agora curto prazo', val: () => vf('curto')},
     {tema: 'curto', nome: 'Curto e longo prazo', serve: 'pontos de 7 a 30 dias e 6 a 12 meses', tela: 'sinais', alvo: 'sgS', apelidos: 'conclusao horizonte'},
-    {tema: 'curto', nome: 'Open interest', serve: 'alavancagem entrando ou saindo', tela: 'alavancagem', alvo: 'oiTit', apelidos: 'oi contratos abertos alavancagem'},
-    {tema: 'curto', nome: 'Funding', serve: 'juros pagos pelos alavancados', tela: 'alavancagem', alvo: 'frTit', apelidos: 'taxa de financiamento funding rate'},
-    {tema: 'curto', nome: 'Contas compradas por vendida', serve: 'quantas pessoas apostam na alta', tela: 'alavancagem', alvo: 'lsTit', apelidos: 'long short ratio okx'},
+    {tema: 'curto', nome: 'Open interest', serve: 'alavancagem entrando ou saindo', tela: 'alavancagem', alvo: 'oiTit', apelidos: 'oi contratos abertos alavancagem', val: () => vf('oi', 0)},
+    {tema: 'curto', nome: 'Funding', serve: 'juros pagos pelos alavancados', tela: 'alavancagem', alvo: 'frTit', apelidos: 'taxa de financiamento funding rate', val: () => vf('fr', 0)},
+    {tema: 'curto', nome: 'Contas compradas por vendida', serve: 'quantas pessoas apostam na alta', tela: 'alavancagem', alvo: 'lsTit', apelidos: 'long short ratio okx', val: () => vf('ls', 0)},
     {tema: ['curto', 'niveis'], nome: 'Mapa de liquidações', serve: 'onde os alavancados seriam liquidados', tela: 'liquidacoes', alvo: 'liqTitulo', apelidos: 'liquidacao heatmap niveis de liquidacao'},
     {tema: 'curto', nome: 'Hyperliquid ao vivo', serve: 'posições grandes e preço de liquidação', tela: 'liquidacoes', alvo: 'hlS', apelidos: 'hyperliquid baleias alavancadas'},
     {tema: 'curto', nome: 'CVD', serve: 'quem compra ou vende à vista', tela: 'sinais', alvo: 'sgT-cvd|sgCn', apelidos: 'cvd delta volume a vista'},
     {tema: 'curto', nome: 'CVD no Gráfico', serve: 'compra e venda à vista nas velas', tela: 'tecnica', fx: 1, apelidos: 'cvd delta'},
-    {tema: 'curto', nome: 'Volume', serve: 'volume de hoje contra o normal', tela: 'sinais', alvo: 'sgT-vol|sgCn', apelidos: 'volume negociado'},
+    {tema: 'curto', nome: 'Volume', serve: 'volume de hoje contra o normal', tela: 'sinais', alvo: 'sgT-vol|sgCn', apelidos: 'volume negociado', val: () => vf('vol')},
     // 6) Níveis
     {tema: 'niveis', nome: 'Suporte e resistência', serve: 'níveis perto do preço agora', tela: 'sinais', alvo: 'sgSR|sgCn', apelidos: 'suporte resistencia niveis'},
     {tema: 'niveis', nome: 'Mapa das zonas grandes', serve: 'zonas de suporte e resistência desde 2024', tela: 'cenario', alvo: 'cenMapaTit', apelidos: 'zonas mapa cenario'},
-    {tema: 'niveis', nome: 'Preço realizado', serve: 'custo médio de todo o Bitcoin', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'realized price custo medio'},
+    {tema: 'niveis', nome: 'Preço realizado', serve: 'custo médio de todo o Bitcoin', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'realized price custo medio', val: () => vf('rp', 3)},
     {tema: 'niveis', nome: 'Preço realizado e custos no Gráfico', serve: 'linhas de custo nas velas', tela: 'tecnica', fx: 1, apelidos: 'realized price sth lth custo de curto prazo custo do longo prazo'},
     {tema: 'niveis', nome: 'Médias longas no Gráfico', serve: 'médias de 200/300 sem. e EMA 400/500', tela: 'tecnica', fx: 1, apelidos: 'media 200 semanas 300 semanas ema 400 500 mayer'},
     {tema: 'niveis', nome: 'Zonas de muito volume', serve: 'perfil de volume no Gráfico', tela: 'tecnica', fx: 1, apelidos: 'perfil de volume volume profile zona de volume'},
     // 7) Dinheiro grande
     {tema: 'grande', nome: 'Baleias', serve: 'confirma o ritmo do plano', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'baleias dinheiro grande'},
-    {tema: 'grande', nome: 'Prêmio da Coinbase', serve: 'compra americana contra a Binance', tela: 'fluxos', alvo: 'cbpTit', apelidos: 'coinbase premium premio'},
-    {tema: 'grande', nome: 'Grandes traders da OKX', serve: 'para onde os grandes apostam', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'top traders okx'},
-    {tema: 'grande', nome: 'ETFs', serve: 'dinheiro entrando ou saindo dos ETFs', tela: 'fluxos', alvo: 'etfTitulo', apelidos: 'etf fluxo blackrock ibit'},
+    {tema: 'grande', nome: 'Prêmio da Coinbase', serve: 'compra americana contra a Binance', tela: 'fluxos', alvo: 'cbpTit', apelidos: 'coinbase premium premio', val: () => bal('b-cb', 1)},
+    {tema: 'grande', nome: 'Grandes traders da OKX', serve: 'para onde os grandes apostam', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'top traders okx', val: () => bal('b-top', 3)},
+    {tema: 'grande', nome: 'ETFs', serve: 'dinheiro entrando ou saindo dos ETFs', tela: 'fluxos', alvo: 'etfTitulo', apelidos: 'etf fluxo blackrock ibit', val: () => vf('etf', 4)},
     {tema: 'grande', nome: 'Corretoras', serve: 'BTC e stablecoins nas carteiras delas', tela: 'sinais', alvo: 'sgT-cex|sgCn', apelidos: 'cex exchanges binance okx bybit bitfinex reservas'},
-    {tema: 'grande', nome: 'Stablecoins', serve: 'dinheiro novo entrando no mercado', tela: 'sinais', alvo: 'sgT-stab|sgCn', apelidos: 'usdt usdc tether stable'},
+    {tema: 'grande', nome: 'Stablecoins', serve: 'dinheiro novo entrando no mercado', tela: 'sinais', alvo: 'sgT-stab|sgCn', apelidos: 'usdt usdc tether stable', val: () => vf('stab', 2)},
     {tema: 'grande', nome: 'Carteiras on-chain', serve: 'saldo das carteiras grandes, só informação', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'on chain carteiras baleias'},
     // 8) Lá fora e calendário
-    {tema: 'fora', nome: 'Bolsa (Nasdaq e DXY)', serve: 'BTC junto ou descolado da bolsa', tela: 'sinais', alvo: 'sgT-bolsa|sgCn', apelidos: 'nasdaq ndx dxy dolar acoes correlacao'},
+    {tema: 'fora', nome: 'Bolsa (Nasdaq e DXY)', serve: 'BTC junto ou descolado da bolsa', tela: 'sinais', alvo: 'sgT-bolsa|sgCn', apelidos: 'nasdaq ndx dxy dolar acoes correlacao', val: () => vf('bolsa', 4)},
     {tema: 'fora', nome: 'Agenda do Fed e da inflação', serve: 'datas que mexem com o preço', tela: 'inicio', alvo: 'lgC', apelidos: 'fed fomc juros cpi inflacao calendario'},
-    {tema: 'fora', nome: 'Opções da Deribit', serve: 'vencimento grande e dor máxima', tela: 'sinais', alvo: 'sgT-opc|sgCn', apelidos: 'opcoes deribit put call max pain vencimento'},
+    {tema: 'fora', nome: 'Opções da Deribit', serve: 'vencimento grande e dor máxima', tela: 'sinais', alvo: 'sgT-opc|sgCn', apelidos: 'opcoes deribit put call max pain vencimento', val: () => vf('opc', 0.25)},
     {tema: 'fora', nome: 'Cotações', serve: 'ações, cripto, índices e câmbio', tela: 'cotacoes', apelidos: 'acoes dolar cambio ibovespa widget'},
     // 9) Histórico e testes
     {tema: 'hist', nome: 'Dias parecidos', serve: 'chance de alta em dias como hoje', tela: 'parecidos', alvo: 'titulo', apelidos: 'parecidos probabilidade'},
@@ -3396,23 +3411,30 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'tudo', nome: 'Atenção agora', serve: 'o que importa hoje no Início', tela: 'inicio', alvo: 'avTop', apelidos: 'avisos alertas atencao'},
     {tema: 'tudo', nome: 'Plano em ação', serve: 'escada de vendas e recompra', tela: 'inicio', alvo: 'iniPlano', apelidos: 'plano escada degraus'},
     {tema: 'tudo', nome: 'Minha posição', serve: 'seus BTC, ações, caixa e ordens', tela: 'posicao', alvo: 'posS', apelidos: 'posicao carteira caixa ordens'},
-    {tema: 'tudo', nome: 'Caixa contra o plano', serve: 'quanto do total está em caixa', tela: 'posicao', alvo: 'posCxD', apelidos: 'caixa limite 25 30'},
+    {tema: 'tudo', nome: 'Caixa contra o plano', serve: 'quanto do total está em caixa', tela: 'posicao', alvo: 'posCxD', apelidos: 'caixa limite 25 30', val: () => vf('cx')},
     {tema: 'tudo', nome: 'Diário de decisões', serve: 'compras e vendas com a foto do dia', tela: 'posicao', alvo: 'diario', apelidos: 'diario anotacoes'},
     {tema: 'tudo', nome: 'Alertas de preço', serve: 'avisos quando o preço chegar', tela: 'tecnica', alvo: 'tvAlr', apelidos: 'alerta aviso notificacao'}
   ];
   const sem = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const temas = x => Array.isArray(x.tema) ? x.tema : [x.tema];
   const box = $('idxS'), q = $('idxQ'), nada = $('idxNada'), volta = $('idxVolta'); if (!box || !q) return;
-  const linha = x => `<a class="idxL" href="#${x.tela}" data-ir="${x.tela}" data-idx="1"${x.alvo ? ` data-alvos="${esc(x.alvo)}"` : ''}${x.fx ? ' data-fx="1"' : ''} data-b="${esc(sem(x.nome + ' ' + x.serve + ' ' + (x.apelidos || '')))}">` +
-    `<span><b>${esc(x.nome)}</b><small>${esc(x.serve)}</small></span><em>${esc(CURTO[x.tela] || NOMES[x.tela] || '')} ›</em></a>`;
+  const linha = x => `<a class="idxL" href="#${x.tela}" data-ir="${x.tela}" data-idx="1"${x.val ? ` data-v="${CAT.indexOf(x)}"` : ''}${x.alvo ? ` data-alvos="${esc(x.alvo)}"` : ''}${x.fx ? ' data-fx="1"' : ''} data-b="${esc(sem(x.nome + ' ' + x.serve + ' ' + (x.apelidos || '')))}">` +
+    `<span><b>${esc(x.nome)}</b><small>${esc(x.serve)}</small></span><em>${x.val ? '<b class="idxV" hidden></b>' : ''}${esc(CURTO[x.tela] || NOMES[x.tela] || '')} ›</em></a>`;
   box.innerHTML = TEMAS.map(([id, n, s]) => { const L = CAT.filter(x => temas(x).includes(id));
-    return `<details class="sanf ini idxT" data-t="${id}"><summary><span class="rot"><b>${esc(n)}</b><small>${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div>${L.map(linha).join('')}</div></details>`; }).join('');
+    return `<details class="sanf ini idxT" data-t="${id}" style="--tc:var(--tc-${id})"><summary><span class="rot"><b>${esc(n)}</b><small>${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div>${L.map(linha).join('')}</div></details>`; }).join('');
   const filtra = () => { const t = sem(q.value).trim(), P = t.split(/\s+/).filter(Boolean); let tot = 0;
     box.querySelectorAll('details.idxT').forEach(d => { let n = 0;
       d.querySelectorAll('.idxL').forEach(a => { const ok = !P.length || P.every(p => a.dataset.b.includes(p)); a.hidden = !ok; if (ok) n++; });
       const r = d.querySelector('.res'); r.textContent = P.length ? n : r.dataset.n; d.hidden = P.length > 0 && !n; d.open = P.length > 0 && n > 0; tot += n; });
     nada.hidden = !P.length || tot > 0; };
   const zera = () => { q.value = ''; filtra(); };
+  // v177: valor de hoje em cada linha (ao entrar no índice e a cada atualização dos dados ao vivo)
+  const tIdx = $('indice') || box.closest('.tela');
+  const vals = () => { box.querySelectorAll('a.idxL[data-v]').forEach(a => { const b = a.querySelector('.idxV'); if (!b) return; let v = null;
+      try { v = CAT[+a.dataset.v].val(); } catch (e) {}
+      if (!v || v.t == null || v.t === '') { b.hidden = true; b.textContent = ''; return; }
+      b.className = 'idxV ' + (v.c === 'az' || v.c === 'vm' ? v.c : 'ci'); b.innerHTML = esc(String(v.t)) + (v.d ? ` <span>(${esc(v.d)})</span>` : '') + ' · '; b.hidden = false; }); };
+  window.__idxVal = () => { if (!tIdx || !tIdx.hidden) vals(); };
   q.addEventListener('input', filtra);
   let yIdx = 0;
   // alvo existe e não está num bloco escondido (fora a própria tela, que ainda está escondida)
@@ -3428,7 +3450,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
       if (a.dataset.fx) setTimeout(() => { const b = $('tvFxBt'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, 250); }, 80); }, true);
   let deVolta = false;
   document.addEventListener('tela', ev => { if (ev.detail !== 'indice') return; if (volta) volta.hidden = true;
-    if (!deVolta) zera(); });
+    if (!deVolta) zera(); vals(); });
   if (volta) volta.addEventListener('click', () => { volta.hidden = true; deVolta = true; mostrar('indice'); deVolta = false;
     try { history.pushState(null, '', '#indice'); } catch (e) {} try { window.scrollTo(0, yIdx); } catch (e) {} });
   // trocar de tela pelo menu tira a pílula
@@ -5271,18 +5293,22 @@ try { (() => {
   const hojeIso = () => new Date().toISOString().slice(0, 10), velho = s => s && s < new Date(Date.now() - 1.5 * 864e5).toISOString().slice(0, 10);
   let abre = false;
   const faz = () => { const I = window.__planoIn; if (!I || !(I.p > 0)) return; const p = I.p, B = [], CX = {};
+    // v177: valor de hoje de cada indicador para o índice (t texto curto, k f/c/'' como os pontos do Cenário agora, d data do dado)
+    const IV = window.__idxF = {}, iv = (n, t, k, d) => { if (t != null && t !== '') IV[n] = {t: String(t), k: k || '', d: d || null}; };
     // 1. ciclo: sinais de fundo e de topo do ciclo do placar
     const mv = window.__mvZ, cb = window.__cbbi, ddTopo = I.ath ? (p / I.ath - 1) * 100 : null;
     const ci = I.nT >= 2 ? ['Caro', 'c'] : I.nF >= 3 ? ['Barato', 'f'] : I.nF >= 2 ? ['Perto do barato', 'f'] : ['Neutro', ''];
     B.push({n: 'Ciclo', s: ci[0], k: ci[1], ir: 'capitulacao', d: `${I.nF} de ${I.F} sinais de fundo, ${I.nT} de ${I.T} de topo` + (ddTopo != null ? ` · ${pct(ddTopo)} do topo` : '') + (mv && isFinite(mv.z) ? ` · MVRV ${nf(mv.z, 2)}` : '') + (cb ? ` · CBBI ${cb.v} (dado de ${cb.d})` : '') +
       (() => { const LT = lthLe(p); return LT ? ` · MVRV LTH ${nf(LT.m, 2)} (${LT.fx}) · custo do longo prazo US$ ${mil(LT.v)} (dado de ${dd(LT.d)})` : ''; })()});
     // 1a. queda do topo (pedido dele 06/12): quanto já caiu do topo, a mínima desta queda e, de referência, a queda dos fundos antigos. Contexto, não alvo.
+    if (ddTopo != null) iv('queda', pct(ddTopo), 'c');
     if (ddTopo != null) { const ddMin = I.loC > 0 ? Math.min(I.loC / I.ath - 1, p / I.ath - 1) * 100 : null, qA = (CY && CY.linhas || []).filter(l => l.completo && l.fundo);
       B.push({n: 'Queda do topo', s: `${pct(ddTopo)} hoje` + (ddMin != null ? ` · mínima ${pct(ddMin)}` : ''), k: 'c', ir: 'ciclos', id: 'r-queda',
         sanf: `Topo semanal ${mil(I.ath)}.` + (ddMin != null ? ` Mínima desta queda: ${mil(Math.min(I.loC, p))}.` : '') + (qA.length ? ` Nos ciclos anteriores o fundo veio com quedas de ${qA.map(l => pct(l.queda_pct) + ' (' + l.fundo.slice(0, 4) + ')').join(', ')}. É referência, não alvo: as quedas vêm diminuindo a cada ciclo.` : ''),
         d: `Preço ${mil(p)} contra o topo semanal de ${mil(I.ath)}: ${pct(ddTopo)}.` + (ddMin != null ? ` A mínima desde o topo foi ${mil(Math.min(I.loC, p))} (${pct(ddMin)}).` : '') + (qA.length ? ` Nos ciclos anteriores o fundo veio com quedas de ${qA.map(l => pct(l.queda_pct) + ' (' + l.fundo.slice(0, 4) + ')').join(', ')}. É referência, não alvo: as quedas vêm diminuindo a cada ciclo.` : '')}); }
     // 1a2. preço realizado (pedido dele 06/12): acima ou abaixo do custo médio de quem tem Bitcoin. Abaixo é zona de compra em partes, não o fundo.
     const RP = window.__rp;
+    if (RP && RP.v > 0) iv('rp', pct((p / RP.v - 1) * 100), p < RP.v ? 'f' : '', RP.d);
     if (RP && RP.v > 0) { const dR = (p / RP.v - 1) * 100, ab = p < RP.v,
         mes = s => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+s.slice(5, 7) - 1] + '/' + s.slice(0, 4),
         mesesE = e => Math.round((Date.parse(e.b) - Date.parse(e.a)) / (30.4 * 864e5)),
@@ -5296,6 +5322,7 @@ try { (() => {
     const AR = window.__arcoFx && window.__arcoFx(Date.now(), p);
     if (AR) { const f = AR.f, zona = f <= 2 ? 'zona barata da curva' : f <= 5 ? 'meio da curva' : f <= AR.n ? 'zona cara da curva' : 'acima de todas as faixas';
       const s = f === 0 ? `${nf((1 - p / AR.roxa) * 100)}% abaixo da roxa` : f > AR.n ? 'Acima do teto' : `Faixa ${f} de ${AR.n}`;
+      iv('arco', f === 0 ? `−${nf((1 - p / AR.roxa) * 100)}% da roxa` : f > AR.n ? 'acima do teto' : `faixa ${f} de ${AR.n}`, f <= 2 ? 'f' : f >= 6 ? 'c' : '');
       B.push({n: 'Arco-íris', s, k: f <= 2 ? 'f' : f >= 6 ? 'c' : '', ir: 'tecnica', d: (f === 0 ? `preço ${mil(p)} abaixo da linha roxa (${mil(AR.roxa)}), a de baixo: mais barato que a faixa mais barata da curva de longo prazo`
         : f > AR.n ? `preço acima da linha do teto (${mil(AR.teto)}): mais esticado que todas as faixas`
         : `preço ${mil(p)} na faixa ${f} de ${AR.n}, entre ${mil(AR.lo)} e ${mil(AR.hi)}: ${zona}`) +
@@ -5366,6 +5393,7 @@ try { (() => {
     // 3. sentimento
     const m = MG && MG.hoje ? MG.hoje.valor : I.medo, md = MG && MG.hoje ? MG.hoje.data : '';
     CX.medo = m; CX.medoD = md;
+    if (m != null) iv('medo', m, m <= 24 ? 'f' : m >= 76 ? 'c' : '', md);
     if (m != null) { const sm = m <= 24 ? ['Medo extremo', 'f'] : m <= 44 ? ['Medo', 'f'] : m <= 55 ? ['Neutro', ''] : m <= 75 ? ['Ganância', 'c'] : ['Ganância extrema', 'c'];
       B.push({n: 'Sentimento', s: `${sm[0]} (${m})`, k: sm[1], ir: 'sentimento', d: `índice de medo e ganância ${m}${md ? `, dado de ${dd(md)}` : ''}${MG && MG.hoje && MG.hoje.dias_seguidos_medo_extremo > 1 && m <= 24 ? ` · ${MG.hoje.dias_seguidos_medo_extremo} dias seguidos em medo extremo` : ''}`}); }
     // 4. alavancagem: o que o open interest (OKX) faz junto com o preço, + funding; ETFs vão para os números
@@ -5383,6 +5411,9 @@ try { (() => {
         else if (dO >= 5) { s = 'Alavancagem subindo'; k = 'c'; }
         else if (dO <= -5) { s = 'Alavancagem caindo'; k = 'f'; } }
       if (fr >= 10) { s += ', funding alto'; k = 'c'; } else if (fr < 0) s += ', funding negativo';
+      { const dv = DER.vivo ? null : new Date(t).toISOString().slice(0, 10); if (fr != null && isFinite(fr)) iv('fr', nf(fr, 1) + '% a.a.', fr >= LIM.funding ? 'c' : '', dv);
+        if (dO != null) iv('oi', pct(dO, 1) + ' 7d', k, dv);
+        try { const ls = DER.ls[DER.ls.length - 1]; if (ls && ls[1] > 0) iv('ls', nf(ls[1], 2), '', DER.vivo ? null : new Date(ls[0]).toISOString().slice(0, 10)); } catch (e) {} }
       const eu = EF.dias && EF.dias.length ? EF.dias[EF.dias.length - 1][0] : '';
       B.push({n: 'Alavancagem', s, k, ir: 'alavancagem',
         d: `open interest ${dO != null ? pct(dO) : '?'} em 7 dias com o preço ${dP != null ? pct(dP) : '?'}; ${dO30 != null ? pct(dO30) : '?'} em 30 dias, ${pct((oiA / mx - 1) * 100)} do máximo de 180 dias · funding ${nf(fr, 1)}% ao ano · OKX, ${DER.vivo ? `ao vivo (${DER.hora})` : `dado de ${dms(t)}`}` +
@@ -5522,6 +5553,7 @@ try { (() => {
         else lei = 'sem sinal claro no volume';
         const varia = dir === 'caindo' ? ` Menos que ontem (${nf(ontem, 1)}×).` : dir === 'subindo' ? ` Mais que ontem (${nf(ontem, 1)}×).` : '';
         const contra = baseSP && pico.length ? ` Contraponto: a média de 21 dias está puxada pelos dias de pico (${pico.map(x => dd(x.d)).join(', ')}); sem eles, as ${jan} seriam ${nf(r * base / baseSP, 1)}× o normal de antes.` : '';
+        iv('vol', nf(r, 1) + '×', k);
         tp(TP, 'vol', k, `Volume ${nivel} (${nf(r, 1)}× a média)`,
           `Mede as ${jan} de volume à vista (Binance) contra a média de 21 dias, a mesma linha do gráfico diário: ${nf(r, 1)}×.` + varia +
           ` Hoje até agora (${hH}h): ${nf(hoje.v / base, 1)}× a média de um dia inteiro. Últimos dias: ${seq}.` +
@@ -5531,6 +5563,7 @@ try { (() => {
       if (L && L.ab && desce) tp(TP, 'liq', 'c', `Compradas para liquidar até ${mk(L.ab.fim)}`, `No mapa de liquidações (Hyperliquid + OKX) ainda há ${usd(L.ab.soma)} em compradas alavancadas abaixo do preço, até ${mk(L.ab.fim)}. Se o preço descer até lá, elas são vendidas à força e aceleram a queda. É leitura, não alvo.${L.hh ? ` Hyperliquid lida às ${L.hh}.` : ''}`);
       else if (L && L.ac && !desce) tp(TP, 'liq', 'f', `Vendidas para liquidar a partir de ${mk(L.ac.ini)}`, `No mapa de liquidações (Hyperliquid + OKX) há ${usd(L.ac.soma)} em vendidas alavancadas acima do preço. Se o preço subir até lá, elas são compradas à força e aceleram a alta. É leitura, não alvo.${L.hh ? ` Hyperliquid lida às ${L.hh}.` : ''}`);
       const e5 = D.e5; let eAte = ''; try { const ul = EF.dias[EF.dias.length - 1][0]; if (typeof ul === 'string') eAte = dd(ul); } catch (e) {}
+      if (e5 != null) { let ud = null; try { ud = EF.dias[EF.dias.length - 1][0]; } catch (e) {} iv('etf', (e5 > 0 ? '+' : '') + usd(e5 * 1e6), e5 >= LIMB.etf5 ? 'f' : e5 <= -LIMB.etf5 ? 'c' : '', typeof ud === 'string' ? ud : null); }
       if (e5 != null && e5 >= LIMB.etf5) tp(TP, 'etf', 'f', `ETFs entrando (${usd(e5 * 1e6)} em 5 pregões${eAte ? ', até ' + eAte : ''})`, `Os ETFs de Bitcoin à vista dos EUA compraram ${usd(e5 * 1e6)} nos últimos 5 pregões publicados${eAte ? `, o último em ${eAte}` : ''}. Sai um número por pregão, depois do fechamento da bolsa americana. É dinheiro institucional entrando.`);
       else if (e5 != null && e5 <= -LIMB.etf5) tp(TP, 'etf', 'c', `ETFs saindo (${usd(-e5 * 1e6)} em 5 pregões${eAte ? ', até ' + eAte : ''})`, `Os ETFs de Bitcoin à vista dos EUA venderam ${usd(-e5 * 1e6)} nos últimos 5 pregões publicados${eAte ? `, o último em ${eAte}` : ''}. Sai um número por pregão, depois do fechamento da bolsa americana. É venda de dinheiro institucional, por isso pesa contra mesmo com a alavancagem limpa.`);
       { const BL = window.__baleias; if (BL) for (const x of BL.tp) if (x.k && !x.etf && !x.info) tp(TP, x.id, x.k, x.t, x.d); }
@@ -5554,6 +5587,7 @@ try { (() => {
           let sxy = 0, sxx = 0, syy = 0; R30.forEach(q => { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; syy += (q[1] - my) ** 2; });
           const r = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0, n7 = v7(ndx), x7 = v7(dxy), jt = r >= LIM.bolsaJunto, so = r <= LIM.bolsaSolto;
           const k = jt && n7 > 0 ? 'f' : jt && n7 < 0 ? 'c' : '';
+          iv('bolsa', nf(r, 2), k, BO && BO.tn ? diaU(BO.tn) : null);
           tp(TP, 'bolsa', k, `${jt ? 'BTC andando junto com a bolsa' : so ? 'BTC descolado da bolsa' : 'Ligação fraca com a bolsa'} (correlação ${nf(r, 2)})`,
             `Correlação dos retornos diários do BTC com o Nasdaq 100 nos últimos ${m} pregões: ${nf(r, 2)} (vai de −1 a 1). Nasdaq 100 ${n7 != null ? pct(n7, 1) : 'sem dado'} em 7 dias; dólar (DXY) ${x7 != null ? pct(x7, 1) : 'sem dado'}.` +
             (jt ? (n7 > 0 ? ' Andando junto, a bolsa subindo ajuda o BTC.' : n7 < 0 ? ' Andando junto, a bolsa caindo puxa o BTC.' : '') : so ? ' Descolado: a bolsa pesa pouco agora.' : ' Ligação fraca: a bolsa pesa pouco.') +
@@ -5561,12 +5595,14 @@ try { (() => {
         else tp(TP, 'bolsa', '', 'Bolsa: sem dado', 'Nasdaq 100 e dólar (CNBC) não vieram agora.' + (BO && BO.tn ? ` Último dado de ${dd(diaU(BO.tn))}.` : ''));
       } catch (e) { console.error(e); }
       // v159: custo de quem comprou nos últimos 155 dias (médio prazo: fora da soma do Curto prazo)
+      if (STH) iv('sth', pct((p / STH.v - 1) * 100, 1), p < STH.v ? 'c' : 'f', STH.d);
       if (STH) { const ab = p < STH.v, dS = (p / STH.v - 1) * 100, vel = Date.now() - Date.parse(STH.d) > 10 * 864e5 ? ' O dado está mais atrasado que o normal.' : '';
         tp(TP, 'sth', ab ? 'c' : 'f', ab ? `Abaixo do custo de quem comprou recente: altas costumam travar perto de ${mk(STH.v)}` : `Acima do custo de quem comprou recente (${mk(STH.v)})`,
           `Custo médio de quem comprou nos últimos 155 dias (preço realizado de curto prazo, BGeometrics): ${mil(STH.v)}, dado de ${dd(STH.d)} (o plano grátis sai com alguns dias de atraso). Preço ${pct(dS, 1)} dele. ` +
           (ab ? 'Abaixo, quem comprou recente está no prejuízo e tende a vender quando o preço volta ao seu custo.' : 'Acima, quem comprou recente está no lucro e costuma defender esse nível nas quedas.') + ' É médio prazo: fica fora da soma do curto prazo. Leitura, não alvo.' + vel); }
       else tp(TP, 'sth', '', 'Custo de curto prazo: sem dado', 'A BGeometrics não respondeu (pode ser o limite diário do plano grátis). Tenta de novo em cerca de 1 hora.');
       // v171: MVRV LTH (preço ÷ custo de quem segura há 155+ dias). Leitura de ciclo: fora da soma do Curto prazo.
+      if (LTH) iv('lth', nf(LTH.m, 2), LTH.k === 'f' ? 'f' : '', LTH.d);
       if (LTH) { const vel = Date.now() - Date.parse(LTH.d) > 14 * 864e5 ? ' O dado está mais atrasado que o normal.' : '';
         tp(TP, 'lth', LTH.k === 'f' ? 'f' : '', `MVRV LTH ${nf(LTH.m, 2)}: ${LTH.fx}`,
           `Preço ÷ custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics): custo ${mil(LTH.v)}, dado de ${dd(LTH.d)} (o plano grátis sai com cerca de 1 semana de atraso; o custo anda devagar). Preço ${pct((LTH.m - 1) * 100, 1)} dele. ` +
@@ -5575,6 +5611,7 @@ try { (() => {
       else tp(TP, 'lth', '', 'MVRV LTH: sem dado', 'A BGeometrics não respondeu (pode ser o limite diário do plano grátis). Tenta de novo em cerca de 1 hora.');
       // v159: stablecoins (USDT + USDC, DefiLlama): dinheiro novo entrando no cripto. Peso 1 no curto prazo.
       { const ST = window.__stable, f1 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), 1) + '%';
+        if (ST && isFinite(ST.d30)) iv('stab', f1(ST.d30) + ' 30d', ST.d30 >= LIM.stab30 && ST.d7 > 0 ? 'f' : ST.d30 <= 0 ? 'c' : '', new Date(ST.t).toISOString().slice(0, 10));
         if (ST && isFinite(ST.d30)) { const az = ST.d30 >= LIM.stab30 && ST.d7 > 0, vm = ST.d30 <= 0, vel = Date.now() - ST.t > 2 * 864e5 ? ` Último dado de ${new Date(ST.t).toLocaleDateString('pt-BR')}.` : '';
           tp(TP, 'stab', az ? 'f' : vm ? 'c' : '', az ? `Dinheiro novo entrando (stablecoins ${f1(ST.d30)} em 30 dias)` : vm ? `Stablecoins encolhendo (${f1(ST.d30)} em 30 dias)` : `Stablecoins estáveis (${f1(ST.d30)} em 30 dias)`,
             `Oferta de USDT + USDC: US$ ${nf(ST.agora / 1e9, 1)} bi (DefiLlama). ${f1(ST.d7)} em 7 dias e ${f1(ST.d30)} em 30 dias. Stablecoin nova é dólar que entra no cripto e pode virar compra; encolhendo, é dólar saindo. Azul com +1,5% ou mais em 30 dias e alta em 7.` + vel); }
@@ -5602,6 +5639,7 @@ try { (() => {
       // v159: opções (Deribit): maior vencimento dos próximos 35 dias. Só informação: sem cor e fora da soma.
       { const OP = window.__opcoes, g = OP && OP.g;
         if (g) { const nD = Math.max(0, Math.ceil((Date.parse(g.d + 'T08:00:00Z') - Date.now()) / 864e5)), vel = Date.now() - OP.t > 6 * 36e5 ? ` Dado de ${new Date(OP.t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}.` : '';
+          iv('opc', nD === 0 ? 'vence hoje' : `vence em ${nD}d`, '', new Date(OP.t).toISOString().slice(0, 10));
           tp(TP, 'opc', '', `Vencimento grande de opções ${nD === 0 ? 'hoje' : nD === 1 ? 'amanhã' : `em ${nD} dias`} (US$ ${nf(g.usd / 1e9, 1)} bi) · dor máxima ~${mil(g.dor)}`,
             `Deribit, vencimento de ${dd(g.d)} às 5h de Brasília: ${nf(g.oi)} BTC em aberto (US$ ${nf(g.usd / 1e9, 1)} bi), put/call ${g.pc != null ? nf(g.pc, 2) : '?'} (${nf(g.puts)} puts e ${nf(g.calls)} calls). Dor máxima ${mil(g.dor)}: o preço em que as opções abertas valem menos para quem comprou; perto do vencimento o preço às vezes gruda nele. Só informação, fora da soma.` + vel); }
         else tp(TP, 'opc', '', 'Opções: sem dado', 'A Deribit não respondeu agora.'); }
@@ -5817,6 +5855,7 @@ try { (() => {
         ACAO = P1 ? 'Plano: ' + plT : RIT[ritmo];
         if (barulho.length) plT = plT.replace(/\.\s*$/, '') + ` — dia de ${barulho.join(' e ')}: evitar decidir no meio do barulho.`;
         window.__PLANO = {plano: plT, acao: ACAO, ritmo, ciclo: cS, tend: tS, curto: sS, comb: P1 ? P1.n : '', cx: cxP};
+        iv('ciclo', cS, cK); iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
         // v157: teste histórico de cada combinação (calculado no aparelho, cache de 24 h)
         const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
         const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
@@ -5846,7 +5885,8 @@ try { (() => {
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`; }
     const dl = el2 && el2.querySelector('details.lgD'); if (dl) dl.addEventListener('toggle', () => { abre = dl.open; });
     [el, el2].filter(Boolean).forEach(E => E.querySelectorAll('details.lgTp, details.lgCn, details.cmX').forEach(d => d.addEventListener('toggle', () => { const A = window.__lgAb || (window.__lgAb = new Set()); d.open ? A.add(d.dataset.id) : A.delete(d.dataset.id); }))); };
-  window.__leitura = faz; faz(); setInterval(() => { try { faz(); } catch (e) {} }, 60000);
+  const fazI = () => { faz(); try { window.__idxVal && window.__idxVal(); } catch (e) {} }; // v177: índice relê os valores
+  window.__leitura = fazI; fazI(); setInterval(() => { try { fazI(); } catch (e) {} }, 60000);
   window.addEventListener('hl-pronto', () => { try { faz(); } catch (e) {} });
 })(); } catch (e) { console.error(e); }
 
@@ -6746,7 +6786,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 176; let ult = 0;
+(() => { const VERSAO = 177; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
