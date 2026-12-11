@@ -96,5 +96,11 @@ Bloco no topo da Leitura geral (função faz, trecho "// v155 (pedido do Diego 0
 ## Pressão de capitulação (v152)
 Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda de 7 dias contra o normal de 6 meses (15%); volume de 7 dias ÷ mediana de 6 meses, em log (20%); distância do topo de 2 anos (20%); abaixo da média de 200 dias (10%); RSI 14 (15%). Média exponencial com meia-vida de 4 dias. Faixas: <10 calma, 10–20 baixa, 20–30 alta, 30–40 muito alta, ≥40 extrema.
 
+## Índice (v176)
+- Tela "Todos os indicadores" (data-tela="indice", item logo depois de Sinais; curto "Índice"). Código no trecho "v176" logo depois da navegação, array CAT = [{tema, nome, serve, tela, alvo, apelidos, fx}].
+- Regra: indicador ou bloco novo → acrescentar 1 linha no CAT (tema pode ser lista; alvo "a|b" tenta a, depois b; sem alvo visível vai só para a tela; fx: 1 = linha do Gráfico, abre o painel de indicadores sem ligar nada). Título sem id ganha id.
+- Busca ignora acento e maiúscula (nome, para que serve, apelidos). Temas fechados ao abrir pelo menu. Pílula "‹ Índice" volta com a busca e os temas como estavam; some ao trocar de tela pelo menu. Nada no localStorage.
+- Tópicos do Cenário agora têm id sgT-<id> (ex.: sgT-opc); a caixa das combinações é #lgCam.
+
 ## Gráfico: olho (v170)
 - O olho da barra lateral (st.oculto) esconde as marcações e também as linhas de alerta manuais; os alertas continuam valendo. Criar alerta pelo campo de preço mostra tudo de novo.

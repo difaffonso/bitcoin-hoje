@@ -703,6 +703,16 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 .lgSR{display:grid;grid-template-columns:5.6em auto auto 1fr;align-items:baseline;gap:0 8px;padding:2px 0}
 .lgSR span{color:var(--mut);font-size:13.5px}.lgSR b{font-size:15px}.lgSR b.f{color:var(--up)}.lgSR b.c{color:var(--dn)}
 .lgSR em{font-style:normal;font-size:13.5px;color:var(--mut)}.lgSR small{font-size:12.5px;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v176: tela Todos os indicadores (índice) */
+.idxBusca{display:block;margin:6px 0 14px}.idxBusca input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink)}
+.idxT>summary .rot{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}.idxT>summary .rot small{font-weight:400;font-size:13px;color:var(--mut)}.idxT>summary .res{flex:none}
+.idxL{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui)}
+.idxL>span{display:flex;flex-direction:column;min-width:0}.idxL small{font-size:13px;color:var(--mut)}.idxL em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.idxNada{color:var(--mut);font-size:14px}
+.idxVolta{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;font:600 14px var(--ui);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+.idxPisca{animation:idxP 1.5s ease;border-radius:8px}
+@keyframes idxP{0%,100%{box-shadow:0 0 0 0 transparent}20%,65%{box-shadow:0 0 0 3px var(--up)}}
+@media(prefers-reduced-motion:reduce){.idxPisca{animation:none}}
 </style>
 
 <header class="bar"><div class="barin">
@@ -741,7 +751,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
   <section class="lgC" id="lgC" hidden aria-label="O que está acontecendo"></section>
   <div class="iniS" id="iniS">
-  <details class="sanf ini" data-k="plano" hidden><summary><b class="rot">Plano em ação</b><span class="res"></span></summary><div><section class="plano" id="plano" hidden></section></div></details>
+  <details class="sanf ini" data-k="plano" id="iniPlano" hidden><summary><b class="rot">Plano em ação</b><span class="res"></span></summary><div><section class="plano" id="plano" hidden></section></div></details>
   </div>
   <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
   <a class="posAt iniVer" href="#sinais" data-ir="sinais"><b>Ver todos os sinais ›</b><span>cenário agora, indicadores, suporte e resistência</span></a>
@@ -773,6 +783,17 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   </div>
 </div></section>
 </main>
+
+<!-- ============================================================ ÍNDICE (v176) -->
+<main class="tela" data-tela="indice" hidden>
+<section class="band"><div class="wrap">
+  <h1 class="h1s">Todos os indicadores</h1>
+  <label class="idxBusca"><input id="idxQ" type="search" placeholder="Buscar indicador" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar indicador"></label>
+  <p class="idxNada" id="idxNada" hidden>Nada encontrado.</p>
+  <div class="iniS" id="idxS"></div>
+</div></section>
+</main>
+<button type="button" class="idxVolta" id="idxVolta" hidden>‹ Índice</button>
 
 <!-- ============================================================ TÉCNICA -->
 <main class="tela" data-tela="tecnica" hidden>
@@ -830,7 +851,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   </div>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Seus indicadores hoje</h2>
+  <h2 id="masTit">Seus indicadores hoje</h2>
   <p class="note">Estes números usam o preço médio de cada dia e médias simples, como as outras contas do app. Por isso diferem um pouco do gráfico de velas, que usa o fechamento de cada vela e médias exponenciais.</p>
   <div class="mas" id="mas"></div>
   <p id="leitura"></p>
@@ -848,7 +869,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="note" id="amostra"></p>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Onde estavam os dias parecidos</h2>
+  <h2 id="parTit">Onde estavam os dias parecidos</h2>
   <ul class="topicos" id="parTop">
     <li><b>Cada ponto é um dia do passado parecido com hoje:</b> queda desde o topo, quedas de 7 e 30 dias, RSI, médias e MACD perto dos de agora.</li>
     <li><b>A cor é o que veio 30 dias depois:</b> <span class="posUp">azul, mais alto</span>; <span class="posDn">vermelho, mais baixo</span>.</li>
@@ -870,7 +891,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 <main class="tela" data-tela="capitulacao" hidden>
 <section class="band"><div class="wrap">
   <h1 class="h1s">Sinais de capitulação</h1>
-  <h2>Pressão de capitulação</h2>
+  <h2 id="prsTit">Pressão de capitulação</h2>
   <p class="lede" id="prsLede">Buscando as velas diárias da Binance…</p>
   <div class="figs" id="prsFigs"></div>
   <div class="legend" id="prsLeg"></div>
@@ -886,7 +907,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
     <li><b>Faixas:</b> até 10 calma, 10 a 20 baixa, 20 a 30 alta, 30 a 40 muito alta, 40 ou mais extrema.</li>
     <li><b>Gráfico semanal:</b> cada ponto é o maior valor da semana. A conta começa em mar/2018 porque precisa de 200 dias de Binance.</li>
   </ul></details>
-  <h2>Preços de capitulação</h2>
+  <h2 id="nvTit">Preços de capitulação</h2>
   <p class="lede" id="nvLede"></p>
   <div class="figs" id="nvFigs"></div>
   <div class="ctrls"><div class="seg" id="nvPer" role="group" aria-label="Período"></div></div>
@@ -896,7 +917,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <h3 class="h3">Os fundos dos ciclos contra as médias longas</h3>
   <div class="scroll"><table class="stack" id="nvFundos"></table></div>
   <p class="note" id="nvFundosNota"></p>
-  <h2>Pi Cycle de fundo</h2>
+  <h2 id="piTit">Pi Cycle de fundo</h2>
   <p class="lede" id="piLede"></p>
   <div class="legend" id="piLeg"></div>
   <div class="chart nvC" id="piChart" role="img" aria-label="Preço do Bitcoin desde 2012 com a média exponencial de 150 dias e 0,745 vezes a média de 471 dias; faixas vermelhas onde o sinal de fundo esteve ligado"></div>
@@ -904,7 +925,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="note" id="piNota"></p>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Quando os sinais ligaram, por data</h2>
+  <h2 id="cmTit">Quando os sinais ligaram, por data</h2>
   <p class="lede" id="cmLede"></p>
   <div class="figs" id="cmFigs"></div>
   <div class="ctrls"><div class="seg" id="cmPer" role="group" aria-label="Período do mapa"></div></div>
@@ -916,13 +937,13 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="note" id="cmEpsNota"></p>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Os sinais ligados hoje, um por um</h2>
+  <h2 id="shTit">Os sinais ligados hoje, um por um</h2>
   <p>Todos os dias desde 2012 em que cada sinal estava ligado. "Episódios" junta dias seguidos com o mesmo sinal num só evento; é o número que importa, porque 200 dias de uma mesma queda contam como uma história, não 200.</p>
   <div class="bh" id="shBar"></div>
   <details class="mais"><summary>Ver a tabela completa</summary><div class="scroll"><table class="stack" id="sinaisHoje"></table></div></details>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Qual sinal se repetiu antes e depois de 2020</h2>
+  <h2 id="consTit">Qual sinal se repetiu antes e depois de 2020</h2>
   <p>Um sinal só merece confiança se puxou para o mesmo lado nos dois períodos, com pelo menos 5 pontos de diferença da base. Os números mostram quanto a chance de alta em 30 dias ficou acima ou abaixo da base de cada período.</p>
   <div class="scroll"><table class="stack" id="consist"></table></div>
   <p id="consistTxt"></p>
@@ -941,7 +962,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="note" id="fgNota"></p>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>As sequências longas de medo extremo (20 dias ou mais)</h2>
+  <h2 id="fgSeqTit">As sequências longas de medo extremo (20 dias ou mais)</h2>
   <div class="scroll"><table class="stack" id="fgSeq"></table></div>
   <p class="note" id="fgSeqNota"></p>
 </div></section>
@@ -968,7 +989,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   </div>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <details class="sanf"><summary><b class="rot">Hyperliquid ao vivo</b><span class="res" id="hlRes">só as maiores contas</span></summary><div>
+  <details class="sanf" id="hlS"><summary><b class="rot">Hyperliquid ao vivo</b><span class="res" id="hlRes">só as maiores contas</span></summary><div>
   <p id="hlTexto">Buscando as posições na Hyperliquid…</p>
   <p class="note" id="hlComo">Aqui são posições de verdade, com o preço de liquidação que a própria Hyperliquid calcula, mas é só uma fatia: as contas de maior saldo e as que mais operaram no mês na lista pública, numa corretora só. Posições com alavancagem baixa liquidam longe do preço e ficam fora do gráfico. A API grátis não mostra todas as posições. Atualiza a cada uns 10 minutos. No Gráfico aparece como barras na esquerda (Indicadores &gt; Liquidação Hyperliquid).</p>
   </div></details>
@@ -993,7 +1014,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <div class="figs" id="derFigs"></div>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Open interest junto com o preço</h2>
+  <h2 id="oiTit">Open interest junto com o preço</h2>
   <p id="oi24">Últimas 24h: carregando o open interest de hora em hora da OKX…</p>
   <p id="oiLeitura"></p>
   <div class="legend"><span><i style="background:var(--ink)"></i>preço do Bitcoin (eixo da esquerda)</span><span><i style="background:var(--s1)"></i>open interest em dólar (eixo da direita)</span></div>
@@ -1001,14 +1022,14 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="note" id="oiNota"></p>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Funding: os juros dos alavancados</h2>
+  <h2 id="frTit">Funding: os juros dos alavancados</h2>
   <p id="frLeitura"></p>
   <div class="legend"><span><i style="background:var(--dn);opacity:.35"></i>10% ao ano ou mais: excesso</span><span><i style="background:var(--s3);opacity:.35"></i>abaixo de zero: medo</span><span><i style="background:var(--ink)"></i>média de 7 dias</span></div>
   <div class="chart" id="frChart"></div>
   <p class="note" id="frNota"></p>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Contas compradas por vendida</h2>
+  <h2 id="lsTit">Contas compradas por vendida</h2>
   <p class="note">Contas compradas para cada conta vendida, por dia, nos últimos 180 dias. Conta número de pessoas, não tamanho da posição.</p>
   <div class="chart" id="lsChart"></div>
   <p class="note" id="derNota"></p>
@@ -1022,7 +1043,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="lede" id="balResumo"></p>
   <div id="balLista"></div>
   <div id="balAviso"></div>
-  <h2>Prêmio da Coinbase por dia</h2>
+  <h2 id="cbpTit">Prêmio da Coinbase por dia</h2>
   <div class="chart" id="balChart" style="height:170px"></div>
   <p class="note">Azul: Coinbase mais cara que a Binance (compra americana). Vermelho: mais barata. Saldo de carteiras de baleias ficou de fora: é pago e confunde reorganização de corretoras com compra.</p>
 </div></section>
@@ -1033,7 +1054,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="note" id="etfNota"></p>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Entradas e saídas das corretoras: sem fonte grátis</h2>
+  <h2 id="corrTit">Entradas e saídas das corretoras: sem fonte grátis</h2>
   <p id="corrTexto"></p>
 </div></section>
 </main>
@@ -1044,12 +1065,12 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <h1 class="h1s" id="cenTitulo">Cenário</h1>
   <p class="lede" id="cenLede"></p>
   <div class="iniS" id="cenS">
-  <details class="sanf ini" data-k="medidores"><summary><b class="rot">Medidores</b><span class="res"></span></summary><div><div class="resumo" id="resumo"></div></div></details>
-  <details class="sanf ini" data-k="diverg" hidden><summary><b class="rot">Divergência</b><span class="res"></span></summary><div><div id="divAv" hidden></div></div></details>
-  <details class="sanf ini" data-k="placar" hidden><summary><b class="rot">Placar de confluência</b><span class="res"></span></summary><div><div class="placar" id="placar" hidden></div></div></details>
+  <details class="sanf ini" data-k="medidores" id="cenMedid"><summary><b class="rot">Medidores</b><span class="res"></span></summary><div><div class="resumo" id="resumo"></div></div></details>
+  <details class="sanf ini" data-k="diverg" id="cenDiv" hidden><summary><b class="rot">Divergência</b><span class="res"></span></summary><div><div id="divAv" hidden></div></div></details>
+  <details class="sanf ini" data-k="placar" id="cenPlacar" hidden><summary><b class="rot">Placar de confluência</b><span class="res"></span></summary><div><div class="placar" id="placar" hidden></div></div></details>
   <details class="sanf ini" data-k="esticado" id="pcEst" hidden><summary><b class="rot">Quanto está esticado</b><span class="res"></span></summary><div><div class="placar" id="esticado"></div></div></details>
   </div>
-  <h2>Mapa das zonas grandes</h2>
+  <h2 id="cenMapaTit">Mapa das zonas grandes</h2>
   <div class="legend" id="cenLeg"></div>
   <div class="chart cenMapa" id="cenMapa" role="img" aria-label="Preço do Bitcoin desde 2024 com as zonas de suporte e resistência pintadas e o seu cenário tracejado"></div>
   <div class="posBtns"><button type="button" class="posBtn sec" id="cenEd">Mover bolinhas</button><button type="button" class="posBtn sec" id="cenEdVolta" hidden>Voltar ao padrão</button></div>
@@ -1092,7 +1113,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="note" id="exNota"></p>
 </div></section>
 <section class="band alt"><div class="wrap">
-  <h2>Queda em curso</h2>
+  <h2 id="cenQTit">Queda em curso</h2>
   <p class="lede" id="cenQLede"></p>
   <div class="bh" id="cenQAgora"></div>
   <h3 class="h3s">Quando a queda já tinha chegado a…</h3>
@@ -1100,7 +1121,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <details class="mais"><summary>Ver a tabela</summary><div class="scroll"><table class="stack" id="cenQ"></table></div></details>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Este ciclo ao lado dos anteriores</h2>
+  <h2 id="cenCTit">Este ciclo ao lado dos anteriores</h2>
   <p class="lede" id="cenCLede"></p>
   <h3 class="h3s">Queda do topo ao fundo</h3>
   <div class="bh" id="cenCBar"></div>
@@ -1120,12 +1141,12 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <div class="bh" id="cicBar"></div>
   <details class="mais"><summary>Ver a tabela completa</summary><div class="scroll"><table class="stack" id="cicTab"></table></div></details>
   <p id="cicTexto"></p>
-  <h2>A queda de cada ciclo, dia a dia desde o topo</h2>
+  <h2 id="cvTit">A queda de cada ciclo, dia a dia desde o topo</h2>
   <p class="lede" id="cvLede"></p>
   <div class="legend" id="cvLeg"></div>
   <div class="chart cvC" id="cvChart" role="img" aria-label="Queda do preço desde o topo, em porcentagem, pelos dias depois do topo, para os ciclos de 2013, 2017, 2021 e o atual"></div>
   <p class="note" id="cvNota"></p>
-  <h2>Lei de potência: a tendência de longo prazo</h2>
+  <h2 id="pwTit">Lei de potência: a tendência de longo prazo</h2>
   <p class="lede" id="pwLede"></p>
   <div class="figs" id="pwFigs"></div>
   <div class="legend" id="pwLeg"></div>
@@ -1170,7 +1191,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
   <p class="lede" style="font-size:16px">Fica salvo só neste aparelho. Nada vai para o site, o GitHub ou outro servidor.</p>
   <div class="iniS posS" id="posS">
   <details class="sanf ini" data-k="posicoes"><summary><b class="rot">Posições</b><span class="res" id="posSR"></span></summary><div><div id="posRes"></div></div></details>
-  <details class="sanf ini" data-k="caixa"><summary><b class="rot">Caixa contra o plano</b><span class="res" id="posCxR"></span></summary><div><div id="posCx"></div></div></details>
+  <details class="sanf ini" data-k="caixa" id="posCxD"><summary><b class="rot">Caixa contra o plano</b><span class="res" id="posCxR"></span></summary><div><div id="posCx"></div></div></details>
   <details class="sanf ini" data-k="numeros"><summary><b class="rot">Seus números</b><span class="res">adicionar ou mudar BTC, ações, caixa e ordens</span></summary><div>
     <p class="posGr">Bitcoin</p>
     <div class="posF">
@@ -2705,7 +2726,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 175. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 176. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3225,6 +3246,7 @@ const IC = {
   alavancagem: '<path d="M3 18h18"/><path d="M12 18l-7-9h14z"/><circle cx="12" cy="6" r="2"/>',
   fluxos: '<path d="M4 8h12l-3-3M4 8l0 0"/><path d="M20 16H8l3 3"/>',
   sinais: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  indice: '<path d="M4 6h11M4 11h7M4 16h5"/><circle cx="16" cy="15" r="3.5"/><path d="M18.6 17.6L21 20"/>',
   cenario: '<path d="M3 20l6-9 4 5 3-4 5 8z"/><path d="M3 7h18" stroke-dasharray="2 2.5"/>',
   ciclos: '<path d="M20 12a8 8 0 1 1-3-6.3"/><path d="M20 4v5h-5"/>',
   longo: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
@@ -3234,6 +3256,7 @@ const IC = {
 const dist50 = (H.price / H.sma50 - 1) * 100;
 const tiles = [
   ['sinais', 'Sinais', '', 'cenário agora, indicadores e níveis'],
+  ['indice', 'Todos os indicadores', '', 'procure por tema e vá direto'],
   ['posicao', 'Minha posição', '', 'BTC, ordens e caixa'],
   ['cotacoes', 'Cotações', '', 'ações, cripto, índices e câmbio ao vivo'],
   ['cenario', 'Cenário e zonas', window.__cenResumo || '', 'fase do ciclo, zonas e quedas'],
@@ -3249,7 +3272,7 @@ const tiles = [
   ['sobre', 'Como ler e fontes', '', 'o que é cada número e o que ficou de fora']
 ];
 const NOMES = Object.fromEntries(tiles.map(t => [t[0], t[1]]));
-const CURTO = {inicio: 'Início', sinais: 'Sinais', posicao: 'Posição', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
+const CURTO = {inicio: 'Início', sinais: 'Sinais', indice: 'Índice', posicao: 'Posição', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
 NOMES.inicio = 'Início';
 $('lado').innerHTML = [['inicio', 'Início', '', 'conclusão de curto e longo prazo'], ...tiles].map(([id, t, v, s2]) =>
   `<a href="#${id}" data-ir="${id}" title="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg><b><span class="ln">${esc(t)}</span><span class="cu" hidden>${esc(CURTO[id])}</span></b><small>${esc(v ? v + ' · ' + s2 : s2)}</small></a>`).join('');
@@ -3277,6 +3300,140 @@ document.addEventListener('click', ev => { const a = ev.target.closest && ev.tar
   if (alvo) setTimeout(() => { try { const topo = [...document.querySelectorAll('header, #lado, .barra')].reduce((m, e) => { const ps = getComputedStyle(e).position; return ps === 'sticky' || ps === 'fixed' ? Math.max(m, e.getBoundingClientRect().bottom) : m; }, 0);
     window.scrollTo({top: alvo.getBoundingClientRect().top + window.scrollY - topo - 12, behavior: 'smooth'}); } catch (e) {} }, 60); });
 window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').slice(1)));
+// ---------- v176 (pedido do Diego 10/12): tela "Todos os indicadores" (índice por tema).
+// Indicador ou bloco novo = 1 linha no CAT. alvo: id do título; "a|b" tenta a, depois b; sem nenhum, vai só para a tela.
+// fx: 1 = linha do Gráfico (abre o painel de indicadores, sem ligar nada). Nada vai para o localStorage.
+(() => {
+  const TEMAS = [
+    ['ciclo', 'Fase do ciclo', 'em que parte do ciclo de 4 anos estamos'],
+    ['esticado', 'Esticado', 'hora de vender aos poucos'],
+    ['fundo', 'Fundo e capitulação', 'hora de recomprar'],
+    ['tend', 'Tendência', 'para onde o preço anda nas semanas'],
+    ['curto', 'Curto prazo', '24 h a 7 dias'],
+    ['niveis', 'Níveis', 'suporte e resistência'],
+    ['grande', 'Dinheiro grande', 'baleias, ETFs, corretoras e stablecoins'],
+    ['fora', 'Lá fora e calendário', 'bolsa, dólar, Fed e opções'],
+    ['hist', 'Histórico e testes', 'o que aconteceu em dias parecidos'],
+    ['tudo', 'Juntando tudo', 'resumo, plano e sua posição']
+  ];
+  const CAT = [
+    // 1) Fase do ciclo
+    {tema: 'ciclo', nome: 'Ciclo', serve: 'fase do ciclo pelos indicadores de longo prazo', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'fase'},
+    {tema: 'ciclo', nome: 'MVRV Z-score', serve: 'preço contra o custo médio de todos', tela: 'cenario', alvo: 'mvTit', apelidos: 'mvrv z valor de mercado'},
+    {tema: 'ciclo', nome: 'NUPL', serve: 'lucro ou prejuízo de quem tem Bitcoin', tela: 'cenario', alvo: 'nuTit', apelidos: 'lucro prejuizo nao realizado euforia capitulacao'},
+    {tema: 'ciclo', nome: 'CBBI', serve: '9 indicadores de topo numa nota só', tela: 'ciclos', alvo: 'cbTit', apelidos: 'confianca topo bull run'},
+    {tema: 'ciclo', nome: 'Agora: dias desde o topo e próximo halving', serve: 'onde estamos no relógio do ciclo', tela: 'ciclos', alvo: 'cicAgora', apelidos: 'halving tempo de ciclo janela dos fundos menor preco'},
+    {tema: 'ciclo', nome: 'Queda de cada ciclo, dia a dia', serve: 'esta queda contra as dos ciclos passados', tela: 'ciclos', alvo: 'cvTit', apelidos: 'drawdown curva'},
+    {tema: 'ciclo', nome: 'O mesmo ponto nos ciclos anteriores', serve: 'o que veio depois deste ponto antes', tela: 'ciclos', alvo: 'faseTitulo', apelidos: 'fase do ciclo comparacao'},
+    {tema: 'ciclo', nome: 'Este ciclo ao lado dos anteriores', serve: 'quedas e correções de cada ciclo', tela: 'cenario', alvo: 'cenCTit', apelidos: 'comparacao topo fundo'},
+    {tema: 'ciclo', nome: 'Lei de potência', serve: 'a tendência de longo prazo do preço', tela: 'ciclos', alvo: 'pwTit', apelidos: 'power law'},
+    {tema: 'ciclo', nome: 'Arco-íris', serve: 'faixas de caro e barato no longo prazo', tela: 'tecnica', fx: 1, apelidos: 'rainbow faixas arco iris'},
+    {tema: 'ciclo', nome: 'Longo prazo', serve: 'histórico em 3, 6 e 12 meses', tela: 'longo', alvo: 'lpTitulo', apelidos: 'um ano 12 meses'},
+    {tema: 'ciclo', nome: 'Ciclos de halving', serve: 'quanto cada ciclo subiu e caiu', tela: 'ciclos', alvo: 'cicTitulo', apelidos: 'halving tabela'},
+    // 2) Esticado
+    {tema: 'esticado', nome: 'Medidores', serve: 'quão perto de topo ou fundo', tela: 'cenario', alvo: 'cenMedid|cenS', apelidos: 'medidor resumo'},
+    {tema: 'esticado', nome: 'Quanto está esticado', serve: 'esticado no curto e médio prazo', tela: 'cenario', alvo: 'pcEst|cenS', apelidos: 'sobrecomprado distancia das medias'},
+    {tema: 'esticado', nome: 'Sinais de esticado', serve: 'luzes de topo e o que veio depois', tela: 'cenario', alvo: 'cenAgTit', apelidos: 'topo luzes sobrecomprado'},
+    {tema: 'esticado', nome: 'Placar de confluência', serve: 'quantos sinais apontam juntos', tela: 'cenario', alvo: 'cenPlacar|cenS', apelidos: 'confluencia placar sinais de fundo'},
+    {tema: 'esticado', nome: 'Divergência no RSI', serve: 'preço e força andando para lados opostos', tela: 'cenario', alvo: 'cenDiv|cenS', apelidos: 'divergencia rsi semanal'},
+    {tema: 'esticado', nome: 'Escada de vendas', serve: 'degraus de venda do plano', tela: 'inicio', alvo: 'iniPlano', apelidos: 'plano em acao degraus vender'},
+    {tema: 'esticado', nome: 'Medo e ganância', serve: 'humor do mercado, de 0 a 100', tela: 'sentimento', alvo: 'fgTitulo', apelidos: 'fear greed sentimento ganancia'},
+    // 3) Fundo e capitulação
+    {tema: 'fundo', nome: 'Pressão de capitulação', serve: 'força das quedas recentes, de 0 a 100', tela: 'capitulacao', alvo: 'prsTit', apelidos: 'capitulacao pressao'},
+    {tema: 'fundo', nome: 'Sinais ligados hoje', serve: 'cada sinal de capitulação, um por um', tela: 'capitulacao', alvo: 'shTit', apelidos: 'sinais de capitulacao luzes'},
+    {tema: 'fundo', nome: 'Preços de capitulação', serve: 'onde os fundos antigos pararam', tela: 'capitulacao', alvo: 'nvTit', apelidos: 'fundos medias longas'},
+    {tema: 'fundo', nome: 'Pi Cycle de fundo', serve: 'cruzamento de médias que marcou fundos', tela: 'capitulacao', alvo: 'piTit', apelidos: 'pi cycle bottom'},
+    {tema: 'fundo', nome: 'Quando os sinais ligaram', serve: 'mapa das capitulações por data', tela: 'capitulacao', alvo: 'cmTit', apelidos: 'mapa episodios'},
+    {tema: 'fundo', nome: 'Qual sinal se repetiu', serve: 'sinais que valeram antes e depois de 2020', tela: 'capitulacao', alvo: 'consTit', apelidos: 'consistencia confianca'},
+    {tema: 'fundo', nome: 'Força da queda', serve: 'se a queda está perdendo força', tela: 'cenario', alvo: 'exTit', apelidos: 'exaustao queda'},
+    {tema: 'fundo', nome: 'Queda em curso', serve: 'esta queda contra as do passado', tela: 'cenario', alvo: 'cenQTit', apelidos: 'drawdown queda do topo'},
+    {tema: ['fundo', 'niveis'], nome: 'Custo do longo prazo (MVRV LTH)', serve: 'preço contra o custo de quem segura', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'lth mvrv lth detentores de longo prazo preco realizado'},
+    {tema: 'fundo', nome: 'Sequências de medo extremo', serve: 'medo longo e o que veio depois', tela: 'sentimento', alvo: 'fgSeqTit', apelidos: 'medo extremo fear'},
+    // 4) Tendência
+    {tema: 'tend', nome: 'Tendência semanal', serve: 'de alta, de baixa ou sem direção', tela: 'sinais', alvo: 'sgTend', apelidos: 'tendencia semanal'},
+    {tema: ['tend', 'niveis'], nome: 'Custo de curto prazo', serve: 'custo de quem comprou nos últimos 155 dias', tela: 'sinais', alvo: 'sgT-sth|sgCn', apelidos: 'sth short term holder preco realizado'},
+    {tema: 'tend', nome: 'Seus indicadores hoje', serve: 'médias e RSI de hoje, em números', tela: 'tecnica', alvo: 'masTit', apelidos: 'medias moveis rsi macd'},
+    {tema: 'tend', nome: 'Médias e RSI no Gráfico', serve: 'linhas e RSI nas velas', tela: 'tecnica', fx: 1, apelidos: 'media movel ema sma rsi grafico velas'},
+    // 5) Curto prazo
+    {tema: 'curto', nome: 'Cenário agora', serve: 'leitura cruzada das últimas 24 h e 7 dias', tela: 'sinais', alvo: 'sgCn', apelidos: 'cenario agora curto prazo'},
+    {tema: 'curto', nome: 'Curto e longo prazo', serve: 'pontos de 7 a 30 dias e 6 a 12 meses', tela: 'sinais', alvo: 'sgS', apelidos: 'conclusao horizonte'},
+    {tema: 'curto', nome: 'Open interest', serve: 'alavancagem entrando ou saindo', tela: 'alavancagem', alvo: 'oiTit', apelidos: 'oi contratos abertos alavancagem'},
+    {tema: 'curto', nome: 'Funding', serve: 'juros pagos pelos alavancados', tela: 'alavancagem', alvo: 'frTit', apelidos: 'taxa de financiamento funding rate'},
+    {tema: 'curto', nome: 'Contas compradas por vendida', serve: 'quantas pessoas apostam na alta', tela: 'alavancagem', alvo: 'lsTit', apelidos: 'long short ratio okx'},
+    {tema: ['curto', 'niveis'], nome: 'Mapa de liquidações', serve: 'onde os alavancados seriam liquidados', tela: 'liquidacoes', alvo: 'liqTitulo', apelidos: 'liquidacao heatmap niveis de liquidacao'},
+    {tema: 'curto', nome: 'Hyperliquid ao vivo', serve: 'posições grandes e preço de liquidação', tela: 'liquidacoes', alvo: 'hlS', apelidos: 'hyperliquid baleias alavancadas'},
+    {tema: 'curto', nome: 'CVD', serve: 'quem compra ou vende à vista', tela: 'sinais', alvo: 'sgT-cvd|sgCn', apelidos: 'cvd delta volume a vista'},
+    {tema: 'curto', nome: 'CVD no Gráfico', serve: 'compra e venda à vista nas velas', tela: 'tecnica', fx: 1, apelidos: 'cvd delta'},
+    {tema: 'curto', nome: 'Volume', serve: 'volume de hoje contra o normal', tela: 'sinais', alvo: 'sgT-vol|sgCn', apelidos: 'volume negociado'},
+    // 6) Níveis
+    {tema: 'niveis', nome: 'Suporte e resistência', serve: 'níveis perto do preço agora', tela: 'sinais', alvo: 'sgSR|sgCn', apelidos: 'suporte resistencia niveis'},
+    {tema: 'niveis', nome: 'Mapa das zonas grandes', serve: 'zonas de suporte e resistência desde 2024', tela: 'cenario', alvo: 'cenMapaTit', apelidos: 'zonas mapa cenario'},
+    {tema: 'niveis', nome: 'Preço realizado', serve: 'custo médio de todo o Bitcoin', tela: 'sinais', alvo: 'sgCiclo', apelidos: 'realized price custo medio'},
+    {tema: 'niveis', nome: 'Preço realizado e custos no Gráfico', serve: 'linhas de custo nas velas', tela: 'tecnica', fx: 1, apelidos: 'realized price sth lth custo de curto prazo custo do longo prazo'},
+    {tema: 'niveis', nome: 'Médias longas no Gráfico', serve: 'médias de 200/300 sem. e EMA 400/500', tela: 'tecnica', fx: 1, apelidos: 'media 200 semanas 300 semanas ema 400 500 mayer'},
+    {tema: 'niveis', nome: 'Zonas de muito volume', serve: 'perfil de volume no Gráfico', tela: 'tecnica', fx: 1, apelidos: 'perfil de volume volume profile zona de volume'},
+    // 7) Dinheiro grande
+    {tema: 'grande', nome: 'Baleias', serve: 'confirma o ritmo do plano', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'baleias dinheiro grande'},
+    {tema: 'grande', nome: 'Prêmio da Coinbase', serve: 'compra americana contra a Binance', tela: 'fluxos', alvo: 'cbpTit', apelidos: 'coinbase premium premio'},
+    {tema: 'grande', nome: 'Grandes traders da OKX', serve: 'para onde os grandes apostam', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'top traders okx'},
+    {tema: 'grande', nome: 'ETFs', serve: 'dinheiro entrando ou saindo dos ETFs', tela: 'fluxos', alvo: 'etfTitulo', apelidos: 'etf fluxo blackrock ibit'},
+    {tema: 'grande', nome: 'Corretoras', serve: 'BTC e stablecoins nas carteiras delas', tela: 'sinais', alvo: 'sgT-cex|sgCn', apelidos: 'cex exchanges binance okx bybit bitfinex reservas'},
+    {tema: 'grande', nome: 'Stablecoins', serve: 'dinheiro novo entrando no mercado', tela: 'sinais', alvo: 'sgT-stab|sgCn', apelidos: 'usdt usdc tether stable'},
+    {tema: 'grande', nome: 'Carteiras on-chain', serve: 'saldo das carteiras grandes, só informação', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'on chain carteiras baleias'},
+    // 8) Lá fora e calendário
+    {tema: 'fora', nome: 'Bolsa (Nasdaq e DXY)', serve: 'BTC junto ou descolado da bolsa', tela: 'sinais', alvo: 'sgT-bolsa|sgCn', apelidos: 'nasdaq ndx dxy dolar acoes correlacao'},
+    {tema: 'fora', nome: 'Agenda do Fed e da inflação', serve: 'datas que mexem com o preço', tela: 'inicio', alvo: 'lgC', apelidos: 'fed fomc juros cpi inflacao calendario'},
+    {tema: 'fora', nome: 'Opções da Deribit', serve: 'vencimento grande e dor máxima', tela: 'sinais', alvo: 'sgT-opc|sgCn', apelidos: 'opcoes deribit put call max pain vencimento'},
+    {tema: 'fora', nome: 'Cotações', serve: 'ações, cripto, índices e câmbio', tela: 'cotacoes', apelidos: 'acoes dolar cambio ibovespa widget'},
+    // 9) Histórico e testes
+    {tema: 'hist', nome: 'Dias parecidos', serve: 'chance de alta em dias como hoje', tela: 'parecidos', alvo: 'titulo', apelidos: 'parecidos probabilidade'},
+    {tema: 'hist', nome: 'Onde estavam os dias parecidos', serve: 'os dias parecidos no gráfico', tela: 'parecidos', alvo: 'parTit', apelidos: 'parecidos mapa'},
+    {tema: 'hist', nome: 'Teste fora da amostra', serve: 'se os dias parecidos acertaram', tela: 'parecidos', alvo: 'oosTit', apelidos: 'oos backtest teste'},
+    {tema: 'hist', nome: 'Teste das combinações', serve: '"No passado" de cada combinação', tela: 'inicio', alvo: 'lgCam|lgC', apelidos: 'no passado backtest teste'},
+    // 10) Juntando tudo
+    {tema: 'tudo', nome: 'O que está acontecendo', serve: 'ciclo, tendência e curto prazo juntos', tela: 'inicio', alvo: 'lgC', apelidos: 'leitura geral resumo'},
+    {tema: 'tudo', nome: 'Combinações', serve: 'sinais que ligam juntos e o plano', tela: 'inicio', alvo: 'lgCam|lgC', apelidos: 'combinacao venda do plano recompra fundo de ciclo'},
+    {tema: 'tudo', nome: 'Atenção agora', serve: 'o que importa hoje no Início', tela: 'inicio', alvo: 'avTop', apelidos: 'avisos alertas atencao'},
+    {tema: 'tudo', nome: 'Plano em ação', serve: 'escada de vendas e recompra', tela: 'inicio', alvo: 'iniPlano', apelidos: 'plano escada degraus'},
+    {tema: 'tudo', nome: 'Minha posição', serve: 'seus BTC, ações, caixa e ordens', tela: 'posicao', alvo: 'posS', apelidos: 'posicao carteira caixa ordens'},
+    {tema: 'tudo', nome: 'Caixa contra o plano', serve: 'quanto do total está em caixa', tela: 'posicao', alvo: 'posCxD', apelidos: 'caixa limite 25 30'},
+    {tema: 'tudo', nome: 'Diário de decisões', serve: 'compras e vendas com a foto do dia', tela: 'posicao', alvo: 'diario', apelidos: 'diario anotacoes'},
+    {tema: 'tudo', nome: 'Alertas de preço', serve: 'avisos quando o preço chegar', tela: 'tecnica', alvo: 'tvAlr', apelidos: 'alerta aviso notificacao'}
+  ];
+  const sem = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const temas = x => Array.isArray(x.tema) ? x.tema : [x.tema];
+  const box = $('idxS'), q = $('idxQ'), nada = $('idxNada'), volta = $('idxVolta'); if (!box || !q) return;
+  const linha = x => `<a class="idxL" href="#${x.tela}" data-ir="${x.tela}" data-idx="1"${x.alvo ? ` data-alvos="${esc(x.alvo)}"` : ''}${x.fx ? ' data-fx="1"' : ''} data-b="${esc(sem(x.nome + ' ' + x.serve + ' ' + (x.apelidos || '')))}">` +
+    `<span><b>${esc(x.nome)}</b><small>${esc(x.serve)}</small></span><em>${esc(CURTO[x.tela] || NOMES[x.tela] || '')} ›</em></a>`;
+  box.innerHTML = TEMAS.map(([id, n, s]) => { const L = CAT.filter(x => temas(x).includes(id));
+    return `<details class="sanf ini idxT" data-t="${id}"><summary><span class="rot"><b>${esc(n)}</b><small>${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div>${L.map(linha).join('')}</div></details>`; }).join('');
+  const filtra = () => { const t = sem(q.value).trim(), P = t.split(/\s+/).filter(Boolean); let tot = 0;
+    box.querySelectorAll('details.idxT').forEach(d => { let n = 0;
+      d.querySelectorAll('.idxL').forEach(a => { const ok = !P.length || P.every(p => a.dataset.b.includes(p)); a.hidden = !ok; if (ok) n++; });
+      const r = d.querySelector('.res'); r.textContent = P.length ? n : r.dataset.n; d.hidden = P.length > 0 && !n; d.open = P.length > 0 && n > 0; tot += n; });
+    nada.hidden = !P.length || tot > 0; };
+  const zera = () => { q.value = ''; filtra(); };
+  q.addEventListener('input', filtra);
+  let yIdx = 0;
+  // alvo existe e não está num bloco escondido (fora a própria tela, que ainda está escondida)
+  const visivel = el => { for (let e = el; e && !(e.classList && e.classList.contains('tela')); e = e.parentElement) if (e.hidden) return false; return true; };
+  // roda antes da navegação geral: escolhe o alvo que existe agora
+  document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('a[data-idx]'); if (!a) return;
+    const id = (a.dataset.alvos || '').split('|').find(i => { const e = document.getElementById(i); return e && visivel(e); });
+    if (id) a.dataset.alvo = id; else delete a.dataset.alvo;
+    yIdx = window.scrollY || 0;
+    setTimeout(() => { if (volta) volta.hidden = false;
+      const e = id && document.getElementById(id);
+      if (e) { if (e.tagName === 'DETAILS') e.open = true; e.classList.remove('idxPisca'); void e.offsetWidth; e.classList.add('idxPisca'); setTimeout(() => e.classList.remove('idxPisca'), 1600); }
+      if (a.dataset.fx) setTimeout(() => { const b = $('tvFxBt'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, 250); }, 80); }, true);
+  let deVolta = false;
+  document.addEventListener('tela', ev => { if (ev.detail !== 'indice') return; if (volta) volta.hidden = true;
+    if (!deVolta) zera(); });
+  if (volta) volta.addEventListener('click', () => { volta.hidden = true; deVolta = true; mostrar('indice'); deVolta = false;
+    try { history.pushState(null, '', '#indice'); } catch (e) {} try { window.scrollTo(0, yIdx); } catch (e) {} });
+  // trocar de tela pelo menu tira a pílula
+  const lado = $('lado'); if (lado) lado.addEventListener('click', ev => { if (ev.target.closest('a[data-ir]') && volta) volta.hidden = true; });
+})();
 try { mostrar((location.hash || '#inicio').slice(1)); } catch (e) { mostrar('inicio'); }
 
 // ---------- gráfico técnico
@@ -5462,7 +5619,7 @@ try { (() => {
       else if (fimL) tp(PIO, 'p-liq', 'c', `Passar de ${mk(fimL)}${vdir ? ' com volume subindo' : ''}`, `É o fim das compradas para liquidar.` + prox);
       if (e5 != null && e5 >= 0) tp(PIO, 'p-etf', 'c', 'ETFs virarem para saída', 'Seria venda de dinheiro institucional voltando.');
       const ord = A => A.filter(x => x.id === 'cruz').concat(...['f', '', 'c'].map(k => A.filter(x => x.k === k && x.id !== 'cruz')));
-      const AB = window.__lgAb || (window.__lgAb = new Set()), it = x => `<details class="lgTp" data-id="${x.id}"${AB.has(x.id) ? ' open' : ''}><summary><i class="${x.k}"></i>${esc(x.t)}</summary><p>${esc(x.d).replace(/\n/g, '<br>')}</p></details>`;
+      const AB = window.__lgAb || (window.__lgAb = new Set()), it = x => `<details class="lgTp" data-id="${x.id}" id="sgT-${x.id}"${AB.has(x.id) ? ' open' : ''}><summary><i class="${x.k}"></i>${esc(x.t)}</summary><p>${esc(x.d).replace(/\n/g, '<br>')}</p></details>`;
       const gat = (r, k, A) => A.length ? `<p class="lgTpH ${k}">${r}</p>` + A.map(it).join('') : '';
       // conclusão (pedido do Diego 07/12): junta todos os tópicos numa leitura curta, por regra. 1) o que acontece nas últimas 24h
       // (leitura cruzada); 2) o que pesa contra e a favor no quadro maior (os títulos dos tópicos, sem os números entre parênteses);
@@ -5666,7 +5823,7 @@ try { (() => {
           `<p class="cmT2">${esc(TST && TST[x.n] ? TST[x.n] : 'Teste histórico: carregando o histórico diário.')}</p></div>`;
         // v159: tocar num quadrinho abre a aba Sinais na parte dele
         const chip = (r, s, k, a) => `<a class="cmC ${k}" href="#sinais" data-ir="sinais" data-alvo="${a}"><small>${r}</small><b>${esc(s)}</b></a>`;
-        CAM = `<details class="cmX" data-id="cam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
+        CAM = `<details class="cmX" data-id="cam" id="lgCam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
           `<span class="cmR">${chip('Ciclo', cS, cK, 'sgCiclo')}${chip('Tendência', tS, tK, 'sgTend')}${chip('Curto prazo', sS, sK, 'sgCn')}</span>` +
           (agC.length ? `<span class="cmAg">${agC.map(x => `<em>${esc(x)}</em>`).join('')}</span>` : '') +
           `<span class="cmV2">${esc(cm)}</span><span class="cmP"><b class="${plK}">Plano:</b> ${esc(plT)}</span></summary>` +
@@ -6589,7 +6746,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 175; let ult = 0;
+(() => { const VERSAO = 176; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
