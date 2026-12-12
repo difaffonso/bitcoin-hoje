@@ -29,7 +29,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1.
+- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -51,6 +51,7 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - v168: alertas de preço que tocaram (BTC e ações) e ainda não foram vistos entram no topo, um por linha (azul se subiu, vermelho se caiu), via window.__alTocados; o toque abre o Gráfico já no ativo (data-ativo → window.__alAbre) e o alerta some (vira visto). O quadro antigo #alrIni não aparece mais. O número no ícone e na aba Gráfico continua.
 - v169: alertas do plano (degraus da escada) que tocaram entram do mesmo jeito, com o texto "Alerta do plano: …".
 - v182: fase do Wyckoff mudou desde ontem; "possível Spring em andamento".
+- v185: Simulador: sugestão nova de entrada (sem posição), posição que bateu stop/alvo/liquidação (até ver a tela, no máximo 24 h) e gestão REALIZAR PARTE/SAIR.
 - Fonte nova ou alerta novo: acrescentar aqui também.
 - v167: o preço do resumo (__planoIn.p) é o fechamento da última vela semanal. Por isso as velas 1D e 1W se renovam a cada minuto (vivoTodos, junto do tempo aberto no gráfico) e ao voltar o app para a frente (visibilitychange/pageshow). Antes só eram buscadas ao abrir o app e o resumo ficava com preço velho.
 
@@ -130,3 +131,14 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 - Gráfico: interruptor "Wyckoff" (st.ind.wy, desligado): linhas da faixa ativa (suporte verde --gc, resistência azul) e rótulos/fases das faixas (marcadores junto das divergências, divDesenha). Índice: linha "Wyckoff (acumulação)" com val e gr: 'wy'.
 - Aviso no iPhone do Wyckoff: ainda não (o servidor precisaria do histórico diário inteiro e da Pressão; fica para depois).
 
+
+## Simulador (v185)
+- Tela data-tela="simulador" (menu logo depois de Minha posição; curto "Simulador"), linha no CAT (temas tudo e hist, val = resultado %). Código no fim do módulo, bloco "v185"; HTML #simPl (placar), #simSug (quadro + formulário), sanfonas em #simS (btc-ini-sanf-v1).
+- Chaves: btc-sim-v1 (dado do Diego, entra na cópia de segurança: saldo, pos, hist, curva, ini {t, p}, rodadas, evt) e btc-sim-teste-v1 (cache ao vivo, 24 h, fora da cópia).
+- faz() chama window.__simFaz(ctx) a cada minuto dentro do bloco do "Atenção agora" (p, tS, sS, combinações ligadas, baleias f/c, Wyckoff Spring/LPS, liquidação, Fed/CPI (barulho), funding, Pressão, níveis acima/abaixo e zonas de muito volume); devolve os itens do "Atenção agora". Não mexe no Plano de ciclo, na Minha posição nem no "Plano:".
+- Cortes em LIMS (logo depois do LIM). Velas diárias da Binance (__PRESS.ser), só dias fechados; preço ao vivo = __planoIn.p. Médias 9/21/50/200, RSI 14, Estocástico RSI 14 (3/3), MACD, ATR 14, volume ÷ média de 21.
+- Setups A–F como no pedido (C e F contra a tendência: risco 1%, só 1x). Filtros: tendência semanal contra (só C/F), curto prazo, "Queda com venda real"/"Alta com comprador de verdade" bloqueiam; Limpeza, baleias, Wyckoff, Alta frágil e liquidação a ≤3% contam na Força; Fed/CPI no dia e na véspera, stop > 2× ATR e ganho/risco < 2 = ESPERAR.
+- Stop = nível do setup (ou mínima/máxima de 5 dias) ∓ 0,5× ATR; alvo 1 = próximo nível no caminho (senão 2× o risco); alvo 2 = nível seguinte (senão 3× o risco). Tamanho = 2% do saldo ÷ distância do stop; passou do saldo: 2x só em A/B/D/E com a tendência a favor, senão o saldo em 1x.
+- Posição: custo 0,05% na entrada e na saída; liquidação a 2x com 45% contra; saldo nunca negativo. Alvo 1 realiza 50% e põe o stop na entrada; alvo final fecha tudo; stop e alvo na mesma vela = stop. Ao abrir o app/tela, confere as velas de 1 h da Binance desde a última conferência (window.__v1h ou busca com startTime).
+- "Criar aviso no stop e no alvo" = window.__alSimCria (alertas manuais do BTC em btc-alertas-v1, Web Push se ligado).
+- Teste no passado (roda()): sem os filtros ao vivo, níveis só de pivôs diários/longos e média de 200 dias, tendência semanal aproximada; F sem funding (teste parcial). Sai no alvo 2, no stop ou em LIMS.maxDias (21) dias.

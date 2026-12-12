@@ -412,6 +412,17 @@ a.pcL:hover b{text-decoration:underline}
 .posOr .x{font:inherit;font-size:20px;line-height:1;width:40px;height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:8px;cursor:pointer}
 .posBtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .posBtn{font:inherit;font-size:14.5px;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 16px;min-height:40px;cursor:pointer;touch-action:manipulation}
+.simW .az{color:var(--up)}.simW .vm{color:var(--dn)}.simAv{margin:2px 0 12px;font-size:13px}
+.simPl{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:10px 14px;margin:6px 0 10px}.simPl div{display:flex;flex-direction:column;gap:1px}
+.simPl small{font-size:12px;color:var(--mut)}.simPl b{font-size:17px;font-variant-numeric:tabular-nums}.simPl em{font-style:normal;font-size:12.5px;color:var(--mut)}.simPl em.az{color:var(--up)}.simPl em.vm{color:var(--dn)}
+.simSeg{font-size:14px;margin:0 0 12px;color:var(--mut)}.simSeg b{font-weight:600}
+.simQ{border:1px solid var(--rule);border-left:5px solid var(--mut);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.simQ.az{border-left-color:var(--up)}.simQ.vm{border-left-color:var(--dn)}
+.simAc{display:block;font-size:24px;letter-spacing:.02em}.simQ.az .simAc{color:var(--up)}.simQ.vm .simAc{color:var(--dn)}.simSub{margin:2px 0 8px;font-size:14.5px}
+.simNs{display:grid;grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:8px 14px;margin:6px 0;font-size:15px;font-variant-numeric:tabular-nums}.simNs span{display:flex;flex-direction:column}.simNs small{font-size:12px;color:var(--mut)}
+.simF{margin:6px 0;font-size:14px;font-weight:600}.simH{margin:10px 0 2px;font-size:14px;font-weight:700}.simPor{margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px;line-height:1.45}.simPor li{margin:2px 0}.simPor li.no{color:var(--mut)}
+.simInv{font-size:14px;margin:6px 0}.simD{margin:6px 0}.simD>summary{cursor:pointer;font-size:14px;color:var(--mut)}.simT{font-size:14px;margin:6px 0}.simConf{font-size:14.5px;margin:6px 0}
+.simFm{border:1px dashed var(--rule);border-radius:12px;padding:10px 14px;margin:0 0 12px}.simFm select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%}
+.simOp{border-top:1px solid var(--rule)}.simOp>summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:14px}.simOp>summary b{font-variant-numeric:tabular-nums}
 .posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
 .posTot{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:6px 0 10px}
 .posTot b{font-size:clamp(34px,4.6vw,48px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05}
@@ -1301,6 +1312,23 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 </div></section>
 </main>
 
+<!-- ============================================================ SIMULADOR (v185) -->
+<main class="tela simW" data-tela="simulador" hidden>
+<section class="band"><div class="wrap">
+  <h1 class="h1s" id="simTit">Simulador de swing trade</h1>
+  <p class="note simAv">Simulação para aprender; não é recomendação e não mexe no plano de ciclo.</p>
+  <div id="simPl"></div>
+  <div id="simSug"></div>
+  <div class="iniS" id="simS">
+  <details class="sanf ini" data-k="simCurva"><summary><b class="rot">Curva do saldo</b><span class="res" id="simCurvaR"></span></summary><div><div class="chart" id="simG" role="img" aria-label="Saldo do simulador ao longo do tempo"></div></div></details>
+  <details class="sanf ini" data-k="simHist"><summary><b class="rot">Operações</b><span class="res" id="simHistR"></span></summary><div><div id="simHist"></div></div></details>
+  <details class="sanf ini" data-k="simTeste"><summary><b class="rot">Teste dos setups no passado</b><span class="res" id="simTstR"></span></summary><div><div id="simTst"></div></div></details>
+  <details class="sanf ini" data-k="simRod"><summary><b class="rot">Rodadas anteriores</b><span class="res">e recomeçar do zero</span></summary><div><div id="simRod"></div></div></details>
+  </div>
+  <p class="note">Setups: A recuo em alta, B rompimento, C repique de sobrevenda, D repique em baixa, E perda de suporte, F esticado em resistência. Arrisca 2% do saldo por operação (1% nos contra a tendência). Fica só neste aparelho.</p>
+</div></section>
+</main>
+
 <!-- ============================================================ COTAÇÕES -->
 <main class="tela" data-tela="cotacoes" hidden>
 <section class="band"><div class="wrap">
@@ -2116,6 +2144,9 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
   bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
+// v185: cortes do Simulador de swing trade (US$, frações e dias). risco = parte do saldo arriscada até o stop (contra a tendência: metade).
+const LIMS = {saldo0: 2000, risco: 0.02, custo: 0.0005, liq2x: 0.45, perto21: 0.015, rsiA: [40, 55], rsiD: [45, 60], stLo: 20, stHi: 80, volRomp: 1.5, reteste: 0.01,
+  rsiC: 30, rsiF: 70, pressC: 20, supC: 0.03, resF: 0.02, liqPerto: 0.03, grMin: 2, folgaAtr: 0.5, stopMaxAtr: 2, alvo2R: 3, beR: 1, maxDias: 21, casos: 5};
 // v182: cortes do Wyckoff (os mesmos do limiares.json, seção "wyckoff"; o app troca pelos do arquivo se a busca der certo). % em pontos percentuais, prazos em dias.
 const LIMW = {scQueda: 20, scVol: 2, scPress: 20, scJan: 5, arMin: 3, arMax: 30, piv: 3, altMin: 10, altMax: 40, stPerto: 5, stFura: 3, faixaTol: 3, bMin: 15,
   springMax: 15, springDias: 7, semSpB: 60, sosVol: 1.5, eSem: 2, eRecuo: 3, springRecente: 10, aMax: 120, distDias: 30, distLarg: 20, distTopo: 25, distAlta: 50, posE: 180, casos: 5};
@@ -3048,7 +3079,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 184. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 185. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3562,6 +3593,7 @@ const IC = { // v183: ícones modernos (traço arredondado + preenchimento suave
   sinais: '<rect class="d" x="3" y="3" width="18" height="18" rx="5.5"/><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M6.5 12.5h2.4l1.9-4.2 2.5 7.9 1.9-3.7h2.3"/>',
   indice: '<rect class="d" x="3" y="3.5" width="12" height="15" rx="3"/><path d="M15 6.5V6.5a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h4"/><path d="M6.5 8h5M6.5 11.5h3"/><circle cx="16" cy="15.5" r="3.6"/><path d="M18.7 18.2 21 20.5"/>',
   posicao: '<path class="d" d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5V6a2 2 0 0 1 2-2h10.5v3.5"/><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 11.5h-3.5a2 2 0 0 0 0 4H20"/>',
+  simulador: '<rect class="d" x="3" y="3" width="18" height="18" rx="5.5"/><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M7 15l3.2-3.6 2.6 2.2L17 9"/><path d="M14.5 9H17v2.5"/><path d="M7 18h10" stroke-width="1.4"/>',
   cotacoes: '<rect class="d" x="3" y="4" width="18" height="16" rx="4.5"/><rect x="3" y="4" width="18" height="16" rx="4.5"/><path d="M7 15.5l3-3.5 2.5 2 4.5-5"/><path d="M14 9h3v3"/>',
   cenario: '<path class="d" d="M2.5 19.5 9 9l4 6 2.5-3.5 6 8z"/><path d="M2.5 19.5 9 9l4 6 2.5-3.5 6 8z"/><path d="M9 9V3.5l4.5 1.6L9 6.7"/>',
   tecnica: '<rect class="d" x="4.5" y="8" width="5" height="8" rx="1.3"/><rect x="4.5" y="8" width="5" height="8" rx="1.3"/><path d="M7 4.5V8M7 16v3.5"/><rect class="d" x="14.5" y="5.5" width="5" height="9" rx="1.3"/><rect x="14.5" y="5.5" width="5" height="9" rx="1.3"/><path d="M17 3v2.5M17 14.5V20"/>',
@@ -3580,6 +3612,7 @@ const tiles = [
   ['sinais', 'Sinais', '', 'cenário agora, indicadores e níveis'],
   ['indice', 'Todos os indicadores', '', 'procure por tema e vá direto'],
   ['posicao', 'Minha posição', '', 'BTC, ordens e caixa'],
+  ['simulador', 'Simulador de swing trade', '', 'treino com US$ 2.000 fictícios'],
   ['cotacoes', 'Cotações', '', 'ações, cripto, índices e câmbio ao vivo'],
   ['cenario', 'Cenário e zonas', window.__cenResumo || '', 'fase do ciclo, zonas e quedas'],
   ['tecnica', 'Gráfico de velas e médias', `RSI ${nf(H.rsi14)}`, `preço ${pct(dist50)} contra a média de 50`],
@@ -3594,9 +3627,9 @@ const tiles = [
   ['sobre', 'Como ler e fontes', '', 'o que é cada número e o que ficou de fora']
 ];
 // v184: cor de cada aba, das mesmas cores dos temas do Índice (sem azul nem vermelho)
-const COR_IC = {inicio: 'esticado', sinais: 'curto', indice: 'ciclo', posicao: 'grande', cotacoes: 'tend', cenario: 'niveis', tecnica: 'fora', parecidos: 'hist', capitulacao: 'fundo', sentimento: 'esticado', liquidacoes: 'curto', alavancagem: 'tudo', fluxos: 'grande', ciclos: 'ciclo', longo: 'tend', sobre: 'tudo'};
+const COR_IC = {inicio: 'esticado', sinais: 'curto', indice: 'ciclo', posicao: 'grande', simulador: 'hist', cotacoes: 'tend', cenario: 'niveis', tecnica: 'fora', parecidos: 'hist', capitulacao: 'fundo', sentimento: 'esticado', liquidacoes: 'curto', alavancagem: 'tudo', fluxos: 'grande', ciclos: 'ciclo', longo: 'tend', sobre: 'tudo'};
 const NOMES = Object.fromEntries(tiles.map(t => [t[0], t[1]]));
-const CURTO = {inicio: 'Início', sinais: 'Sinais', indice: 'Índice', posicao: 'Posição', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
+const CURTO = {inicio: 'Início', sinais: 'Sinais', indice: 'Índice', posicao: 'Posição', simulador: 'Simulador', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
 NOMES.inicio = 'Início';
 $('lado').innerHTML = [['inicio', 'Início', '', 'conclusão de curto e longo prazo'], ...tiles].map(([id, t, v, s2]) =>
   `<a href="#${id}" data-ir="${id}" title="${esc(t)}" style="--ic:var(--tc-${COR_IC[id] || 'tudo'})"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg><b><span class="ln">${esc(t)}</span><span class="cu" hidden>${esc(CURTO[id])}</span></b><small>${esc(v ? v + ' · ' + s2 : s2)}</small></a>`).join('');
@@ -3732,6 +3765,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'tudo', nome: 'Plano em ação', serve: 'escada de vendas e recompra', tela: 'inicio', alvo: 'iniPlano', apelidos: 'plano escada degraus'},
     {tema: 'tudo', nome: 'Minha posição', serve: 'seus BTC, ações, caixa e ordens', tela: 'posicao', alvo: 'posS', apelidos: 'posicao carteira caixa ordens'},
     {tema: 'tudo', nome: 'Caixa contra o plano', serve: 'quanto do total está em caixa', tela: 'posicao', alvo: 'posCxD', apelidos: 'caixa limite 25 30', val: () => vf('cx')},
+    {tema: ['tudo', 'hist'], nome: 'Simulador de swing trade', serve: 'treinar entradas com US$ 2.000 fictícios', tela: 'simulador', alvo: 'simSug', apelidos: 'swing trade simulador treino paper trading setup stop alvo vender a descoberto short', val: () => window.__simVal ? window.__simVal() : null},
     {tema: 'tudo', nome: 'Diário de decisões', serve: 'compras e vendas com a foto do dia', tela: 'posicao', alvo: 'diario', apelidos: 'diario anotacoes'},
     {tema: 'tudo', nome: 'Alertas de preço', serve: 'avisos quando o preço chegar', tela: 'tecnica', alvo: 'tvAlr', apelidos: 'alerta aviso notificacao'}
   ];
@@ -5387,6 +5421,11 @@ try { velasTV = (() => {
     if (!mudou && novos.length === velhos.length) return;
     alGuarda(l.filter(a => !a.o).concat(novos)); alMudou(); }
   window.__alPlano = () => { try { alPlano(); } catch (e) { console.error(e); } };
+  // v185: avisos de preço comuns (BTC) no stop e nos alvos da posição do Simulador; não repete um que já existe no mesmo preço
+  window.__alSimCria = ps => { const agora = precoDe('BTC'); if (!(agora > 0)) return null; const l = alLista(); let n = 0;
+    ps.forEach(v => { v = Math.round(v); if (!(v > 0) || l.filter(a => !a.o).length >= 60 || l.some(a => a.ativo === 'BTC' && !a.o && !a.disp && Math.abs(a.p - v) < 1)) return;
+      l.push({id: hexAl(6), ativo: 'BTC', p: v, dir: v >= agora ? 'acima' : 'abaixo', criado: Date.now()}); n++; });
+    if (n) { alGuarda(l); alMudou(); } return {n, ligado: AV.estado === 'ligado'}; };
 
   // conferência com o app aberto, a cada minuto
   function toastAl(t, c) { let el = $('alrToast');
@@ -6219,6 +6258,11 @@ try { (() => {
           if (L && L.ac && perto(L.ac.ini, 0.03) && L.ac.ini > p) av(`Vendidas para liquidar logo acima (a partir de ${mk(L.ac.ini)})`, 'f', 'liquidacoes');
           if (e5 != null && Math.abs(e5) >= 2 * LIMB.etf5) av(`ETFs ${e5 > 0 ? 'entrando' : 'saindo'} forte (${usd(Math.abs(e5) * 1e6)} em 5 pregões)`, e5 > 0 ? 'f' : 'c', 'fluxos');
           { const xT = TP.find(x => x.id === 'cex'); if (xT && xT.k) av(xT.t, xT.k, 'sinais', 'sgCn'); }
+          // v185: Simulador de swing trade: recalcula a sugestão com as mesmas leituras e devolve os itens do "Atenção agora"
+          try { const WYs = !WYL ? '' : WYL.spAnd ? 'possível Spring em andamento' : WYL.spRec ? 'Spring recente' : WYL.A && WYL.f === 'D' && WYL.A.lps && WYL.A.lps.length ? 'LPS (fase D)' : '';
+            const SIA = window.__simFaz ? window.__simFaz({p, tS, sS, on: ON.map(x => x.n), bal: {f: BL.f || 0, c: BL.c || 0}, wy: WYs, liq: L ? {ab: L.ab, ac: L.ac} : null, barulho, fr, pr20: !!PR && PR.v >= LIMS.pressC,
+              niv: acima.concat(abaixo), vp: (() => { try { const V = window.__vpNos(); return V ? V.nos : []; } catch (e) { return []; } })()}) : [];
+            (SIA || []).forEach(x => AV.push(x)); } catch (e) { console.error(e); }
           // v168: alertas de preço que tocaram e ainda não foram vistos (BTC e ações), sempre no topo; somem ao abrir o Gráfico
           try { (window.__alTocados ? window.__alTocados() : []).forEach(a => AV.push({t: a.t, k: a.sobe ? 'f' : 'c', ir: 'tecnica', alvo: 'tvAlr', ativo: a.ativo, al: 'al-' + a.id})); } catch (e) {}
           // v163 (pedido do Diego 09/12): com algo relevante, a lista vai para o quadro do topo, em vermelho (no lugar do "nada mudou");
@@ -6646,7 +6690,7 @@ try { (() => {
     W.querySelectorAll('details.ini').forEach(d => { const k = d.dataset.k; d.open = !!E[k];
       d.addEventListener('toggle', () => { E[k] = d.open; try { localStorage.setItem(KS, JSON.stringify(E)); } catch (e) {} }); }); })();
   // v159: as sanfonas do Início, de Sinais (Curto e longo prazo) e do Cenário (Medidores, Divergência, Placar, Esticado) usam a mesma regra
-  (() => { const WS = ['iniS', 'sgS', 'cenS'].map(id => $(id)).filter(Boolean); if (!WS.length) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
+  (() => { const WS = ['iniS', 'sgS', 'cenS', 'simS'].map(id => $(id)).filter(Boolean); if (!WS.length) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
     let E = {}; try { E = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
     const DS = WS.flatMap(W => [...W.querySelectorAll('details.ini')]);
     DS.forEach(d => { const k = d.dataset.k; d.open = k in E ? !!E[k] : !!PAD[k];
@@ -6770,7 +6814,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -6856,6 +6900,388 @@ try { (() => {
 })(); } catch (e) {}
 
 }
+
+  // ---------- v185 (pedido do Diego 12/12): Simulador de swing trade (dias a ~3 semanas) com US$ 2.000 fictícios.
+  // Sugestão só com as regras do app (setups A–F + filtros cruzados), recalculada a cada faz() por window.__simFaz(ctx).
+  // Dados do Diego em btc-sim-v1 (cópia de segurança); teste dos setups no passado em btc-sim-teste-v1 (cache ao vivo, 24 h).
+  // Não mexe no Plano de ciclo, na Minha posição nem no "Plano:".
+  (() => {
+    const KS = 'btc-sim-v1', KT = 'btc-sim-teste-v1', DIA = 864e5, HORA = 36e5, L = LIMS;
+    const $s = id => document.getElementById(id);
+    const n0 = (v, d = 0) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+    const us = v => 'US$ ' + n0(Math.round(v)), us2 = v => (v < 0 ? '−' : '') + 'US$ ' + n0(Math.abs(v), Math.abs(v) < 100 ? 2 : 0);
+    const sg = v => (v > 0 ? '+' : v < 0 ? '−' : ''), pc = (v, d = 1) => sg(v) + n0(Math.abs(v), d) + '%', usS = v => sg(v) + 'US$ ' + n0(Math.abs(v), Math.abs(v) < 100 ? 2 : 0);
+    const kc = v => v > 0 ? 'az' : v < 0 ? 'vm' : '';
+    const dBr = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2); };
+    const hBr = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).replace(',', '');
+    const SETN = {A: 'Recuo em alta', B: 'Rompimento', C: 'Repique de sobrevenda', D: 'Repique em baixa', E: 'Perda de suporte', F: 'Esticado em resistência', M: 'Do meu jeito'};
+    const CONTRA = {C: 1, F: 1};
+    // ----- estado (btc-sim-v1): saldo, posição aberta, histórico, curva do saldo, início (data e preço do BTC) e rodadas anteriores
+    const novo = p => ({v: 1, saldo0: L.saldo0, saldo: L.saldo0, ini: {t: Date.now(), p: p > 0 ? p : null}, pos: null, hist: [], curva: [[Date.now(), L.saldo0]], rodadas: [], evt: null});
+    const ler = () => { try { const o = JSON.parse(localStorage.getItem(KS) || 'null'); if (o && typeof o === 'object' && isFinite(o.saldo)) {
+      o.hist = Array.isArray(o.hist) ? o.hist : []; o.curva = Array.isArray(o.curva) && o.curva.length ? o.curva : [[o.ini && o.ini.t || Date.now(), o.saldo0 || L.saldo0]];
+      o.rodadas = Array.isArray(o.rodadas) ? o.rodadas : []; o.saldo0 = o.saldo0 || L.saldo0; o.ini = o.ini || {t: Date.now(), p: null}; return o; } } catch (e) {} return null; };
+    let S = ler();
+    const grava = () => { try { localStorage.setItem(KS, JSON.stringify(S)); } catch (e) {} };
+
+    // ----- indicadores diários (velas diárias da Binance do app: window.__PRESS.ser; só dias fechados)
+    const smaF = (a, k) => { const o = new Array(a.length).fill(null); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= k) s -= a[i - k]; if (i >= k - 1) o[i] = s / k; } return o; };
+    const emaF = (a, k) => { const m = 2 / (k + 1), o = []; let e = null; for (const x of a) { e = e == null ? x : e + m * (x - e); o.push(e); } return o; };
+    const rsiF = (a, k = 14) => { const o = new Array(a.length).fill(null); let g = 0, l = 0;
+      for (let i = 1; i < a.length; i++) { const d = a[i] - a[i - 1], up = d > 0 ? d : 0, dn = d < 0 ? -d : 0;
+        if (i <= k) { g += up; l += dn; if (i < k) continue; g /= k; l /= k; } else { g = (g * (k - 1) + up) / k; l = (l * (k - 1) + dn) / k; }
+        o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } return o; };
+    const smN = (a, m) => a.map((x, i) => { if (i < m - 1) return null; let s = 0; for (let j = i - m + 1; j <= i; j++) { if (a[j] == null) return null; s += a[j]; } return s / m; });
+    const stochF = (r, k = 14) => { const raw = r.map((x, i) => { if (x == null || i < k - 1) return null; let lo = Infinity, hi = -Infinity;
+      for (let j = i - k + 1; j <= i; j++) { if (r[j] == null) return null; if (r[j] < lo) lo = r[j]; if (r[j] > hi) hi = r[j]; } return hi > lo ? (x - lo) / (hi - lo) * 100 : 50; });
+      const K = smN(raw, 3); return [K, smN(K, 3)]; };
+    const prep = ser => { const now = Date.now(); let n = ser.t.length; while (n > 0 && ser.t[n - 1] + DIA > now) n--; if (n < 400) return null;
+      const c = ser.c.slice(0, n), h = ser.h.slice(0, n), l = ser.l.slice(0, n), v = ser.v.slice(0, n), t = ser.t.slice(0, n), P = ser.P ? ser.P.slice(0, n) : null;
+      const rsi = rsiF(c), [K, D] = stochF(rsi), e12 = emaF(c, 12), e26 = emaF(c, 26), mc = c.map((x, i) => e12[i] - e26[i]), si = emaF(mc, 9);
+      const tr = c.map((x, i) => i ? Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])) : h[i] - l[i]);
+      const atr = new Array(n).fill(null); { let a = 0; for (let i = 0; i < n; i++) { if (i < 14) { a += tr[i]; if (i === 13) atr[i] = a /= 14; } else atr[i] = a = (a * 13 + tr[i]) / 14; } }
+      const vm = smN(v, 21), vr = v.map((x, i) => i > 21 && vm[i - 1] > 0 ? x / vm[i - 1] : null);
+      // pivôs para os níveis do teste: diários (8 dias de cada lado, último ano) e longos (20 dias, ~4 semanas, desde 2017)
+      const pv = []; [[8, 1, 400], [20, 2, 2000]].forEach(([k, w, jan]) => { for (let q = k; q < n - k; q++) { let lo = true, hi = true;
+        for (let j = q - k; j <= q + k; j++) { if (j === q) continue; if (l[j] < l[q]) lo = false; if (h[j] > h[q]) hi = false; if (!lo && !hi) break; }
+        if (lo) pv.push({q, cf: q + k, v: l[q], w, jan}); if (hi) pv.push({q, cf: q + k, v: h[q], w, jan}); } });
+      return {n, t, c, h, l, v, P, rsi, K, D, mh: mc.map((x, i) => x - si[i]), atr, vr, s9: smaF(c, 9), s21: smaF(c, 21), s50: smaF(c, 50), s200: smaF(c, 200), pv}; };
+    let XC = null, XS = '';
+    const dadosX = () => { const ser = window.__PRESS && window.__PRESS.ser; if (!ser || !ser.c || !ser.h || !ser.v || ser.c.length < 400) return null;
+      const sig = ser.t.length + ':' + ser.t[ser.t.length - 1] + ':' + Math.floor(Date.now() / DIA); if (XC && XS === sig) return XC;
+      try { XC = prep(ser); XS = sig; } catch (e) { console.error(e); XC = null; } return XC; };
+    // junta níveis a menos de 1,5% um do outro (fica o mais forte)
+    const agrupa = A => { const o = A.filter(x => x && x.v > 0).sort((a, b) => a.v - b.v), G = [];
+      o.forEach(x => { const g = G[G.length - 1]; if (g && x.v <= g.lo * 1.015) g.it.push(x); else G.push({lo: x.v, it: [x]}); });
+      return G.map(g => { const r = g.it.slice().sort((a, b) => (b.w || 1) - (a.w || 1))[0]; return {v: r.v, n: r.n || 'nível', forte: g.it.length >= 2 || g.it.some(x => x.forte || (x.w || 1) >= 2)}; }); };
+    const nivTeste = (X, i) => agrupa(X.pv.filter(x => x.cf <= i && x.q >= i - x.jan).map(x => ({v: x.v, w: x.w, n: x.w >= 2 ? 'topo/fundo longo' : 'topo/fundo diário'})).concat(X.s200[i] ? [{v: X.s200[i], w: 2, n: 'média de 200 dias'}] : []));
+    // divergência diária no RSI: fundo (ou topo) mais baixo (alto) no preço com o RSI mais alto (baixo), o último nos últimos 10 dias
+    const diverg = (X, i, alta) => { const A = alta ? X.l : X.h, R = X.rsi, piv = q => { for (let j = q - 3; j <= q + 2; j++) if (j !== q && (alta ? A[j] < A[q] : A[j] > A[q])) return false; return true; };
+      for (let q2 = i - 2; q2 >= i - 10; q2--) { if (q2 < 40 || !piv(q2) || R[q2] == null) continue;
+        let q1 = -1; for (let q = q2 - 5; q >= q2 - 30; q--) if (piv(q) && (q1 < 0 || (alta ? A[q] < A[q1] : A[q] > A[q1]))) q1 = q;
+        if (q1 >= 0 && R[q1] != null && (alta ? A[q2] < A[q1] && R[q2] > R[q1] + 1 : A[q2] > A[q1] && R[q2] < R[q1] - 1)) return true; }
+      return false; };
+    // tendência semanal aproximada para o teste (a mesma ideia da do app: preço contra a média de 50 semanas e RSI semanal contra 50)
+    const tendTeste = (X, i) => { if (i < 400) return ''; const w = []; for (let j = i; j >= 0 && w.length < 51; j -= 7) w.unshift(X.c[j]); if (w.length < 51) return '';
+      const m50 = w.slice(1).reduce((a, b) => a + b, 0) / 50, ch = w.slice(-15); let u = 0, d = 0; for (let j = 1; j < ch.length; j++) { const x = ch[j] - ch[j - 1]; if (x > 0) u += x; else d -= x; }
+      const rw = d === 0 ? 100 : 100 - 100 / (1 + u / d), p = X.c[i]; return p >= m50 && rw >= 50 ? 'De alta' : p < m50 && rw < 50 ? 'De baixa' : 'Sem direção'; };
+
+    // ----- os 6 setups. ext = leituras ao vivo (null no teste do passado). Cada condição: [texto, ok, o que falta]
+    const setups = (X, i, p, nv, ext) => { const c = X.c, a = X.atr[i], r = X.rsi[i], s21 = X.s21[i], s50 = X.s50[i]; if (!(a > 0) || r == null || !s50) return [];
+      const ab = nv.filter(x => x.v < p * 0.999).sort((x, y) => y.v - x.v), ac = nv.filter(x => x.v > p * 1.001).sort((x, y) => x.v - y.v);
+      const cru = (sobe) => [i, i - 1].some(j => { const K = X.K, D = X.D; if (K[j] == null || D[j] == null || K[j - 1] == null || D[j - 1] == null) return false;
+        return sobe ? K[j - 1] <= D[j - 1] && K[j] > D[j] && Math.min(K[j - 1], K[j]) < L.stLo : K[j - 1] >= D[j - 1] && K[j] < D[j] && Math.max(K[j - 1], K[j]) > L.stHi; });
+      const lo5 = Math.min(...X.l.slice(i - 4, i + 1)), hi5 = Math.max(...X.h.slice(i - 4, i + 1));
+      const rompe = (sobe) => { for (let j = i; j >= i - 4; j--) { if (!(X.vr[j] >= L.volRomp)) continue;
+        const lv = nv.filter(x => sobe ? c[j] > x.v && c[j - 1] <= x.v : c[j] < x.v && c[j - 1] >= x.v).sort((x, y) => sobe ? y.v - x.v : x.v - y.v)[0];
+        if (lv && c.slice(j, i + 1).every(x => sobe ? x > lv.v * (1 - L.reteste) : x < lv.v * (1 + L.reteste))) return {j, lv}; } return null; };
+      const O = [], mk = (id, lado, cond, ref, extra) => O.push(Object.assign({id, lado, nome: SETN[id], cond, ref, lo5, hi5, ab, ac, a}, extra || {}));
+      // A. recuo em alta
+      { const sup = ab.find(x => p / x.v - 1 <= L.perto21), n21 = s21 && Math.abs(p / s21 - 1) <= L.perto21, cu = cru(true);
+        mk('A', 1, [['diária acima da média de 50 e a de 21 acima da de 50', c[i] > s50 && s21 > s50, 'falta a diária voltar para cima da média de 50 com a de 21 acima'],
+          ['preço até 1,5% da média de 21 ou de um suporte', !!(n21 || sup), `falta o preço recuar até a média de 21 (${us(s21)})${ab[0] ? ` ou o suporte de ${us(ab[0].v)}` : ''}`],
+          [`RSI entre ${L.rsiA[0]} e ${L.rsiA[1]} (${n0(r)})`, r >= L.rsiA[0] && r <= L.rsiA[1], r > L.rsiA[1] ? `falta o RSI esfriar para ${L.rsiA[1]} ou menos (está em ${n0(r)})` : `falta o RSI voltar para ${L.rsiA[0]}–${L.rsiA[1]} (está em ${n0(r)})`],
+          ['Estocástico RSI cruzando para cima abaixo de 20', cu, 'falta o Estocástico RSI cruzar para cima abaixo de 20']],
+          n21 ? s21 : sup ? sup.v : null, {refN: n21 ? 'média de 21' : sup ? sup.n : ''}); }
+      // B. rompimento (entrada no reteste)
+      { const R = rompe(true), ok2 = !!R && Math.abs(p / R.lv.v - 1) <= L.reteste;
+        mk('B', 1, [['fechamento diário acima da resistência com volume 1,5× a média', !!R, 'falta um fechamento diário acima da resistência' + (ac[0] ? ` (${us(ac[0].v)})` : '') + ' com volume 1,5× a média'],
+          ['preço no reteste (até 1% do nível)', ok2, R ? `falta o preço voltar ao nível rompido (${us(R.lv.v)}) para o reteste` : 'falta o reteste do nível rompido']], R ? R.lv.v : null, {refN: R ? R.lv.n : ''}); }
+      // C. repique de sobrevenda (contra a tendência): metade do tamanho, só 1x
+      { const rl = Math.min(r, X.rsi[i - 1] == null ? r : X.rsi[i - 1]), dv = diverg(X, i, true), pr = (!!ext && ext.pr20) || (!!X.P && Math.max(...X.P.slice(i - 4, i + 1).map(x => x || 0)) >= L.pressC);
+        const sup = nv.find(x => x.forte && x.v <= p * 1.01 && p / x.v - 1 <= L.supC);
+        mk('C', 1, [[`RSI 30 ou menos (${n0(rl)})`, rl <= L.rsiC, `falta o RSI cair para 30 ou menos (está em ${n0(r)})`],
+          ['divergência de alta ou Pressão de capitulação 20+', dv || pr, 'falta divergência de alta no RSI diário ou Pressão de capitulação 20+'],
+          ['suporte forte logo abaixo (até 3%)', !!sup, 'falta um suporte forte a até 3% abaixo']], sup ? Math.min(sup.v, p) : null, {refN: sup ? sup.n : ''}); }
+      // D. repique em baixa (venda a descoberto)
+      { const res = ac.find(x => x.v / p - 1 <= L.perto21), n21 = s21 && Math.abs(p / s21 - 1) <= L.perto21, cd = cru(false);
+        mk('D', -1, [['diária abaixo da média de 50 e a de 21 abaixo da de 50', c[i] < s50 && s21 < s50, 'falta a diária ficar abaixo da média de 50 com a de 21 abaixo'],
+          ['preço até 1,5% da média de 21 ou de uma resistência', !!(n21 || res), `falta o preço subir até a média de 21 (${us(s21)})${ac[0] ? ` ou a resistência de ${us(ac[0].v)}` : ''}`],
+          [`RSI entre ${L.rsiD[0]} e ${L.rsiD[1]} (${n0(r)})`, r >= L.rsiD[0] && r <= L.rsiD[1], r < L.rsiD[0] ? `falta o RSI subir para ${L.rsiD[0]}–${L.rsiD[1]} (está em ${n0(r)})` : `falta o RSI esfriar para ${L.rsiD[1]} ou menos (está em ${n0(r)})`],
+          ['Estocástico RSI cruzando para baixo acima de 80', cd, 'falta o Estocástico RSI cruzar para baixo acima de 80']],
+          n21 ? s21 : res ? res.v : null, {refN: n21 ? 'média de 21' : res ? res.n : ''}); }
+      // E. perda de suporte (entrada no reteste por baixo)
+      { const R = rompe(false), ok2 = !!R && Math.abs(p / R.lv.v - 1) <= L.reteste;
+        mk('E', -1, [['fechamento diário abaixo do suporte com volume 1,5× a média', !!R, 'falta um fechamento diário abaixo do suporte' + (ab[0] ? ` (${us(ab[0].v)})` : '') + ' com volume 1,5× a média'],
+          ['preço no reteste por baixo (até 1% do nível)', ok2, R ? `falta o preço voltar ao nível perdido (${us(R.lv.v)}) para o reteste` : 'falta o reteste do nível perdido']], R ? R.lv.v : null, {refN: R ? R.lv.n : ''}); }
+      // F. esticado em resistência (contra a tendência): metade do tamanho, só 1x
+      { const rh = Math.max(r, X.rsi[i - 1] == null ? r : X.rsi[i - 1]), dv = diverg(X, i, false), res = ac.find(x => x.v / p - 1 <= L.resF);
+        const cond = [[`RSI 70 ou mais (${n0(rh)})`, rh >= L.rsiF, `falta o RSI subir para 70 ou mais (está em ${n0(r)})`], ['divergência de baixa no RSI diário', dv, 'falta divergência de baixa no RSI diário'],
+          ['resistência a até 2% acima', !!res, 'falta uma resistência a até 2% acima']];
+        if (ext) cond.push(['funding alto ou "Alta frágil" ligada', ext.frAlto || ext.on.includes('Alta frágil'), 'falta funding alto ou a combinação "Alta frágil"']);
+        mk('F', -1, cond, res ? Math.max(res.v, p) : null, {refN: res ? res.n : ''}); }
+      return O; };
+    // stop, alvos e ganho/risco de um setup
+    const niveisDe = (st, p) => { const lado = st.lado, a = st.a;
+      let base = st.ref != null ? (lado > 0 ? Math.min(st.ref, p) : Math.max(st.ref, p)) : (lado > 0 ? st.lo5 : st.hi5);
+      if (st.id === 'A' || st.id === 'D') base = lado > 0 ? Math.min(base, st.lo5 >= base - a ? st.lo5 : base) : Math.max(base, st.hi5 <= base + a ? st.hi5 : base);
+      const stop = lado > 0 ? base - L.folgaAtr * a : base + L.folgaAtr * a, R = Math.abs(p - stop);
+      const cam = (lado > 0 ? st.ac : st.ab).filter(x => lado > 0 ? x.v > p * 1.003 : x.v < p * 0.997);
+      const a1 = cam[0] ? cam[0].v : p + lado * 2 * R, a1n = cam[0] ? cam[0].n : '2× o risco (sem nível no caminho)';
+      let a2 = cam[1] ? cam[1].v : p + lado * L.alvo2R * R, a2n = cam[1] ? cam[1].n : `${L.alvo2R}× o risco`;
+      if (lado > 0 ? a2 <= a1 : a2 >= a1) { a2 = a1 + lado * R; a2n = 'alvo 1 + 1× o risco'; }
+      return {stop, base, R, a1, a1n, a2, a2n, rr: R > 0 ? Math.abs(a1 - p) / R : 0, longe: R > L.stopMaxAtr * a}; };
+    const tamanho = (saldo, p, stop, id, favT) => { const risco = saldo * (CONTRA[id] ? L.risco / 2 : L.risco), dist = Math.abs(p - stop) / p; if (!(dist > 0) || !(saldo > 0)) return null;
+      let exp = risco / dist, alav = 1, valor;
+      if (exp > saldo) { if (!CONTRA[id] && favT) { alav = 2; valor = Math.min(saldo, exp / 2); } else valor = saldo; } else valor = exp;
+      const perda = valor * alav * dist + valor * alav * L.custo * 2; return {valor, alav, exp: valor * alav, perda, risco}; };
+
+    // ----- sugestão ao vivo
+    let SUG = null, CTX = null;
+    const sugere = ctx => { const X = dadosX(), p = ctx.p; if (!X || !(p > 0)) return null; const i = X.n - 1;
+      // níveis do app: suporte/resistência de faz(), zonas de muito volume e a média de 200 dias
+      const nv = agrupa((ctx.niv || []).map(x => ({v: x.v, n: x.n, forte: x.forte, w: x.forte ? 2 : 1}))
+        .concat((ctx.vp || []).map(z => ({v: z.p, n: 'zona de muito volume', forte: z.r >= 0.5, w: 2})))
+        .concat(X.s200[i] ? [{v: X.s200[i], n: 'média de 200 dias', w: 2, forte: true}] : []));
+      const ext = {on: ctx.on || [], frAlto: ctx.fr != null && ctx.fr >= LIM.funding, pr20: !!ctx.pr20};
+      const ST = setups(X, i, p, nv, ext), out = [];
+      ST.forEach(st => { const nv2 = niveisDe(st, p), lado = st.lado, compra = lado > 0, F = [];
+        const tFav = compra ? ctx.tS === 'De alta' : ctx.tS === 'De baixa', tCon = compra ? ctx.tS === 'De baixa' : ctx.tS === 'De alta';
+        F.push([`tendência semanal ${ctx.tS ? ctx.tS.toLowerCase() : 'sem dado'}`, !tCon, CONTRA[st.id] ? 0 : 1, tCon ? 'tendência semanal contra (só setups contra a tendência)' : '']);
+        const cC = compra ? ctx.sS === 'Contra' : ctx.sS === 'A favor';
+        F.push([`curto prazo ${ctx.sS ? ctx.sS.toLowerCase() : 'sem dado'}`, !cC, CONTRA[st.id] ? 0 : 1, cC ? `curto prazo ${compra ? 'contra' : 'a favor'} bloqueia ${compra ? 'a compra' : 'a venda'}` : '']);
+        const bloc = compra ? 'Queda com venda real' : 'Alta com comprador de verdade';
+        if (ext.on.includes(bloc)) F.push([`"${bloc}" ligada`, false, 1, `"${bloc}" ligada`]);
+        if (compra) { if (ext.on.includes('Limpeza com compra à vista')) F.push(['"Limpeza com compra à vista" ligada', true, 0, '']);
+          if (ctx.bal && ctx.bal.f >= 2 && !ctx.bal.c) F.push(['baleias azuis', true, 0, '']); if (ctx.bal && ctx.bal.c >= 2 && !ctx.bal.f) F.push(['baleias vermelhas', false, 0, '']);
+          if (ctx.wy) F.push([`Wyckoff: ${ctx.wy}`, true, 0, '']); if (ext.on.includes('Alta frágil')) F.push(['"Alta frágil" ligada', false, 0, '']); }
+        else { if (ext.on.includes('Alta frágil')) F.push(['"Alta frágil" ligada', true, 0, '']);
+          if (ctx.bal && ctx.bal.c >= 2 && !ctx.bal.f) F.push(['baleias vermelhas', true, 0, '']); if (ctx.bal && ctx.bal.f >= 2 && !ctx.bal.c) F.push(['baleias azuis', false, 0, '']);
+          if (ext.on.includes('Limpeza com compra à vista')) F.push(['"Limpeza com compra à vista" ligada', false, 0, '']); }
+        // liquidação grande a até 3% no caminho: alvo provável (leitura) de um lado, ímã do stop do outro
+        { const q = ctx.liq || {}, acL = q.ac && q.ac.ini > p && q.ac.ini / p - 1 <= L.liqPerto ? q.ac.ini : null, abL = q.ab && q.ab.ini < p && 1 - q.ab.ini / p <= L.liqPerto ? q.ab.ini : null;
+          if (compra && acL) F.push([`vendidas para liquidar logo acima (${us(acL)}): alvo provável`, true, 0, '']); if (compra && abL) F.push([`compradas para liquidar logo abaixo (${us(abL)})`, false, 0, '']);
+          if (!compra && abL) F.push([`compradas para liquidar logo abaixo (${us(abL)}): alvo provável`, true, 0, '']); if (!compra && acL) F.push([`vendidas para liquidar logo acima (${us(acL)})`, false, 0, '']); }
+        if (ctx.barulho && ctx.barulho.length) F.push([`dia ou véspera de ${ctx.barulho.join(' e ')}`, false, 1, `dia ou véspera de ${ctx.barulho.join(' e ')}: sem entrada nova`]);
+        F.push([`stop a ${n0(nv2.R / st.a, 1)}× o ATR`, !nv2.longe, 1, nv2.longe ? 'stop longe demais (mais de 2× o ATR)' : '']);
+        F.push([`ganho/risco até o alvo 1: ${n0(nv2.rr, 1)}`, nv2.rr >= L.grMin, 1, nv2.rr < L.grMin ? 'alvo perto demais do stop' : '']);
+        const sOk = st.cond.every(x => x[1]), bl = F.filter(x => !x[1] && x[2]).map(x => x[3]), tudo = st.cond.map(x => x[1]).concat(F.map(x => x[1]));
+        out.push(Object.assign({}, st, nv2, {F, sOk, bl, ok: sOk && !bl.length, tFav, forca: [tudo.filter(Boolean).length, tudo.length], nOk: st.cond.filter(x => x[1]).length})); });
+      const val = out.filter(x => x.ok).sort((a, b) => b.forca[0] / b.forca[1] - a.forca[0] / a.forca[1] || (CONTRA[a.id] ? 1 : 0) - (CONTRA[b.id] ? 1 : 0));
+      const T = teste(), tl = id => { const r = T && T.r && T.r[id]; if (!r) return 'No passado: teste carregando.'; if (!r.n) return 'No passado: nenhum caso desde 2017.' + (r.parc ? ' ' + r.parc : '');
+        return `No passado: ${r.n} ${r.n > 1 ? 'vezes' : 'vez'} · alvo antes do stop em ${n0(r.pa)}% · média ${sg(r.mR)}${n0(Math.abs(r.mR), 2)}× o risco · duração média ${n0(r.dur)} dias` + (r.n < L.casos ? ' (poucos casos)' : '') + (r.parc ? ` · ${r.parc}` : ''); };
+      if (val.length) { const b = val[0], tam = tamanho(S ? S.saldo : L.saldo0, p, b.stop, b.id, b.tFav);
+        const zona = b.id === 'B' || b.id === 'E' ? [b.ref * (1 - L.reteste), b.ref * (1 + L.reteste)] : b.lado > 0 ? [Math.min(p, b.ref || p) * 0.998, p * 1.005] : [p * 0.995, Math.max(p, b.ref || p) * 1.002];
+        return {acao: b.lado > 0 ? 'COMPRAR' : 'VENDER A DESCOBERTO', lado: b.lado, k: b.lado > 0 ? 'az' : 'vm', b, tam, zona, p, tl: tl(b.id), todos: out, t: Date.now()}; }
+      // sem setup: o mais perto e o que falta (ou o filtro que segura)
+      const pr = out.filter(x => x.sOk && x.bl.length)[0], qs = out.slice().sort((a, b) => b.nOk / b.cond.length - a.nOk / a.cond.length || (CONTRA[a.id] ? 1 : 0) - (CONTRA[b.id] ? 1 : 0))[0];
+      const falta = pr ? `${pr.id}. ${pr.nome} pronto, mas: ${pr.bl[0]}` : qs ? `Mais perto: ${qs.id}. ${qs.nome} (${qs.nOk} de ${qs.cond.length}) — ${(qs.cond.find(x => !x[1]) || [])[2] || ''}` : 'sem dado';
+      return {acao: 'ESPERAR', k: '', b: pr || qs || null, falta, p, tl: (pr || qs) ? tl((pr || qs).id) : '', todos: out, t: Date.now()}; };
+
+    // ----- posição: resultado, stop/alvo, liquidação
+    const expo = pos => pos.valor * pos.alav * pos.resto;
+    const pnlA = (pos, px, frac) => pos.valor * frac * pos.alav * (px / pos.ent - 1) * pos.lado;
+    const liqPx = pos => pos.alav >= 2 ? pos.ent * (1 - pos.lado * L.liq2x) : null;
+    const fecha = (frac, px, motivo, t) => { const pos = S.pos; if (!pos) return; frac = Math.min(frac, pos.resto); if (!(frac > 0)) return;
+      let pn = motivo === 'liquidação' ? -pos.valor * frac : pnlA(pos, px, frac) - pos.valor * frac * pos.alav * L.custo;
+      S.saldo = Math.max(0, S.saldo + pn); pos.real += pn; pos.saidas.push({t: t || Date.now(), px, frac, motivo}); pos.resto = +(pos.resto - frac).toFixed(6);
+      if (pos.resto <= 1e-6) { const ex = pos.saidas.reduce((a, s) => a + s.px * s.frac, 0), res = pos.real - pos.custoE;
+        const r1 = pos.stop0 ? pos.valor * pos.alav * Math.abs(pos.ent - pos.stop0) / pos.ent : null;
+        S.hist.unshift({t0: pos.t0, t1: t || Date.now(), lado: pos.lado, setup: pos.setup, alav: pos.alav, valor: pos.valor, ent: pos.ent, sai: ex, motivo, parc: pos.saidas.length > 1 ? pos.saidas.slice(0, -1).map(s => s.motivo).join(', ') : '',
+          res, pctS: res / pos.saldoE * 100, pctP: res / pos.valor * 100, R: r1 > 0 ? res / r1 : null, seg: pos.seg, foto: pos.foto});
+        S.hist = S.hist.slice(0, 300); S.pos = null; } else if (motivo === 'alvo 1') { pos.stop = pos.ent; pos.a1 = null; }
+      S.curva.push([t || Date.now(), +S.saldo.toFixed(2)]); if (S.curva.length > 600) S.curva.splice(1, S.curva.length - 600); };
+    // confere uma vela (ou o preço ao vivo, h = l = preço) contra liquidação, stop e alvos; stop e alvo na mesma vela = stop
+    const confere = (h, lw, t) => { const pos = S.pos; if (!pos) return null; const lg = pos.lado > 0, lq = liqPx(pos), ev = [];
+      const toca = v => v > 0 && (lg ? lw <= v : h >= v), alc = v => v > 0 && (lg ? h >= v : lw <= v);
+      if (lq && toca(lq) && (!pos.stop || (lg ? lq >= pos.stop : lq <= pos.stop))) { fecha(pos.resto, lq, 'liquidação', t); ev.push('liquidação'); return ev; }
+      if (pos.stop && toca(pos.stop)) { const mot = Math.abs(pos.stop / pos.ent - 1) < 1e-6 ? 'stop na entrada' : 'stop'; fecha(pos.resto, pos.stop, mot, t); ev.push(mot); return ev; }
+      if (pos.a1 && alc(pos.a1)) { const v = pos.a1; fecha(pos.resto >= 0.99 ? 0.5 : pos.resto, v, 'alvo 1', t); ev.push('alvo 1'); }
+      if (S.pos && S.pos.alvo && alc(S.pos.alvo)) { fecha(S.pos.resto, S.pos.alvo, 'alvo', t); ev.push('alvo'); }
+      return ev.length ? ev : null; };
+    const avisa = (ev, pos0) => { if (!ev || !ev.length) return; const ult = ev[ev.length - 1], h0 = S.hist[0];
+      const txt = `Simulador: ${pos0.lado > 0 ? 'compra' : 'venda'} bateu ${ult === 'alvo 1' ? 'o alvo 1 (realizou 50%, stop na entrada)' : ult === 'alvo' ? 'o alvo' : ult === 'liquidação' ? 'a liquidação' : ult === 'stop na entrada' ? 'o stop na entrada' : 'o stop'}` + (h0 && !S.pos ? ` (${usS(h0.res)})` : '');
+      S.evt = {t: Date.now(), txt, k: /alvo/.test(ult) ? 'f' : ult === 'stop na entrada' ? '' : 'c'}; };
+    // com o app fechado: ao abrir, confere as velas de 1 h desde a última conferência
+    let buscando1h = false;
+    const confereFechado = () => { const pos = S && S.pos; if (!pos || buscando1h) return; const de = Math.max(pos.chk || pos.t0, pos.t0);
+      const vel = (A) => { const pos0 = Object.assign({}, S.pos); let ev = null; const ini = Math.floor(pos0.t0 / HORA) * HORA + HORA;
+        for (const k of A) { if (!S.pos) break; if (k.t < ini || k.t + HORA <= de) continue; const e = confere(k.h, k.l, Math.min(k.t + HORA, Date.now())); if (e) ev = (ev || []).concat(e); }
+        if (S.pos) S.pos.chk = Date.now(); avisa(ev, pos0); grava(); if (ev) pinta(); };
+      const H1 = window.__v1h; if (Date.now() - de < 100 * HORA && H1 && H1.length && H1[0].t <= de) { vel(H1); return; }
+      buscando1h = true; fetch(`https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime=${Math.floor(de / HORA) * HORA}&limit=1000`).then(r => r.ok ? r.json() : null)
+        .then(j => { if (Array.isArray(j)) vel(j.map(a => ({t: +a[0], h: +a[2], l: +a[3]}))); }).catch(() => {}).finally(() => { buscando1h = false; }); };
+
+    // gestão sugerida com posição aberta
+    const gestao = (ctx) => { const pos = S.pos, p = ctx.p, X = dadosX(); if (!pos || !(p > 0)) return null; const lg = pos.lado > 0;
+      const R = pos.stop0 ? Math.abs(pos.ent - pos.stop0) : null, gR = R ? (p - pos.ent) * pos.lado / R : null, L2 = [];
+      let sai = '';
+      if (X) { const i = X.n - 1; if (X.t[i] + DIA > pos.t0 && X.s21[i]) { const cr = lg ? X.c[i] < X.s21[i] : X.c[i] > X.s21[i];
+          if (cr && !CONTRA[pos.setup]) sai = `fechamento diário ${lg ? 'abaixo' : 'acima'} da média de 21 (${us(X.s21[i])})`;
+          if (CONTRA[pos.setup] && pos.inv && (lg ? X.c[i] < pos.inv : X.c[i] > pos.inv)) sai = `fechamento diário ${lg ? 'abaixo' : 'acima'} de ${us(pos.inv)}: setup invalidado`; } }
+      if (sai) return {acao: 'SAIR', k: 'vm', txt: sai};
+      const a1 = pos.a1 || (pos.sug && pos.sug.a1 && pos.resto > 0.99 ? pos.sug.a1 : null);
+      if (a1 && (lg ? p >= a1 : p <= a1) && pos.resto > 0.99) return {acao: 'REALIZAR PARTE', k: 'az', txt: `preço no alvo 1 (${us(a1)}): realizar 50% e subir o stop para a entrada`};
+      if (gR != null && gR >= L.beR && pos.stop && (lg ? pos.stop < pos.ent : pos.stop > pos.ent)) return {acao: 'MANTER', k: '', txt: `já andou ${n0(gR, 1)}× o risco: mover o stop para a entrada (${us(pos.ent)})`, be: 1};
+      return {acao: 'MANTER', k: '', txt: gR != null ? `${sg(gR)}${n0(Math.abs(gR), 1)}× o risco até agora; stop em ${pos.stop ? us(pos.stop) : 'nenhum'}` : 'sem stop definido: defina um em "Mover stop"'}; };
+
+    // ----- teste dos setups no passado (desde 2017, sem olhar o futuro; cache 24 h em btc-sim-teste-v1)
+    let TM = null, testando = false;
+    const teste = () => { if (TM && Date.now() - TM.t < DIA) return TM;
+      try { const o = JSON.parse(localStorage.getItem(KT) || 'null'); if (o && o.v === 1 && Date.now() - o.t < DIA) return TM = o; } catch (e) {}
+      if (!testando) { testando = true; setTimeout(() => { try { const r = roda(); if (r) { TM = r; try { localStorage.setItem(KT, JSON.stringify(r)); } catch (e) {} pinta(); } } catch (e) { console.error(e); } testando = false; }, 1500); }
+      return TM; };
+    const roda = () => { const X = dadosX(); if (!X) return null; const n = X.n, R = {}, aberto = {};
+      'ABCDEF'.split('').forEach(id => R[id] = {n: 0, a: 0, sR: 0, dur: 0, parc: id === 'F' ? 'teste parcial: sem funding e sem "Alta frágil"' : ''});
+      for (let i = 400; i < n - 1; i++) { const p = X.c[i], nv = nivTeste(X, i), tS = tendTeste(X, i); let ST = null;
+        for (const id of 'ABCDEF') { if (aberto[id] > i) continue; ST = ST || setups(X, i, p, nv, null); const st = ST.find(x => x.id === id); if (!st || !st.cond.every(x => x[1])) continue;
+          if (!CONTRA[id] && (st.lado > 0 ? tS === 'De baixa' : tS === 'De alta')) continue;
+          const z = niveisDe(st, p); if (z.longe || z.rr < L.grMin || !(z.R > 0)) continue;
+          // simula: stop; no alvo 1 realiza 50% e o stop vai para a entrada; o resto no alvo 2, no stop ou no fechamento do dia 21
+          const lg = st.lado > 0; let stp = z.stop, parc = false, res = 0, j = i + 1, hit = false;
+          for (; j < n && j <= i + L.maxDias; j++) { const h = X.h[j], lw = X.l[j];
+            if (lg ? lw <= stp : h >= stp) { res += (parc ? 0.5 : 1) * ((stp - p) * st.lado / z.R); break; }
+            if (!parc && (lg ? h >= z.a1 : lw <= z.a1)) { parc = true; hit = true; res += 0.5 * Math.abs(z.a1 - p) / z.R; stp = p; }
+            if (parc && (lg ? h >= z.a2 : lw <= z.a2)) { res += 0.5 * Math.abs(z.a2 - p) / z.R; break; }
+            if (j === i + L.maxDias || j === n - 1) { res += (parc ? 0.5 : 1) * ((X.c[j] - p) * st.lado / z.R); break; } }
+          if (j >= n) j = n - 1; const q = R[id]; q.n++; if (hit) q.a++; q.sR += res; q.dur += j - i; aberto[id] = j + 1; } }
+      Object.values(R).forEach(q => { q.pa = q.n ? q.a / q.n * 100 : 0; q.mR = q.n ? q.sR / q.n : 0; q.dur = q.n ? q.dur / q.n : 0; });
+      return {v: 1, t: Date.now(), desde: X.t[Math.min(400, n - 1)], r: R}; };
+
+    // ----- tela
+    let FORM = null, MSG = '', CONF = false, MSTOP = false;
+    const sugSimples = s => s ? {acao: s.acao, setup: s.b ? s.b.id : '', nome: s.b ? s.b.nome : '', forca: s.b && s.acao !== 'ESPERAR' ? s.b.forca : null, stop: s.b && s.b.stop, a1: s.b && s.b.a1, a2: s.b && s.b.a2,
+      por: s.b ? s.b.cond.concat(s.b.F || []).slice(0, 8).map(x => (x[1] ? '✓ ' : '✗ ') + x[0]) : [], falta: s.falta || ''} : null;
+    const placar = () => { const H = S.hist, g = H.filter(x => x.res > 0), pd = H.filter(x => x.res <= 0), tot = S.saldo - S.saldo0, p = CTX && CTX.p;
+      let pk = S.saldo0, mdd = 0; S.curva.forEach(([, v]) => { if (v > pk) pk = v; if (pk > 0) mdd = Math.max(mdd, (1 - v / pk) * 100); });
+      const mG = g.length ? g.reduce((a, x) => a + x.res, 0) / g.length : null, mP = pd.length ? pd.reduce((a, x) => a + x.res, 0) / pd.length : null;
+      const hd = S.ini && S.ini.p > 0 && p > 0 ? (p / S.ini.p - 1) * 100 : null, gr = k => H.filter(x => x.seg === k), sm = A => A.reduce((a, x) => a + x.res, 0) / S.saldo0 * 100;
+      const aber = S.pos && p > 0 ? pnlA(S.pos, p, S.pos.resto) : null;
+      return `<div class="simPl"><div><small>Saldo</small><b>${us2(S.saldo)}</b>${aber != null ? `<em class="${kc(aber)}">aberta ${usS(aber)}</em>` : ''}</div>` +
+        `<div><small>Resultado</small><b class="${kc(tot)}">${usS(tot)}</b><em class="${kc(tot)}">${pc(tot / S.saldo0 * 100)}</em></div>` +
+        `<div><small>Acertos</small><b>${H.length ? n0(g.length / H.length * 100) + '%' : '–'}</b><em>${H.length} ${H.length === 1 ? 'operação' : 'operações'}</em></div>` +
+        `<div><small>Ganho × perda média</small><b>${mG != null ? `<span class="az">${usS(mG)}</span>` : '–'} × ${mP != null ? `<span class="vm">${usS(mP)}</span>` : '–'}</b></div>` +
+        `<div><small>Maior queda do saldo</small><b class="${mdd >= 0.05 ? 'vm' : ''}">${mdd >= 0.05 ? '−' + n0(mdd, 1) + '%' : '0%'}</b></div>` +
+        `<div><small>Só comprado e segurado BTC</small><b class="${kc(hd)}">${hd != null ? pc(hd) : '–'}</b><em>desde ${dBr(S.ini.t)}</em></div></div>` +
+        (H.length ? `<p class="simSeg">Seguindo as sugestões: <b class="${kc(sm(gr('seguiu')))}">${pc(sm(gr('seguiu')))}</b> (${gr('seguiu').length}) · Contra: <b class="${kc(sm(gr('contra')))}">${pc(sm(gr('contra')))}</b> (${gr('contra').length}) · Sem sugestão: <b class="${kc(sm(gr('sem')))}">${pc(sm(gr('sem')))}</b> (${gr('sem').length})</p>` : ''); };
+    const quadro = () => { const s = SUG, pos = S.pos;
+      if (pos) { const g = gestao(CTX) || {acao: 'MANTER', k: '', txt: ''}, p = CTX && CTX.p, aber = p > 0 ? pnlA(pos, p, pos.resto) : 0, lq = liqPx(pos);
+        return `<div class="simQ ${g.k}"><b class="simAc">${g.acao}</b><p class="simSub">${esc(g.txt)}</p>` +
+          `<div class="simNs"><span><small>Posição</small>${pos.lado > 0 ? 'Comprado' : 'Vendido'} ${pos.alav}x · ${esc(SETN[pos.setup] || '')}</span><span><small>Entrada</small>${us(pos.ent)}</span>` +
+          `<span><small>Valor</small>${us(pos.valor * pos.resto)}${pos.resto < 1 ? ' (resto)' : ''}</span><span><small>Agora</small><b class="${kc(aber)}">${usS(aber)}</b></span>` +
+          `<span><small>Stop</small>${pos.stop ? us(pos.stop) : '—'}</span><span><small>Alvo 1 · final</small>${pos.a1 ? us(pos.a1) : '—'} · ${pos.alvo ? us(pos.alvo) : '—'}</span>${lq ? `<span><small>Liquidação</small>${us(lq)}</span>` : ''}</div>` +
+          `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="parc">Realizar 50%</button><button type="button" class="posBtn sec" data-sim="mstop">Mover stop</button><button type="button" class="posBtn" data-sim="fechar">Fechar</button></div>` +
+          (MSTOP ? `<div class="posF"><label>Novo stop (US$)<input id="simNs" inputmode="decimal" value="${g.be ? Math.round(pos.ent) : pos.stop ? Math.round(pos.stop) : ''}"></label></div><div class="posBtns"><button type="button" class="posBtn" data-sim="mstopOk">Salvar stop</button><button type="button" class="posBtn sec" data-sim="mstopNao">Cancelar</button></div>` : '') +
+          `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="aviso">Criar aviso no stop e no alvo</button></div>` +
+          `<p class="note">Entrada em ${hBr(pos.t0)}. Stop e alvo são conferidos a cada minuto e, com o app fechado, nas velas de 1 h ao abrir.</p></div>`; }
+      if (!s) return `<div class="simQ"><b class="simAc">ESPERAR</b><p class="simSub">Carregando as velas diárias da Binance.</p></div>`;
+      const b = s.b, liga = s.acao !== 'ESPERAR';
+      const por = b ? b.cond.map(x => [x[1], x[0]]).concat((b.F || []).map(x => [x[1], x[0]])) : [];
+      const top = por.filter(x => !x[0]).concat(por.filter(x => x[0])).slice(0, 5);
+      return `<div class="simQ ${s.k}"><b class="simAc">${s.acao}</b><p class="simSub">${liga ? `${b.id}. ${esc(b.nome)}${CONTRA[b.id] ? ' (contra a tendência: metade do tamanho, só 1x)' : ''}` : esc(s.falta)}</p>` +
+        (liga ? `<div class="simNs"><span><small>Zona de entrada</small>${us(s.zona[0])} a ${us(s.zona[1])}</span><span><small>Stop</small><b class="vm">${us(b.stop)}</b></span>` +
+          `<span><small>Alvo 1</small><b class="az">${us(b.a1)}</b></span><span><small>Alvo 2</small><b class="az">${us(b.a2)}</b></span>` +
+          (s.tam ? `<span><small>Tamanho</small>${us(s.tam.valor)}${s.tam.alav > 1 ? ` com 2x (exposição ${us(s.tam.exp)})` : ' (1x)'}</span><span><small>Se bater o stop</small><b class="vm">−${us(s.tam.perda)}</b> (${n0(s.tam.perda / S.saldo * 100, 1)}% do saldo)</span>` : '') + `</div>` +
+          `<p class="simF">Força: ${b.forca[0]} de ${b.forca[1]} ✓ · ganho/risco ${n0(b.rr, 1)}</p>` : b ? `<p class="simF">Força: ${b.forca[0]} de ${b.forca[1]} ✓</p>` : '') +
+        (top.length ? `<p class="simH">Por quê</p><ul class="simPor">${top.map(x => `<li class="${x[0] ? 'ok' : 'no'}">${x[0] ? '✓' : '✗'} ${esc(x[1])}</li>`).join('')}</ul>` : '') +
+        (liga ? `<p class="simInv"><b>Invalida se:</b> fechamento diário ${b.lado > 0 ? 'abaixo' : 'acima'} de ${us(b.base)}${b.refN ? ` (${esc(b.refN)})` : ''}, ou bater o stop.</p>` : '') +
+        `<details class="simD"><summary>Detalhe</summary>${s.tl ? `<p class="simT">${esc(s.tl)}</p>` : ''}` +
+        (b ? `<p class="simH">${b.id}. ${esc(b.nome)}</p><ul class="simPor">${b.cond.map(x => `<li class="${x[1] ? 'ok' : 'no'}">${x[1] ? '✓' : '·'} ${esc(x[0])}</li>`).join('')}${(b.F || []).map(x => `<li class="${x[1] ? 'ok' : 'no'}">${x[1] ? '✓' : '✗'} ${esc(x[0])}</li>`).join('')}</ul>` +
+          (liga ? `<p class="note">Alvo 1: ${esc(b.a1n)}. Alvo 2: ${esc(b.a2n)}. Stop além de ${us(b.base)} com folga de 0,5× o ATR (${us(b.a)}). Arrisca ${CONTRA[b.id] ? '1%' : '2%'} do saldo.</p>` : '') : '') +
+        `<p class="note">Outros setups: ${esc((s.todos || []).filter(x => !b || x.id !== b.id).map(x => `${x.id} ${x.nOk}/${x.cond.length}`).join(' · '))}. Níveis são leitura, não alvo garantido.</p></details>` +
+        `<div class="posBtns">${liga ? '<button type="button" class="posBtn" data-sim="seguir">Seguir sugestão</button>' : ''}<button type="button" class="posBtn sec" data-sim="meu">Abrir do meu jeito</button></div></div>`; };
+    const formH = () => { if (!FORM) return ''; const f = FORM, sal = S.saldo;
+      return `<div class="simFm"><p class="simH">${f.seg === 'seguir' ? 'Seguir a sugestão' : 'Abrir do meu jeito'} · preço agora ${CTX && CTX.p ? us(CTX.p) : '–'}</p><div class="posF">` +
+        `<label>Lado<select id="simLado"><option value="1"${f.lado > 0 ? ' selected' : ''}>Comprado</option><option value="-1"${f.lado < 0 ? ' selected' : ''}>Vendido (a descoberto)</option></select></label>` +
+        `<label>Valor (US$, saldo ${us(sal)})<input id="simVal" inputmode="decimal" value="${f.valor ? Math.floor(f.valor) : ''}"></label>` +
+        `<label>Alavancagem<select id="simAlav"><option value="1"${f.alav === 2 ? '' : ' selected'}>1x</option><option value="2"${f.alav === 2 ? ' selected' : ''}>2x</option></select></label>` +
+        `<label>Stop (US$, opcional)<input id="simStop" inputmode="decimal" value="${f.stop ? Math.round(f.stop) : ''}"></label>` +
+        `<label>Alvo 1: realiza 50% (opcional)<input id="simA1" inputmode="decimal" value="${f.a1 ? Math.round(f.a1) : ''}"></label>` +
+        `<label>Alvo final: fecha tudo (opcional)<input id="simAl" inputmode="decimal" value="${f.alvo ? Math.round(f.alvo) : ''}"></label></div>` +
+        `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="p25">25%</button><button type="button" class="posBtn sec" data-sim="p50">50%</button><button type="button" class="posBtn sec" data-sim="p100">100%</button></div>` +
+        `<div class="posBtns"><button type="button" class="posBtn" data-sim="abrir">Abrir posição</button><button type="button" class="posBtn sec" data-sim="cancela">Cancelar</button></div>` +
+        `<p class="note">Entra no preço ao vivo, com custo simulado de 0,05% na entrada e na saída. A 2x, liquida com 45% contra.</p></div>`; };
+    const histH = () => { const H = S.hist; if (!H.length) return '<p class="note">Nenhuma operação fechada ainda.</p>';
+      return H.slice(0, 60).map(x => `<details class="simOp"><summary><span>${dBr(x.t1)} · ${x.lado > 0 ? 'Compra' : 'Venda'} ${x.alav}x · ${esc(x.setup && x.setup !== 'M' ? x.setup + '. ' + (SETN[x.setup] || '') : 'do meu jeito')}</span><b class="${kc(x.res)}">${usS(x.res)}</b></summary>` +
+        `<ul class="simPor"><li>Entrada ${us(x.ent)} em ${hBr(x.t0)} · saída ${us(x.sai)} (${esc(x.motivo)}${x.parc ? '; antes: ' + esc(x.parc) : ''})</li><li>Resultado ${pc(x.pctS)} do saldo · ${pc(x.pctP)} do valor${x.R != null ? ` · ${sg(x.R)}${n0(Math.abs(x.R), 2)}× o risco` : ''}</li>` +
+        `<li>${x.seg === 'seguiu' ? 'Seguiu a sugestão' : x.seg === 'contra' ? 'Foi contra a sugestão' : 'Sem sugestão'}${x.foto && x.foto.sug ? `: ${esc(x.foto.sug.acao)}${x.foto.sug.nome ? ' · ' + esc(x.foto.sug.nome) : ''}${x.foto.sug.forca ? ` · força ${x.foto.sug.forca[0]} de ${x.foto.sug.forca[1]}` : ''}` : ''}</li>` +
+        (x.foto && x.foto.cam ? `<li>Naquele dia: ciclo ${esc(x.foto.cam.ciclo || '–')} · tendência ${esc(x.foto.cam.tend || '–')} · curto prazo ${esc(x.foto.cam.curto || '–')}${x.foto.cam.comb ? ' · ' + esc(x.foto.cam.comb) : ''}</li>` : '') +
+        (x.foto && x.foto.sug && x.foto.sug.por && x.foto.sug.por.length ? `<li>${esc(x.foto.sug.por.slice(0, 5).join(' · '))}</li>` : '') + `</ul></details>`).join(''); };
+    const testeH = () => { const T = teste(); if (!T) return '<p class="note">Calculando o teste nas velas diárias desde 2017…</p>';
+      return `<ul class="simPor">${'ABCDEF'.split('').map(id => { const r = T.r[id]; return `<li><b>${id}. ${SETN[id]}:</b> ${!r || !r.n ? 'nenhum caso' : `${r.n} ${r.n > 1 ? 'vezes' : 'vez'} · alvo 1 antes do stop em ${n0(r.pa)}% · média <span class="${kc(r.mR)}">${sg(r.mR)}${n0(Math.abs(r.mR), 2)}×</span> o risco · ${n0(r.dur)} dias${r.n < L.casos ? ' · poucos casos' : ''}`}${r && r.parc ? ` (${esc(r.parc)})` : ''}</li>`; }).join('')}</ul>` +
+        `<p class="note">Velas diárias da Binance desde ${new Date(T.desde).getFullYear()}, cada dia só com o que se sabia até ele. Entrada no fechamento, stop e alvos pelas mesmas regras; no alvo 1 realiza 50% e o stop vai para a entrada; sai no alvo 2, no stop ou em ${L.maxDias} dias. Sem os filtros ao vivo (curto prazo, combinações, baleias, agenda); níveis só de topos/fundos e média de 200 dias. Calculado em ${hBr(T.t)}.</p>`; };
+    const rodH = () => (S.rodadas.length ? `<ul class="simPor">${S.rodadas.map(r => `<li>${dBr(r.ini)} a ${dBr(r.fim)}: <b class="${kc(r.fimS - r.s0)}">${us2(r.fimS)}</b> (${pc((r.fimS / r.s0 - 1) * 100)}) · ${r.n} operações · acertos ${r.n ? n0(r.ac) + '%' : '–'}${r.btc != null ? ` · BTC ${pc(r.btc)}` : ''}</li>`).join('')}</ul>` : '<p class="note">Nenhuma rodada anterior.</p>') +
+      (CONF ? `<p class="simConf">Recomeçar do zero? A posição aberta é fechada no preço de agora e o resultado desta rodada vai para Rodadas anteriores.</p><div class="posBtns"><button type="button" class="posBtn perigo" data-sim="zeraOk">Sim, recomeçar</button><button type="button" class="posBtn sec" data-sim="zeraNao">Cancelar</button></div>`
+        : `<div class="posBtns"><button type="button" class="posBtn perigo" data-sim="zera">Recomeçar do zero</button></div>`);
+    let curvaSig = '';
+    const curva = () => { const el = $s('simG'); if (!el) return; const pts = S.curva.map(([t, v]) => [new Date(t).toISOString(), v]); if (CTX && CTX.p > 0 && S.pos) pts.push([new Date().toISOString(), S.saldo + pnlA(S.pos, CTX.p, S.pos.resto)]);
+      if (pts.length < 2) pts.unshift([new Date(S.ini.t - HORA).toISOString(), S.saldo0]);
+      const vs = pts.map(x => x[1]), lo = Math.min(...vs, S.saldo0), hi = Math.max(...vs, S.saldo0), pd = Math.max(20, (hi - lo) * 0.15), ymin = Math.max(0, lo - pd), ymax = hi + pd;
+      const sig = JSON.stringify(pts.slice(-3)) + pts.length; if (sig === curvaSig && el.querySelector('svg')) return; curvaSig = sig;
+      const st = (ymax - ymin) / 4, yt = [0, 1, 2, 3, 4].map(k => Math.round(ymin + k * st));
+      const t0 = Date.parse(pts[0][0]), t1 = Date.parse(pts[pts.length - 1][0]);
+      lineChart(el, pts, {ymin, ymax, yticks: yt, yfmt: v => n0(v), bands: [[ymin, S.saldo0, 'var(--dn)', .06], [S.saldo0, ymax, 'var(--up)', .06]],
+        xticks: W => { const k = W < 520 ? 3 : 5, r = []; for (let q = 0; q <= k; q++) { const t = t0 + (t1 - t0) * q / k; r.push([new Date(t).toISOString(), dBr(t).slice(0, 5)]); } return r; },
+        lastLabel: q => us(q[1]), tip: q => `${hBr(Date.parse(q[0]))}<br><b>${us2(q[1])}</b>`}); };
+    // guarda o que já foi digitado no formulário antes de redesenhar (faz() redesenha a cada minuto)
+    const syncForm = () => { if (FORM && $s('simLado')) { FORM.lado = +$s('simLado').value > 0 ? 1 : -1; FORM.alav = +$s('simAlav').value === 2 ? 2 : 1;
+      FORM.valor = num('simVal'); FORM.stop = num('simStop'); FORM.a1 = num('simA1'); FORM.alvo = num('simAl'); } };
+    const pinta = (sy = true) => { const T = document.querySelector('.tela[data-tela="simulador"]'); if (!T || !S) return;
+      if (T.hidden && !T.__1) return; T.__1 = 1;
+      const a = document.activeElement, emForm = a && /INPUT|SELECT/.test(a.tagName) && T.contains(a);
+      $s('simPl').innerHTML = placar();
+      if (!emForm) { if (sy) syncForm(); $s('simSug').innerHTML = quadro() + formH() + (MSG ? `<p class="posMsg" role="status">${esc(MSG)}</p>` : ''); }
+      $s('simHistR').textContent = S.hist.length ? `${S.hist.length} ${S.hist.length === 1 ? 'operação' : 'operações'}` : 'nenhuma ainda';
+      if ($s('simHist').__n !== S.hist.length) { $s('simHist').innerHTML = histH(); $s('simHist').__n = S.hist.length; }
+      $s('simTst').innerHTML = testeH(); $s('simRod').innerHTML = rodH(); $s('simCurvaR').textContent = `${us2(S.saldo)} · ${pc((S.saldo / S.saldo0 - 1) * 100)}`;
+      const T2 = teste(); $s('simTstR').textContent = T2 ? 'cada setup desde 2017' : 'calculando';
+      if (!T.hidden) { curva(); if (S.evt && !S.evt.visto) { S.evt.visto = Date.now(); grava(); } } };
+    const num = id => { const el = $s(id); if (!el) return null; let t = String(el.value || '').trim().replace(/[^\d.,]/g, ''); if (!t) return null;
+      if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const x = parseFloat(t); return isFinite(x) && x > 0 ? x : null; };
+    const abre = () => { const p = CTX && CTX.p; MSG = ''; if (!(p > 0)) { MSG = 'Espere o preço ao vivo carregar.'; return; }
+      const lado = +$s('simLado').value > 0 ? 1 : -1, alav = +$s('simAlav').value === 2 ? 2 : 1, valor = num('simVal'), stop = num('simStop'), a1 = num('simA1'), alvo = num('simAl');
+      if (!valor) { MSG = 'Digite o valor em US$.'; return; } if (valor > S.saldo + 0.01) { MSG = `O valor passa do saldo (${us2(S.saldo)}).`; return; }
+      if (stop && (lado > 0 ? stop >= p : stop <= p)) { MSG = `O stop precisa ficar ${lado > 0 ? 'abaixo' : 'acima'} do preço (${us(p)}).`; return; }
+      if (a1 && (lado > 0 ? a1 <= p : a1 >= p)) { MSG = `O alvo 1 precisa ficar ${lado > 0 ? 'acima' : 'abaixo'} do preço.`; return; }
+      if (alvo && (lado > 0 ? alvo <= p : alvo >= p)) { MSG = `O alvo final precisa ficar ${lado > 0 ? 'acima' : 'abaixo'} do preço.`; return; }
+      const s = SUG, sl = s && s.acao !== 'ESPERAR' ? s.lado : 0, seg = !sl ? 'sem' : sl === lado ? 'seguiu' : 'contra';
+      const setup = FORM.seg === 'seguir' && s && s.b && sl === lado ? s.b.id : 'M', custoE = valor * alav * L.custo;
+      S.saldo = Math.max(0, S.saldo - custoE);
+      S.pos = {t0: Date.now(), chk: Date.now(), lado, alav, valor, ent: p, stop: stop || null, stop0: stop || null, a1: a1 || null, alvo: alvo || null, resto: 1, real: 0, custoE, saldoE: S.saldo + custoE, saidas: [], setup, seg,
+        inv: setup !== 'M' && s.b ? s.b.base : null, sug: s && s.b && s.acao !== 'ESPERAR' ? {a1: s.b.a1, a2: s.b.a2} : null,
+        foto: {sug: sugSimples(s), cam: window.__PLANO ? {ciclo: window.__PLANO.ciclo, tend: window.__PLANO.tend, curto: window.__PLANO.curto, comb: window.__PLANO.comb, plano: window.__PLANO.plano} : null}};
+      FORM = null; MSG = `Posição aberta: ${lado > 0 ? 'comprado' : 'vendido'} ${alav}x com ${us(valor)} em ${us(p)}.`; grava(); };
+    document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sim]'); if (!b || !S) return; ev.preventDefault(); const k = b.dataset.sim, p = CTX && CTX.p; syncForm();
+      if (k === 'seguir' && SUG && SUG.b) { const x = SUG.b, t = SUG.tam || {}; FORM = {seg: 'seguir', lado: x.lado, valor: t.valor, alav: t.alav, stop: x.stop, a1: x.a1, alvo: x.a2}; MSG = ''; }
+      else if (k === 'meu') { FORM = {seg: 'meu', lado: 1, valor: null, alav: 1}; MSG = ''; }
+      else if (k === 'cancela') { FORM = null; MSG = ''; }
+      else if (/^p(25|50|100)$/.test(k)) { const v = $s('simVal'); if (v) v.value = Math.floor(S.saldo * +k.slice(1) / 100); return; }
+      else if (k === 'abrir') abre();
+      else if (k === 'parc' && S.pos && p > 0) { fecha(S.pos.resto >= 0.99 ? 0.5 : S.pos.resto, p, 'manual (50%)'); if (S.pos) S.pos.a1 = null; MSG = `Realizado ${S.pos ? '50%' : 'o resto'} em ${us(p)}.`; grava(); }
+      else if (k === 'fechar' && S.pos && p > 0) { fecha(S.pos.resto, p, 'manual'); MSG = `Posição fechada em ${us(p)}: ${usS(S.hist[0].res)}.`; grava(); }
+      else if (k === 'mstop') { MSTOP = true; }
+      else if (k === 'mstopNao') { MSTOP = false; }
+      else if (k === 'mstopOk' && S.pos) { const v = num('simNs'), lg = S.pos.lado > 0;
+        if (v && p > 0 && (lg ? v >= p : v <= p)) { MSG = `O stop precisa ficar ${lg ? 'abaixo' : 'acima'} do preço (${us(p)}).`; }
+        else { S.pos.stop = v || null; if (!S.pos.stop0 && v) S.pos.stop0 = v; MSTOP = false; MSG = v ? `Stop em ${us(v)}.` : 'Stop removido.'; grava(); } }
+      else if (k === 'aviso' && S.pos) { const ps = [S.pos.stop, S.pos.a1, S.pos.alvo].filter(x => x > 0);
+        if (!ps.length) MSG = 'Defina o stop ou o alvo primeiro.'; else { const r = window.__alSimCria ? window.__alSimCria(ps) : null;
+          MSG = r == null ? 'Os avisos de preço ainda não carregaram; tente de novo em instantes.' : `${r.n} ${r.n === 1 ? 'aviso criado' : 'avisos criados'} no Gráfico (${ps.map(us).join(', ')}).` + (r.ligado ? ' Chegam mesmo com o app fechado.' : ' Para chegar com o app fechado, ligue os avisos na lista de alertas, abaixo do Gráfico.'); } }
+      else if (k === 'zera') CONF = true;
+      else if (k === 'zeraNao') CONF = false;
+      else if (k === 'zeraOk') { if (S.pos && p > 0) fecha(S.pos.resto, p, 'manual (recomeçou)'); const H = S.hist;
+        S.rodadas.unshift({ini: S.ini.t, fim: Date.now(), s0: S.saldo0, fimS: S.saldo, n: H.length, ac: H.length ? H.filter(x => x.res > 0).length / H.length * 100 : 0, btc: S.ini.p > 0 && p > 0 ? (p / S.ini.p - 1) * 100 : null});
+        const rod = S.rodadas.slice(0, 30); S = novo(p); S.rodadas = rod; CONF = false; FORM = null; MSG = 'Rodada nova com US$ 2.000.'; grava(); $s('simHist').__n = -1; }
+      else return;
+      const T = document.querySelector('.tela[data-tela="simulador"]'), a = document.activeElement; if (a && T && T.contains(a)) try { a.blur(); } catch (e) {}
+      pinta(false); });
+    document.addEventListener('tela', ev => { if (ev.detail === 'simulador') { if (!S) { S = novo(0); grava(); } if (S.pos) confereFechado(); pinta(); } });
+
+    // ----- chamado por faz() a cada minuto: recalcula a sugestão, confere a posição e devolve os itens do "Atenção agora"
+    let fechadoOk = false;
+    window.__simFaz = ctx => { CTX = ctx; if (!S) { S = novo(ctx.p); grava(); } if (!S.ini.p && ctx.p > 0) { S.ini.p = ctx.p; grava(); }
+      if (S.pos && ctx.p > 0) { if (!fechadoOk) { fechadoOk = true; confereFechado(); }
+        const pos0 = Object.assign({}, S.pos), ev = confere(ctx.p, ctx.p, Date.now()); if (S.pos) S.pos.chk = Math.max(S.pos.chk || 0, Date.now() - 60e3); if (ev) avisa(ev, pos0); grava(); }
+      try { SUG = sugere(ctx); } catch (e) { console.error(e); SUG = null; }
+      try { pinta(); } catch (e) { console.error(e); }
+      const AV = [];
+      if (S.evt && !S.evt.visto && Date.now() - S.evt.t < DIA) AV.push({t: S.evt.txt, k: S.evt.k, ir: 'simulador', alvo: 'simSug'});
+      if (!S.pos && SUG && SUG.acao !== 'ESPERAR') AV.push({t: `Simulador: sugestão de entrada — ${SUG.acao.toLowerCase()} (${SUG.b.id}. ${SUG.b.nome.toLowerCase()})`, k: SUG.lado > 0 ? 'f' : 'c', ir: 'simulador', alvo: 'simSug'});
+      if (S.pos) { const g = gestao(ctx); if (g && g.acao !== 'MANTER') AV.push({t: `Simulador: ${g.acao.toLowerCase()} — ${g.txt}`, k: g.acao === 'SAIR' ? 'c' : 'f', ir: 'simulador', alvo: 'simSug'}); }
+      return AV; };
+    window.__simVal = () => { if (!S) return null; const r = (S.saldo / S.saldo0 - 1) * 100; return {t: (S.pos ? 'aberta · ' : '') + pc(r), c: kc(r) || 'ci'}; };
+    try { if (!S) { S = novo(0); grava(); } pinta(); } catch (e) { console.error(e); } // abriu direto em #simulador
+  })();
 
 if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   pre.textContent = JSON.stringify({est: VIVO.est, log: VIVO.log, dbg: VIVO_DBG, snap: SNAPC, hoje: R.hoje, ativos: R.sinais_ativos_hoje, lei: LG.lei.hoje, pi: LG.pi.hoje, cy: C.ciclos.hoje, fase: A.fase_ciclo,
@@ -7211,7 +7637,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 184; let ult = 0;
+(() => { const VERSAO = 185; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
