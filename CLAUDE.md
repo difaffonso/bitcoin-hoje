@@ -133,7 +133,7 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 
 
 ## Simulador (v185)
-- Tela data-tela="simulador" (menu logo depois de Minha posição; curto "Simulador"), linha no CAT (temas tudo e hist, val = resultado %). Código no fim do módulo, bloco "v185"; HTML #simPl (placar), #simSug (quadro + formulário), sanfonas em #simS (btc-ini-sanf-v1).
+- Tela data-tela="simulador" (menu logo depois de Minha posição; curto "Simulador"), linha no CAT (temas tudo e hist, val = resultado %). Código no bloco "v185", antes do último "}" do módulo (precisa enxergar LIM/LIMS; fora dele dá "LIMS is not defined" e a tela fica vazia, erro da v185 corrigido na v186). HTML #simPl (placar), #simSug (quadro + formulário), sanfonas em #simS com abre/fecha próprio em btc-ini-sanf-v1 (fora da rotina que esconde sanfona vazia).
 - Chaves: btc-sim-v1 (dado do Diego, entra na cópia de segurança: saldo, pos, hist, curva, ini {t, p}, rodadas, evt) e btc-sim-teste-v1 (cache ao vivo, 24 h, fora da cópia).
 - faz() chama window.__simFaz(ctx) a cada minuto dentro do bloco do "Atenção agora" (p, tS, sS, combinações ligadas, baleias f/c, Wyckoff Spring/LPS, liquidação, Fed/CPI (barulho), funding, Pressão, níveis acima/abaixo e zonas de muito volume); devolve os itens do "Atenção agora". Não mexe no Plano de ciclo, na Minha posição nem no "Plano:".
 - Cortes em LIMS (logo depois do LIM). Velas diárias da Binance (__PRESS.ser), só dias fechados; preço ao vivo = __planoIn.p. Médias 9/21/50/200, RSI 14, Estocástico RSI 14 (3/3), MACD, ATR 14, volume ÷ média de 21.

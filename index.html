@@ -1325,8 +1325,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <details class="sanf ini" data-k="simTeste"><summary><b class="rot">Teste dos setups no passado</b><span class="res" id="simTstR"></span></summary><div><div id="simTst"></div></div></details>
   <details class="sanf ini" data-k="simRod"><summary><b class="rot">Rodadas anteriores</b><span class="res">e recomeçar do zero</span></summary><div><div id="simRod"></div></div></details>
   </div>
-  <p class="note">Setups: A recuo em alta, B rompimento, C repique de sobrevenda, D repique em baixa, E perda de suporte, F esticado em resistência. Arrisca 2% do saldo por operação (1% nos contra a tendência). Fica só neste aparelho.</p>
-</div></section>
+  </div></section>
 </main>
 
 <!-- ============================================================ COTAÇÕES -->
@@ -3079,7 +3078,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 185. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 186. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6690,7 +6689,7 @@ try { (() => {
     W.querySelectorAll('details.ini').forEach(d => { const k = d.dataset.k; d.open = !!E[k];
       d.addEventListener('toggle', () => { E[k] = d.open; try { localStorage.setItem(KS, JSON.stringify(E)); } catch (e) {} }); }); })();
   // v159: as sanfonas do Início, de Sinais (Curto e longo prazo) e do Cenário (Medidores, Divergência, Placar, Esticado) usam a mesma regra
-  (() => { const WS = ['iniS', 'sgS', 'cenS', 'simS'].map(id => $(id)).filter(Boolean); if (!WS.length) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
+  (() => { const WS = ['iniS', 'sgS', 'cenS'].map(id => $(id)).filter(Boolean); if (!WS.length) return; const KS = 'btc-ini-sanf-v1', PAD = {plano: true};
     let E = {}; try { E = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
     const DS = WS.flatMap(W => [...W.querySelectorAll('details.ini')]);
     DS.forEach(d => { const k = d.dataset.k; d.open = k in E ? !!E[k] : !!PAD[k];
@@ -6898,8 +6897,6 @@ try { (() => {
   document.querySelectorAll('.tela p.note').forEach(p => { if (p.closest('details') || p.closest('#tvBloco') || p.closest('.resumo') || p.id === 'iniAviso' || p.id === 'cenEdDica' || p.textContent.trim().length < 120) return;
     const d = document.createElement('details'); d.className = 'mais'; d.innerHTML = '<summary>Ver detalhes</summary>'; p.before(d); d.appendChild(p); });
 })(); } catch (e) {}
-
-}
 
   // ---------- v185 (pedido do Diego 12/12): Simulador de swing trade (dias a ~3 semanas) com US$ 2.000 fictícios.
   // Sugestão só com as regras do app (setups A–F + filtros cruzados), recalculada a cada faz() por window.__simFaz(ctx).
@@ -7281,7 +7278,13 @@ try { (() => {
       return AV; };
     window.__simVal = () => { if (!S) return null; const r = (S.saldo / S.saldo0 - 1) * 100; return {t: (S.pos ? 'aberta · ' : '') + pc(r), c: kc(r) || 'ci'}; };
     try { if (!S) { S = novo(0); grava(); } pinta(); } catch (e) { console.error(e); } // abriu direto em #simulador
+    try { let E = {}; try { E = JSON.parse(localStorage.getItem('btc-ini-sanf-v1') || '{}') || {}; } catch (e) {}
+      document.querySelectorAll('#simS details.ini').forEach(d => { const k = d.dataset.k; d.open = !!E[k];
+        d.addEventListener('toggle', () => { let F = {}; try { F = JSON.parse(localStorage.getItem('btc-ini-sanf-v1') || '{}') || {}; } catch (e) {} F[k] = d.open;
+          try { localStorage.setItem('btc-ini-sanf-v1', JSON.stringify(F)); } catch (e) {} if (d.open) pinta(); }); }); } catch (e) {}
   })();
+}
+
 
 if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   pre.textContent = JSON.stringify({est: VIVO.est, log: VIVO.log, dbg: VIVO_DBG, snap: SNAPC, hoje: R.hoje, ativos: R.sinais_ativos_hoje, lei: LG.lei.hoje, pi: LG.pi.hoje, cy: C.ciclos.hoje, fase: A.fase_ciclo,
@@ -7637,7 +7640,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 185; let ult = 0;
+(() => { const VERSAO = 186; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
