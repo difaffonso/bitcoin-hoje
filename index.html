@@ -267,6 +267,12 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #tvAlr li.tocou span{color:var(--mut)}
 #tvAlr li.novo span{color:var(--ink);font-weight:600}
 .lado a{position:relative}
+/* v190: Simulador perto de um ponto de entrada (anel vermelho no ícone; pulsa quando a entrada está pronta) */
+.lado a.simPerto svg,.lado a.simPerto svg.ico{box-shadow:0 0 0 3px var(--dn);background:color-mix(in srgb,var(--dn) 18%,transparent);color:var(--dn)}
+.lado a.simPerto.simPronto svg.ico{animation:simPul 1.6s ease-in-out infinite}
+@keyframes simPul{0%,100%{box-shadow:0 0 0 3px var(--dn)}50%{box-shadow:0 0 0 3px var(--dn),0 0 0 8px color-mix(in srgb,var(--dn) 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){.lado a.simPerto.simPronto svg.ico{animation:none}}
+.simPertoL{margin:6px 0 0;font-weight:600;color:var(--dn)}
 .selo{position:absolute;top:2px;right:6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#d62828;color:#fff;font:700 11.5px/19px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .alrIni{display:flex;gap:10px;align-items:center;margin:12px 0 4px;padding:10px 14px;border:1.5px solid #d62828;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
 .alrIni .seloN{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#d62828;color:#fff;font:700 13px/24px system-ui,sans-serif;text-align:center}
@@ -2148,7 +2154,7 @@ const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pres
   bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
 // v185: cortes do Simulador de swing trade (US$, frações e dias). risco = parte do saldo arriscada até o stop (contra a tendência: metade).
 const LIMS = {saldo0: 2000, risco: 0.02, custo: 0.0005, liq2x: 0.45, perto21: 0.015, rsiA: [40, 55], rsiD: [45, 60], stLo: 20, stHi: 80, volRomp: 1.5, reteste: 0.01,
-  rsiC: 30, rsiF: 70, pressC: 20, supC: 0.03, resF: 0.02, liqPerto: 0.03, grMin: 2, folgaAtr: 0.5, stopMaxAtr: 2, alvo2R: 3, beR: 1, maxDias: 21, casos: 5};
+  rsiC: 30, rsiF: 70, pressC: 20, supC: 0.03, resF: 0.02, liqPerto: 0.03, grMin: 2, folgaAtr: 0.5, stopMaxAtr: 2, alvo2R: 3, beR: 1, maxDias: 21, casos: 5, pertoEnt: 0.03};
 // v182: cortes do Wyckoff (os mesmos do limiares.json, seção "wyckoff"; o app troca pelos do arquivo se a busca der certo). % em pontos percentuais, prazos em dias.
 const LIMW = {scQueda: 20, scVol: 2, scPress: 20, scJan: 5, arMin: 3, arMax: 30, piv: 3, altMin: 10, altMax: 40, stPerto: 5, stFura: 3, faixaTol: 3, bMin: 15,
   springMax: 15, springDias: 7, semSpB: 60, sosVol: 1.5, eSem: 2, eRecuo: 3, springRecente: 10, aMax: 120, distDias: 30, distLarg: 20, distTopo: 25, distAlta: 50, posE: 180, casos: 5};
@@ -3081,7 +3087,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 189. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 190. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7184,6 +7190,7 @@ try { (() => {
       const por = b ? b.cond.map(x => [x[1], x[0]]).concat((b.F || []).map(x => [x[1], x[0]])) : [];
       const top = por.filter(x => !x[0]).concat(por.filter(x => x[0])).slice(0, 5);
       return `<div class="simQ ${s.k}"><b class="simAc">${s.acao}</b><p class="simSub">${liga ? `${b.id}. ${esc(b.nome)}${CONTRA[b.id] ? ' (contra a tendência: metade do tamanho, só 1x)' : ''}` : esc(s.falta)}</p>` +
+        (() => { if (liga) return ''; let pe = null; try { pe = perto(); } catch (e) {} return pe ? `<p class="simPertoL">● ${esc(pe.txt)}. Hora de analisar.</p>` : ''; })() +
         (liga ? `<div class="simNs"><span><small>Zona de entrada</small>${us(s.zona[0])} a ${us(s.zona[1])}</span><span><small>Stop</small><b class="vm">${us(b.stop)}</b></span>` +
           `<span><small>Alvo 1</small><b class="az">${us(b.a1)}</b></span><span><small>Alvo 2</small><b class="az">${us(b.a2)}</b></span>` +
           (s.tam ? `<span><small>Tamanho</small>${us(s.tam.valor)}${s.tam.alav > 1 ? ` com 2x (exposição ${us(s.tam.exp)})` : ' (1x)'}</span><span><small>Se bater o stop</small><b class="vm">−${us(s.tam.perda)}</b> (${n0(s.tam.perda / S.saldo * 100, 1)}% do saldo)</span>` : '') + `</div>` +
@@ -7327,8 +7334,20 @@ try { (() => {
       else h = `<p class="tsL"><b>Simular aqui</b> · saldo ${us2(S.saldo)}${SUG ? ` · sugestão agora: <b class="${SUG.k}">${SUG.acao.toLowerCase()}</b>` : ''}</p><div class="posBtns"><button type="button" class="posBtn" data-simg="c">Comprar</button><button type="button" class="posBtn sec" data-simg="v">Vender</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`;
       el.innerHTML = h + (MSGG ? `<p class="posMsg" role="status">${esc(MSGG)}</p>` : ''); };
     const lerBarra = () => { if (!DR) return; const v = num('tsVal'), a = $s('tsAlav'); if (v) DR.valor = v; if (a) DR.alav = +a.value === 2 ? 2 : 1; };
+    // v190: perto de um ponto de entrada (sem posição aberta): sugestão pronta, ou setup a 1 condição (ou só preso pelo ganho/risco, stop ou Fed/CPI)
+    // com o nível de entrada a até LIMS.pertoEnt (3%) do preço. Tendência/curto prazo contra e combinação que bloqueia não contam como perto.
+    const perto = () => { if (!S || S.pos || !SUG) return null; const p = SUG.p;
+      if (SUG.acao !== 'ESPERAR') return {pronto: true, txt: `Entrada pronta: ${SUG.acao.toLowerCase()} (${SUG.b.id}. ${SUG.b.nome.toLowerCase()})`};
+      const mole = t => /alvo perto demais|stop longe demais|dia ou véspera/.test(t);
+      const C = (SUG.todos || []).filter(x => x.ref > 0 && p > 0 && Math.abs(p / x.ref - 1) <= L.pertoEnt && x.bl.every(mole) && (x.sOk || x.nOk >= x.cond.length - 1))
+        .sort((a, b) => Math.abs(p / a.ref - 1) - Math.abs(p / b.ref - 1));
+      const x = C[0]; if (!x) return null; const d = (p / x.ref - 1) * 100, fl = x.sOk ? x.bl[0] : (x.cond.find(c => !c[1]) || [])[2] || '';
+      return {pronto: false, txt: `Perto da entrada: ${x.id}. ${x.nome.toLowerCase()} — preço a ${n0(Math.abs(d), 1)}% de ${us(x.ref)}${x.refN ? ` (${x.refN})` : ''}${fl ? `; ${fl}` : ''}`}; };
+    window.__simPerto = () => { try { return perto(); } catch (e) { return null; } };
     const selo = () => { const p = pAgora(), q = S && S.pos, ev = S && S.evt && !S.evt.visto && Date.now() - S.evt.t < DIA;
-      document.querySelectorAll('#lado a[data-ir="simulador"]').forEach(a => { let b = a.querySelector('.selo');
+      let pe = null; try { pe = perto(); } catch (e) {}
+      document.querySelectorAll('#lado a[data-ir="simulador"]').forEach(a => { a.classList.toggle('simPerto', !!pe); a.classList.toggle('simPronto', !!(pe && pe.pronto));
+        if (a.dataset.t0 == null) a.dataset.t0 = a.title || ''; a.title = pe ? pe.txt : a.dataset.t0; let b = a.querySelector('.selo');
         const ab = q && p > 0 ? pnlA(q, p, q.resto) : null, t = ab != null ? sg(ab) + n0(Math.abs(Math.round(ab))) : ev ? '1' : '';
         if (!t) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); a.appendChild(b); }
         b.className = 'selo simSel ' + (ab != null ? kc(ab) : S.evt.k === 'f' ? 'az' : 'vm'); b.textContent = t;
@@ -7727,7 +7746,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 189; let ult = 0;
+(() => { const VERSAO = 190; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
