@@ -3087,7 +3087,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 191. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 192. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7190,12 +7190,12 @@ try { (() => {
       const por = b ? b.cond.map(x => [x[1], x[0]]).concat((b.F || []).map(x => [x[1], x[0]])) : [];
       const top = por.filter(x => !x[0]).concat(por.filter(x => x[0])).slice(0, 5);
       return `<div class="simQ ${s.k}"><b class="simAc">${s.acao}</b><p class="simSub">${liga ? `${b.id}. ${esc(b.nome)}${CONTRA[b.id] ? ' (contra a tendência: metade do tamanho, só 1x)' : ''}` : esc(s.falta)}</p>` +
-        (() => { if (liga) return ''; let pe = null; try { pe = perto(); } catch (e) {} if (!pe) return ''; const q = pe.pl, dp = v => { const x = (v / q.e - 1) * 100; return `${x >= 0 ? '+' : '−'}${n0(Math.abs(x), 1)}%`; };
+        (() => { if (liga) return ''; let pe = null; try { pe = perto(); } catch (e) {} if (!pe) return ''; if (pe.ruim) return `<p class="note">○ ${esc(pe.txt)}.</p>`; const q = pe.pl, dp = v => { const x = (v / q.e - 1) * 100; return `${x >= 0 ? '+' : '−'}${n0(Math.abs(x), 1)}%`; };
           return `<p class="simPertoL">● ${esc(pe.txt)}. Hora de analisar.</p>` + (q ? `<p class="simH">Plano sugerido se ligar · ${q.lado > 0 ? 'compra' : 'venda a descoberto'}</p>` +
             `<div class="simNs"><span><small>Entrada</small>perto de ${us(q.e)}</span><span><small>Stop (prejuízo)</small><b class="vm">${us(q.stop)}</b> (${dp(q.stop)})</span>` +
             `<span><small>Alvo 1 (realiza 50%)</small><b class="az">${us(q.a1)}</b> (${dp(q.a1)})</span><span><small>Alvo 2 (fecha tudo)</small><b class="az">${us(q.a2)}</b> (${dp(q.a2)})</span>` +
             (q.tam ? `<span><small>Tamanho</small>${us(q.tam.valor)}${q.tam.alav > 1 ? ' com 2x' : ' (1x)'}</span><span><small>Se bater o stop</small><b class="vm">−${us(q.tam.perda)}</b></span>` : '') + `</div>` +
-            `<p class="note">Ganho/risco até o alvo 1: ${n0(q.rr, 1)}${q.rr < L.grMin ? ` (abaixo de ${L.grMin}: por isso ainda não liga)` : ''}. Stop além de ${us(q.base)}${q.refN ? ` (${esc(q.refN)})` : ''} com folga de 0,5× o ATR. Alvo 1: ${esc(q.a1n)}. Alvo 2: ${esc(q.a2n)}.${q.contra ? ' Contra a tendência: metade do risco, só 1x.' : ''} Níveis são leitura, não alvo garantido; o plano muda se o preço ou os níveis mudarem.</p>` : ''); })() +
+            `<p class="note">Ganho/risco até o alvo 1: ${n0(q.rr, 1)}× (a regra pede ${L.grMin}× ou mais). Stop além de ${us(q.base)}${q.refN ? ` (${esc(q.refN)})` : ''} com folga de 0,5× o ATR. Alvo 1: ${esc(q.a1n)}. Alvo 2: ${esc(q.a2n)}.${q.contra ? ' Contra a tendência: metade do risco, só 1x.' : ''} Níveis são leitura, não alvo garantido; o plano muda se o preço ou os níveis mudarem.</p>` : ''); })() +
         (liga ? `<div class="simNs"><span><small>Zona de entrada</small>${us(s.zona[0])} a ${us(s.zona[1])}</span><span><small>Stop</small><b class="vm">${us(b.stop)}</b></span>` +
           `<span><small>Alvo 1</small><b class="az">${us(b.a1)}</b></span><span><small>Alvo 2</small><b class="az">${us(b.a2)}</b></span>` +
           (s.tam ? `<span><small>Tamanho</small>${us(s.tam.valor)}${s.tam.alav > 1 ? ` com 2x (exposição ${us(s.tam.exp)})` : ' (1x)'}</span><span><small>Se bater o stop</small><b class="vm">−${us(s.tam.perda)}</b> (${n0(s.tam.perda / S.saldo * 100, 1)}% do saldo)</span>` : '') + `</div>` +
@@ -7273,7 +7273,7 @@ try { (() => {
       MSG = `Posição aberta: ${lado > 0 ? 'comprado' : 'vendido'} ${alav}x com ${us(valor)} em ${us(p)}.`; grava(); return MSG; };
     document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sim]'); if (!b || !S) return; ev.preventDefault(); const k = b.dataset.sim, p = CTX && CTX.p; syncForm();
       if (k === 'seguir' && SUG && SUG.b) { const x = SUG.b, t = SUG.tam || {}; FORM = {seg: 'seguir', lado: x.lado, valor: t.valor, alav: t.alav, stop: x.stop, a1: x.a1, alvo: x.a2}; MSG = ''; }
-      else if (k === 'meu') { let q = null; try { const pe = perto(); q = pe && pe.pl; } catch (e) {}
+      else if (k === 'meu') { let q = null; try { const pe = perto(); q = pe && !pe.ruim && pe.pl; } catch (e) {}
         FORM = q ? {seg: 'meu', lado: q.lado, valor: q.tam ? q.tam.valor : null, alav: q.tam ? q.tam.alav : 1, stop: q.stop, a1: q.a1, alvo: q.a2} : {seg: 'meu', lado: 1, valor: null, alav: 1}; MSG = ''; }
       else if (k === 'cancela') { FORM = null; MSG = ''; }
       else if (/^p(25|50|100)$/.test(k)) { const v = $s('simVal'); if (v) v.value = Math.floor(S.saldo * +k.slice(1) / 100); return; }
@@ -7347,14 +7347,20 @@ try { (() => {
       const mole = t => /alvo perto demais|stop longe demais|dia ou véspera/.test(t);
       const C = (SUG.todos || []).filter(x => x.ref > 0 && p > 0 && Math.abs(p / x.ref - 1) <= L.pertoEnt && x.bl.every(mole) && (x.sOk || x.nOk >= x.cond.length - 1))
         .sort((a, b) => Math.abs(p / a.ref - 1) - Math.abs(p / b.ref - 1));
-      const x = C[0]; if (!x) return null; const d = (p / x.ref - 1) * 100, fl = x.sOk ? x.bl[0] : (x.cond.find(c => !c[1]) || [])[2] || '';
-      // v191: plano sugerido se a entrada ligar no nível (entrada = nível de referência; stop e alvos pela mesma conta da sugestão pronta)
-      let pl = null; try { const e = x.ref, n = niveisDe(x, e), tam = tamanho(S ? S.saldo : L.saldo0, e, n.stop, x.id, x.tFav);
-        if (n.stop > 0 && n.a1 > 0) pl = {lado: x.lado, e, stop: n.stop, a1: n.a1, a2: n.a2, a1n: n.a1n, a2n: n.a2n, rr: n.rr, base: n.base, refN: x.refN, tam, contra: !!CONTRA[x.id]}; } catch (er) {}
-      return {pronto: false, pl, txt: `Perto da entrada: ${x.id}. ${x.nome.toLowerCase()} — preço a ${n0(Math.abs(d), 1)}% de ${us(x.ref)}${x.refN ? ` (${x.refN})` : ''}${fl ? `; ${fl}` : ''}`}; };
-    window.__simPerto = () => { try { return perto(); } catch (e) { return null; } };
+      // v192: regra do Diego: o ganho até o alvo 1 tem de ser pelo menos LIMS.grMin (2) vezes o prejuízo até o stop, medido a partir da entrada.
+      // Setup perto mas com ganho/risco abaixo disso não acende o anel: aparece só uma linha cinza "não compensa".
+      const plano = x => { try { const e = x.ref, n = niveisDe(x, e), tam = tamanho(S ? S.saldo : L.saldo0, e, n.stop, x.id, x.tFav);
+        return n.stop > 0 && n.a1 > 0 ? {lado: x.lado, e, stop: n.stop, a1: n.a1, a2: n.a2, a1n: n.a1n, a2n: n.a2n, rr: n.rr, base: n.base, refN: x.refN, tam, contra: !!CONTRA[x.id]} : null; } catch (er) { return null; } };
+      const txt = (x, fl) => `${x.id}. ${x.nome.toLowerCase()} — preço a ${n0(Math.abs((p / x.ref - 1) * 100), 1)}% de ${us(x.ref)}${x.refN ? ` (${x.refN})` : ''}${fl ? `; ${fl}` : ''}`;
+      let ruim = null;
+      for (const x of C) { const pl = plano(x); if (!pl) continue;
+        if (pl.rr < L.grMin) { if (!ruim) ruim = {pronto: false, ruim: true, pl, txt: `${x.id}. ${x.nome.toLowerCase()} perto de ${us(x.ref)}${x.refN ? ` (${x.refN})` : ''}, mas não compensa: ganho até o alvo 1 de ${n0(Math.abs(pl.a1 / pl.e - 1) * 100, 1)}% contra prejuízo de ${n0(Math.abs(pl.stop / pl.e - 1) * 100, 1)}% até o stop (${n0(pl.rr, 1)}×; a regra pede ${L.grMin}× ou mais)`}; continue; }
+        const fl = x.sOk ? (x.bl.find(t => !/alvo perto demais/.test(t)) || '') : (x.cond.find(c => !c[1]) || [])[2] || '';
+        return {pronto: false, pl, txt: 'Perto da entrada: ' + txt(x, fl)}; }
+      return ruim; };
+    window.__simPerto = () => { try { const q = perto(); return q && !q.ruim ? q : null; } catch (e) { return null; } };
     const selo = () => { const p = pAgora(), q = S && S.pos, ev = S && S.evt && !S.evt.visto && Date.now() - S.evt.t < DIA;
-      let pe = null; try { pe = perto(); } catch (e) {}
+      let pe = null; try { pe = perto(); if (pe && pe.ruim) pe = null; } catch (e) {}
       document.querySelectorAll('#lado a[data-ir="simulador"]').forEach(a => { a.classList.toggle('simPerto', !!pe); a.classList.toggle('simPronto', !!(pe && pe.pronto));
         if (a.dataset.t0 == null) a.dataset.t0 = a.title || ''; a.title = pe ? pe.txt : a.dataset.t0; let b = a.querySelector('.selo');
         const ab = q && p > 0 ? pnlA(q, p, q.resto) : null, t = ab != null ? sg(ab) + n0(Math.abs(Math.round(ab))) : ev ? '1' : '';
@@ -7755,7 +7761,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 191; let ult = 0;
+(() => { const VERSAO = 192; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
