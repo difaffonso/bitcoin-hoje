@@ -422,6 +422,8 @@ a.pcL:hover b{text-decoration:underline}
 .simF{margin:6px 0;font-size:14px;font-weight:600}.simH{margin:10px 0 2px;font-size:14px;font-weight:700}.simPor{margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px;line-height:1.45}.simPor li{margin:2px 0}.simPor li.no{color:var(--mut)}
 .simInv{font-size:14px;margin:6px 0}.simD{margin:6px 0}.simD>summary{cursor:pointer;font-size:14px;color:var(--mut)}.simT{font-size:14px;margin:6px 0}.simConf{font-size:14.5px;margin:6px 0}
 .simFm{border:1px dashed var(--rule);border-radius:12px;padding:10px 14px;margin:0 0 12px}.simFm select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%}
+.tvSim{border:1px solid var(--rule);border-radius:12px;padding:8px 12px;margin:10px 0}.tvSim .az{color:var(--up)}.tvSim .vm{color:var(--dn)}.tsL{margin:4px 0;font-size:14.5px}.tsA{text-decoration:none;display:inline-flex;align-items:center}
+.selo.simSel{background:var(--mut)}.selo.simSel.az{background:var(--up)}.selo.simSel.vm{background:var(--dn)}
 .simOp{border-top:1px solid var(--rule)}.simOp>summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:14px}.simOp>summary b{font-variant-numeric:tabular-nums}
 .posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
 .posTot{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:6px 0 10px}
@@ -891,6 +893,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     </div>
     <p class="note" id="tvFonte"></p>
     <div id="tvDes"></div>
+    <div class="tvSim" id="tvSim" hidden></div>
     <div id="tvAlr"><h3 class="h3">Alertas de preço</h3><form class="alrF" id="alrF"><label for="alrP" id="alrRot">Avisar quando o Bitcoin chegar em</label><div class="alrLin"><input id="alrP" inputmode="decimal" autocomplete="off" placeholder="ex.: 80.000"><button type="submit" class="forte">Pôr alerta</button></div></form><div id="tvAlrL"></div></div>
   </div>
   <div id="tecSvg" hidden>
@@ -3078,7 +3081,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 186. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 187. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4928,6 +4931,10 @@ try { velasTV = (() => {
     if (realT.length && !st.oculto) alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return;
       vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: Math.min(4, esW('des', 2) + (a.id === alrSel ? 1 : 0)), lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
         axisLabelVisible: true, title: a.disp ? '🔔 tocou' : a.dir === 'acima' ? '🔔 ↑' : '🔔 ↓'})}); });
+    // v187: linhas do Simulador (entrada, stop, alvos e liquidação); stop e alvos se arrastam
+    if (realT.length && ehBTC() && window.__simLinhas) try { window.__simLinhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.c === 'vm' ? C.dn : l.c === 'az' ? C.up : C.ink,
+      lineWidth: l.arr ? 2 : 1, lineStyle: l.arr ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
+    try { window.__simBar && window.__simBar(); } catch (e) {}
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: esW('des', 1), lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : '1º ponto'})});
     poeR(r0);
     lista(); acoes(); agenda();
@@ -5008,6 +5015,11 @@ try { velasTV = (() => {
     if (!ev.isPrimary || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); }
     const pt = rel(ev); if (!noPreco(pt)) return;
+    // v187: dedo numa linha de stop/alvo do Simulador = arrastar a linha (antes de qualquer outra coisa)
+    if (!modo && ehBTC() && window.__simLinhas) { let sl = null, bd = ev.pointerType === 'mouse' ? 8 : 18;
+      try { window.__simLinhas().forEach(l => { if (!l.arr) return; const y = yDe(l.p); if (y == null || !isFinite(y)) return; const d = Math.abs(y - pt.y); if (d < bd) { bd = d; sl = l; } }); } catch (e) {}
+      if (sl) { ev.preventDefault(); ev.stopPropagation(); try { box.setPointerCapture(ev.pointerId); } catch (e) {} const mf = fixaMapa(); try { chart.applyOptions({handleScroll: false, handleScale: false}); travaK = 'sim'; box.style.touchAction = 'none'; } catch (e) {}
+        toque = {k: 'sim', key: sl.k, x0: pt.x, y0: pt.y, moveu: false, mf}; semClique = Date.now() + 800; return; } }
     if (modo) { ev.preventDefault(); try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       toque = {k: 'novo', x0: pt.x, y0: pt.y, dedo: ev.pointerType !== 'mouse', mostrou: ev.pointerType === 'mouse', ult: pt};
       if (toque.dedo) { const tq = toque; tq.tm = setTimeout(() => { if (toque === tq) { tq.mostrou = true; miraA = alvoT(tq, tq.ult); camada(); } }, 200); }
@@ -5026,7 +5038,9 @@ try { velasTV = (() => {
   box.addEventListener('pointermove', ev => {
     const pt = rel(ev);
     if (!toque) { if (modo && ev.pointerType === 'mouse') { miraA = noPreco(pt) ? alvo(pt.x, pt.y) : null; agenda(); } return; }
-    ev.preventDefault(); if (toque.k === 'pega') return; toque.ult = pt; const dx = pt.x - toque.x0, dy = pt.y - toque.y0;
+    ev.preventDefault(); if (toque.k === 'pega') return; toque.ult = pt;
+    if (toque.k === 'sim') { mapaFixo = toque.mf; const v = pY(pt.y); mapaFixo = null; if (v > 0 && Math.abs(pt.y - toque.y0) >= 2) { toque.moveu = true; window.__simMove(toque.key, v, false);
+      if (!toque.raf) toque.raf = requestAnimationFrame(() => { if (toque) toque.raf = 0; desenha(); }); } return; } const dx = pt.x - toque.x0, dy = pt.y - toque.y0;
     if (toque.k === 'novo') { if (!toque.mostrou && Math.hypot(dx, dy) > 6) { toque.mostrou = true; clearTimeout(toque.tm); }
       if (toque.mostrou) { miraA = alvoT(toque, pt); agenda(); } return; }
     if (!toque.moveu && Math.hypot(dx, dy) < 3) return; toque.moveu = true;
@@ -5041,6 +5055,7 @@ try { velasTV = (() => {
   }, true);
   const solta = (ev, cancela) => { if (!toque) return; const tq = toque; toque = null; clearTimeout(tq.tm); try { box.releasePointerCapture(ev.pointerId); } catch (e) {}
     semClique = Date.now() + 500; if (tq.k === 'pega') return;
+    if (tq.k === 'sim') { if (tq.raf) cancelAnimationFrame(tq.raf); if (!cancela && tq.moveu) { mapaFixo = tq.mf; const v = pY(rel(ev).y); mapaFixo = null; if (v > 0) window.__simMove(tq.key, v, true); } travaK = ''; desenha(); return; }
     if (tq.k === 'novo') { const m = cancela ? null : alvoT(tq, rel(ev)); miraA = null; camada(); if (m) marca(m); return; }
     miraA = null;
     if (cancela || !tq.moveu) { des = JSON.parse(tq.antes); desenha(); return; }
@@ -5290,7 +5305,8 @@ try { velasTV = (() => {
     const ini = $('alrIni'); if (ini) ini.hidden = true;
     const sig = alLista().filter(a => a.disp && !a.vis).map(a => a.id).join(',');
     if (sig !== alSelo.sig) { alSelo.sig = sig; try { window.__leitura && window.__leitura(); } catch (e) {} }
-    try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
+    const nB = n + (window.__simEvtN ? window.__simEvtN() : 0); // v187: + posição do Simulador que bateu stop ou alvo e ainda não foi vista
+    try { if (navigator.setAppBadge) (nB ? navigator.setAppBadge(nB) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   }
   document.addEventListener('tela', () => alSelo());
   window.__alTocados = () => alLista().filter(a => a.disp && !a.vis).sort((x, y) => y.disp - x.disp).map(a => ({id: a.id, ativo: a.ativo, sobe: alSobe(a),
@@ -5420,6 +5436,8 @@ try { velasTV = (() => {
     if (!mudou && novos.length === velhos.length) return;
     alGuarda(l.filter(a => !a.o).concat(novos)); alMudou(); }
   window.__alPlano = () => { try { alPlano(); } catch (e) { console.error(e); } };
+  window.__alSeloRefaz = () => { try { alSelo(); } catch (e) {} };
+  window.__grDesenha = () => { try { desenha(); } catch (e) {} }; window.__grAtivo = () => st.ativo; window.__grPreco = () => precoDe('BTC'); window.__grY = v => { try { return yDe(v); } catch (e) { return null; } };
   // v185: avisos de preço comuns (BTC) no stop e nos alvos da posição do Simulador; não repete um que já existe no mesmo preço
   window.__alSimCria = ps => { const agora = precoDe('BTC'); if (!(agora > 0)) return null; const l = alLista(); let n = 0;
     ps.forEach(v => { v = Math.round(v); if (!(v > 0) || l.filter(a => !a.o).length >= 60 || l.some(a => a.ativo === 'BTC' && !a.o && !a.disp && Math.abs(a.p - v) < 1)) return;
@@ -7088,7 +7106,7 @@ try { (() => {
       return ev.length ? ev : null; };
     const avisa = (ev, pos0) => { if (!ev || !ev.length) return; const ult = ev[ev.length - 1], h0 = S.hist[0];
       const txt = `Simulador: ${pos0.lado > 0 ? 'compra' : 'venda'} bateu ${ult === 'alvo 1' ? 'o alvo 1 (realizou 50%, stop na entrada)' : ult === 'alvo' ? 'o alvo' : ult === 'liquidação' ? 'a liquidação' : ult === 'stop na entrada' ? 'o stop na entrada' : 'o stop'}` + (h0 && !S.pos ? ` (${usS(h0.res)})` : '');
-      S.evt = {t: Date.now(), txt, k: /alvo/.test(ult) ? 'f' : ult === 'stop na entrada' ? '' : 'c'}; };
+      S.evt = {t: Date.now(), txt, k: /alvo/.test(ult) ? 'f' : ult === 'stop na entrada' ? '' : 'c'}; setTimeout(() => { try { selo(); window.__alSeloRefaz && window.__alSeloRefaz(); } catch (e) {} }, 0); };
     // com o app fechado: ao abrir, confere as velas de 1 h desde a última conferência
     let buscando1h = false;
     const confereFechado = () => { const pos = S && S.pos; if (!pos || buscando1h) return; const de = Math.max(pos.chk || pos.t0, pos.t0);
@@ -7222,22 +7240,25 @@ try { (() => {
       if ($s('simHist').__n !== S.hist.length) { $s('simHist').innerHTML = histH(); $s('simHist').__n = S.hist.length; }
       $s('simTst').innerHTML = testeH(); $s('simRod').innerHTML = rodH(); $s('simCurvaR').textContent = `${us2(S.saldo)} · ${pc((S.saldo / S.saldo0 - 1) * 100)}`;
       const T2 = teste(); $s('simTstR').textContent = T2 ? 'cada setup desde 2017' : 'calculando';
-      if (!T.hidden) { curva(); if (S.evt && !S.evt.visto) { S.evt.visto = Date.now(); grava(); } } };
+      if (!T.hidden) { curva(); if (S.evt && !S.evt.visto) { S.evt.visto = Date.now(); grava(); setTimeout(() => { try { selo(); window.__alSeloRefaz && window.__alSeloRefaz(); } catch (e) {} }, 0); } } };
     const num = id => { const el = $s(id); if (!el) return null; let t = String(el.value || '').trim().replace(/[^\d.,]/g, ''); if (!t) return null;
       if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const x = parseFloat(t); return isFinite(x) && x > 0 ? x : null; };
-    const abre = () => { const p = CTX && CTX.p; MSG = ''; if (!(p > 0)) { MSG = 'Espere o preço ao vivo carregar.'; return; }
-      const lado = +$s('simLado').value > 0 ? 1 : -1, alav = +$s('simAlav').value === 2 ? 2 : 1, valor = num('simVal'), stop = num('simStop'), a1 = num('simA1'), alvo = num('simAl');
-      if (!valor) { MSG = 'Digite o valor em US$.'; return; } if (valor > S.saldo + 0.01) { MSG = `O valor passa do saldo (${us2(S.saldo)}).`; return; }
-      if (stop && (lado > 0 ? stop >= p : stop <= p)) { MSG = `O stop precisa ficar ${lado > 0 ? 'abaixo' : 'acima'} do preço (${us(p)}).`; return; }
-      if (a1 && (lado > 0 ? a1 <= p : a1 >= p)) { MSG = `O alvo 1 precisa ficar ${lado > 0 ? 'acima' : 'abaixo'} do preço.`; return; }
-      if (alvo && (lado > 0 ? alvo <= p : alvo >= p)) { MSG = `O alvo final precisa ficar ${lado > 0 ? 'acima' : 'abaixo'} do preço.`; return; }
+    const pAgora = () => (CTX && CTX.p > 0 ? CTX.p : 0) || (window.__grPreco ? window.__grPreco() : 0) || 0;
+    const abre = () => { const r = abrePos({lado: +$s('simLado').value > 0 ? 1 : -1, alav: +$s('simAlav').value === 2 ? 2 : 1, valor: num('simVal'), stop: num('simStop'), a1: num('simA1'), alvo: num('simAl'), seguir: FORM && FORM.seg === 'seguir'});
+      MSG = r; if (!S.pos) return; FORM = null; };
+    // v187: abre a posição (formulário do Simulador ou rascunho do Gráfico); devolve a mensagem
+    const abrePos = ({lado, alav, valor, stop, a1, alvo, seguir}) => { const p = pAgora(); let MSG = ''; if (!(p > 0)) return 'Espere o preço ao vivo carregar.'; if (S.pos) return 'Já há uma posição aberta.';
+      if (!valor) return 'Digite o valor em US$.'; if (valor > S.saldo + 0.01) return `O valor passa do saldo (${us2(S.saldo)}).`;
+      if (stop && (lado > 0 ? stop >= p : stop <= p)) return `O stop precisa ficar ${lado > 0 ? 'abaixo' : 'acima'} do preço (${us(p)}).`;
+      if (a1 && (lado > 0 ? a1 <= p : a1 >= p)) return `O alvo 1 precisa ficar ${lado > 0 ? 'acima' : 'abaixo'} do preço.`;
+      if (alvo && (lado > 0 ? alvo <= p : alvo >= p)) return `O alvo final precisa ficar ${lado > 0 ? 'acima' : 'abaixo'} do preço.`;
       const s = SUG, sl = s && s.acao !== 'ESPERAR' ? s.lado : 0, seg = !sl ? 'sem' : sl === lado ? 'seguiu' : 'contra';
-      const setup = FORM.seg === 'seguir' && s && s.b && sl === lado ? s.b.id : 'M', custoE = valor * alav * L.custo;
+      const setup = seguir && s && s.b && sl === lado ? s.b.id : 'M', custoE = valor * alav * L.custo;
       S.saldo = Math.max(0, S.saldo - custoE);
       S.pos = {t0: Date.now(), chk: Date.now(), lado, alav, valor, ent: p, stop: stop || null, stop0: stop || null, a1: a1 || null, alvo: alvo || null, resto: 1, real: 0, custoE, saldoE: S.saldo + custoE, saidas: [], setup, seg,
         inv: setup !== 'M' && s.b ? s.b.base : null, sug: s && s.b && s.acao !== 'ESPERAR' ? {a1: s.b.a1, a2: s.b.a2} : null,
         foto: {sug: sugSimples(s), cam: window.__PLANO ? {ciclo: window.__PLANO.ciclo, tend: window.__PLANO.tend, curto: window.__PLANO.curto, comb: window.__PLANO.comb, plano: window.__PLANO.plano} : null}};
-      FORM = null; MSG = `Posição aberta: ${lado > 0 ? 'comprado' : 'vendido'} ${alav}x com ${us(valor)} em ${us(p)}.`; grava(); };
+      MSG = `Posição aberta: ${lado > 0 ? 'comprado' : 'vendido'} ${alav}x com ${us(valor)} em ${us(p)}.`; grava(); return MSG; };
     document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sim]'); if (!b || !S) return; ev.preventDefault(); const k = b.dataset.sim, p = CTX && CTX.p; syncForm();
       if (k === 'seguir' && SUG && SUG.b) { const x = SUG.b, t = SUG.tam || {}; FORM = {seg: 'seguir', lado: x.lado, valor: t.valor, alav: t.alav, stop: x.stop, a1: x.a1, alvo: x.a2}; MSG = ''; }
       else if (k === 'meu') { FORM = {seg: 'meu', lado: 1, valor: null, alav: 1}; MSG = ''; }
@@ -7260,8 +7281,72 @@ try { (() => {
         S.rodadas.unshift({ini: S.ini.t, fim: Date.now(), s0: S.saldo0, fimS: S.saldo, n: H.length, ac: H.length ? H.filter(x => x.res > 0).length / H.length * 100 : 0, btc: S.ini.p > 0 && p > 0 ? (p / S.ini.p - 1) * 100 : null});
         const rod = S.rodadas.slice(0, 30); S = novo(p); S.rodadas = rod; CONF = false; FORM = null; MSG = 'Rodada nova com US$ 2.000.'; grava(); $s('simHist').__n = -1; }
       else return;
-      const T = document.querySelector('.tela[data-tela="simulador"]'), a = document.activeElement; if (a && T && T.contains(a)) try { a.blur(); } catch (e) {}
-      pinta(false); });
+      const T = document.querySelector('.tela[data-tela="simulador"]'), a = document.activeElement; if (a && (T && T.contains(a) || a.closest && a.closest('#tvSim'))) try { a.blur(); } catch (e) {}
+      if (/^(parc|fechar)$/.test(k)) MSGG = MSG;
+      refresca(); });
+    // ----- v187 (pedido do Diego 13/12): simular pelo Gráfico. Barra #tvSim (só no Bitcoin): Comprar/Vender abre um rascunho com a mão (US$),
+    // 1x/2x e as linhas de entrada, stop e alvo no gráfico; stop e alvo se arrastam (window.__simMove). Com posição aberta, as linhas mostram
+    // o resultado e o arraste muda stop e alvos. Selo na aba Simulador com o resultado ao vivo; número no ícone quando bate stop ou alvo.
+    let DR = null, MSGG = '';
+    const ganhoDe = (lado, valor, alav, p, v) => valor * alav * (v / p - 1) * lado - valor * alav * L.custo * 2;
+    const drNovo = lado => { const p = pAgora(); if (!(p > 0)) { MSGG = 'Espere o preço ao vivo carregar.'; return; } const s = SUG, x = s && s.acao !== 'ESPERAR' && s.lado === lado ? s.b : null;
+      const X = dadosX(), a = X && X.atr[X.n - 1] > 0 ? X.atr[X.n - 1] : p * 0.03, t = x && s.tam ? s.tam : null;
+      DR = {lado, alav: t ? t.alav : 1, valor: Math.floor(t ? t.valor : S.saldo * 0.5), stop: x ? x.stop : p - lado * 1.5 * a, a1: x ? x.a1 : null, alvo: x ? x.a2 : p + lado * 3 * a, sug: !!x}; MSGG = ''; };
+    window.__simLinhas = () => { if (!S) return []; const p = pAgora(), L2 = [];
+      if (S.pos) { const q = S.pos, ab = p > 0 ? pnlA(q, p, q.resto) : 0, lq = liqPx(q);
+        L2.push({k: 'ent', p: q.ent, c: 'in', t: `${q.lado > 0 ? 'comprado' : 'vendido'} ${q.alav}x ${usS(ab)}`});
+        if (q.stop) L2.push({k: 'stop', p: q.stop, c: 'vm', arr: 1, t: `stop ${usS(pnlA(q, q.stop, q.resto) - q.valor * q.resto * q.alav * L.custo)}`});
+        if (q.a1) L2.push({k: 'a1', p: q.a1, c: 'az', arr: 1, t: 'alvo 1 (50%)'});
+        if (q.alvo) L2.push({k: 'alvo', p: q.alvo, c: 'az', arr: 1, t: `alvo ${usS(pnlA(q, q.alvo, q.resto) - q.valor * q.resto * q.alav * L.custo)}`});
+        if (lq) L2.push({k: 'liq', p: lq, c: 'vm', t: 'liquidação'}); return L2; }
+      if (DR && p > 0) { L2.push({k: 'ent', p, c: 'in', t: `entrada ${DR.lado > 0 ? 'compra' : 'venda'}`});
+        L2.push({k: 'stop', p: DR.stop, c: 'vm', arr: 1, t: `stop ${usS(ganhoDe(DR.lado, DR.valor, DR.alav, p, DR.stop))}`});
+        if (DR.a1) L2.push({k: 'a1', p: DR.a1, c: 'az', arr: 1, t: 'alvo 1 (50%)'});
+        L2.push({k: 'alvo', p: DR.alvo, c: 'az', arr: 1, t: `alvo ${usS(ganhoDe(DR.lado, DR.valor, DR.alav, p, DR.alvo))}`}); }
+      return L2; };
+    // arraste de uma linha: fim = soltou o dedo (só aí grava e escreve a mensagem)
+    window.__simMove = (k, v, fim) => { const p = pAgora(); if (!(v > 0) || !(p > 0)) return; const o = S && S.pos ? S.pos : DR; if (!o) return; const lg = o.lado > 0;
+      const certo = k === 'stop' ? (lg ? v < p : v > p) : (lg ? v > p : v < p);
+      if (!certo) { if (fim) { MSGG = k === 'stop' ? `O stop precisa ficar ${lg ? 'abaixo' : 'acima'} do preço agora (${us(p)}).` : `O alvo precisa ficar ${lg ? 'acima' : 'abaixo'} do preço agora (${us(p)}).`; barra(); } return; }
+      v = Math.round(v); if (k === 'stop') { o.stop = v; if (o === S.pos && !o.stop0) o.stop0 = v; } else if (k === 'a1') o.a1 = v; else if (k === 'alvo') o.alvo = v; else return;
+      if (o === DR) DR.sug = false;
+      if (fim) { MSGG = `${k === 'stop' ? 'Stop' : k === 'a1' ? 'Alvo 1' : 'Alvo'} em ${us(v)}.`; if (o === S.pos) { grava(); pinta(false); } barra(); } };
+    const barra = () => { const el = $s('tvSim'); if (!el || !S) return; const btc = !window.__grAtivo || window.__grAtivo() === 'BTC'; el.hidden = !btc; if (!btc) return;
+      const a = document.activeElement; if (a && el.contains(a) && /INPUT|SELECT/.test(a.tagName)) return;
+      const p = pAgora(), q = S.pos; let h;
+      if (q) { const ab = p > 0 ? pnlA(q, p, q.resto) : 0;
+        h = `<p class="tsL"><b>Simulador:</b> ${q.lado > 0 ? 'comprado' : 'vendido'} ${q.alav}x · ${us(q.valor * q.resto)} · <b class="${kc(ab)}">${usS(ab)}</b> <span class="${kc(ab)}">(${pc(ab / (q.valor * q.resto) * 100)})</span></p>` +
+          `<p class="note">Arraste as linhas de stop e alvo para mudar.</p><div class="posBtns"><button type="button" class="posBtn sec" data-sim="parc">Realizar 50%</button><button type="button" class="posBtn" data-sim="fechar">Fechar</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`; }
+      else if (DR) { const R = p > 0 ? ganhoDe(DR.lado, DR.valor, DR.alav, p, DR.stop) : 0, G = p > 0 ? ganhoDe(DR.lado, DR.valor, DR.alav, p, DR.alvo) : 0;
+        h = `<p class="tsL"><b>Simular ${DR.lado > 0 ? 'compra' : 'venda a descoberto'}</b> em ${p > 0 ? us(p) : '–'}${DR.sug ? ' · stop e alvos da sugestão' : ''}</p>` +
+          `<div class="posF"><label>Mão (US$, saldo ${us(S.saldo)})<input id="tsVal" inputmode="decimal" value="${Math.floor(DR.valor) || ''}"></label><label>Alavancagem<select id="tsAlav"><option value="1"${DR.alav === 2 ? '' : ' selected'}>1x</option><option value="2"${DR.alav === 2 ? ' selected' : ''}>2x</option></select></label></div>` +
+          `<div class="posBtns"><button type="button" class="posBtn sec" data-simg="25">25%</button><button type="button" class="posBtn sec" data-simg="50">50%</button><button type="button" class="posBtn sec" data-simg="100">100%</button></div>` +
+          `<p class="tsL">Se bater o stop: <b class="vm">${usS(R)}</b> (${pc(R / S.saldo * 100)} do saldo) · No alvo: <b class="az">${usS(G)}</b>${R < 0 ? ` · ganho/risco ${n0(Math.abs(G / R), 1)}` : ''}</p>` +
+          `<p class="note">Arraste as linhas vermelha (stop) e azul (alvo) no gráfico.</p><div class="posBtns"><button type="button" class="posBtn" data-simg="abrir">Abrir posição</button><button type="button" class="posBtn sec" data-simg="cancela">Cancelar</button></div>`; }
+      else h = `<p class="tsL"><b>Simular aqui</b> · saldo ${us2(S.saldo)}${SUG ? ` · sugestão agora: <b class="${SUG.k}">${SUG.acao.toLowerCase()}</b>` : ''}</p><div class="posBtns"><button type="button" class="posBtn" data-simg="c">Comprar</button><button type="button" class="posBtn sec" data-simg="v">Vender</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`;
+      el.innerHTML = h + (MSGG ? `<p class="posMsg" role="status">${esc(MSGG)}</p>` : ''); };
+    const lerBarra = () => { if (!DR) return; const v = num('tsVal'), a = $s('tsAlav'); if (v) DR.valor = v; if (a) DR.alav = +a.value === 2 ? 2 : 1; };
+    const selo = () => { const p = pAgora(), q = S && S.pos, ev = S && S.evt && !S.evt.visto && Date.now() - S.evt.t < DIA;
+      document.querySelectorAll('#lado a[data-ir="simulador"]').forEach(a => { let b = a.querySelector('.selo');
+        const ab = q && p > 0 ? pnlA(q, p, q.resto) : null, t = ab != null ? sg(ab) + n0(Math.abs(Math.round(ab))) : ev ? '1' : '';
+        if (!t) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); a.appendChild(b); }
+        b.className = 'selo simSel ' + (ab != null ? kc(ab) : S.evt.k === 'f' ? 'az' : 'vm'); b.textContent = t;
+        b.setAttribute('aria-label', ab != null ? `Posição simulada: ${usS(ab)}` : 'A posição simulada bateu stop ou alvo'); }); };
+    const refresca = () => { try { pinta(false); } catch (e) {} try { barra(); selo(); } catch (e) {} try { window.__grDesenha && window.__grDesenha(); } catch (e) {} try { window.__alSeloRefaz && window.__alSeloRefaz(); } catch (e) {} };
+    window.__simEvtN = () => S && S.evt && !S.evt.visto && Date.now() - S.evt.t < DIA ? 1 : 0;
+    window.__simBar = () => { try { barra(); } catch (e) {} };
+    document.addEventListener('input', ev => { if (ev.target && (ev.target.id === 'tsVal' || ev.target.id === 'tsAlav')) { lerBarra(); window.__grDesenha && window.__grDesenha();
+      const el = $s('tvSim'), l = el && el.querySelectorAll('.tsL')[1], p = pAgora(); if (l && DR && p > 0) { const R = ganhoDe(DR.lado, DR.valor, DR.alav, p, DR.stop), G = ganhoDe(DR.lado, DR.valor, DR.alav, p, DR.alvo);
+        l.innerHTML = `Se bater o stop: <b class="vm">${usS(R)}</b> (${pc(R / S.saldo * 100)} do saldo) · No alvo: <b class="az">${usS(G)}</b>${R < 0 ? ` · ganho/risco ${n0(Math.abs(G / R), 1)}` : ''}`; } } });
+    document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'tsAlav') { lerBarra(); try { ev.target.blur(); } catch (e) {} barra(); window.__grDesenha && window.__grDesenha(); } });
+    document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-simg]'); if (!b || !S) return; ev.preventDefault(); const k = b.dataset.simg; lerBarra();
+      if (k === 'c' || k === 'v') drNovo(k === 'c' ? 1 : -1);
+      else if (k === 'cancela') { DR = null; MSGG = ''; }
+      else if (/^\d+$/.test(k) && DR) DR.valor = Math.floor(S.saldo * +k / 100);
+      else if (k === 'abrir' && DR) { const r = abrePos({lado: DR.lado, alav: DR.alav, valor: DR.valor, stop: DR.stop, a1: DR.a1, alvo: DR.alvo, seguir: DR.sug}); MSGG = r; if (S.pos) DR = null; }
+      const a = document.activeElement; if (a && a.blur) try { a.blur(); } catch (e) {}
+      refresca(); });
+    document.addEventListener('tela', ev => { if (ev.detail === 'tecnica') try { barra(); } catch (e) {} });
     document.addEventListener('tela', ev => { if (ev.detail === 'simulador') { if (!S) { S = novo(0); grava(); } if (S.pos) confereFechado(); pinta(); } });
 
     // ----- chamado por faz() a cada minuto: recalcula a sugestão, confere a posição e devolve os itens do "Atenção agora"
@@ -7271,13 +7356,14 @@ try { (() => {
         const pos0 = Object.assign({}, S.pos), ev = confere(ctx.p, ctx.p, Date.now()); if (S.pos) S.pos.chk = Math.max(S.pos.chk || 0, Date.now() - 60e3); if (ev) avisa(ev, pos0); grava(); }
       try { SUG = sugere(ctx); } catch (e) { console.error(e); SUG = null; }
       try { pinta(); } catch (e) { console.error(e); }
+      try { barra(); selo(); window.__grDesenha && window.__grDesenha(); } catch (e) { console.error(e); }
       const AV = [];
       if (S.evt && !S.evt.visto && Date.now() - S.evt.t < DIA) AV.push({t: S.evt.txt, k: S.evt.k, ir: 'simulador', alvo: 'simSug'});
       if (!S.pos && SUG && SUG.acao !== 'ESPERAR') AV.push({t: `Simulador: sugestão de entrada — ${SUG.acao.toLowerCase()} (${SUG.b.id}. ${SUG.b.nome.toLowerCase()})`, k: SUG.lado > 0 ? 'f' : 'c', ir: 'simulador', alvo: 'simSug'});
       if (S.pos) { const g = gestao(ctx); if (g && g.acao !== 'MANTER') AV.push({t: `Simulador: ${g.acao.toLowerCase()} — ${g.txt}`, k: g.acao === 'SAIR' ? 'c' : 'f', ir: 'simulador', alvo: 'simSug'}); }
       return AV; };
     window.__simVal = () => { if (!S) return null; const r = (S.saldo / S.saldo0 - 1) * 100; return {t: (S.pos ? 'aberta · ' : '') + pc(r), c: kc(r) || 'ci'}; };
-    try { if (!S) { S = novo(0); grava(); } pinta(); } catch (e) { console.error(e); } // abriu direto em #simulador
+    try { if (!S) { S = novo(0); grava(); } pinta(); barra(); selo(); } catch (e) { console.error(e); } // abriu direto em #simulador
     try { let E = {}; try { E = JSON.parse(localStorage.getItem('btc-ini-sanf-v1') || '{}') || {}; } catch (e) {}
       document.querySelectorAll('#simS details.ini').forEach(d => { const k = d.dataset.k; d.open = !!E[k];
         d.addEventListener('toggle', () => { let F = {}; try { F = JSON.parse(localStorage.getItem('btc-ini-sanf-v1') || '{}') || {}; } catch (e) {} F[k] = d.open;
@@ -7640,7 +7726,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 186; let ult = 0;
+(() => { const VERSAO = 187; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
