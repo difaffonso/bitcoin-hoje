@@ -127,6 +127,7 @@ footer{font-size:14px;color:var(--mut)}
 #alrEd button{font:inherit;font-size:13.5px;min-height:38px;padding:2px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
 #alrEd button.forte{border-color:var(--ink);font-weight:600}
 #alrEd button.perigo{border-color:var(--dn);color:var(--dn)}
+.alrEdV{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--rule);font-size:13px;color:var(--mut)}#alrEd .alrEdV button{min-height:34px;font-size:13px}#alrEd .alrEdV button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.alrEdD{margin:6px 0 0;font-size:12.5px;color:var(--mut)}
 #tvLeg div{position:absolute;left:8px;font:12.5px/1.35 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:4px;max-width:calc(100% - 90px);display:flex;flex-wrap:wrap;gap:2px 10px}
 #tvLeg b{color:var(--ink);font-weight:600}
 #tvLeg .selo{flex-basis:100%;color:#8a5a00;background:#fff1cc;border-radius:3px;padding:0 5px;font-weight:600}
@@ -3093,7 +3094,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 196. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 197. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5047,6 +5048,11 @@ try { velasTV = (() => {
       if (sl) { ev.preventDefault(); ev.stopPropagation(); try { box.setPointerCapture(ev.pointerId); } catch (e) {} const mf = fixaMapa(); try { chart.applyOptions({handleScroll: false, handleScale: false}); travaK = 'sim'; box.style.touchAction = 'none'; } catch (e) {}
         toque = {k: 'sim', key: sl.k, x0: pt.x, y0: pt.y, moveu: false, mf}; semClique = Date.now() + 800; return; } }
     if (!noPreco(pt)) return;
+    // v197: dedo numa linha de alerta = arrastar a linha (sem mexer, vale como toque: abre o valor para mudar ou apagar)
+    if (!modo && !st.trav && !st.oculto) { const al = alertaPerto(pt, ev.pointerType === 'mouse' ? 8 : 20);
+      if (al) { ev.preventDefault(); ev.stopPropagation(); try { box.setPointerCapture(ev.pointerId); } catch (e) {} const mf = fixaMapa();
+        try { chart.applyOptions({handleScroll: false, handleScale: false}); travaK = 'alr'; box.style.touchAction = 'none'; } catch (e) {}
+        toque = {k: 'alr', id: al.id, p0: al.p, y0: pt.y, moveu: false, mf}; semClique = Date.now() + 800; return; } }
     if (modo) { ev.preventDefault(); try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       toque = {k: 'novo', x0: pt.x, y0: pt.y, dedo: ev.pointerType !== 'mouse', mostrou: ev.pointerType === 'mouse', ult: pt};
       if (toque.dedo) { const tq = toque; tq.tm = setTimeout(() => { if (toque === tq) { tq.mostrou = true; miraA = alvoT(tq, tq.ult); camada(); } }, 200); }
@@ -5066,6 +5072,9 @@ try { velasTV = (() => {
     const pt = rel(ev);
     if (!toque) { if (modo && ev.pointerType === 'mouse') { miraA = noPreco(pt) ? alvo(pt.x, pt.y) : null; agenda(); } return; }
     ev.preventDefault(); if (toque.k === 'pega') return; toque.ult = pt;
+    if (toque.k === 'alr') { if (!toque.moveu && Math.abs(pt.y - toque.y0) < 4) return; toque.moveu = true; mapaFixo = toque.mf; const v = pY(pt.y); mapaFixo = null; if (!(v > 0)) return;
+      const l = alLista(), a = l.find(x => x.id === toque.id); if (!a) return; a.p = arred(v); alGuarda(l); dica(`Alerta em ${fPa(a.ativo, a.p)}: solte para salvar.`);
+      if (!toque.raf) toque.raf = requestAnimationFrame(() => { if (toque) toque.raf = 0; desenha(); }); return; }
     if (toque.k === 'sim') { mapaFixo = toque.mf; const v = pY(pt.y); mapaFixo = null; if (v > 0 && Math.abs(pt.y - toque.y0) >= 2) { toque.moveu = true; window.__simMove(toque.key, v, false);
       if (!toque.raf) toque.raf = requestAnimationFrame(() => { if (toque) toque.raf = 0; desenha(); }); } return; } const dx = pt.x - toque.x0, dy = pt.y - toque.y0;
     if (toque.k === 'novo') { if (!toque.mostrou && Math.hypot(dx, dy) > 6) { toque.mostrou = true; clearTimeout(toque.tm); }
@@ -5082,6 +5091,11 @@ try { velasTV = (() => {
   }, true);
   const solta = (ev, cancela) => { if (!toque) return; const tq = toque; toque = null; clearTimeout(tq.tm); try { box.releasePointerCapture(ev.pointerId); } catch (e) {}
     semClique = Date.now() + 500; if (tq.k === 'pega') return;
+    if (tq.k === 'alr') { if (tq.raf) cancelAnimationFrame(tq.raf); travaK = ''; const l = alLista(), a = l.find(x => x.id === tq.id); if (!a) { desenha(); return; }
+      if (!tq.moveu) { desenha(); return abreAlrEd(a); }
+      if (cancela) { a.p = tq.p0; alGuarda(l); desenha(); return; }
+      const ag = precoDe(a.ativo); if (ag > 0) a.dir = a.p >= ag ? 'acima' : 'abaixo'; a.criado = Date.now(); delete a.disp; delete a.dp; alGuarda(l); alMudou();
+      dica(`Alerta movido: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.`); return; }
     if (tq.k === 'sim') { if (tq.raf) cancelAnimationFrame(tq.raf); if (!cancela && tq.moveu) { mapaFixo = tq.mf; const v = pY(rel(ev).y); mapaFixo = null; if (v > 0) window.__simMove(tq.key, v, true); } travaK = ''; desenha(); return; }
     if (tq.k === 'novo') { const m = cancela ? null : alvoT(tq, rel(ev)); miraA = null; camada(); if (m) marca(m); return; }
     miraA = null;
@@ -5101,13 +5115,16 @@ try { velasTV = (() => {
     if (alrSel) fechaAlrEd();
     if (i === sel) return; const txt = i == null ? '' : DICASEL(des[i]); sel = i; desenha(); dica(txt); });
   // linha de alerta: tocar nela abre o valor para mudar ou apagar
-  const alertaPerto = (pt, lim) => { let best = null, bd = lim; alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return; const y = yDe(a.p); if (y == null || !isFinite(y)) return;
+  const alertaPerto = (pt, lim) => { let best = null, bd = lim; if (st.alrV === 'nao') return null; alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return; const y = yDe(a.p); if (y == null || !isFinite(y)) return;
     const v = Math.abs(y - pt.y); if (v < bd) { bd = v; best = a; } }); return best; };
   function abreAlrEd(a) { alrSel = a.id; const E = $('alrEd');
-    E.innerHTML = `<form><label for="alrEdP">🔔 Alerta${a.disp ? ' (já tocou)' : ''}</label><input id="alrEdP" inputmode="decimal" autocomplete="off" value="${fPa(a.ativo, a.p)}" aria-label="Preço do alerta"><button type="submit" class="forte">${a.disp ? 'Salvar e reativar' : 'Salvar'}</button><button type="button" data-e="apagar" class="perigo">Apagar</button><button type="button" data-e="fecha" aria-label="Fechar">✕</button></form>`;
+    E.innerHTML = `<form><label for="alrEdP">🔔 Alerta${a.disp ? ' (já tocou)' : ''}</label><input id="alrEdP" inputmode="decimal" autocomplete="off" value="${fPa(a.ativo, a.p)}" aria-label="Preço do alerta"><button type="submit" class="forte">${a.disp ? 'Salvar e reativar' : 'Salvar'}</button><button type="button" data-e="apagar" class="perigo">Apagar</button><button type="button" data-e="fecha" aria-label="Fechar">✕</button></form><div class="alrEdV"><span>Linhas de alerta:</span>${[['disc', 'Discretas'], ['forte', 'Destacadas'], ['nao', 'Esconder']].map(([k, t]) => `<button type="button" data-ev="${k}" aria-pressed="${(st.alrV || 'disc') === k}">${t}</button>`).join('')}</div><p class="alrEdD">Dica: arraste a linha no gráfico para mudar o preço.</p>`;
     E.hidden = false; desenha(); dica(`Alerta em ${fPa(a.ativo, a.p)}. Mude o valor e toque em Salvar, ou toque em Apagar.`); }
   function fechaAlrEd() { alrSel = null; const E = $('alrEd'); E.hidden = true; E.innerHTML = ''; desenha(); }
-  $('alrEd').addEventListener('click', ev => { const b = ev.target.closest('button[data-e]'); if (!b) return;
+  $('alrEd').addEventListener('click', ev => { const v = ev.target.closest('button[data-ev]'); if (v) { st.alrV = v.dataset.ev; salvaSt();
+      if (st.alrV === 'nao') { fechaAlrEd(); dica('Linhas de alerta escondidas; os alertas continuam valendo. Para mostrar, toque no sino da barra e em Discretas.'); }
+      else { $('alrEd').querySelectorAll('button[data-ev]').forEach(x => x.setAttribute('aria-pressed', String(x === v))); desenha(); } return; }
+    const b = ev.target.closest('button[data-e]'); if (!b) return;
     if (b.dataset.e === 'apagar') { const id = alrSel; alGuarda(alLista().filter(x => x.id !== id)); fechaAlrEd(); alMudou(); dica('Alerta apagado.'); }
     else fechaAlrEd(); });
   $('alrEd').addEventListener('submit', ev => { ev.preventDefault(); const l = alLista(), a = l.find(x => x.id === alrSel); if (!a) return fechaAlrEd();
@@ -7859,7 +7876,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 196; let ult = 0;
+(() => { const VERSAO = 197; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
