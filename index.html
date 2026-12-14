@@ -284,6 +284,8 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .alrLin input{font:inherit;font-size:16px;width:9em;min-height:40px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink)}
 .alrLin button{min-height:40px}
 .tvFly .flyTx{font-size:12.5px;color:var(--mut);padding:0 4px}
+.tvFly .alrV{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-top:1px solid var(--rule);padding-top:5px}.tvFly .alrV button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tvCam .alq{position:absolute;left:4px;transform:translateY(-50%);font:600 10.5px/1.2 system-ui,sans-serif;color:var(--s2);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:0 4px;border-radius:3px;white-space:nowrap;opacity:.85}.tvCam .alq.tc{color:var(--mut)}
 #alrToast{position:fixed;z-index:9999;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer}
 #alrToast b,#alrToast span,#alrToast small{display:block}#alrToast b{font-size:16px}#alrToast span{font-size:14.5px;margin-top:2px}#alrToast small{font-size:12px;opacity:.7;margin-top:4px}
 #lpHz{margin:14px 0 6px}
@@ -3091,7 +3093,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 195. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 196. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4899,6 +4901,9 @@ try { velasTV = (() => {
       const hh = new Date(HL.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
       h = `<span class="lqn" style="top:${Math.max(0, H0 - 38)}px">Liquidação na Hyperliquid · só ${HL.contas} contas grandes · ${hh}</span>` + h;
     }
+    // v196: alertas discretos: sino pequeno com o preço, colado à esquerda da linha
+    if (!st.oculto && (st.alrV || 'disc') === 'disc') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.id === alrSel) return; const y = yDe(a.p); if (y == null || !isFinite(y) || y < 6 || y > H0 - 6) return;
+      h += `<span class="alq${a.disp ? ' tc' : ''}" style="top:${y.toFixed(1)}px">🔔 ${esc((() => { try { return fPa(a.ativo, a.p); } catch (e) { return fP(a.p); } })())}</span>`; });
     cam.innerHTML = h;
   }
   window.addEventListener('hl-pronto', () => { try { liqP.pede(); agenda(); } catch (e) {} });
@@ -4942,7 +4947,13 @@ try { velasTV = (() => {
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
     });
     if (realT.length && st.ind.pos !== false && window.__posLinhas) try { window.__posLinhas(st.ativo).forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.pm ? C.ink : l.venda ? C.dn : C.up, lineWidth: esW('des', 2), lineStyle: l.pm ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
-    if (realT.length && !st.oculto) alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return;
+    // v196: jeito das linhas de alerta (st.alrV): 'disc' (padrão: linha fina pontilhada e clara, sem etiqueta no eixo; sino pequeno à esquerda),
+    // 'forte' (como antes) ou 'nao' (escondidas; os alertas continuam valendo). O olho continua escondendo tudo.
+    const alrV = st.alrV || 'disc', alfaAl = (c, k) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return c; const v = m[1].split(',').slice(0, 3).join(','); return `rgba(${v},${k})`; };
+    if (realT.length && !st.oculto && alrV !== 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || (alrV === 'nao' && a.id !== alrSel)) return;
+      if (a.id === alrSel) { vivos.push({pl: velas.createPriceLine({price: a.p, color: cor('--s2'), lineWidth: 2, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: '🔔'})}); return; }
+      vivos.push({pl: velas.createPriceLine({price: a.p, color: alfaAl(a.disp ? C.mut : cor('--s2'), 0.55), lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: false, title: ''})}); });
+    if (realT.length && !st.oculto && alrV === 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return;
       vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: Math.min(4, esW('des', 2) + (a.id === alrSel ? 1 : 0)), lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
         axisLabelVisible: true, title: a.disp ? '🔔 tocou' : a.dir === 'acima' ? '🔔 ↑' : '🔔 ↓'})}); });
     // v187: linhas do Simulador (entrada, stop, alvos e liquidação); stop e alvos se arrastam
@@ -5577,7 +5588,7 @@ try { velasTV = (() => {
     if (fly === 'lixo') F.innerHTML = `<button type="button" class="perigo" data-a="tudo">Apagar todas (${des.length})</button><button type="button" class="sim" data-a="fecha">Cancelar</button>`;
     else { const g = GRUPOS.find(x => x[0] === fly);
       F.innerHTML = g[2].map(k => { const f = FERR.find(x => x[0] === k); return `<button type="button" data-m="${k}" aria-pressed="${modo === k}" title="${f[1]}" aria-label="${f[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span>${f[2]}</span></button>`; }).join('')
-        + (fly === 'horiz' ? `<form><input inputmode="decimal" autocomplete="off" placeholder="${ultimo() > 0 ? 'ex.: ' + fP(arred(ultimo())) : 'preço'}" aria-label="Preço exato"><button type="submit" value="linha">Linha</button><button type="submit" value="alerta">Alerta</button></form>` : ''); }
+        + (fly === 'horiz' ? `<form><input inputmode="decimal" autocomplete="off" placeholder="${ultimo() > 0 ? 'ex.: ' + fP(arred(ultimo())) : 'preço'}" aria-label="Preço exato"><button type="submit" value="linha">Linha</button><button type="submit" value="alerta">Alerta</button></form><div class="alrV"><span class="flyTx">Linhas de alerta:</span>${[['disc', 'Discretas'], ['forte', 'Destacadas'], ['nao', 'Esconder']].map(([k, t]) => `<button type="button" class="sim" data-av="${k}" aria-pressed="${(st.alrV || 'disc') === k}">${t}</button>`).join('')}</div>` : ''); }
     F.hidden = false;
     const ref = L.querySelector(fly === 'lixo' ? '[data-l="lixo"]' : `[data-g="${fly}"],[data-m="${fly}"]`);
     F.style.top = Math.max(0, ((ref && ref.offsetTop) || 0) - (L.scrollTop || 0)) + 'px';
@@ -5588,6 +5599,9 @@ try { velasTV = (() => {
     $('tvFxBt').setAttribute('aria-label', `Indicadores: ${n} ligado${n === 1 ? '' : 's'}`); $('tvFxBt').setAttribute('aria-expanded', String(fxAberto && cheio()));
     $('tvFx').hidden = !(fxAberto && cheio()); pintaLado();
   }
+  $('tvFly').addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-av]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+    st.alrV = b.dataset.av; salvaSt(); fly = null; pintaAbas(); desenha();
+    dica(st.alrV === 'nao' ? 'Linhas de alerta escondidas; os alertas continuam valendo e as suas marcações ficam. Para mostrar, toque no sino e em Discretas.' : st.alrV === 'forte' ? 'Linhas de alerta destacadas.' : 'Linhas de alerta discretas: toque numa delas para mudar o valor ou apagar.'); }, true);
   $('tvLado').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; fxAberto = false;
     if (d.g) { fly = fly === d.g ? null : d.g; return pintaAbas(); }
     if (d.m) { fly = null; escolhe(d.m); return pintaAbas(); }
@@ -7845,7 +7859,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 195; let ult = 0;
+(() => { const VERSAO = 196; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
