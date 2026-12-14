@@ -428,7 +428,10 @@ a.pcL:hover b{text-decoration:underline}
 .simF{margin:6px 0;font-size:14px;font-weight:600}.simH{margin:10px 0 2px;font-size:14px;font-weight:700}.simPor{margin:2px 0 6px;padding-left:4px;list-style:none;font-size:14px;line-height:1.45}.simPor li{margin:2px 0}.simPor li.no{color:var(--mut)}
 .simInv{font-size:14px;margin:6px 0}.simD{margin:6px 0}.simD>summary{cursor:pointer;font-size:14px;color:var(--mut)}.simT{font-size:14px;margin:6px 0}.simConf{font-size:14.5px;margin:6px 0}
 .simFm{border:1px dashed var(--rule);border-radius:12px;padding:10px 14px;margin:0 0 12px}.simFm select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%}
-.tvSim{border:1px solid var(--rule);border-radius:12px;padding:8px 12px;margin:10px 0}.tvSim .az{color:var(--up)}.tvSim .vm{color:var(--dn)}.tsL{margin:4px 0;font-size:14.5px}.tsA{text-decoration:none;display:inline-flex;align-items:center}
+.tvSim{position:relative;border:1px solid var(--rule);border-radius:12px;padding:8px 12px;margin:10px 0}.tvSim>.tsL:first-of-type{padding-right:40px}
+.tsX{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:transparent;color:var(--mut);font-size:26px;line-height:1;border-radius:20px;cursor:pointer;touch-action:manipulation}.tsX:active{background:var(--soft)}
+.tvSim.tsMin{padding:0;margin:4px 0}.tsMinB{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 12px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;touch-action:manipulation}.tsMinB>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsMinB>b{flex:none;color:var(--mut)}
+.tsSA{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 2px}.tvSim .az{color:var(--up)}.tvSim .vm{color:var(--dn)}.tsL{margin:4px 0;font-size:14.5px}.tsA{text-decoration:none;display:inline-flex;align-items:center}
 .selo.simSel{background:var(--mut)}.selo.simSel.az{background:var(--up)}.selo.simSel.vm{background:var(--dn)}
 .simOp{border-top:1px solid var(--rule)}.simOp>summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:14px}.simOp>summary b{font-variant-numeric:tabular-nums}
 .posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
@@ -3087,7 +3090,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 193. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 194. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4572,7 +4575,7 @@ try { velasTV = (() => {
   const arcoT = i => { const n = realT.length - 1; if (n < 0) return null; if (i <= n) return realT[Math.max(0, i)] * 1000;
     const pas = n > 0 ? realT[n] - realT[n - 1] : 86400; return (realT[n] + (i - n) * pas) * 1000; };
   // com o Arco-íris ligado a escala inclui as faixas da janela, como no original (senão o teto some acima do gráfico)
-  velas.applyOptions({autoscaleInfoProvider: base => { const b = base(); if (!(st.ind.arco && ehBTC()) || !realT.length) return b; const M = arco(); if (!M) return b;
+  velas.applyOptions({autoscaleInfoProvider: base => { const b = simEscala(base()); if (!(st.ind.arco && ehBTC()) || !realT.length) return b; const M = arco(); if (!M) return b;
     let r = null; try { r = ts.getVisibleLogicalRange(); } catch (e) {} if (!r) return b;
     const lo = M.borda(arcoT(Math.max(0, Math.floor(r.from))), 0), hi = M.borda(arcoT(Math.ceil(r.to)), ARCO.n); if (!(lo > 0 && hi > 0)) return b;
     const pr = b && b.priceRange; return {priceRange: {minValue: Math.min(lo, pr ? pr.minValue : lo), maxValue: Math.max(hi, pr ? pr.maxValue : hi)}, margins: b && b.margins}; }});
@@ -4598,6 +4601,10 @@ try { velasTV = (() => {
   const xLg = lg => mapaFixo ? mapaFixo.x(lg) : ts.logicalToCoordinate(lg - desv());
   const pY = y => mapaFixo ? mapaFixo.p(y) : velas.coordinateToPrice(y);
   const xDe = t => xLg(lgDe(t)), yDe = p => mapaFixo ? mapaFixo.y(p) : velas.priceToCoordinate(p);
+  // v194: a escala de preço inclui as linhas do Simulador (entrada, stop, alvos; não a liquidação) para nenhuma ficar colada na borda e dar para arrastar
+  function simEscala(b) { try { if (!b || !b.priceRange || !ehBTC() || !window.__simLinhas) return b; const pr = b.priceRange; let lo = pr.minValue, hi = pr.maxValue, m = false;
+    window.__simLinhas().forEach(l => { if (!l.arr || !(l.p > 0) || l.p < lo * 0.5 || l.p > hi * 1.6) return; const a = l.p * 0.985, z = l.p * 1.015; if (a < lo) { lo = a; m = true; } if (z > hi) { hi = z; m = true; } });
+    return m ? {priceRange: {minValue: lo, maxValue: hi}, margins: b.margins} : b; } catch (e) { return b; } }
   const interp = (xs, ys, x) => { const n = xs.length, asc = xs[n - 1] > xs[0]; let lo = 0, hi = n - 1;
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((xs[m] <= x) === asc) lo = m; else hi = m; }
     const a = xs[lo], b = xs[hi]; return b === a ? ys[lo] : ys[lo] + (ys[hi] - ys[lo]) * (x - a) / (b - a); };
@@ -5020,12 +5027,14 @@ try { velasTV = (() => {
   box.addEventListener('pointerdown', ev => {
     if (!ev.isPrimary || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); }
-    const pt = rel(ev); if (!noPreco(pt)) return;
+    const pt = rel(ev); const naCaixa = pt.y >= 0 && pt.y <= alt0() && pt.x >= 0 && pt.x <= box.clientWidth; if (!naCaixa) return;
     // v187: dedo numa linha de stop/alvo do Simulador = arrastar a linha (antes de qualquer outra coisa)
-    if (!modo && ehBTC() && window.__simLinhas) { let sl = null, bd = ev.pointerType === 'mouse' ? 8 : 18;
+    // v194: vale também tocando no número da linha no eixo de preço, e o dedo pega a até 24 px
+    if (!modo && ehBTC() && window.__simLinhas) { let sl = null, bd = ev.pointerType === 'mouse' ? 8 : 24;
       try { window.__simLinhas().forEach(l => { if (!l.arr) return; const y = yDe(l.p); if (y == null || !isFinite(y)) return; const d = Math.abs(y - pt.y); if (d < bd) { bd = d; sl = l; } }); } catch (e) {}
       if (sl) { ev.preventDefault(); ev.stopPropagation(); try { box.setPointerCapture(ev.pointerId); } catch (e) {} const mf = fixaMapa(); try { chart.applyOptions({handleScroll: false, handleScale: false}); travaK = 'sim'; box.style.touchAction = 'none'; } catch (e) {}
         toque = {k: 'sim', key: sl.k, x0: pt.x, y0: pt.y, moveu: false, mf}; semClique = Date.now() + 800; return; } }
+    if (!noPreco(pt)) return;
     if (modo) { ev.preventDefault(); try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       toque = {k: 'novo', x0: pt.x, y0: pt.y, dedo: ev.pointerType !== 'mouse', mostrou: ev.pointerType === 'mouse', ult: pt};
       if (toque.dedo) { const tq = toque; tq.tm = setTimeout(() => { if (toque === tq) { tq.mostrou = true; miraA = alvoT(tq, tq.ult); camada(); } }, 200); }
@@ -7375,19 +7384,28 @@ try { (() => {
       const p = pAgora(), q = S.pos; let h;
       if (q) { const ab = p > 0 ? pnlA(q, p, q.resto) : 0;
         h = `<p class="tsL"><b>Simulador:</b> ${q.lado > 0 ? 'comprado' : 'vendido'} ${q.alav}x · ${us(q.valor * q.resto)} · <b class="${kc(ab)}">${usS(ab)}</b> <span class="${kc(ab)}">(${pc(ab / (q.valor * q.resto) * 100)})</span></p>` +
-          `<p class="note">Arraste as linhas de stop e alvo para mudar.</p><div class="posBtns"><button type="button" class="posBtn sec" data-sim="parc">Realizar 50%</button><button type="button" class="posBtn" data-sim="fechar">Fechar</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`; }
+`<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(q.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(q.alvo || 0) || ''}"></label></form>` +
+          `<p class="note">Arraste as linhas de stop e alvo no gráfico, ou digite aqui.</p><div class="posBtns"><button type="button" class="posBtn sec" data-sim="parc">Realizar 50%</button><button type="button" class="posBtn" data-sim="fechar">Fechar</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`; }
       else if (S.ord) { const o = S.ord, R = o.stop ? ganhoDe(o.lado, o.valor, o.alav, o.ent, o.stop) : null, G = o.alvo ? ganhoDe(o.lado, o.valor, o.alav, o.ent, o.alvo) : null;
         h = `<p class="tsL"><b>Ordem agendada:</b> ${esc(ordTxt(o))}</p>` + (R != null || G != null ? `<p class="tsL">${R != null ? `Se bater o stop: <b class="vm">${usS(R)}</b>` : ''}${R != null && G != null ? ' · ' : ''}${G != null ? `No alvo: <b class="az">${usS(G)}</b>` : ''}</p>` : '') +
-          `<p class="note">Executa sozinha quando o preço chegar lá. Arraste a linha branca (entrada), a vermelha (stop) ou a azul (alvo) para mudar.</p>` +
+`<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(o.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(o.alvo || 0) || ''}"></label></form>` +
+          `<p class="note">Executa sozinha quando o preço chegar lá. Arraste as linhas no gráfico (branca = entrada, vermelha = stop, azul = alvo) ou digite aqui.</p>` +
           `<div class="posBtns"><button type="button" class="posBtn sec" data-simg="oaviso">Avisar no iPhone</button><button type="button" class="posBtn" data-simg="ocancela">Cancelar ordem</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`; }
       else if (DR) { const e = DR.ent || p, ag = DR.ent && p > 0 && Math.abs(DR.ent / p - 1) >= 0.001, R = e > 0 ? ganhoDe(DR.lado, DR.valor, DR.alav, e, DR.stop) : 0, G = e > 0 ? ganhoDe(DR.lado, DR.valor, DR.alav, e, DR.alvo) : 0;
         h = `<p class="tsL"><b>Simular ${DR.lado > 0 ? 'compra' : 'venda a descoberto'}</b> em ${e > 0 ? us(e) : '–'}${ag ? ` · <b>ordem agendada</b> (${pc((e / p - 1) * 100)} do preço agora)` : ''}${DR.sug ? ' · stop e alvos da sugestão' : ''}</p>` +
           `<div class="posF"><label>Entrada (US$) · vazio = agora<input id="tsEnt" inputmode="decimal" placeholder="agora ${p > 0 ? us(p) : ''}" value="${ag ? Math.round(DR.ent) : ''}"></label><label>Mão (US$, saldo ${us(S.saldo)})<input id="tsVal" inputmode="decimal" value="${Math.floor(DR.valor) || ''}"></label><label>Alavancagem<select id="tsAlav"><option value="1"${DR.alav === 2 ? '' : ' selected'}>1x</option><option value="2"${DR.alav === 2 ? ' selected' : ''}>2x</option></select></label></div>` +
           `<div class="posBtns"><button type="button" class="posBtn sec" data-simg="25">25%</button><button type="button" class="posBtn sec" data-simg="50">50%</button><button type="button" class="posBtn sec" data-simg="100">100%</button></div>` +
           `<p class="tsL">Se bater o stop: <b class="vm">${usS(R)}</b> (${pc(R / S.saldo * 100)} do saldo) · No alvo: <b class="az">${usS(G)}</b>${R < 0 ? ` · ganho/risco ${n0(Math.abs(G / R), 1)}` : ''}</p>` +
-          `<p class="note">Arraste as linhas vermelha (stop) e azul (alvo) no gráfico. Para comprar só se cair até um preço, arraste a linha branca (entrada) ou digite a entrada.</p><div class="posBtns"><button type="button" class="posBtn" data-simg="abrir">${ag ? `Agendar ${DR.lado > 0 ? 'compra' : 'venda'} em ${us(e)}` : 'Abrir posição'}</button><button type="button" class="posBtn sec" data-simg="cancela">Cancelar</button></div>`; }
+`<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(DR.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(DR.alvo || 0) || ''}"></label></form>` +
+          `<p class="note">Arraste as linhas vermelha (stop) e azul (alvo) no gráfico, ou digite. Para comprar só se cair até um preço, arraste a linha branca (entrada) ou digite a entrada.</p><div class="posBtns"><button type="button" class="posBtn" data-simg="abrir">${ag ? `Agendar ${DR.lado > 0 ? 'compra' : 'venda'} em ${us(e)}` : 'Abrir posição'}</button><button type="button" class="posBtn sec" data-simg="cancela">Cancelar</button></div>`; }
       else h = `<p class="tsL"><b>Simular aqui</b> · saldo ${us2(S.saldo)}${SUG ? ` · sugestão agora: <b class="${SUG.k}">${SUG.acao.toLowerCase()}</b>` : ''}</p><div class="posBtns"><button type="button" class="posBtn" data-simg="c">Comprar</button><button type="button" class="posBtn sec" data-simg="v">Vender</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`;
-      el.innerHTML = h + (MSGG ? `<p class="posMsg" role="status">${esc(MSGG)}</p>` : ''); };
+      // v194: × recolhe o quadro numa linha só (o gráfico fica maior); fica guardado neste aparelho
+      let mn = false; try { mn = localStorage.getItem('btc-sim-bar-min-v1') === '1'; } catch (e) {}
+      el.classList.toggle('tsMin', mn);
+      if (mn) { const o = q || S.ord || DR, ab = q && p > 0 ? pnlA(q, p, q.resto) : null;
+        const r = q ? `${q.lado > 0 ? 'Comprado' : 'Vendido'} <b class="${kc(ab)}">${usS(ab || 0)}</b>` : S.ord ? `Ordem ${S.ord.lado > 0 ? 'compra' : 'venda'} em ${us(S.ord.ent)}` : DR ? `Simulando ${DR.lado > 0 ? 'compra' : 'venda'}` : 'Simular aqui';
+        el.innerHTML = `<button type="button" class="tsMinB" data-simg="max" aria-label="Abrir o quadro do Simulador"><span>${r}${o && o.stop ? ` · <span class="vm">stop ${n0(Math.round(o.stop))}</span>` : ''}${o && o.alvo ? ` · <span class="az">alvo ${n0(Math.round(o.alvo))}</span>` : ''}</span><b>▴</b></button>`; return; }
+      el.innerHTML = `<button type="button" class="tsX" data-simg="min" aria-label="Recolher o quadro" title="Recolher">×</button>` + h + (MSGG ? `<p class="posMsg" role="status">${esc(MSGG)}</p>` : ''); };
     const lerBarra = () => { if (!DR) return; const v = num('tsVal'), a = $s('tsAlav'); if (v) DR.valor = v; if (a) DR.alav = +a.value === 2 ? 2 : 1;
       const en = $s('tsEnt') ? num('tsEnt') : null, p = pAgora(); if (en && p > 0 && Math.abs(en / p - 1) >= 0.001 && Math.round(en) !== Math.round(DR.ent || 0)) { moveEnt(DR, en); DR.sug = false; } };
     // v190: perto de um ponto de entrada (sem posição aberta): sugestão pronta, ou setup a 1 condição (ou só preso pelo ganho/risco, stop ou Fed/CPI)
@@ -7428,6 +7446,12 @@ try { (() => {
       if (v && p > 0 && Math.abs(v / p - 1) >= 0.001) { moveEnt(DR, v); DR.sug = false; MSGG = `Entrada em ${us(DR.ent)}: vira ordem agendada.`; } else if (!v && DR.ent) { moveEnt(DR, p); DR.ent = null; MSGG = 'Entrada no preço agora.'; }
       barra(); window.__grDesenha && window.__grDesenha(); } });
     document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'tsAlav') { lerBarra(); try { ev.target.blur(); } catch (e) {} barra(); window.__grDesenha && window.__grDesenha(); } });
+    document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-simg="min"],[data-simg="max"]'); if (!b) return; ev.preventDefault(); ev.stopImmediatePropagation();
+      try { localStorage.setItem('btc-sim-bar-min-v1', b.dataset.simg === 'min' ? '1' : '0'); } catch (e) {} barra(); try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, true);
+    // v194: stop e alvo digitados (posição, ordem ou rascunho): mesma regra do arraste (__simMove)
+    document.addEventListener('change', ev => { const id = ev.target && ev.target.id; if (id !== 'tsStop' && id !== 'tsAlvo') return; const v = num(id), k = id === 'tsStop' ? 'stop' : 'alvo';
+      if (v > 0) { lerBarra(); window.__simMove(k, v, true); } try { ev.target.blur(); } catch (e) {} barra(); window.__grDesenha && window.__grDesenha(); });
+    document.addEventListener('submit', ev => { if (ev.target && ev.target.dataset && ev.target.dataset.tsf) { ev.preventDefault(); const a = document.activeElement; if (a && a.blur) a.blur(); } });
     document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-simg]'); if (!b || !S) return; ev.preventDefault(); const k = b.dataset.simg; lerBarra();
       if (k === 'c' || k === 'v') drNovo(k === 'c' ? 1 : -1);
       else if (k === 'cancela') { DR = null; MSGG = ''; }
@@ -7818,7 +7842,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 193; let ult = 0;
+(() => { const VERSAO = 194; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
