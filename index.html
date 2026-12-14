@@ -431,7 +431,8 @@ a.pcL:hover b{text-decoration:underline}
 .tvSim{position:relative;border:1px solid var(--rule);border-radius:12px;padding:8px 12px;margin:10px 0}.tvSim>.tsL:first-of-type{padding-right:40px}
 .tsX{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:transparent;color:var(--mut);font-size:26px;line-height:1;border-radius:20px;cursor:pointer;touch-action:manipulation}.tsX:active{background:var(--soft)}
 .tvSim.tsMin{padding:0;margin:4px 0}.tsMinB{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 12px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;touch-action:manipulation}.tsMinB>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsMinB>b{flex:none;color:var(--mut)}
-.tsSA{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 2px}.tvSim .az{color:var(--up)}.tvSim .vm{color:var(--dn)}.tsL{margin:4px 0;font-size:14.5px}.tsA{text-decoration:none;display:inline-flex;align-items:center}
+.tsSA{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 2px}.tvSim .posF{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}.tvSim .posF.tsSA{grid-template-columns:repeat(2,minmax(0,1fr))}.tvSim .posF label{font-size:12.5px}.tvSim .posF input,.tvSim .posF select{padding:6px 8px;min-height:38px}.tvSim .posBtns{margin:8px 0}
+#tvBloco.cheio .tvSim:not(.tsMin){flex:none;max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.tvSim .az{color:var(--up)}.tvSim .vm{color:var(--dn)}.tsL{margin:4px 0;font-size:14.5px}.tsA{text-decoration:none;display:inline-flex;align-items:center}
 .selo.simSel{background:var(--mut)}.selo.simSel.az{background:var(--up)}.selo.simSel.vm{background:var(--dn)}
 .simOp{border-top:1px solid var(--rule)}.simOp>summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:14px}.simOp>summary b{font-variant-numeric:tabular-nums}
 .posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
@@ -3090,7 +3091,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 194. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 195. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7384,20 +7385,22 @@ try { (() => {
       const p = pAgora(), q = S.pos; let h;
       if (q) { const ab = p > 0 ? pnlA(q, p, q.resto) : 0;
         h = `<p class="tsL"><b>Simulador:</b> ${q.lado > 0 ? 'comprado' : 'vendido'} ${q.alav}x · ${us(q.valor * q.resto)} · <b class="${kc(ab)}">${usS(ab)}</b> <span class="${kc(ab)}">(${pc(ab / (q.valor * q.resto) * 100)})</span></p>` +
-`<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(q.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(q.alvo || 0) || ''}"></label></form>` +
-          `<p class="note">Arraste as linhas de stop e alvo no gráfico, ou digite aqui.</p><div class="posBtns"><button type="button" class="posBtn sec" data-sim="parc">Realizar 50%</button><button type="button" class="posBtn" data-sim="fechar">Fechar</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`; }
+          `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="parc">Realizar 50%</button><button type="button" class="posBtn" data-sim="fechar">Fechar</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>` +
+          `<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(q.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(q.alvo || 0) || ''}"></label></form>` +
+          `<p class="note">Arraste as linhas de stop e alvo no gráfico, ou digite aqui.</p>`; }
       else if (S.ord) { const o = S.ord, R = o.stop ? ganhoDe(o.lado, o.valor, o.alav, o.ent, o.stop) : null, G = o.alvo ? ganhoDe(o.lado, o.valor, o.alav, o.ent, o.alvo) : null;
         h = `<p class="tsL"><b>Ordem agendada:</b> ${esc(ordTxt(o))}</p>` + (R != null || G != null ? `<p class="tsL">${R != null ? `Se bater o stop: <b class="vm">${usS(R)}</b>` : ''}${R != null && G != null ? ' · ' : ''}${G != null ? `No alvo: <b class="az">${usS(G)}</b>` : ''}</p>` : '') +
-`<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(o.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(o.alvo || 0) || ''}"></label></form>` +
-          `<p class="note">Executa sozinha quando o preço chegar lá. Arraste as linhas no gráfico (branca = entrada, vermelha = stop, azul = alvo) ou digite aqui.</p>` +
-          `<div class="posBtns"><button type="button" class="posBtn sec" data-simg="oaviso">Avisar no iPhone</button><button type="button" class="posBtn" data-simg="ocancela">Cancelar ordem</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`; }
+          `<div class="posBtns"><button type="button" class="posBtn sec" data-simg="oaviso">Avisar no iPhone</button><button type="button" class="posBtn perigo" data-simg="ocancela">Cancelar ordem</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>` +
+          `<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(o.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(o.alvo || 0) || ''}"></label></form>` +
+          `<p class="note">Executa sozinha quando o preço chegar lá. Arraste as linhas no gráfico (branca = entrada, vermelha = stop, azul = alvo) ou digite aqui.</p>`; }
       else if (DR) { const e = DR.ent || p, ag = DR.ent && p > 0 && Math.abs(DR.ent / p - 1) >= 0.001, R = e > 0 ? ganhoDe(DR.lado, DR.valor, DR.alav, e, DR.stop) : 0, G = e > 0 ? ganhoDe(DR.lado, DR.valor, DR.alav, e, DR.alvo) : 0;
         h = `<p class="tsL"><b>Simular ${DR.lado > 0 ? 'compra' : 'venda a descoberto'}</b> em ${e > 0 ? us(e) : '–'}${ag ? ` · <b>ordem agendada</b> (${pc((e / p - 1) * 100)} do preço agora)` : ''}${DR.sug ? ' · stop e alvos da sugestão' : ''}</p>` +
-          `<div class="posF"><label>Entrada (US$) · vazio = agora<input id="tsEnt" inputmode="decimal" placeholder="agora ${p > 0 ? us(p) : ''}" value="${ag ? Math.round(DR.ent) : ''}"></label><label>Mão (US$, saldo ${us(S.saldo)})<input id="tsVal" inputmode="decimal" value="${Math.floor(DR.valor) || ''}"></label><label>Alavancagem<select id="tsAlav"><option value="1"${DR.alav === 2 ? '' : ' selected'}>1x</option><option value="2"${DR.alav === 2 ? ' selected' : ''}>2x</option></select></label></div>` +
+          `<div class="posBtns"><button type="button" class="posBtn" data-simg="abrir">${ag ? `Agendar ${DR.lado > 0 ? 'compra' : 'venda'} em ${us(e)}` : 'Abrir posição'}</button><button type="button" class="posBtn perigo" data-simg="cancela">Cancelar</button></div>` +
+          `<div class="posF"><label>Entrada (US$)<input id="tsEnt" inputmode="decimal" placeholder="agora" value="${ag ? Math.round(DR.ent) : ''}"></label><label>Mão (US$)<input id="tsVal" inputmode="decimal" value="${Math.floor(DR.valor) || ''}"></label><label>Alavancagem<select id="tsAlav"><option value="1"${DR.alav === 2 ? '' : ' selected'}>1x</option><option value="2"${DR.alav === 2 ? ' selected' : ''}>2x</option></select></label></div>` +
           `<div class="posBtns"><button type="button" class="posBtn sec" data-simg="25">25%</button><button type="button" class="posBtn sec" data-simg="50">50%</button><button type="button" class="posBtn sec" data-simg="100">100%</button></div>` +
           `<p class="tsL">Se bater o stop: <b class="vm">${usS(R)}</b> (${pc(R / S.saldo * 100)} do saldo) · No alvo: <b class="az">${usS(G)}</b>${R < 0 ? ` · ganho/risco ${n0(Math.abs(G / R), 1)}` : ''}</p>` +
 `<form class="posF tsSA" data-tsf="1"><label>Stop (US$)<input id="tsStop" inputmode="decimal" autocomplete="off" value="${Math.round(DR.stop || 0) || ''}"></label><label>Alvo (US$)<input id="tsAlvo" inputmode="decimal" autocomplete="off" value="${Math.round(DR.alvo || 0) || ''}"></label></form>` +
-          `<p class="note">Arraste as linhas vermelha (stop) e azul (alvo) no gráfico, ou digite. Para comprar só se cair até um preço, arraste a linha branca (entrada) ou digite a entrada.</p><div class="posBtns"><button type="button" class="posBtn" data-simg="abrir">${ag ? `Agendar ${DR.lado > 0 ? 'compra' : 'venda'} em ${us(e)}` : 'Abrir posição'}</button><button type="button" class="posBtn sec" data-simg="cancela">Cancelar</button></div>`; }
+          `<p class="note">Arraste as linhas vermelha (stop) e azul (alvo) no gráfico, ou digite. Para comprar só se cair até um preço, arraste a linha branca (entrada) ou digite a entrada.</p>`; }
       else h = `<p class="tsL"><b>Simular aqui</b> · saldo ${us2(S.saldo)}${SUG ? ` · sugestão agora: <b class="${SUG.k}">${SUG.acao.toLowerCase()}</b>` : ''}</p><div class="posBtns"><button type="button" class="posBtn" data-simg="c">Comprar</button><button type="button" class="posBtn sec" data-simg="v">Vender</button><a class="posBtn sec tsA" href="#simulador" data-ir="simulador">Simulador ›</a></div>`;
       // v194: × recolhe o quadro numa linha só (o gráfico fica maior); fica guardado neste aparelho
       let mn = false; try { mn = localStorage.getItem('btc-sim-bar-min-v1') === '1'; } catch (e) {}
@@ -7842,7 +7845,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 194; let ult = 0;
+(() => { const VERSAO = 195; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
