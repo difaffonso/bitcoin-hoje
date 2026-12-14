@@ -3095,7 +3095,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 198. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 199. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4021,7 +4021,8 @@ try { velasTV = (() => {
   const lerDes = () => { let des = guarda.ler(chaveDes(), []); if (!Array.isArray(des)) des = [];
   des = des.filter(d => d && (d.tipo === 'linha' && nf(d.p) || d.tipo === 'zona' && nf(d.a) && nf(d.b) || (d.tipo === 'tend' || d.tipo === 'seg') && [d.t1, d.p1, d.t2, d.p2].every(nf) && d.t1 !== d.t2
     || d.tipo === 'hraio' && nf(d.t) && nf(d.p) || d.tipo === 'vert' && nf(d.t)
-    || (d.tipo === 'regua' || d.tipo === 'fib') && [d.t1, d.p1, d.t2, d.p2].every(nf) && (d.t1 !== d.t2 || d.p1 !== d.p2)));
+    || (d.tipo === 'regua' || d.tipo === 'fib') && [d.t1, d.p1, d.t2, d.p2].every(nf) && (d.t1 !== d.t2 || d.p1 !== d.p2)
+    || d.tipo === 'ret' && [d.t1, d.p1, d.t2, d.p2].every(nf) && d.t1 !== d.t2 && d.p1 !== d.p2));
   des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; }); return des; };
   let des = lerDes();
   const salvaDes = () => guarda.por(chaveDes(), des), salvaSt = () => guarda.por('btc-grafico-v1', st);
@@ -4631,7 +4632,8 @@ try { velasTV = (() => {
     linha: '<path d="M2 12 H22"/><circle cx="12" cy="12" r="2"/>',
     hraio: '<path d="M8 12 H22"/><circle cx="6" cy="12" r="2"/>',
     vert: '<path d="M12 2 V22"/><circle cx="12" cy="12" r="2"/>',
-    zona: '<rect x="3" y="7" width="18" height="10" rx="1.5"/>',
+    zona: '<path d="M2 7h20M2 17h20"/><path d="M5 10h14M5 14h14" opacity=".45"/>',
+    ret: '<rect x="6" y="8" width="12" height="8" rx="1.5"/>',
     regua: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/>',
     fib: '<path d="M3 4h18M3 8.5h18M3 12h18M3 15.5h18M3 20h18"/><path d="M5 20L19 4" stroke-dasharray="2 2.5"/>',
     ima: '<path d="M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3z"/><path d="M5 7h4M15 7h4"/>',
@@ -4645,7 +4647,7 @@ try { velasTV = (() => {
     hoje: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
     alerta: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'};
   // barra lateral da tela cheia: grupos com variações numa barrinha que abre ao lado
-  const GRUPOS = [['incl', 'Linhas inclinadas', ['seg', 'tend']], ['horiz', 'Linhas horizontais', ['linha', 'hraio', 'alerta']], ['vert', '', ['vert']], ['zona', '', ['zona']], ['medir', 'Medir', ['regua', 'fib']]];
+  const GRUPOS = [['incl', 'Linhas inclinadas', ['seg', 'tend']], ['horiz', 'Linhas horizontais', ['linha', 'hraio', 'alerta']], ['vert', '', ['vert']], ['zona', 'Zonas', ['ret', 'zona']], ['medir', 'Medir', ['regua', 'fib']]];
   const grpDe = m => GRUPOS.find(g => g[2].includes(m));
   const FERR = [
     ['seg', 'Linha de tendência', 'Tendência', 2, 'Linha de tendência: marque o 1º ponto e depois o 2º, em outra vela.', 'criada'],
@@ -4653,7 +4655,8 @@ try { velasTV = (() => {
     ['linha', 'Linha horizontal', 'Horizontal', 1, 'Linha horizontal: marque a altura do preço.', 'criada'],
     ['hraio', 'Raio horizontal', 'Raio horiz.', 1, 'Raio horizontal: marque o ponto de início, e ele segue até a direita.', 'criado'],
     ['vert', 'Linha vertical', 'Vertical', 1, 'Linha vertical: marque a vela.', 'criada'],
-    ['zona', 'Zona', 'Zona', 2, 'Zona: marque o topo e depois o fundo.', 'criada'],
+    ['ret', 'Retângulo', 'Retângulo', 2, 'Retângulo: marque um canto e depois o canto oposto, em outra vela. Ele fica só nesse trecho (bom para uma acumulação).', 'criado'],
+    ['zona', 'Zona (faixa inteira)', 'Zona', 2, 'Zona: marque o topo e depois o fundo. Ela ocupa o gráfico de ponta a ponta.', 'criada'],
     ['regua', 'Régua', 'Régua', 2, 'Régua: marque o ponto de início e depois o de fim. Ela mostra a diferença de preço, a porcentagem e quantas velas há entre os dois.', 'criada'],
     ['fib', 'Retração de Fibonacci', 'Fibonacci', 2, 'Fibonacci: marque o topo e depois o fundo de um movimento (ou o fundo e depois o topo). O 0% fica no 2º ponto e o 100% no 1º.', 'criada'],
     ['alerta', 'Alerta de preço', 'Alerta', 1, 'Linha de alerta: marque a altura do preço. A linha fica no gráfico com o sino e, quando o preço tocar nela, chega um aviso. Para mudar o valor ou apagar, toque na linha.', 'criado']];
@@ -4680,9 +4683,12 @@ try { velasTV = (() => {
   const medTxt = d => { const dp = d.p2 - d.p1, n = Math.round(Math.abs(lgDe(d.t2) - lgDe(d.t1)));
     return {preco: (dp > 0 ? '+' : dp < 0 ? '−' : '') + fP(Math.abs(dp)) + ' (' + fPct(d.p1 ? dp / d.p1 * 100 : 0) + ')', tempo: n + (n === 1 ? ' vela' : ' velas') + ' · ' + durTxt(d.t2 - d.t1)}; };
   function medidas(W, H0) { if (st.oculto) return ''; let sv = '', tx = '';
-    des.forEach((d, i) => { if (d.tipo !== 'regua' && d.tipo !== 'fib') return; const [a, b] = pontosTela(d); if ([a.x, a.y, b.x, b.y].some(v => v == null || !isFinite(v))) return;
+    des.forEach((d, i) => { if (d.tipo !== 'regua' && d.tipo !== 'fib' && d.tipo !== 'ret') return; const [a, b] = pontosTela(d); if ([a.x, a.y, b.x, b.y].some(v => v == null || !isFinite(v))) return;
       const marc = i === sel, x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x);
-      if (d.tipo === 'regua') { const sobe = d.p2 >= d.p1, c = sobe ? 'var(--up)' : 'var(--dn)', y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), mx = (a.x + b.x) / 2, m = medTxt(d);
+      if (d.tipo === 'ret') { const c = corPapel((d.p1 + d.p2) / 2), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+        sv += `<rect x="${x0}" y="${y0}" width="${Math.max(1, x1 - x0)}" height="${Math.max(1, y1 - y0)}" fill="${c}" fill-opacity="${marc ? .26 : .16}" stroke="${c}" stroke-width="${(marc ? 2 : 1) * esF('des')}"/>`;
+        if (marc) tx += `<span class="fbl" style="left:${Math.max(2, Math.min(W - 150, x0))}px;top:${Math.max(14, y0 - 2)}px;color:${c}">${esc(fP(Math.max(d.p1, d.p2)))} – ${esc(fP(Math.min(d.p1, d.p2)))}</span>`; }
+      else if (d.tipo === 'regua') { const sobe = d.p2 >= d.p1, c = sobe ? 'var(--up)' : 'var(--dn)', y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), mx = (a.x + b.x) / 2, m = medTxt(d);
         sv += `<rect x="${x0}" y="${y0}" width="${Math.max(1, x1 - x0)}" height="${Math.max(1, y1 - y0)}" fill="${c}" fill-opacity="${marc ? .24 : .15}" stroke="${c}" stroke-width="${(marc ? 2 : 1) * esF('des')}"/>`
           + `<line x1="${mx}" y1="${a.y}" x2="${mx}" y2="${b.y}" stroke="${c}" stroke-width="${1.5 * esF('des')}"/><line x1="${x0}" y1="${b.y}" x2="${x1}" y2="${b.y}" stroke="${c}" stroke-width="${1.5 * esF('des')}" stroke-dasharray="3 3"/>`;
         const lx = Math.max(78, Math.min(W - 78, mx)), emCima = sobe ? y0 > 44 : y1 > H0 - 44, ly = emCima ? y0 - 40 : y1 + 6;
@@ -4724,7 +4730,7 @@ try { velasTV = (() => {
       return pt.y >= Math.min(y1, y2) && pt.y <= Math.max(y1, y2) ? Math.min(b, 19) : b; }
     if (d.tipo === 'vert') { const x = xDe(d.t); return x == null ? 1e9 : Math.abs(x - pt.x); }
     if (d.tipo === 'hraio') { const x = xDe(d.t), y = yDe(d.p); return x == null || y == null ? 1e9 : distSeg(pt, x, y, Math.max(x, W), y); }
-    if (d.tipo === 'regua') { const [a, b] = pontosTela(d); if ([a.x, a.y, b.x, b.y].some(v => v == null)) return 1e9;
+    if (d.tipo === 'regua' || d.tipo === 'ret') { const [a, b] = pontosTela(d); if ([a.x, a.y, b.x, b.y].some(v => v == null)) return 1e9;
       const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
       if (pt.x >= x0 && pt.x <= x1 && pt.y >= y0 && pt.y <= y1) return Math.min(19, pt.x - x0, x1 - pt.x, pt.y - y0, y1 - pt.y);
       return Math.min(distSeg(pt, x0, y0, x1, y0), distSeg(pt, x0, y1, x1, y1), distSeg(pt, x0, y0, x0, y1), distSeg(pt, x1, y0, x1, y1)); }
@@ -4919,7 +4925,7 @@ try { velasTV = (() => {
   const agendaDes = () => { if (rafD) return; rafD = requestAnimationFrame(() => { rafD = 0; desenha(); }); };
   // no arraste só a linha que se mexe é atualizada (redesenhar tudo a cada quadro fazia o gráfico tremer)
   const agendaArr = () => { if (rafD) return; rafD = requestAnimationFrame(() => { rafD = 0; const d = des[sel], v = vivos.find(o => o.di === sel && o.s);
-    if (d && (d.tipo === 'regua' || d.tipo === 'fib')) return agenda();
+    if (d && (d.tipo === 'regua' || d.tipo === 'fib' || d.tipo === 'ret')) return agenda();
     if (!d || !v || !(d.tipo === 'tend' || d.tipo === 'seg')) return desenha(); const g = geo(d); if (!g) return desenha();
     const r0 = leR(); try { v.s.setData(g); } catch (e) { return desenha(); } poeR(r0); agenda(); }); };
   try { ts.subscribeVisibleLogicalRangeChange(agenda); } catch (e) {}
@@ -4965,7 +4971,7 @@ try { velasTV = (() => {
     if (realT.length && ehBTC() && window.__simLinhas) try { window.__simLinhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.c === 'vm' ? C.dn : l.c === 'az' ? C.up : C.ink,
       lineWidth: l.arr ? 2 : 1, lineStyle: l.arr ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
     try { window.__simBar && window.__simBar(); } catch (e) {}
-    if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: esW('des', 1), lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : '1º ponto'})});
+    if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: esW('des', 1), lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : modo === 'ret' ? '1º canto' : '1º ponto'})});
     poeR(r0);
     lista(); acoes(); agenda();
   }
@@ -4974,10 +4980,11 @@ try { velasTV = (() => {
     : d.tipo === 'zona' ? `Zona de ${papel((d.a + d.b) / 2)} de ${fP(Math.min(d.a, d.b))} a ${fP(Math.max(d.a, d.b))}`
     : d.tipo === 'hraio' ? `Raio horizontal em ${fP(d.p)}, a partir de ${qd(d.t)}`
     : d.tipo === 'vert' ? `Linha vertical em ${qd(d.t)}`
+    : d.tipo === 'ret' ? `Retângulo de ${fP(Math.min(d.p1, d.p2))} a ${fP(Math.max(d.p1, d.p2))}, de ${qd(Math.min(d.t1, d.t2))} a ${qd(Math.max(d.t1, d.t2))}`
     : d.tipo === 'regua' ? (m => `Régua de ${qd(d.t1)} (${fP(d.p1)}) a ${qd(d.t2)} (${fP(d.p2)}): ${m.preco}, ${m.tempo}`)(medTxt(d))
     : d.tipo === 'fib' ? `Fibonacci de ${fP(d.p1)} (${qd(d.t1)}) a ${fP(d.p2)} (${qd(d.t2)}): 38,2% em ${fP(fibP(d, .382))}, 50% em ${fP(fibP(d, .5))}, 61,8% em ${fP(fibP(d, .618))}`
     : `${nomeDe(d)} de ${qd(Math.min(d.t1, d.t2))} (${fP(d.t1 < d.t2 ? d.p1 : d.p2)}) a ${qd(Math.max(d.t1, d.t2))} (${fP(d.t1 < d.t2 ? d.p2 : d.p1)})${d.tipo === 'tend' ? ', seguindo para a direita' : ''}`;
-  const corDe = d => d.tipo === 'linha' || d.tipo === 'hraio' ? corPapel(d.p) : d.tipo === 'zona' ? corPapel((d.a + d.b) / 2) : d.tipo === 'regua' ? (d.p2 >= d.p1 ? C.up : C.dn) : d.tipo === 'fib' ? cor('--s4') : C.ten;
+  const corDe = d => d.tipo === 'linha' || d.tipo === 'hraio' ? corPapel(d.p) : d.tipo === 'zona' ? corPapel((d.a + d.b) / 2) : d.tipo === 'ret' ? corPapel((d.p1 + d.p2) / 2) : d.tipo === 'regua' ? (d.p2 >= d.p1 ? C.up : C.dn) : d.tipo === 'fib' ? cor('--s4') : C.ten;
   function lista() {
     const el = $('tvDes'); if (!des.length) { el.innerHTML = ''; return; }
     el.innerHTML = `<h3 class="h3">Suas marcações</h3><ul>${des.map((d, i) => `<li><i style="background:${corDe(d)}"></i><span>${esc(descreve(d))}</span><button type="button" data-del="${i}">Apagar</button></li>`).join('')}</ul>
@@ -4992,7 +4999,7 @@ try { velasTV = (() => {
       b('desfazer', 'Desfazer', hist.length ? '' : 'disabled') + (des.length ? b('tudo', 'Apagar todas') : '') + b('hoje', 'Ir para a última vela');
     pintaLado();
   }
-  const foraTela = d => { if (!['seg', 'tend', 'regua', 'fib'].includes(d.tipo)) return ''; const W = larg(), H0 = alt0();
+  const foraTela = d => { if (!['seg', 'tend', 'regua', 'fib', 'ret'].includes(d.tipo)) return ''; const W = larg(), H0 = alt0();
     return pontosTela(d).some(q => q.x == null || q.y == null || q.x < 0 || q.x > W || q.y < 0 || q.y > H0) ? ' Uma das bolinhas está fora da tela: toque em "Pronto", mova o gráfico até ela e toque de novo na marcação.' : ''; };
   const DICASEL = d => `Selecionada: ${descreve(d)}. Arraste as bolinhas para ajustar, ou toque em "Apagar selecionada". "Pronto" solta o gráfico.` + foraTela(d);
   $('tvAcoes').addEventListener('click', ev => { const bt = ev.target.closest('button[data-a]'); if (!bt || bt.disabled) return; acao(bt.dataset.a); });
@@ -5023,11 +5030,12 @@ try { velasTV = (() => {
     if (modo === 'alerta') { const a = criaAlerta(m.p); fim(); if (a) dica(alCriadoTxt(a)); return; }
     if (modo === 'hraio') { add({tipo: 'hraio', t: m.t, p: m.p}); return feito(`Raio horizontal em ${fP(m.p)} criado`); }
     if (modo === 'vert') { add({tipo: 'vert', t: m.t}); return feito(`Linha vertical em ${qd(m.t)} criada`); }
-    if (!pend) { pend = {t: m.t, p: m.p}; dica(modo === 'zona' ? `Topo em ${fP(m.p)}. Agora marque o fundo da zona.` : modo === 'regua' ? `Início em ${fP(m.p)}. Agora marque o fim da medida.`
+    if (!pend) { pend = {t: m.t, p: m.p}; dica(modo === 'zona' ? `Topo em ${fP(m.p)}. Agora marque o fundo da zona.` : modo === 'regua' ? `Início em ${fP(m.p)}. Agora marque o fim da medida.` : modo === 'ret' ? `1º canto em ${fP(m.p)}. Agora marque o canto oposto, em outra vela.`
       : modo === 'fib' ? `1º ponto em ${fP(m.p)}. Agora marque o outro extremo do movimento (o fundo, se começou no topo).` : `1º ponto em ${fP(m.p)}. Agora marque o 2º ponto, em outra vela.`); return desenha(); }
     if (modo === 'regua') { if (m.t === pend.t && m.p === pend.p) return; add({tipo: 'regua', t1: pend.t, p1: pend.p, t2: m.t, p2: m.p}); const mt = medTxt(des[des.length - 1]); return feito(`Régua criada: ${mt.preco}, ${mt.tempo}`); }
     if (modo === 'fib') { if (m.p === pend.p) return dica('O 2º ponto precisa estar em outro preço: marque o outro extremo do movimento.'); add({tipo: 'fib', t1: pend.t, p1: pend.p, t2: m.t, p2: m.p}); const d = des[des.length - 1];
       return feito(`Fibonacci criado: 38,2% em ${fP(fibP(d, .382))}, 50% em ${fP(fibP(d, .5))} e 61,8% em ${fP(fibP(d, .618))}`); }
+    if (modo === 'ret') { if (m.t === pend.t || m.p === pend.p) return dica('O canto oposto precisa estar em outra vela e em outro preço.'); add({tipo: 'ret', t1: pend.t, p1: pend.p, t2: m.t, p2: m.p}); return feito(`Retângulo de ${fP(Math.min(pend.p, m.p))} a ${fP(Math.max(pend.p, m.p))} criado`); }
     if (modo === 'zona') { if (m.p === pend.p) return; add({tipo: 'zona', a: Math.max(pend.p, m.p), b: Math.min(pend.p, m.p)}); return feito('Zona criada'); }
     if (m.t === pend.t) return dica('O 2º ponto precisa estar em outra vela, mais à esquerda ou à direita.');
     add({tipo: modo, t1: pend.t, p1: pend.p, t2: m.t, p2: m.p});
@@ -5104,7 +5112,7 @@ try { velasTV = (() => {
     if (tq.k === 'novo') { const m = cancela ? null : alvoT(tq, rel(ev)); miraA = null; camada(); if (m) marca(m); return; }
     miraA = null;
     if (cancela || !tq.moveu) { des = JSON.parse(tq.antes); desenha(); return; }
-    const d = des[sel]; if (d.tipo === 'fib' && d.p1 === d.p2 || d.tipo === 'regua' && d.p1 === d.p2 && d.t1 === d.t2) { des = JSON.parse(tq.antes); desenha(); return; }
+    const d = des[sel]; if (d.tipo === 'fib' && d.p1 === d.p2 || d.tipo === 'regua' && d.p1 === d.p2 && d.t1 === d.t2 || d.tipo === 'ret' && (d.p1 === d.p2 || d.t1 === d.t2)) { des = JSON.parse(tq.antes); desenha(); return; }
     if (d.tipo === 'zona') { if (d.a === d.b) { des = JSON.parse(tq.antes); desenha(); return; } const a = Math.max(d.a, d.b), b = Math.min(d.a, d.b); d.a = a; d.b = b; }
     hist.push(tq.antes); if (hist.length > 50) hist.shift(); salvaDes(); desenha(); dica(`Ajustada: ${descreve(d)}. Se não ficou bom, toque em Desfazer.`); };
   box.addEventListener('pointerup', ev => solta(ev, false), true);
@@ -7881,7 +7889,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 198; let ult = 0;
+(() => { const VERSAO = 199; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
