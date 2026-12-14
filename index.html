@@ -127,6 +127,7 @@ footer{font-size:14px;color:var(--mut)}
 #alrEd button{font:inherit;font-size:13.5px;min-height:38px;padding:2px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
 #alrEd button.forte{border-color:var(--ink);font-weight:600}
 #alrEd button.perigo{border-color:var(--dn);color:var(--dn)}
+#alrMostra{position:absolute;left:8px;z-index:7;font:600 12.5px/1.2 system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--rule);border-radius:999px;padding:7px 12px;min-height:34px;cursor:pointer;touch-action:manipulation}#alrMostra[hidden]{display:none}
 .alrEdV{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--rule);font-size:13px;color:var(--mut)}#alrEd .alrEdV button{min-height:34px;font-size:13px}#alrEd .alrEdV button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.alrEdD{margin:6px 0 0;font-size:12.5px;color:var(--mut)}
 #tvLeg div{position:absolute;left:8px;font:12.5px/1.35 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:4px;max-width:calc(100% - 90px);display:flex;flex-wrap:wrap;gap:2px 10px}
 #tvLeg b{color:var(--ink);font-weight:600}
@@ -900,7 +901,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <div class="tvAcoes" id="tvAcoes"></div>
     <div class="tvArea">
       <div class="tvLado" id="tvLado" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas de desenho"></div>
-      <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div><div id="alrEd" hidden></div></div>
+      <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div><button type="button" id="alrMostra" hidden></button><div id="alrEd" hidden></div></div>
       <div class="tvFly" id="tvFly" hidden></div>
       <div class="tvFx" id="tvFx" hidden role="dialog" aria-label="Indicadores e médias"><details class="sanf"><summary><span class="rot">Indicadores</span><span class="res" id="tvResInd"></span></summary><div class="lst" id="tvIndC" role="group" aria-label="Indicadores"></div></details><details class="sanf"><summary><span class="rot">Médias móveis</span><span class="res" id="tvResMm"></span></summary><div class="chips" id="tvMmC" role="group" aria-label="Médias móveis exponenciais"></div></details><details class="sanf"><summary><span class="rot">Espessura das linhas</span><span class="res" id="tvResEsp"></span></summary><div id="tvEspC" role="group" aria-label="Espessura das linhas"></div></details><button type="button" class="ok" id="tvFxOk">Pronto</button></div>
     </div>
@@ -3094,7 +3095,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 197. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 198. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4906,6 +4907,9 @@ try { velasTV = (() => {
     if (!st.oculto && (st.alrV || 'disc') === 'disc') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.id === alrSel) return; const y = yDe(a.p); if (y == null || !isFinite(y) || y < 6 || y > H0 - 6) return;
       h += `<span class="alq${a.disp ? ' tc' : ''}" style="top:${y.toFixed(1)}px">🔔 ${esc((() => { try { return fPa(a.ativo, a.p); } catch (e) { return fP(a.p); } })())}</span>`; });
     cam.innerHTML = h;
+    // v198: linhas de alerta escondidas: botão no gráfico para mostrar de novo
+    try { const bm = $('alrMostra'), n = st.alrV === 'nao' ? alLista().filter(a => a.ativo === st.ativo && !a.o).length : 0;
+      bm.hidden = !n; if (n) { bm.textContent = `🔔 ${n} alerta${n > 1 ? 's' : ''} escondido${n > 1 ? 's' : ''} · mostrar`; bm.style.bottom = (box.clientHeight - H0 + 8) + 'px'; } } catch (e) {}
   }
   window.addEventListener('hl-pronto', () => { try { liqP.pede(); agenda(); } catch (e) {} });
   const nfx = (v, d) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -5121,8 +5125,9 @@ try { velasTV = (() => {
     E.innerHTML = `<form><label for="alrEdP">🔔 Alerta${a.disp ? ' (já tocou)' : ''}</label><input id="alrEdP" inputmode="decimal" autocomplete="off" value="${fPa(a.ativo, a.p)}" aria-label="Preço do alerta"><button type="submit" class="forte">${a.disp ? 'Salvar e reativar' : 'Salvar'}</button><button type="button" data-e="apagar" class="perigo">Apagar</button><button type="button" data-e="fecha" aria-label="Fechar">✕</button></form><div class="alrEdV"><span>Linhas de alerta:</span>${[['disc', 'Discretas'], ['forte', 'Destacadas'], ['nao', 'Esconder']].map(([k, t]) => `<button type="button" data-ev="${k}" aria-pressed="${(st.alrV || 'disc') === k}">${t}</button>`).join('')}</div><p class="alrEdD">Dica: arraste a linha no gráfico para mudar o preço.</p>`;
     E.hidden = false; desenha(); dica(`Alerta em ${fPa(a.ativo, a.p)}. Mude o valor e toque em Salvar, ou toque em Apagar.`); }
   function fechaAlrEd() { alrSel = null; const E = $('alrEd'); E.hidden = true; E.innerHTML = ''; desenha(); }
+  $('alrMostra').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); st.alrV = 'disc'; salvaSt(); desenha(); camada(); dica('Linhas de alerta à mostra (discretas).'); });
   $('alrEd').addEventListener('click', ev => { const v = ev.target.closest('button[data-ev]'); if (v) { st.alrV = v.dataset.ev; salvaSt();
-      if (st.alrV === 'nao') { fechaAlrEd(); dica('Linhas de alerta escondidas; os alertas continuam valendo. Para mostrar, toque no sino da barra e em Discretas.'); }
+      if (st.alrV === 'nao') { fechaAlrEd(); dica('Linhas de alerta escondidas; os alertas continuam valendo. Para mostrar, toque em "mostrar" no pé do gráfico.'); }
       else { $('alrEd').querySelectorAll('button[data-ev]').forEach(x => x.setAttribute('aria-pressed', String(x === v))); desenha(); } return; }
     const b = ev.target.closest('button[data-e]'); if (!b) return;
     if (b.dataset.e === 'apagar') { const id = alrSel; alGuarda(alLista().filter(x => x.id !== id)); fechaAlrEd(); alMudou(); dica('Alerta apagado.'); }
@@ -5618,7 +5623,7 @@ try { velasTV = (() => {
   }
   $('tvFly').addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-av]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
     st.alrV = b.dataset.av; salvaSt(); fly = null; pintaAbas(); desenha();
-    dica(st.alrV === 'nao' ? 'Linhas de alerta escondidas; os alertas continuam valendo e as suas marcações ficam. Para mostrar, toque no sino e em Discretas.' : st.alrV === 'forte' ? 'Linhas de alerta destacadas.' : 'Linhas de alerta discretas: toque numa delas para mudar o valor ou apagar.'); }, true);
+    dica(st.alrV === 'nao' ? 'Linhas de alerta escondidas; os alertas continuam valendo e as suas marcações ficam. Para mostrar, toque em "mostrar" no pé do gráfico.' : st.alrV === 'forte' ? 'Linhas de alerta destacadas.' : 'Linhas de alerta discretas: toque numa delas para mudar o valor ou apagar.'); }, true);
   $('tvLado').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; fxAberto = false;
     if (d.g) { fly = fly === d.g ? null : d.g; return pintaAbas(); }
     if (d.m) { fly = null; escolhe(d.m); return pintaAbas(); }
@@ -7876,7 +7881,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 197; let ult = 0;
+(() => { const VERSAO = 198; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
