@@ -155,3 +155,12 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 - v198: com as linhas de alerta escondidas (alrV 'nao'), botão #alrMostra no pé do painel de preço ("🔔 N alertas escondidos · mostrar"), feito em camada0; toque volta para 'disc'.
 - v199 (pedido do Diego 14/12): ferramenta Retângulo (tipo 'ret', {t1,p1,t2,p2}, dois cantos, só no trecho marcado), no grupo "Zonas" da barra lateral junto da Zona (faixa de ponta a ponta). Desenho em medidas() (SVG da camada, cor pelo meio: suporte/resistência), seleção e arraste iguais aos da Régua; com ele selecionado mostra o preço de cima e de baixo.
 - v200 (pedido do Diego 15/12): média editável no Gráfico. Entrada 'x' no EMAS (EMA longa, cor --s1), período em st.mmP (btc-grafico-v1, padrão 600, de 2 a 3000; per(n) dá o período); ligada uma vez por st.m600. Campo "Período da EMA" (.mmPerI) no fim dos chips de médias (#tvMm e #tvMmC); trocar liga a linha e refaz o gráfico (monta(true)). As outras médias continuam fixas.
+
+## Abertura rápida (v201)
+- Bloco "const VIVO": a regra dos 10 minutos (btc-vivo-v2 com menos de 10 min = não busca nada) continua igual.
+- Essenciais (tk, vel, oi5, frN): sempre esperam a resposta.
+- Não seguram a abertura se a cópia em cache.partes for recente: precos/volume/fng do mesmo dia UTC; etf até 3 h; oiD/lsD/frH até 2 h; liq até 1 h. hist não segura se btc-hist-bc-v1 já tiver mais de 4000 dias.
+- Limite: se todas as que seguram (menos hist) têm cópia com menos de 24 h, 3,5 s; passou, usa a guardada. Sem cópia ou mais velha: 11 s.
+- O que chega depois é gravado pelo todas.then. Cada parte mantém o "t" de quando o dado chegou (a data mostrada é a do dado, nunca a da abertura).
+- ?debug=1: quadro #vivoMsDbg (VIVO_DBG.vivoMs) com limite, fontes que seguraram, ms de cada fonte, "abriu" e o que ficou para depois.
+- Fonte nova no VIVO: decidir se é essencial ou qual idade de cópia basta (ESS/IDADE).

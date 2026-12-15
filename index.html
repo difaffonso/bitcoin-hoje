@@ -1495,7 +1495,7 @@ const VIVO = await (async () => {
   const ETF = /bitcoin-hoje/.test(location.hostname) ? '/api/etf' : 'https://bitcoin-hoje-inky.vercel.app/api/etf';
   const cache = ler(K) || {}, partes = {}, forca = /[?&]vivo=1/.test(location.search);
   const fresco = !forca && cache.t && T0 - cache.t < 10 * 60e3 && cache.partes;
-  if (fresco) Object.assign(partes, cache.partes);
+  if (fresco) { Object.assign(partes, cache.partes); VIVO_DBG.vivoMs = 'cópia de menos de 10 minutos, nada buscado'; }
   else {
     const av = document.getElementById('vivoAviso'); if (av) av.hidden = false;
     const gap = Math.ceil((T0 - Date.parse(SNAP_DATA + 'T00:00:00Z')) / 864e5) + 5;
@@ -1523,9 +1523,26 @@ const VIVO = await (async () => {
         return det && det.length ? det : null; }),
       etf: pega(ETF, 12000).then(j => j && Array.isArray(j.dias) && j.dias.length > 10 ? j : null)
     };
-    const novos = {};
-    const todas = Promise.all(Object.entries(tarefas).map(([n, p]) => p.then(v => { if (v != null) novos[n] = {t: Date.now(), v}; }, () => {})));
-    await Promise.race([todas, new Promise(r => setTimeout(r, 11000))]);
+    // v201: só seguram a abertura as fontes essenciais e as sem cópia recente; o resto chega depois e é gravado pelo todas.then
+    const novos = {}, ms = {}, velhasP = cache.partes || {}, diaT0 = new Date(T0).toISOString().slice(0, 10);
+    const ESS = ['tk', 'vel', 'oi5', 'frN'], IDADE = {etf: 3 * 36e5, oiD: 2 * 36e5, lsD: 2 * 36e5, frH: 2 * 36e5, liq: 36e5};
+    const recente = n => { const c = velhasP[n]; if (!c || !c.t || c.v == null) return false;
+      if (n === 'precos' || n === 'volume' || n === 'fng') return new Date(c.t).toISOString().slice(0, 10) === diaT0;
+      return IDADE[n] ? T0 - c.t < IDADE[n] : false; };
+    const temHist = !!(hist && hist.v && hist.v.length > 4000);
+    const segura = Object.keys(tarefas).filter(n => n === 'hist' ? !temHist && precisaHist : ESS.includes(n) || !recente(n));
+    const curto = segura.filter(n => n !== 'hist').every(n => velhasP[n] && velhasP[n].t && T0 - velhasP[n].t < 864e5);
+    const limite = curto ? 3500 : 11000;
+    const prom = Object.fromEntries(Object.entries(tarefas).map(([n, p]) => [n, p.then(v => { ms[n] = (Date.now() - T0) + (v != null ? '' : ' (sem dado)'); if (v != null) novos[n] = {t: Date.now(), v}; },
+      () => { ms[n] = (Date.now() - T0) + ' (erro)'; })]));
+    const todas = Promise.all(Object.values(prom));
+    VIVO_DBG.vivoMs = {limite, segura, ms};
+    await Promise.race([Promise.all(segura.map(n => prom[n])), new Promise(r => setTimeout(r, limite))]);
+    VIVO_DBG.vivoMs.abriu = Date.now() - T0; VIVO_DBG.vivoMs.depois = Object.keys(tarefas).filter(n => !(n in ms)).map(n => n + (segura.includes(n) ? ' (passou do limite)' : ' (usou a cópia)'));
+    const msMostra = () => { if (!DBG || !document.body) return; let q = document.getElementById('vivoMsDbg');
+      if (!q) { q = document.createElement('pre'); q.id = 'vivoMsDbg'; q.style.cssText = 'font-size:11px;white-space:pre-wrap;margin:6px'; document.body.prepend(q); }
+      q.textContent = 'Fontes ao vivo (ms desde a abertura): ' + JSON.stringify(VIVO_DBG.vivoMs, null, 1); };
+    msMostra(); todas.then(() => { VIVO_DBG.vivoMs.fim = Date.now() - T0; msMostra(); });
     if (novos.hist) grava(KH, {t: T0, v: novos.hist.v});
     const velhas = cache.partes || {};
     for (const n of Object.keys(tarefas)) { if (n === 'hist') continue; if (novos[n]) partes[n] = novos[n]; else if (velhas[n]) partes[n] = velhas[n]; }
@@ -3096,7 +3113,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 200. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 201. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7900,7 +7917,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 200; let ult = 0;
+(() => { const VERSAO = 201; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
