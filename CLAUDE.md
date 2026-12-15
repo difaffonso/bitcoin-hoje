@@ -164,3 +164,7 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 - O que chega depois é gravado pelo todas.then. Cada parte mantém o "t" de quando o dado chegou (a data mostrada é a do dado, nunca a da abertura).
 - ?debug=1: quadro #vivoMsDbg (VIVO_DBG.vivoMs) com limite, fontes que seguraram, ms de cada fonte, "abriu" e o que ficou para depois.
 - Fonte nova no VIVO: decidir se é essencial ou qual idade de cópia basta (ESS/IDADE).
+
+## Ordem das abas (v202)
+- Pedido do Diego 15/12: ele escolhe a ordem dos ícones da barra (#lado). Segurar o dedo 0,6 s num ícone (o toque não troca de tela) ou o botão "Organizar" (.abOrg, sempre o último da barra) abre #abasEd com ↑ ↓ e "Voltar ao padrão".
+- Ordem em btc-abas-v1 (dado do Diego, entra na cópia de segurança). Código logo depois de rotulosLado(). Aba nova que não está na lista guardada entra no fim; quem quiser muda de lugar.
