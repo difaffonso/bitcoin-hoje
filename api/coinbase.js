@@ -24,7 +24,7 @@ async function livro(req, res) {
       const E = LB.estados(R, H);
       VIVO = {t: R.t, p: R.p, passo: LB.LV.passo, fontes: ['Coinbase', 'Bitstamp'].filter((x, i) => R.f & (1 << i)),
         faltou: Object.keys(R.erros || {}), erros: R.erros, hist: {n: E.n, horas: E.horas, ult: H.length ? H[H.length - 1].t : null},
-        compra: E.compra, venda: E.venda, sumidas: E.sumidas, mediana: E.med, corte: E.corte, binance: LB.resumoBn(R), cortes: LB.LV};
+        compra: E.compra, venda: E.venda, sumidas: E.sumidas, mediana: E.med, total: E.total, degraus: E.degraus, corte: E.corte, binance: LB.resumoBn(R), cortes: LB.LV};
       VIVO_T = Date.now();
     }
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=60');

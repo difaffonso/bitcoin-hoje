@@ -765,7 +765,7 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 .lgTp>summary>i.f{background:var(--up)}.lgTp>summary>i.c{background:var(--dn)}
 .lgTp>p{margin:0 0 8px 16px;font:14px/1.5 var(--ui);color:var(--mut)}
 .lgR{border-top:0;border-bottom:1px solid var(--rule)}.lgR>summary{justify-content:space-between;gap:10px;font:400 15px/1.35 var(--ui)}.lgR>summary>b{margin-left:auto}.lgR>summary::after{margin-left:0}.lgR>p{margin:0 0 8px 0}
-.lvL{margin:4px 0 8px;padding-left:18px;font:400 14px/1.45 var(--ui);color:var(--ink)}.lvL li{margin:0 0 6px}.lvL b.f{color:var(--up)}.lvL b.c{color:var(--dn)}.lvL small{color:var(--mut)}#sgLivro>.note{margin:0 0 8px}
+.lvL{margin:4px 0 8px;padding-left:18px;font:400 14px/1.45 var(--ui);color:var(--ink)}.lvL li{margin:0 0 6px}.lvL b.f{color:var(--up)}.lvL b.c{color:var(--dn)}.lvL small{color:var(--mut)}#sgLivro>.note{margin:0 0 8px}.lvH{margin:8px 0 2px;font:700 13px/1.4 var(--ui);color:var(--mut)}
 .lgTpH{margin:10px 0 0;padding-top:6px;font:700 12.5px/1.3 var(--ui);text-transform:uppercase;letter-spacing:.04em}
 .lgTpH.f{color:var(--up)}.lgTpH.c{color:var(--dn)}
 .lgTpN{margin:8px 0 0;font:12.5px/1.4 var(--ui);color:var(--mut)}
@@ -3164,7 +3164,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 211. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 212. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5067,7 +5067,7 @@ try { velasTV = (() => {
       vivos.push({pl: velas.createPriceLine({price: z.lo, color: lc, lineWidth: esW('des', 1), lineStyle: ls, axisLabelVisible: false, title: ac ? (z.tipo === 'r' ? 'resistência' : 'suporte') : ''})}); });
     // v210: ordens esperando: faixas translúcidas só no espaço à direita da última vela (não cobrem velas nem zonas de muito volume)
     if (realT.length && st.ind.livro === true && ehBTC() && window.__livro && window.__livro.t && visF.length > realT.length) { const LV = window.__livro, n0 = realT.length - 1; let pz = LV.p; try { pz = precoDe('BTC') || LV.p; } catch (e) {}
-      [...LV.compra.map(f => [f, C.up, 'C']), ...LV.venda.map(f => [f, C.dn, 'V'])].forEach(([f, c, l]) => { if (l === 'C' ? f.hi >= pz : f.lo <= pz) return;
+      [...LV.compra.map(f => [f, C.up, 'C']), ...LV.venda.map(f => [f, C.dn, 'V'])].forEach(([f, c, l]) => { if (l === 'C' ? f.lo >= pz : f.hi <= pz) return;
         const forte = f.est === 'firme', a = forte ? .34 : .16, et = window.__livroEst ? window.__livroEst(f, LV) : f.est;
         const s = chart.addSeries(LW.BaselineSeries, {baseValue: {type: 'price', price: f.lo}, topLineColor: alfa(c, forte ? .9 : .5), topFillColor1: alfa(c, a), topFillColor2: alfa(c, a),
           bottomLineColor: 'rgba(0,0,0,0)', bottomFillColor1: 'rgba(0,0,0,0)', bottomFillColor2: 'rgba(0,0,0,0)', lineWidth: 1, lineStyle: forte ? LW.LineStyle.Solid : LW.LineStyle.Dotted,
@@ -5941,7 +5941,7 @@ try { (() => {
 // Fica fora da soma do Curto prazo e não mexe em "Plano:", combinações, Plano de ciclo nem Simulador.
 try { (() => {
   const K = 'btc-livro-v1', API = (/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/api/coinbase?q=livro';
-  const LV0 = {cenDist: 3, atDist: 2, coincide: 1.5, histH: 24};
+  const LV0 = {cenDist: 3, atDist: 2, coincide: 1.5, histH: 24, relMedia: 3, relGrande: 5, relMuito: 10, nivelMax: 4, alcance: 25, passo: 500};
   let em = 0, busy = false;
   try { const c = JSON.parse(localStorage.getItem(K) || 'null'); if (c && c.d && c.d.t) { window.__livro = c.d; em = c.em || 0; } } catch (e) {}
   const aberta = () => ['sinais', 'tecnica'].some(id => { const t = document.querySelector(`.tela[data-tela="${id}"]`); return t && !t.hidden; });
@@ -5973,11 +5973,21 @@ try { (() => {
     if (!NV) NV = CT.NV; if (!vp) vp = CT.vp; if (cvd === undefined) cvd = window.__cz24 ? window.__cz24.C : null;
     const C = Object.assign({}, LV0, L.cortes || {}), velho = Date.now() - L.t > 30 * 60e3, hm = new Date(L.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
     const pp = p > 0 ? p : L.p, dist = f => f.lado === 'c' ? (pp - f.hi) / pp * 100 : (f.lo - pp) / pp * 100;
-    const FX = [...L.compra.map(f => Object.assign({lado: 'c'}, f)), ...L.venda.map(f => Object.assign({lado: 'v'}, f))].filter(f => f.lado === 'c' ? f.hi < pp : f.lo > pp).map(f => Object.assign(f, {d: dist(f)}));
+    const FX = [...L.compra.map(f => Object.assign({lado: 'c'}, f)), ...L.venda.map(f => Object.assign({lado: 'v'}, f))].filter(f => f.lado === 'c' ? f.lo < pp : f.hi > pp).map(f => Object.assign(f, {d: Math.max(0, dist(f))}));
+    // v212 (pedido do Diego 16/12): relevância = US$ por degrau de US$ 500 ÷ degrau normal (mediana) do mesmo lado, até 25% do preço
+    const medL = l => L.mediana ? L.mediana[l] : 0, totL = l => L.total ? L.total[l] : 0;
+    const relN = x => x >= C.relMuito ? 'muito grande' : x >= C.relGrande ? 'grande' : x >= C.relMedia ? 'média' : x >= 1 ? 'normal' : 'pequena';
+    const multDe = (usd, l, n) => medL(l) > 0 ? usd / (Math.max(1, n) * medL(l)) : null;
+    const rel = f => { const m = f.mult != null ? f.mult : multDe(f.usd, f.lado, (f.hi - f.lo) / C.passo); return m == null ? null : {m, n: relN(m), pc: totL(f.lado) > 0 ? f.usd / totL(f.lado) * 100 : null}; };
+    const xT = m => nf(m, m < 10 ? 1 : 0) + '×';
+    // soma do resumo dos degraus (Coinbase + Bitstamp) entre lo e hi de um lado
+    const somaD = (l, lo, hi) => { const G = L.degraus; if (!G) return null; const b = l === 'c' ? G.bc : G.bv, a = l === 'c' ? G.c : G.v; let t = 0;
+      for (let k = lo; k < hi; k += C.passo) { const i = (k - b) / C.passo; if (i >= 0 && i < a.length) t += a[i] || 0; } return t * 1000; };
+
     const meio = f => (f.lo + f.hi) / 2, coin = f => { const o = []; (NV || []).forEach(x => { if (x && x.v > 0 && Math.abs(x.v / meio(f) - 1) * 100 <= C.coincide && !o.some(y => y.includes(x.n))) o.push((x.v < pp ? 'suporte' : 'resistência') + ` (${x.n}, ${nm(x.v)} mil)`); });
       (vp || []).forEach(v => { if (v > 0 && Math.abs(v / meio(f) - 1) * 100 <= C.coincide && !o.some(y => /muito volume/.test(y))) o.push(`zona de muito volume (~${nm(Math.round(v / 100) * 100)} mil)`); }); return o.slice(0, 3); };
     const cpr = FX.filter(f => f.lado === 'c').sort((a, b) => a.d - b.d), vnd = FX.filter(f => f.lado === 'v').sort((a, b) => a.d - b.d);
-    const um = f => f ? `${f.lado === 'c' ? 'Compra' : 'Venda'} em ${fx(f)} (${mi(f.usd)}, ${estT(f, L)})` : '';
+    const um = f => { if (!f) return ''; const r = rel(f); return `${f.lado === 'c' ? 'Compra' : 'Venda'} em ${fx(f)} (${mi(f.usd)}${r ? ', ' + r.n : ''}, ${estT(f, L)})`; };
     const linha = [um(cpr[0]), um(vnd[0])].filter(Boolean).join(' · ') || 'Nenhuma faixa forte agora';
     const sum = (L.sumidas || []).filter(s => s.lado === 'c' ? s.hi < pp * 1.05 : true);
     // cenário: azul = preço a até 3% acima de compra firme e à vista sem vender; vermelho = compra retirada/encolhendo perto, ou venda firme a até 3% com o à vista vendendo
@@ -5993,13 +6003,23 @@ try { (() => {
     sum.filter(s => s.lado === 'c' && s.est === 'retirada').slice(0, 1).forEach(s => at.push({t: `Compra de ${fx(s)} foi retirada`, k: 'c'}));
     // detalhe (lista ao tocar)
     const li = f => { const fo = f.fontes ? Object.entries(f.fontes).map(([n, v]) => `${n} ${mi(v)}`).join(' + ') : '', c = coin(f);
-      return `<li><b class="${f.lado === 'c' ? 'f' : 'c'}">${f.lado === 'c' ? 'Compra' : 'Venda'} ${esc(fx(f))}</b> · ${esc(mi(f.usd))} · ${nf(f.d, 1)}% ${f.lado === 'c' ? 'abaixo' : 'acima'} · <b>${esc(estT(f, L))}</b>` +
+      const r = rel(f), maior = (f.lado === 'c' ? L.compra : L.venda).every(x => x.usd <= f.usd);
+      return `<li><b class="${f.lado === 'c' ? 'f' : 'c'}">${f.lado === 'c' ? 'Compra' : 'Venda'} ${esc(fx(f))}</b> · ${esc(mi(f.usd))}${r ? ` · <b>${esc(r.n)}</b> (${xT(r.m)} um degrau normal${r.pc != null ? `; ${nf(r.pc, 1)}% de toda a ${f.lado === 'c' ? 'compra' : 'venda'} até ${C.alcance}%` : ''}${maior ? `; a maior da ${f.lado === 'c' ? 'compra' : 'venda'}` : ''})` : ''} · ${f.d <= 0 ? 'no preço' : `${nf(f.d, 1)}% ${f.lado === 'c' ? 'abaixo' : 'acima'}`} · <b>${esc(estT(f, L))}</b>` +
         (f.pres != null && f.est !== 'medindo' ? ` (presente em ${f.pres}% das leituras de 24 h)` : '') +
         `<br><small>${esc(fo)}${f.binance != null ? ` · Binance ${esc(mi(f.binance))} (fora da soma)` : ''}${c.length ? ` · coincide com ${esc(c.join(' e '))}` : ''}</small></li>`; };
     const liS = s => `<li><b class="${s.est === 'retirada' ? 'c' : ''}">${s.lado === 'c' ? 'Compra' : 'Venda'} ${esc(fx(s))} ${s.est === 'retirada' ? 'retirada (sumiu sem o preço tocar)' : 'executada (sumiu depois de o preço tocar)'}</b> · era ${esc(mi(s.usd))}</li>`;
     const bn = L.binance ? `Binance à parte (alcance ±${nf(L.binance.alcance, 1)}%, de ${nm(L.binance.lo)} a ${nm(L.binance.hi)} mil): compra ${mi(L.binance.compra)} e venda ${mi(L.binance.venda)}; não entra nas faixas para não inflar a região perto do preço.` : 'Binance não respondeu.';
     const hs = L.hist && L.hist.horas >= C.histH ? `Histórico de ${nf(L.hist.horas / 24, 1)} dias (1 leitura por hora).` : `Medindo há ${Math.floor(L.hist ? L.hist.horas : 0)} h: com menos de 24 h de histórico nenhuma faixa é chamada de firme.`;
-    const html = `<ul class="lvL">${cpr.concat(vnd).map(li).join('') || '<li>Nenhuma faixa forte agora (degrau com 3× a mediana do lado).</li>'}${sum.map(liS).join('')}</ul>` +
+    const semF = l => { const G = L.degraus; if (!G) return ''; const b = l === 'c' ? G.bc : G.bv, a = l === 'c' ? G.c : G.v; let im = -1; a.forEach((x, i) => { if (im < 0 || x > a[im]) im = i; });
+      if (im < 0 || !(a[im] > 0)) return ''; const lo = b + im * C.passo, m = multDe(a[im] * 1000, l, 1);
+      return `<li><b class="${l === 'c' ? 'f' : 'c'}">${l === 'c' ? 'Compra' : 'Venda'}: nenhuma faixa forte até ${C.alcance}%</b>. O maior degrau é ${esc(nm(lo))}–${esc(nm(lo + C.passo))} mil, com ${esc(mi(a[im] * 1000))}${m != null ? ` (${esc(relN(m))}, ${xT(m)} um degrau normal)` : ''}.</li>`; };
+    const nivL = (() => { const A = (CT.acima || []).filter(x => x.v < pp * (1 + C.alcance / 100)).slice(0, 2), B0 = (CT.abaixo || []).filter(x => x.v > pp * (1 - C.alcance / 100)).slice(0, 2);
+      return [...A.map(x => ['Resistência', 'v', x]), ...B0.map(x => ['Suporte', 'c', x])].slice(0, C.nivelMax).map(([r, l, x]) => { const k = Math.floor(x.v / C.passo) * C.passo, lo = k - C.passo, hi = k + C.passo, u = somaD(l, lo, hi);
+        if (u == null) return ''; const m = multDe(u, l, 2), dd = (x.v / pp - 1) * 100;
+        return `<li><b class="${l === 'c' ? 'f' : 'c'}">${r} ${esc(nm(x.v))} mil</b> <small>(${esc(x.n)}, ${dd > 0 ? '+' : '−'}${nf(Math.abs(dd), 1)}%)</small>: ${l === 'c' ? 'compra' : 'venda'} esperando ${esc(mi(u))} entre ${esc(nm(lo))} e ${esc(nm(hi))} mil${m != null ? ` · <b>${esc(relN(m))}</b> (${xT(m)} o normal)` : ''}</li>`; }).filter(Boolean).join(''); })();
+    const html = `<ul class="lvL">${cpr.concat(vnd).map(li).join('') || '<li>Nenhuma faixa forte agora (degrau com 3× a mediana do lado).</li>'}${cpr.length ? '' : semF('c')}${vnd.length ? '' : semF('v')}${sum.map(liS).join('')}</ul>` +
+      (nivL ? `<p class="lvH">Nos níveis de suporte e resistência</p><ul class="lvL">${nivL}</ul>` : '') +
+      `<p class="note">Relevância: US$ por degrau de US$ 500 contra o degrau normal (mediana) do mesmo lado até ${C.alcance}% do preço. Pequena abaixo de 1×, normal até ${C.relMedia}×, média até ${C.relGrande}×, grande até ${C.relMuito}×, muito grande a partir de ${C.relMuito}×.${L.mediana ? ` Degrau normal agora: compra ${esc(mi(L.mediana.c))}, venda ${esc(mi(L.mediana.v))}.` : ''}</p>` +
       `<p class="note">Leitura de ${hm}${velho ? ' (antiga)' : ''} · fontes: ${esc((L.fontes || []).join(' + '))}${L.faltou && L.faltou.length ? ` · faltou ${esc(L.faltou.join(' e '))}` : ''}. ${esc(hs)} ${esc(bn)}</p>` +
       `<p class="note">Ordem pode ser cancelada a qualquer momento. Mostra intenção, não compra feita. Confirmação, nunca sinal sozinho.</p>`;
     const desc = (por ? por[0].toUpperCase() + por.slice(1) + '. ' : '') + `${linha}. Faixa = degrau de US$ 500 com 3× ou mais a mediana do lado (Coinbase + Bitstamp, até 25% do preço). Firme = presente em 70% das leituras de 24 h com 60% do tamanho. ` +
@@ -6217,7 +6237,7 @@ try { (() => {
     const mu = SR.map(([r, x, c]) => `<div class="lgSR"><span>${r}</span><b class="${c}">${mil(x.v)}</b><em>${pct((x.v / pa - 1) * 100)}</em><small>${esc(x.n)}</small></div>`).join('');
     // v210: ordens esperando (livro de ordens). Linha em Sinais; ao tocar, a lista das faixas
     try { let vpN = []; try { const VV = window.__vpNos && window.__vpNos(); vpN = VV && VV.nos ? VV.nos.map(x => x.p) : []; } catch (e) {}
-      window.__livroCtx = {NV, vp: vpN};
+      window.__livroCtx = {NV, vp: vpN, acima, abaixo};
       const LVx = window.__livroLe && window.__livroLe(p, NV, vpN, null);
       // v210 (complemento): o detalhe das ordens fica só na Ficha do Bitcoin; a linha abre a ficha nessa parte
       if (LVx) B.push({n: 'Ordens esperando', s: LVx.linha, k: '', id: 'livro', fbtc: 1, d: LVx.linha + ' (livro de ordens: Coinbase + Bitstamp; ordem pode ser cancelada a qualquer momento).'});
@@ -8323,7 +8343,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 211; let ult = 0;
+(() => { const VERSAO = 212; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

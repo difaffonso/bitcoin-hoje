@@ -99,7 +99,8 @@ function estados(R, H) {
     else if (horas < LV.histH) est = 'medindo';
     else if (fr * 100 >= LV.firmePres) est = 'firme';
     else est = 'instavel';
-    const o = {lo: fx.lo, hi: fx.hi, usd: fx.mil * 1000, dist: Math.round(dist * 100) / 100, est, idade: Math.round(idade), pres: h24.length ? Math.round(fr * 100) : null, max24: max24 * 1000};
+    const medL = F[lado].med, nD = Math.max(1, (fx.hi - fx.lo) / LV.passo);
+    const o = {lo: fx.lo, hi: fx.hi, usd: fx.mil * 1000, mult: medL > 0 ? Math.round(fx.mil / (nD * medL) * 10) / 10 : null, dist: Math.round(dist * 100) / 100, est, idade: Math.round(idade), pres: h24.length ? Math.round(fr * 100) : null, max24: max24 * 1000};
     if (R.porFonte) { o.fontes = {}; if (R.porFonte.cb) o.fontes.Coinbase = soma({bc: R.bc, bv: R.bv, c: R.porFonte.cb.c, v: R.porFonte.cb.v}, lado, fx.lo, fx.hi) * 1000;
       if (R.porFonte.bs) o.fontes.Bitstamp = soma({bc: R.bc, bv: R.bv, c: R.porFonte.bs.c, v: R.porFonte.bs.v}, lado, fx.lo, fx.hi) * 1000; }
     if (R.bn && fx.lo >= R.bn.lo && fx.hi <= R.bn.hi + LV.passo) o.binance = soma({bc: R.bc, bv: R.bv, c: R.bn.c, v: R.bn.v}, lado, fx.lo, fx.hi) * 1000;
@@ -123,7 +124,9 @@ function estados(R, H) {
     });
   }
   return {horas: Math.round(horas * 10) / 10, n: h.length, compra: out.c, venda: out.v, sumidas: sum.slice(0, 4),
-    med: {c: F.c.med * 1000, v: F.v.med * 1000}, corte: {c: (F.c.corte || 0) * 1000, v: (F.v.corte || 0) * 1000}};
+    med: {c: F.c.med * 1000, v: F.v.med * 1000}, total: {c: R.c.reduce((a, b) => a + b, 0) * 1000, v: R.v.reduce((a, b) => a + b, 0) * 1000},
+    // v212: degraus do resumo (US$ mil por degrau de US$ 500, Coinbase + Bitstamp) para medir qualquer nível (ex.: resistência de 50 mil)
+    degraus: {bc: R.bc, c: R.c, bv: R.bv, v: R.v}, corte: {c: (F.c.corte || 0) * 1000, v: (F.v.corte || 0) * 1000}};
 }
 
 // resumo da Binance para a resposta: alcance e total de cada lado dentro dele

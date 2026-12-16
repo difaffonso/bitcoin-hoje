@@ -50,6 +50,10 @@
     "sumidaMin": 3,
     "cenDist": 3,
     "atDist": 2,
-    "coincide": 1.5
+    "coincide": 1.5,
+    "relMedia": 3,
+    "relGrande": 5,
+    "relMuito": 10,
+    "nivelMax": 4
   }
 }
