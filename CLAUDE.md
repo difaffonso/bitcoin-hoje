@@ -29,7 +29,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1, btc-ficha-v1.
+- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1, btc-ficha-v2.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -171,13 +171,14 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 
 ## Ficha da ação (v203)
 - Pedido do Diego 15/12. Ícone ⓘ ao lado do seletor Ativo no Gráfico (#tvFicha; vai junto do Ativo na tela cheia, poeAtvL) e na linha de cada ação em Cotações ([data-ficha], o toque não abre o gráfico). Só ações: nada em BTC, cripto, índices e câmbio.
-- window.__ficha(símbolo CNBC, código, nome) — bloco "v203" antes do script do VERSAO. Quadro #fichaOv (fundo opaco, ×, Esc), posto dentro do elemento em tela cheia quando houver. Busca só ao tocar; cache btc-ficha-v1 (12 h; erro da SEC tenta de novo após 1 h; cache ao vivo, fora da cópia de segurança).
+- window.__ficha(símbolo CNBC, código, nome) — bloco "v203" antes do script do VERSAO. Quadro #fichaOv (fundo opaco, ×, Esc), posto dentro do elemento em tela cheia quando houver. Busca só ao tocar; cache btc-ficha-v2 (12 h; v205 trocou a v1, que guardava fichas da SEC recusando; erro da SEC tenta de novo após 1 h; cache ao vivo, fora da cópia de segurança).
 - Dados: api/cotacoes.js?u=SIM&f=1 devolve q.SIM.fund (campos da CNBC conferidos: ver o topo do arquivo; DEBTEQTYQ vem em %). WEGE3 vai como WEGE3-BR (sem fpe/feps).
 - P/L normal: api/cotacoes.js?q=plh&s=SIM (cache 24 h na CDN). SEC: CIK em company_tickers.json, lucro em companyconcept EarningsPerShareDiluted (só 10-Q/10-K). Trimestres diretos ou diferença de acumulados; 4º = ano − 3. Lucro de 12 meses vale da entrega ("filed") do último trimestre. Desdobramentos pelo preço da CNBC: não ajustado ÷ ajustado na data da entrega. P/L de cada mês fechado (60 meses) = fechamento ajustado ÷ lucro conhecido; lucro ≤ 0 fora; < 24 meses = sem histórico. Devolve med, p25, p75, n, epsTTM, ult {fim, entregue}. &dbg=1 mostra a série.
 - A SEC exige User-Agent com contato: variável SEC_UA no Vercel (ex.: "BitcoinHoje nome@dominio"); nunca e-mail no código. Sem ela a SEC devolve 403 e a ficha sai sem histórico ("Sem base para comparar"). Criada pelo Diego em 16/12.
 - v204: lucro por ação junta EarningsPerShareDiluted, EarningsPerShareBasicAndDiluted e IncomeLossFromContinuingOperationsPerDilutedShare (período repetido fica com o primeiro; a FCX parou o primeiro em 2022). Lucro de 12 meses entregue há mais de 200 dias não vale (nem no mês nem hoje: "balanço na SEC está velho").
 - v204 (pedido do Diego 16/12): a linha do P/L diz "momento bom/neutro/ruim" pelo P/L normal da própria empresa, com os mesmos cortes do selo (≤0,8× bom, ≥1,25× ruim); sem histórico, não diz.
 - P/L hoje do selo = preço ÷ lucro de 12 meses da SEC (mesma base do histórico); sem SEC, o pe da CNBC.
+- v205: a 2ª linha diz "P/L esperado X × atual pela CNBC Y" (fpe e pe da CNBC, mesma base); ao tocar explica que a CNBC tira ganhos/perdas de uma vez só e por isso difere do P/L hoje da SEC (quando a diferença passa de 3%).
 - Selo (cortes em FL no bloco): P/L ÷ mediana ≤0,8 +2, ≥1,25 −2; P/L esperado ÷ atual ≤0,85 +1, ≥1,1 −1; lugar na faixa de 52 semanas ≤25% +0,5, ≥90% −0,5. ≥2 Barata (azul), ≤−2 Cara (vermelho), senão Preço normal (cinza). Sem histórico "Sem base para comparar"; prejuízo "Dando prejuízo: P/L não serve"; MSTR sem selo. Avisos: FCX/CCJ ciclo; VST/CEG dívida alta comum em energia.
 - Linha Empresa (fora do selo): margem ≥10%, ROE ≥15%, dívida/patrimônio ≤1 → 3 boa, 2 razoável, 0–1 atenção, diz qual falhou; faltou dado = não classifica. Pé: "Leitura, não recomendação de compra."
 

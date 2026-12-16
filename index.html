@@ -3153,7 +3153,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 204. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 205. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7002,7 +7002,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -8007,7 +8007,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const FL = {plBarata: 0.8, plCara: 1.25, ptPl: 2, fpeCresce: 0.85, fpeCai: 1.1, ptFpe: 1, faixaBaixa: 25, faixaAlta: 90, ptFaixa: 0.5, barata: 2, cara: -2,
     margem: 10, roe: 15, divida: 1, cacheH: 12, erroH: 1};
   const CICLO = ['FCX', 'CCJ'], ENERGIA = ['VST', 'CEG'], BTCLIG = ['MSTR'];
-  const K = 'btc-ficha-v1';
+  const K = 'btc-ficha-v2'; try { localStorage.removeItem('btc-ficha-v1'); } catch (e) {} // v205: v2 apaga as fichas guardadas quando a SEC ainda recusava
   const ler = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } };
   const grava = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
   const num = v => { if (v == null) return null; const x = parseFloat(String(v).replace(/,/g, '').replace('%', '')); return isFinite(x) ? x : null; };
@@ -8048,8 +8048,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     // P/L esperado × atual
     if (fpe > 0 && pe > 0) { const r = fpe / pe, c = r <= FL.fpeCresce ? 'az' : r >= FL.fpeCai ? 'vm' : 'ci';
       if (r <= FL.fpeCresce) pts += FL.ptFpe; else if (r >= FL.fpeCai) pts -= FL.ptFpe;
-      L.push({t: `P/L esperado ${nf(fpe)} × atual ${nf(pe)}: lucro deve ${r < 0.97 ? 'crescer' : r > 1.03 ? 'cair' : 'ficar parecido'}`, c,
-        x: `O P/L esperado usa o lucro que os analistas preveem para os próximos 12 meses. Menor que o atual quer dizer que esperam lucro maior; maior quer dizer lucro menor.`}); }
+      L.push({t: `P/L esperado ${nf(fpe)} × atual pela CNBC ${nf(pe)}: lucro deve ${r < 0.97 ? 'crescer' : r > 1.03 ? 'cair' : 'ficar parecido'}`, c,
+        x: `O P/L esperado usa o lucro que os analistas preveem para os próximos 12 meses. Menor que o atual quer dizer que esperam lucro maior; maior quer dizer lucro menor. Os dois são da CNBC, que costuma tirar do lucro ganhos e perdas de uma vez só` + (plS && Math.abs(plS / pe - 1) > 0.03 ? `; por isso o atual dela (${nf(pe)}) difere do P/L hoje de cima (${nf(plS)}), que usa o lucro oficial do balanço (SEC), na mesma base do normal dela.` : '.')}); }
     else if (fpe > 0 && !(pe > 0)) L.push({t: `P/L esperado ${nf(fpe)}: lucro deve voltar`, c: 'ci', x: 'Hoje dá prejuízo, mas os analistas esperam lucro nos próximos 12 meses. É previsão, pode não acontecer.'});
     // 52 semanas
     if (hi > 0 && lo > 0 && hi > lo) { const pos = Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)), c = pos <= FL.faixaBaixa ? 'az' : pos >= FL.faixaAlta ? 'vm' : 'ci';
@@ -8112,7 +8112,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 204; let ult = 0;
+(() => { const VERSAO = 205; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
