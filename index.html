@@ -242,7 +242,8 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .fechar{flex:none;font-weight:600;border-color:var(--ink)}
 #tvBloco.cheio .ctrls{display:none}
 #tvBloco.cheio .cheiaBt,#tvBloco.cheio #tvFonte,#tvBloco.cheio #tvDes,#tvBloco.cheio #tvAlr{display:none}
-#tvBloco.cheio #tvDica{margin:0;font-size:12.5px;line-height:1.3;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tvBloco.cheio #tvDica{margin:0;font-size:12.5px;line-height:1.3;flex:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));z-index:30;width:max-content;max-width:min(88%,520px);background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:10px;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#tvBloco.cheio #tvDica.vazio{display:none} /* v207: na tela cheia o aviso flutua sobre o gráfico e some; sem aviso, nada ocupa lugar */
 #tvBloco.cheio .tvAcoes{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}
 #tvBloco.cheio .tvAcoes button{min-height:32px;padding:3px 10px;font-size:13px;white-space:nowrap}
 #tvBloco.cheio .tvBox{flex:1 1 auto;min-width:0;margin:0}
@@ -3154,7 +3155,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 206. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 207. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4766,8 +4767,11 @@ try { velasTV = (() => {
     ['alerta', 'Alerta de preço', 'Alerta', 1, 'Linha de alerta: marque a altura do preço. A linha fica no gráfico com o sino e, quando o preço tocar nela, chega um aviso. Para mudar o valor ou apagar, toque na linha.', 'criado']];
   const COMO = coarse ? ' Toque onde quer o ponto, ou segure e arraste: a cruz fica embaixo do dedo, as linhas finas e o preço na lateral mostram onde ela está, e o ponto fica onde você soltar.' : ' Clique no gráfico de preço; a cruz mostra o preço antes.';
   const DICA0 = coarse ? 'Escolha uma ferramenta acima e marque no gráfico de preço. Para ajustar ou apagar, toque em cima da marcação.' : 'Escolha uma ferramenta acima e clique no gráfico de preço. Para ajustar ou apagar, clique em cima da marcação.';
-  const DICAL = 'Escolha uma ferramenta na barra à esquerda e ' + (coarse ? 'marque' : 'clique') + ' no gráfico de preço. Para ajustar ou apagar, ' + (coarse ? 'toque' : 'clique') + ' em cima da marcação.';
-  const dica = t => { $('tvDica').textContent = t || ($('tvBloco').classList.contains('cheio') ? DICAL : DICA0); };
+  let dicaT = null; // v207 (pedido do Diego 16/12): na tela cheia, sem o letreiro fixo (o gráfico ganha as 2 linhas); avisos de ação aparecem flutuando e somem
+  const dica = t => { const e = $('tvDica'); clearTimeout(dicaT);
+    if (!$('tvBloco').classList.contains('cheio')) { e.classList.remove('vazio'); e.textContent = t || DICA0; return; }
+    e.textContent = t || ''; e.classList.toggle('vazio', !t);
+    if (t) dicaT = setTimeout(() => { if (modo) return; e.textContent = ''; e.classList.add('vazio'); }, 7000); };
 
   // trava o arraste do gráfico enquanto se desenha ou ajusta
   let travaK = '';
@@ -8148,7 +8152,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 206; let ult = 0;
+(() => { const VERSAO = 207; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
