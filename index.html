@@ -200,7 +200,8 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .tvLadoBt{display:none}
 #tvBloco.cheio.ladoF .tvLado{display:none}
 #tvBloco.cheio.ladoF .tvArea{gap:0}
-#tvBloco.cheio.ladoF .tvLadoBt{display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:42%;z-index:25;width:26px;height:48px;padding:0;border:1px solid var(--rule);border-left:0;border-radius:0 10px 10px 0;background:var(--bg);color:var(--ink);opacity:.92;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tvBloco.cheio .tvAgora{display:none} /* v209: na tela cheia sem a linha "agora · contra o fechamento…" */
+#tvBloco.cheio.ladoF .tvLadoBt{display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:22%;z-index:25;width:26px;height:48px;padding:0;border:1px solid var(--rule);border-left:0;border-radius:0 10px 10px 0;background:var(--bg);color:var(--ink);opacity:.92;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #tvBloco.cheio.ladoF .tvLadoBt svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tvBloco.cheio.ladoF .tvLadoBt.at{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #tvBloco.cheio .tvLado{display:flex;flex-direction:column;gap:2px;flex:none;width:44px;overflow-y:auto;scrollbar-width:none}
@@ -3161,7 +3162,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 208. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 209. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5365,7 +5366,7 @@ try { velasTV = (() => {
     const d = ant > 0 ? c - ant : null, pc = ant > 0 ? (c / ant - 1) * 100 : null, sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
     const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
     const vr = pc == null ? '' : `<span class="vr ${cls}">${sg(d)}${fP(Math.abs(d))} (${sg(pc)}${Math.abs(pc).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}%)</span>`;
-    el.innerHTML = `<b>${fP(c)}</b>${vr}<small>${esc(atv().curto)} agora · contra o fechamento da vela anterior de ${esc(tfN)}</small>` + topoTxt(c);
+    el.innerHTML = `<b>${fP(c)}</b>${vr}<small class="tvAgora">${esc(atv().curto)} agora · contra o fechamento da vela anterior de ${esc(tfN)}</small>` + topoTxt(c);
   }
   // quanto o ativo já caiu do topo (pedido do Diego, 05/12): maior máxima de todo o histórico carregado, contra o preço de agora.
   // O Bitcoin tem histórico desde 2011, então é o topo histórico; as ações vêm desde 2015, então é o topo desde o primeiro ano carregado.
@@ -8168,7 +8169,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 208; let ult = 0;
+(() => { const VERSAO = 209; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
