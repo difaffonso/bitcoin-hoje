@@ -91,7 +91,7 @@ async function cikDe(s) {
 }
 const DIA = 864e5, dt = d => Date.parse(d + 'T00:00:00Z'), dias = (a, b) => (dt(b) - dt(a)) / DIA;
 // Lucro por ação de cada trimestre em unidades de hoje (desdobramentos ajustados) e a data em que ficou conhecido.
-function trimestres(fatos) {
+function trimestres(fatos, fatorEm) {
   const xs = fatos.filter(x => x && x.start && x.end && x.filed && isFinite(x.val) && /^10-[QK]/.test(x.form || ''));
   // 1) desdobramentos: cada entrega (accn) ganha um fator, do mais novo para o mais antigo, comparando períodos repetidos
   const porAccn = new Map(); xs.forEach(x => { if (!porAccn.has(x.accn)) porAccn.set(x.accn, {filed: x.filed, l: []}); porAccn.get(x.accn).l.push(x); });
@@ -99,8 +99,9 @@ function trimestres(fatos) {
   const cur = new Map(); // "início|fim" -> valor em unidades de hoje
   entregas.forEach(e => {
     const rs = e.l.map(x => { const c = cur.get(x.start + '|' + x.end); return c && x.val && Math.sign(c) === Math.sign(x.val) ? x.val / c : null; }).filter(r => r > 0).sort((a, b) => a - b);
-    let f = 1;
-    if (rs.length) { const md = rs[Math.floor(rs.length / 2)], k = Math.round(md); if (k >= 2 && Math.abs(md / k - 1) < 0.04) f = k; else { const k2 = Math.round(1 / md); if (k2 >= 2 && Math.abs(md * k2 - 1) < 0.04) f = 1 / k2; } }
+    let f = 1; const fp = fatorEm && fatorEm(e.filed);
+    if (fp) f = fp;
+    else if (rs.length) { const md = rs[Math.floor(rs.length / 2)], k = Math.round(md); if (k >= 2 && Math.abs(md / k - 1) < 0.04) f = k; else { const k2 = Math.round(1 / md); if (k2 >= 2 && Math.abs(md * k2 - 1) < 0.04) f = 1 / k2; } }
     e.f = f;
     e.l.forEach(x => { const id = x.start + '|' + x.end; if (!cur.has(id)) cur.set(id, x.val / f); });
   });
@@ -116,12 +117,15 @@ function trimestres(fatos) {
     l.sort((a, b) => a.end.localeCompare(b.end));
     for (let i = 1; i < l.length; i++) {
       const a = l[i - 1], b = l[i], g = dias(a.end, b.end);
-      if (g >= 80 && g <= 100 && b.d <= 380 && !tri.has(b.end)) tri.set(b.end, {fim: b.end, v: b.v - a.v, filed: b.filed > a.filed ? b.filed : a.filed});
+      if (!(g >= 80 && g <= 100 && b.d <= 380)) continue;
+      const fl = b.filed > a.filed ? b.filed : a.filed, o = tri.get(b.end);
+      if (!o) tri.set(b.end, {fim: b.end, v: b.v - a.v, filed: fl}); else if (fl < o.filed) o.filed = fl; // conhecido desde o acumulado
     }
   });
   // 4º trimestre = ano − 3 trimestres (quando o ano não vem acumulado com o mesmo início dos trimestres)
-  ps.filter(p => p.d >= 350 && p.d <= 380 && !tri.has(p.end)).forEach(p => {
-    const q = [...tri.values()].filter(t => t.fim > p.start && t.fim < p.end);
+  ps.filter(p => p.d >= 350 && p.d <= 380).forEach(p => {
+    const q = [...tri.values()].filter(t => t.fim > p.start && t.fim < p.end), o = tri.get(p.end);
+    if (o) { if (p.filed < o.filed) o.filed = p.filed; return; }
     if (q.length === 3) tri.set(p.end, {fim: p.end, v: p.v - q.reduce((s, t) => s + t.v, 0), filed: p.filed});
   });
   return [...tri.values()].sort((a, b) => a.fim.localeCompare(b.fim));
@@ -136,29 +140,51 @@ function ttm(tri) {
   }
   return o;
 }
-async function mensais(s) { // último fechamento (ajustado) de cada mês fechado, ~6 anos
+// velas diárias da CNBC (fechamento), 'adjusted' (desdobramentos ajustados) ou 'unadjusted' (como era no dia), ~7 anos
+async function diarias(s, modo) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000), agora = new Date();
-  const ini = new Date(Date.UTC(agora.getUTCFullYear() - 6, agora.getUTCMonth(), 1)).toISOString().slice(0, 10).replace(/-/g, '') + '000000';
+  const ini = new Date(Date.UTC(agora.getUTCFullYear() - 7, agora.getUTCMonth(), 1)).toISOString().slice(0, 10).replace(/-/g, '') + '000000';
   const fim = agora.toISOString().slice(0, 10).replace(/-/g, '') + '235959';
   try {
-    const r = await fetch(`https://ts-api.cnbc.com/harmony/app/bars/${encodeURIComponent(s)}/1D/${ini}/${fim}/adjusted/EST5EDT.json`, {headers: {'User-Agent': UA, Accept: 'application/json'}, signal: ctl.signal});
+    const r = await fetch(`https://ts-api.cnbc.com/harmony/app/bars/${encodeURIComponent(s)}/1D/${ini}/${fim}/${modo}/EST5EDT.json`, {headers: {'User-Agent': UA, Accept: 'application/json'}, signal: ctl.signal});
     if (!r.ok) throw new Error('cnbc velas ' + r.status);
     const j = await r.json(), b = j && j.barData && j.barData.priceBars; if (!Array.isArray(b)) throw new Error('cnbc velas sem dados');
-    const m = new Map(), mesHoje = agora.toISOString().slice(0, 7);
-    b.forEach(x => { const t = String(x.tradeTime), c = +x.close; if (!/^\d{8}/.test(t) || !(c > 0)) return; const d = t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8); if (d.slice(0, 7) === mesHoje) return; const k = d.slice(0, 7), o = m.get(k); if (!o || d > o.d) m.set(k, {d, c}); });
-    return [...m.values()].sort((a, b) => a.d.localeCompare(b.d));
+    return b.map(x => ({t: String(x.tradeTime), c: +x.close})).filter(x => /^\d{8}/.test(x.t) && x.c > 0)
+      .map(x => ({d: x.t.slice(0, 4) + '-' + x.t.slice(4, 6) + '-' + x.t.slice(6, 8), c: x.c})).sort((a, b) => a.d.localeCompare(b.d));
   } finally { clearTimeout(to); }
+}
+const mensais = D => { // último fechamento de cada mês fechado
+  const m = new Map(), mesHoje = new Date().toISOString().slice(0, 7);
+  D.forEach(x => { const k = x.d.slice(0, 7); if (k !== mesHoje) m.set(k, x); });
+  return [...m.values()];
+};
+// fator de desdobramento desde a data d: fechamento como era ÷ ajustado (arredondado a um desdobramento: 2, 3, 4, 10, 1,5…)
+function fatorDe(A, U) {
+  const mu = new Map(U.map(x => [x.d, x.c]));
+  const pares = A.filter(x => mu.has(x.d)).map(x => ({d: x.d, r: mu.get(x.d) / x.c}));
+  return d => { let lo = 0, hi = pares.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (pares[m].d <= d) { k = m; lo = m + 1; } else hi = m - 1; }
+    if (k < 0) return null; const r = pares[k].r;
+    for (const c of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200]) if (Math.abs(r / c - 1) < 0.03) return c;
+    for (const c of [2, 3, 4, 5, 10, 20]) if (Math.abs(r * c - 1) < 0.03) return 1 / c; // grupamento
+    return null; };
 }
 const quant = (a, p) => { const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
 const r2 = v => Math.round(v * 100) / 100;
 async function plh(s, dbg) {
+  if (dbg === 'px') { // TEMP v203: confere o fator de desdobramento
+    const [A, U] = await Promise.all([diarias(s, 'adjusted'), diarias(s, 'unadjusted').catch(e => String(e))]);
+    const f = Array.isArray(U) ? fatorDe(A, U) : null;
+    return {s, nA: A.length, U: Array.isArray(U) ? U.length : U, a0: A[0], u0: Array.isArray(U) ? U[0] : null, f: f && ['2020-01-15', '2021-06-01', '2021-08-01', '2024-05-29', '2024-06-12', '2025-01-02'].map(d => [d, f(d)]), m: mensais(A).slice(-3)};
+  }
   const cik = await cikDe(s);
   if (!cik) return {s, sem: 'ação fora da SEC'};
   let j;
   try { j = await sec(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/us-gaap/EarningsPerShareDiluted.json`); }
   catch (e) { if (/404/.test(e.message)) return {s, sem: 'sem lucro por ação diluído na SEC'}; throw e; }
   const fatos = (j && j.units && (j.units['USD/shares'] || Object.values(j.units)[0])) || [];
-  const T = ttm(trimestres(fatos)), M = (await mensais(s)).slice(-60);
+  const [A, U] = await Promise.all([diarias(s, 'adjusted'), diarias(s, 'unadjusted').catch(() => null)]);
+  const fat = U && U.length ? fatorDe(A, U) : null;
+  const T = ttm(trimestres(fatos, fat)), M = mensais(A).slice(-60);
   const pls = [];
   M.forEach(m => { let e = null; T.forEach(t => { if (t.desde <= m.d && (!e || t.desde >= e.desde)) e = t; }); if (e && e.eps > 0) pls.push(m.c / e.eps); });
   const u = T.length ? T.reduce((a, b) => (b.desde > a.desde ? b : a)) : null;
@@ -176,7 +202,7 @@ module.exports = async (req, res) => {
     const s = String(req.query.s || '').trim().toUpperCase();
     if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
     try {
-      const o = await plh(s, req.query.dbg === '1');
+      const o = await plh(s, req.query.dbg === 'px' ? 'px' : req.query.dbg === '1');
       res.setHeader('Cache-Control', 'public, max-age=3600');
       res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
       res.statusCode = 200; return res.end(JSON.stringify({t: Date.now(), ...o}));
@@ -196,3 +222,4 @@ module.exports = async (req, res) => {
   res.statusCode = Object.keys(q).length ? 200 : 502;
   res.end(JSON.stringify({t: Date.now(), q, erros}));
 };
+module.exports._t = {trimestres, ttm}; // para teste local
