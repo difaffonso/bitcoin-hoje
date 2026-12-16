@@ -308,6 +308,7 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #fichaOv .fiL p{margin:0 2px 10px;font-size:13.5px;color:var(--mut);line-height:1.4}
 #fichaOv .fiFonte{margin:10px 0 2px;font-size:12px;color:var(--mut)}#fichaOv .fiPe{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--mut)}
 .fiBt{flex:none;border:0;background:transparent;color:var(--mut);font-size:17px;line-height:1;padding:4px 6px;margin:-4px 0 -4px 2px;cursor:pointer;vertical-align:middle;min-width:30px;min-height:30px}
+#fichaOv .fiH{margin:14px 0 4px;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mut)}#fichaOv .fiLn{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-top:1px solid var(--rule);font-size:14px}#fichaOv .fiLn b{font-weight:600;text-align:right}#fichaOv .fiLn b.f{color:var(--up)}#fichaOv .fiLn b.c{color:var(--dn)}#fichaOv .fiSd{color:var(--mut);font-weight:400}#fichaOv .fiGr{display:inline-block;margin:2px 0 4px;font-size:14px;font-weight:600;color:var(--up);text-decoration:none}
 .fiBt[hidden]{display:none}
 .fiBt.az{color:var(--up);font-weight:700}.fiBt.vm{color:var(--dn);font-weight:700}.fiBt.ci{color:var(--ink)}
 .tvVarL .fiBt,.tvTopo .fiBt{align-self:center;padding:4px 2px;min-width:26px}
@@ -3163,7 +3164,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 210. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 211. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5431,10 +5432,11 @@ try { velasTV = (() => {
   function pintaAtv() { const s = $('tvAtv'); if (!s) return;
     if (!s.options.length) s.innerHTML = ATIVOS.map(a => `<option value="${a.k}">${esc(a.idx ? a.nome : a.nome + ' (' + a.k + ')')}</option>`).join('');
     s.value = st.ativo; $('tvAtvT').textContent = atv().curto;
-    const fb = $('tvFicha'); if (fb) { fb.hidden = st.ativo === 'BTC' || atv().idx; const k = !fb.hidden && window.__fichaSelo ? window.__fichaSelo(atv().yh, atv().k) : null; // v203: ficha só em ação; v206: cor pelo selo
-      fb.classList.toggle('az', k === 'barata'); fb.classList.toggle('vm', k === 'cara'); fb.classList.toggle('ci', k === 'normal'); } }
+    const fb = $('tvFicha'); if (fb) { fb.hidden = atv().idx; const B = st.ativo === 'BTC'; // v203: ficha em ação; v210: também no BTC (cor pelo Ciclo)
+      const k = fb.hidden ? null : B ? ({az: 'barata', vm: 'cara', ci: 'normal'})[window.__fichaBTCSelo && window.__fichaBTCSelo()] : window.__fichaSelo ? window.__fichaSelo(atv().yh, atv().k) : null; // v206: cor pelo selo
+      fb.classList.toggle('az', k === 'barata'); fb.classList.toggle('vm', k === 'cara'); fb.classList.toggle('ci', k === 'normal'); fb.setAttribute('aria-label', B ? 'Ficha do Bitcoin' : 'Ficha da ação'); } }
   document.addEventListener('ficha-mudou', () => { try { pintaAtv(); } catch (e) {} });
-  $('tvFicha').addEventListener('click', () => { const a = atv(); if (window.__ficha && a.k !== 'BTC' && !a.idx) window.__ficha(a.yh, a.k, a.nome); });
+  $('tvFicha').addEventListener('click', () => { const a = atv(); if (!window.__ficha || a.idx) return; if (a.k === 'BTC') window.__ficha('BTC', 'BTC', 'Bitcoin'); else window.__ficha(a.yh, a.k, a.nome); });
   $('tvAtv').addEventListener('change', ev => { const k = ev.target.value; if (k === st.ativo) return; poeAtivo(k); monta();
     if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); setTimeout(preBusca, 1500); });
   setInterval(() => { if (!ehBTC() && naTela()) acaoVivo(st.ativo, true); preBusca(); }, 60000);
@@ -5947,21 +5949,28 @@ try { (() => {
     fetch(API, {cache: 'no-store'}).then(r => r.ok ? r.json() : r.json().then(j => Promise.reject(j)).catch(x => Promise.reject(x)))
       .then(j => { if (!j || !j.t || !Array.isArray(j.compra)) return; window.__livro = j; window.__livroErro = null; em = Date.now();
         try { localStorage.setItem(K, JSON.stringify({em, d: j})); } catch (e) {}
-        try { window.__leitura && window.__leitura(); } catch (e) {} try { window.__grLivro && window.__grLivro(); } catch (e) {} })
+        try { window.__leitura && window.__leitura(); } catch (e) {} try { window.__grLivro && window.__grLivro(); } catch (e) {} try { window.__fichaBTCPinta && window.__fichaBTCPinta(); } catch (e) {} })
       .catch(j => { window.__livroErro = (j && j.erro) ? j.erro + (j.faltou && j.faltou.length ? ` (faltou ${j.faltou.join(' e ')})` : '') : 'sem resposta'; em = Date.now() - (aberta() ? 0 : 480e3); })
       .finally(() => { busy = false; }); };
   setTimeout(() => busca(), 1500); setInterval(() => busca(), 30e3);
   document.addEventListener('tela', () => busca()); document.addEventListener('visibilitychange', () => { if (!document.hidden) busca(); });
   window.__livroBusca = busca;
+  // v210 (complemento): linha de Sinais, tópico do Cenário, itens do Atenção agora e Índice abrem a Ficha do Bitcoin nas ordens
+  document.addEventListener('click', ev => { const t = ev.target; if (!t.closest) return;
+    const sm = t.closest('#sgT-livro > summary'), a = sm || t.closest('[data-fbtc], [data-alvo="sgLivro"], [data-alvo="sgLivro|sgCn"]'); if (!a) return;
+    if (sm || a.dataset.fbtc) ev.preventDefault();
+    setTimeout(() => { try { window.__ficha && window.__ficha('BTC', 'BTC', 'Bitcoin', 'livro'); } catch (e) {} }, sm || a.dataset.fbtc ? 0 : 120); });
   const nm = v => nf(v / 1000, v % 1000 ? 1 : 0), fx = f => `${nm(f.lo)}–${nm(f.hi)} mil`;
   const mi = v => 'US$ ' + nf(v / 1e6, v >= 1e7 ? 0 : 1) + ' mi';
+  const pct1 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), 1) + '%', dBR = d => String(d).slice(8, 10) + '/' + String(d).slice(5, 7) + '/' + String(d).slice(2, 4);
   const ESTN = {firme: 'firme', nova: 'nova', encolhendo: 'encolhendo', instavel: 'vai e volta', parcial: 'sem comparação', medindo: 'medindo'};
   // texto do estado de uma faixa (com menos de 24 h de histórico não chama de firme)
   const estT = (f, L) => { const h = L.hist ? Math.floor(L.hist.horas || 0) : 0;
     if (f.est === 'medindo' || (f.est === 'instavel' && h < (L.cortes || LV0).histH)) return `medindo há ${h} h`; return ESTN[f.est] || f.est; };
   window.__livroFx = fx; window.__livroEst = estT;
   // leitura: p = preço ao vivo; NV = níveis de suporte/resistência [{v, n}]; vp = zonas de muito volume [preço]; cvd = CZ.C (−1 vendendo, 0, 1)
-  window.__livroLe = (p, NV, vp, cvd) => { const L = window.__livro; if (!L || !L.t) return null;
+  window.__livroLe = (p, NV, vp, cvd) => { const L = window.__livro; if (!L || !L.t) return null; const CT = window.__livroCtx || {};
+    if (!NV) NV = CT.NV; if (!vp) vp = CT.vp; if (cvd === undefined) cvd = window.__cz24 ? window.__cz24.C : null;
     const C = Object.assign({}, LV0, L.cortes || {}), velho = Date.now() - L.t > 30 * 60e3, hm = new Date(L.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
     const pp = p > 0 ? p : L.p, dist = f => f.lado === 'c' ? (pp - f.hi) / pp * 100 : (f.lo - pp) / pp * 100;
     const FX = [...L.compra.map(f => Object.assign({lado: 'c'}, f)), ...L.venda.map(f => Object.assign({lado: 'v'}, f))].filter(f => f.lado === 'c' ? f.hi < pp : f.lo > pp).map(f => Object.assign(f, {d: dist(f)}));
@@ -5996,6 +6005,42 @@ try { (() => {
     const desc = (por ? por[0].toUpperCase() + por.slice(1) + '. ' : '') + `${linha}. Faixa = degrau de US$ 500 com 3× ou mais a mediana do lado (Coinbase + Bitstamp, até 25% do preço). Firme = presente em 70% das leituras de 24 h com 60% do tamanho. ` +
       'Ordem pode ser cancelada a qualquer momento: mostra intenção, não compra feita. Confirmação, fica fora da soma do curto prazo.' + (velho ? ` Leitura de ${hm}.` : '');
     return {linha, k, tit, desc, at, html, cpr, vnd, hm, velho};
+  };
+  // v210 (complemento): Ficha do Bitcoin no mesmo quadro da ficha das ações (#fichaOv). Só reaproveita o que o app já calcula;
+  // a única busca é a do livro. Selo = rótulo do Ciclo (__idxF.ciclo, a mesma conta de "O que está acontecendo").
+  const seloK = t => /^(Barato|Perto do barato)$/.test(t || '') ? 'az' : /^(Caro|Esticado)$/.test(t || '') ? 'vm' : 'ci';
+  window.__fichaBTCSelo = () => { const c = window.__idxF && window.__idxF.ciclo; return c ? seloK(c.t) : null; };
+  window.__fichaBTC = () => { const F = window.__idxF || {}, D = window.__fbD || {}, L = window.__livro, sd = '<span class="fiSd">sem dado</span>';
+    const cic = F.ciclo ? F.ciclo.t : null, tnd = F.tend ? F.tend.t : null, pp = D.p || (L && L.p) || 0;
+    const ln = (t, v, c) => `<div class="fiLn"><span>${esc(t)}</span><b class="${c || ''}">${v == null ? sd : esc(v)}</b></div>`;
+    // 2. preço justo
+    const rp = D.RP && D.RP.v > 0 ? D.RP : null, lth = D.LTH || null;
+    const pj = ln('Preço realizado', rp && pp ? `${pct1((pp / rp.v - 1) * 100)} (US$ ${nm(rp.v)} mil${rp.d ? ', ' + dBR(rp.d) : ''})` : null, rp && pp < rp.v ? 'f' : '') +
+      ln('Custo do longo prazo (MVRV LTH)', lth ? `${nf(lth.m, 2)} · ${lth.fx} (US$ ${nm(lth.v)} mil${lth.d ? ', ' + dBR(lth.d) : ''})` : null, lth && lth.k === 'f' ? 'f' : '') +
+      ln('Queda do topo', D.dd != null ? `${pct1(D.dd)}${D.ath ? ` (topo US$ ${nm(D.ath)} mil)` : ''}` : null, 'c');
+    // 3. ordens esperando (o detalhe fica só aqui)
+    const LV = window.__livroLe ? window.__livroLe(pp) : null;
+    const ord = LV ? LV.html : `<p class="fiDica">${window.__livroErro ? 'O livro de ordens não respondeu: ' + esc(window.__livroErro) + '.' : 'Buscando o livro de ordens…'}</p>`;
+    // 4. quem está comprando
+    const Z = window.__cz24, bal = window.__baleias && (window.__baleias.tp || []).find(x => x.id === 'b-cb');
+    const qc = ln('À vista (CVD 24 h)', Z ? `${Z.c < 0 ? 'vendeu' : 'comprou'} ${nf(Math.abs(Z.c) / 1000, 1)} mil BTC a mais (${nf(Math.abs(Z.c) / Z.v * 100, 1)}% do volume)${Z.C === 0 ? ', equilibrado' : ''}` : null, Z ? (Z.C > 0 ? 'f' : Z.C < 0 ? 'c' : '') : '') +
+      ln('ETFs em 5 pregões', F.etf ? F.etf.t : null, F.etf ? (F.etf.k === 'f' ? 'f' : F.etf.k === 'c' ? 'c' : '') : '') +
+      ln('Prêmio da Coinbase', bal ? bal.t.replace(/^Prêmio da Coinbase /, '') : null, bal ? (bal.k === 'f' ? 'f' : bal.k === 'c' ? 'c' : '') : '');
+    // 5. frase no topo: selo × tendência × ordens
+    const bom = /^(Barato|Perto do barato)$/.test(cic || ''), ruim = /^(Caro|Esticado)$/.test(cic || '');
+    const tT = tnd === 'De baixa' ? 'tendência de baixa' : tnd === 'De alta' ? 'tendência de alta' : tnd ? 'tendência sem direção' : '';
+    let fr = cic ? (cic === 'Neutro' ? 'Neutro no ciclo' : cic + ' no ciclo') : 'Ciclo sem dado';
+    if (tT) fr += ((bom && tnd === 'De baixa') || (ruim && tnd === 'De alta') ? ', mas ' : ', ') + tT;
+    if (LV) { const cF = LV.cpr.find(f => f.est === 'firme'), vF = LV.vnd.find(f => f.est === 'firme' && f.d <= 3), c0 = LV.cpr[0];
+      fr += cF ? `; compra firme em ${fx(cF)}` : c0 ? `; compra esperando em ${fx(c0)} (${estT(c0, L)})` : '; sem faixa forte de compra';
+      if (vF) fr += `; venda firme logo acima em ${fx(vF)}`; }
+    const k = seloK(cic);
+    return `<div class="fiTopo"><h3>Ficha do Bitcoin <small>BTC${pp ? ' · US$ ' + nf(pp) : ''}</small></h3><button type="button" class="fiX" aria-label="Fechar">×</button></div>
+      <p class="fiAv">${esc(fr)}.</p><div class="fiSelo ${k}">${esc(cic ? 'Ciclo: ' + cic : 'Ciclo: sem dado')}</div>
+      <p class="fiH">Preço justo</p>${pj}
+      <p class="fiH" id="fiBtcLivro">Ordens esperando</p>${ord}<a class="fiGr" href="#tecnica" data-ir="tecnica" data-gr="livro">Ver no gráfico ›</a>
+      <p class="fiH">Quem está comprando</p>${qc}
+      <p class="fiFonte">Fonte: o que o app já calcula (Ciclo, preço realizado, custo do longo prazo, CVD da Binance, ETFs, prêmio da Coinbase) e o livro de ordens de Coinbase + Bitstamp.</p><p class="fiPe">Leitura, não recomendação de compra.</p>`;
   };
 })(); } catch (e) { console.error(e); }
 
@@ -6159,6 +6204,7 @@ try { (() => {
     if (LTH) NV.push({v: LTH.v, w: 4, n: 'custo do longo prazo'});
     if (LTH) NV.push({v: LTH.vp, w: 4, n: 'fundo profundo (custo LP ×0,77)'}); // v180
     const pa = (I.d1 && I.d1.length ? I.d1[I.d1.length - 1][4] : 0) || p;
+    window.__fbD = {p, RP: typeof RP !== 'undefined' ? RP : null, LTH, dd: typeof ddTopo !== 'undefined' ? ddTopo : null, ath: I.ath}; // v210: ficha do Bitcoin
     // junta níveis a menos de 1,5% um do outro; fica o de maior peso (médias e mínima pesam mais, depois semanal)
     const grupo = L => { const o = L.slice().sort((a, b) => a.v - b.v), G = []; o.forEach(x => { const g = G[G.length - 1]; if (g && x.v <= g.lo * 1.015) { g.it.push(x); } else G.push({lo: x.v, it: [x]}); });
       return G.map(g => { const r = g.it.slice().sort((a, b) => b.w - a.w || b.v - a.v)[0], outros = g.it.filter(x => x !== r && x.n !== r.n).length; return {v: r.v, n: r.n + (outros ? ` e mais ${outros}` : ''), forte: g.it.length >= 3 || g.it.some(x => x.w >= 2)}; }); };
@@ -6171,9 +6217,11 @@ try { (() => {
     const mu = SR.map(([r, x, c]) => `<div class="lgSR"><span>${r}</span><b class="${c}">${mil(x.v)}</b><em>${pct((x.v / pa - 1) * 100)}</em><small>${esc(x.n)}</small></div>`).join('');
     // v210: ordens esperando (livro de ordens). Linha em Sinais; ao tocar, a lista das faixas
     try { let vpN = []; try { const VV = window.__vpNos && window.__vpNos(); vpN = VV && VV.nos ? VV.nos.map(x => x.p) : []; } catch (e) {}
+      window.__livroCtx = {NV, vp: vpN};
       const LVx = window.__livroLe && window.__livroLe(p, NV, vpN, null);
-      if (LVx) B.push({n: 'Ordens esperando', s: LVx.linha, k: '', id: 'livro', sanf: LVx.linha, sanfH: LVx.html, d: LVx.linha + ' (livro de ordens: Coinbase + Bitstamp; ordem pode ser cancelada a qualquer momento).'});
-      else if (window.__livroErro) B.push({n: 'Ordens esperando', s: 'sem dado', k: '', id: 'livro', sanf: 'O livro de ordens não respondeu agora: ' + window.__livroErro + '.'}); } catch (e) { console.error(e); }
+      // v210 (complemento): o detalhe das ordens fica só na Ficha do Bitcoin; a linha abre a ficha nessa parte
+      if (LVx) B.push({n: 'Ordens esperando', s: LVx.linha, k: '', id: 'livro', fbtc: 1, d: LVx.linha + ' (livro de ordens: Coinbase + Bitstamp; ordem pode ser cancelada a qualquer momento).'});
+      else if (window.__livroErro) B.push({n: 'Ordens esperando', s: 'sem dado', k: '', id: 'livro', fbtc: 1, d: 'O livro de ordens não respondeu agora: ' + window.__livroErro + '.'}); } catch (e) { console.error(e); }
     if (SR.length) B.push({n: 'Suporte e resistência', d: SR.map(([r, x]) => `${r.toLowerCase()} ${mil(x.v)} (${x.n})`).join(' · ') + '. Vêm dos topos e fundos semanais desde 2017, dos diários do último ano, das médias longas e da mínima desde o topo; níveis a menos de 1,5% um do outro contam como um só.', so: 1});
     // cenário agora (pedido do Diego 06/12): junta CVD, derivativos, open interest, ETFs, liquidação, volume, tendência e medo
     // numa leitura só, com o que pesa a favor e contra o preço e os gatilhos. Tudo sai das regras e dos dados ao vivo; níveis são leitura, não alvo.
@@ -6239,7 +6287,7 @@ try { (() => {
               : C > 0 ? ['Queda com compra à vista absorvendo', 'f', 'o preço cai mas o à vista compra: alguém está absorvendo a venda' + (O < 0 ? ', e a queda vem da limpeza nos futuros' : '')]
               : O < 0 ? ['Queda por limpeza de alavancagem', 'f', 'a queda vem de alavancados saindo nos futuros, sem venda forte no à vista: limpeza, não desova'] : O > 0 ? ['Vendidos abrindo posição na queda', 'c', 'gente nova apostando na queda nos futuros, sem venda forte no à vista; se o preço virar, eles viram combustível de alta'] : ['Queda sem força clara', '', 'nem o à vista nem os futuros mostram força: queda pequena e sem motor claro'];
             return C > 0 ? ['Preço de lado com compra à vista', 'f', 'o à vista compra sem o preço andar: costuma vir antes de alta'] : C < 0 ? ['Preço de lado com venda à vista', 'c', 'o à vista vende sem o preço andar: alguém está segurando, mas a venda continua'] : O > 0 ? ['Preço de lado com alavancagem montando', '', 'futuros abrindo posição com o preço parado: o próximo movimento tende a ser mais forte'] : ['Preço de lado, sem pressão clara', '', 'preço, à vista e futuros sem mudança grande']; };
-          let [t1, k1, e1] = caso(J1, 1.5); const [t3] = caso(J3, 3); CZ = {P: dirP(J1), O: dirO(J1, 1.5), C: dirC(J1)};
+          let [t1, k1, e1] = caso(J1, 1.5); const [t3] = caso(J3, 3); CZ = {P: dirP(J1), O: dirO(J1, 1.5), C: dirC(J1)}; window.__cz24 = {C: CZ.C, c: J1.c, v: J1.v, t: Date.now()}; // v210: ficha do Bitcoin
           let fT = '';
           if (fr != null) { if (fr >= 10 && J1.dP > 0) { t1 += ', funding alto'; k1 = 'c'; fT = ' Comprados pagando caro para ficar posicionados: a correção vem mais fácil.'; }
             else if (fr <= -3 && J1.dP < 0) { t1 += ', funding negativo'; if (k1 === 'c') k1 = ''; fT = ' Vendidos pagando para ficar posicionados: risco de repique forte se o preço virar.'; } }
@@ -6621,7 +6669,7 @@ try { (() => {
             : /^Muito esticado/.test(t) ? 'Venda parcial maior' : /^Esticado/.test(t) ? 'Venda parcial pequena' : /dois lados/.test(t) ? 'Esperar ficar claro' : 'Manter a posição'; }
           iv('planoC', c, plK); window.__combOn = ON.map(x => x.n); }
         if (WYL) iv('wy', WYL.A ? `fase ${WYL.f} · dia ${WYL.N}` : 'sem faixa', WYL.k, WYL.W.velho ? WYL.W.hoje : null); // v182
-        iv('ciclo', cS, cK); iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
+        iv('ciclo', cS, cK); if (window.__cicAnt !== cS) { window.__cicAnt = cS; try { document.dispatchEvent(new CustomEvent('ficha-mudou')); } catch (e) {} } // v210: cor do ⓘ do BTC iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
         // v157: teste histórico de cada combinação (calculado no aparelho, cache de 24 h)
         const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
         const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}${x.ex ? `<li class="ok">✓ ${esc(x.ex)}</li>` : ''}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
@@ -6646,7 +6694,7 @@ try { (() => {
     const SGID = {Ciclo: 'sgCiclo', 'Tendência': 'sgTend', 'Ordens esperando': 'sgLivro'}, sid = b => SGID[b.n] ? ` id="${SGID[b.n]}"` : '';
     el.hidden = false; el.innerHTML = `<p class="lgK">Leitura geral</p>` + AVH + CAM;
     const el2 = $('sgC'); if (el2) { el2.hidden = false; el2.innerHTML = CN +
-      B.filter(b => !b.so).map(b => b.sanf ? `<details class="lgTp lgR" data-id="${b.id}"${sid(b)}${(window.__lgAb || new Set()).has(b.id) ? ' open' : ''}><summary><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></summary>${b.sanfH || `<p>${esc(b.sanf)}</p>`}</details>` : `<a class="lgL"${sid(b)} href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
+      B.filter(b => !b.so).map(b => b.sanf ? `<details class="lgTp lgR" data-id="${b.id}"${sid(b)}${(window.__lgAb || new Set()).has(b.id) ? ' open' : ''}><summary><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></summary><p>${esc(b.sanf)}</p></details>` : b.fbtc ? `<a class="lgL"${sid(b)} href="#sinais" data-fbtc="livro"><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b><small class="lgSub">Toque para ver na Ficha do Bitcoin ›</small></a>` : `<a class="lgL"${sid(b)} href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
       `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs" id="sgSR"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
       `<p class="note">Junta o que as outras telas já mostram. É leitura, não recomendação: a decisão é sua.</p></details>`; }
@@ -7844,7 +7892,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const ext = e ? `<span class="cqP cqE" title="${EXT[te]}${e.tm ? ' · ' + hora(e.tm) : ''}"><b>${te === 'pos' ? icLua : icSol}${nf(e.p, casas(x, e.p))}</b><span class="${cls(e.ch)}">${pct(e.ch)}</span></span>` : '';
       return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}>
         <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 16 : [...mk].length === 3 ? 12 : 10}px">${esc(mk)}</span>
-        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}${acao(x) ? `<button type="button" class="fiBt${(k => k === 'barata' ? ' az' : k === 'cara' ? ' vm' : k === 'normal' ? ' ci' : '')(window.__fichaSelo && window.__fichaSelo(x.id, c))}" data-ficha="${esc(x.id)}" data-c="${esc(c)}" aria-label="Ficha de ${esc(c)}">ⓘ</button>` : ''}</span>
+        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}${x.t === 'cripto' && x.base === 'BTC' && x.q !== 'BTC' ? `<button type="button" class="fiBt ${window.__fichaBTCSelo && window.__fichaBTCSelo() || ''}" data-ficha="BTC" data-c="BTC" aria-label="Ficha do Bitcoin">ⓘ</button>` : ''}${acao(x) ? `<button type="button" class="fiBt${(k => k === 'barata' ? ' az' : k === 'cara' ? ' vm' : k === 'normal' ? ' ci' : '')(window.__fichaSelo && window.__fichaSelo(x.id, c))}" data-ficha="${esc(x.id)}" data-c="${esc(c)}" aria-label="Ficha de ${esc(c)}">ⓘ</button>` : ''}</span>
         <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>${ext}
         <span class="cqP">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação</span>'}</span></div>`;
     }).join('');
@@ -8234,7 +8282,24 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       <ul class="fiL">${r.L.map(l => `<li><button type="button" class="${l.c}" aria-expanded="false"><span>${esc(l.t)}</span><i>›</i></button><p hidden>${esc(l.x)}</p></li>`).join('')}</ul>
       <p class="fiFonte">Fonte: ${esc(fonte)}.${msg ? ' ' + esc(msg) : ''}</p><p class="fiPe">Leitura, não recomendação de compra.</p>`;
   }
-  async function abre(sym, cod, nome) {
+  // v210 (complemento): Ficha do Bitcoin. Mesmo quadro; não passa pela CNBC nem pela SEC. parte 'livro' rola até as ordens.
+  let btcT = 0;
+  function abreBTC(parte) {
+    fecha();
+    ov = document.createElement('div'); ov.id = 'fichaOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Ficha do Bitcoin');
+    ov.innerHTML = '<div class="fiC"></div>'; ov.dataset.btc = '1';
+    (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(ov);
+    ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('.fiX')) { fecha(); return; }
+      if (ev.target.closest('[data-gr]')) { try { window.__grLiga && window.__grLiga('livro'); } catch (e) {} fecha(); } });
+    document.addEventListener('keydown', tecla);
+    const pinta = () => { if (!ov || !ov.dataset.btc) return; const C = ov.querySelector('.fiC'), y = C.scrollTop; try { C.innerHTML = window.__fichaBTC ? window.__fichaBTC() : '<p class="fiDica">sem dado</p>'; } catch (e) { console.error(e); } C.scrollTop = y; };
+    window.__fichaBTCPinta = pinta; pinta();
+    if (parte === 'livro') { const a = ov.querySelector('#fiBtcLivro'); if (a) a.scrollIntoView({block: 'start'}); }
+    try { window.__livroBusca && window.__livroBusca(true); } catch (e) {}
+    clearInterval(btcT); btcT = setInterval(() => { if (!ov || !ov.dataset.btc) { clearInterval(btcT); window.__fichaBTCPinta = null; return; } try { window.__livroBusca && window.__livroBusca(true); } catch (e) {} pinta(); }, 60e3);
+  }
+  async function abre(sym, cod, nome, parte) {
+    if (sym === 'BTC') return abreBTC(parte);
     fecha();
     ov = document.createElement('div'); ov.id = 'fichaOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Ficha de ' + (cod || sym));
     ov.innerHTML = '<div class="fiC"></div>';
@@ -8258,7 +8323,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 210; let ult = 0;
+(() => { const VERSAO = 211; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
