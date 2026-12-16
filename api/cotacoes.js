@@ -7,7 +7,10 @@
 //   p = último preço, pc = fechamento anterior, ch = variação % do dia, tm = horário da cotação (ms), mkt = 'aberto' | 'pre' | 'pos' | 'fechado'
 // v203 — ficha da ação:
 // GET ?u=NVDA&f=1  também devolve q.NVDA.fund = os números da CNBC (fund=1) que existirem (WEGE3 vai como WEGE3-BR). Sem f=1 a resposta não muda.
-// GET ?q=plh&s=NVDA  P/L normal da ação pela SEC (lucro por ação diluído dos balanços) e fechamentos mensais da CNBC (ajustados):
+//   Conferido em 16/12: pe, fpe, eps, feps, dividendyield (%), dividend, beta, mktcapView ('2.861T'), yrhiprice/yrloprice (com vírgula de milhar), yrhidate/yrlodate,
+//   ROETTM (%), NETPROFTTM (margem líquida %), DEBTEQTYQ (dívida/patrimônio em %: 12,14% = 0,12×), GROSMGNTTM (%), currencyCode. WEGE3-BR vem sem fpe/feps; MSTR sem dividendo.
+// Desdobramentos: fator = fechamento não ajustado ÷ ajustado da CNBC na data de entrega do balanço (NVDA: 40 até jul/2021, 10 até jun/2024).
+// GET ?q=plh&s=NVDA (&dbg=1 mostra o lucro de 12 meses de cada trimestre)  P/L normal da ação pela SEC (lucro por ação diluído dos balanços) e fechamentos mensais da CNBC (ajustados):
 //   {s, med, p25, p75, n, epsTTM, ult: {fim, entregue}, fonte} ou {s, sem: motivo}. Cache de 24 h.
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
@@ -27,10 +30,9 @@ const tempo = s => { if (!s) return null; const t = Date.parse(String(s).replace
 const MKT = {REG_MKT: 'aberto', PRE_MKT: 'pre', POST_MKT: 'pos'};
 
 // campos de fundamentos da CNBC (fund=1). Guardados como vêm; a ficha interpreta. Campo ausente fica fora.
-const FUND = ['pe', 'fpe', 'eps', 'feps', 'dividendyield', 'dividend', 'beta', 'mktcapView', 'yrhiprice', 'yrloprice', 'yrhidate', 'yrlodate', 'ROETTM', 'NETPROFTTM', 'DEBTEQTYQ', 'GROSMGNTTM', 'REVTTM', 'currencyCode'];
+const FUND = ['pe', 'fpe', 'eps', 'feps', 'dividendyield', 'dividend', 'beta', 'mktcapView', 'yrhiprice', 'yrloprice', 'yrhidate', 'yrlodate', 'ROETTM', 'NETPROFTTM', 'DEBTEQTYQ', 'GROSMGNTTM', 'currencyCode'];
 const fundDe = x => { const o = {}; FUND.forEach(k => { const v = x[k]; if (v != null && String(v).trim() !== '' && !/^(-|--|N\/A|NA)$/i.test(String(v).trim())) o[k] = String(v).trim(); }); return Object.keys(o).length ? o : null; };
 
-let RAW = false; // TEMP v203
 async function cnbc(syms, q, erros, comFund) {
   if (!syms.length) return;
   const url = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' + encodeURIComponent(syms.join('|')) +
@@ -49,7 +51,6 @@ async function cnbc(syms, q, erros, comFund) {
       mkt: MKT[x.curmktstatus] || 'fechado',
       ext: exP > 0 && ex.type && ex.type !== 'REG_MKT' ? {p: exP, ch: n(ex.change_pct), tm: tempo(ex.last_time), tipo: MKT[ex.type] || ex.type} : null, fonte: 'cnbc'};
     if (comFund) q[s].fund = fundDe(x);
-    if (RAW) { q[s].raw = {}; Object.keys(x).forEach(k => { if (typeof x[k] !== 'object') q[s].raw[k] = x[k]; }); } // TEMP v203
   });
   syms.forEach(s => { if (!vistos.has(s) && !erros[s]) erros[s] = 'cnbc: não encontrado'; });
 }
@@ -171,11 +172,6 @@ function fatorDe(A, U) {
 const quant = (a, p) => { const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
 const r2 = v => Math.round(v * 100) / 100;
 async function plh(s, dbg) {
-  if (dbg === 'px') { // TEMP v203: confere o fator de desdobramento
-    const [A, U] = await Promise.all([diarias(s, 'adjusted'), diarias(s, 'unadjusted').catch(e => String(e))]);
-    const f = Array.isArray(U) ? fatorDe(A, U) : null;
-    return {s, nA: A.length, U: Array.isArray(U) ? U.length : U, a0: A[0], u0: Array.isArray(U) ? U[0] : null, f: f && ['2020-01-15', '2021-06-01', '2021-08-01', '2024-05-29', '2024-06-12', '2025-01-02'].map(d => [d, f(d)]), m: mensais(A).slice(-3)};
-  }
   const cik = await cikDe(s);
   if (!cik) return {s, sem: 'ação fora da SEC'};
   let j;
@@ -185,6 +181,7 @@ async function plh(s, dbg) {
   const [A, U] = await Promise.all([diarias(s, 'adjusted'), diarias(s, 'unadjusted').catch(() => null)]);
   const fat = U && U.length ? fatorDe(A, U) : null;
   const T = ttm(trimestres(fatos, fat)), M = mensais(A).slice(-60);
+  if (!T.length) return {s, sem: 'sem balanços trimestrais (10-Q) na SEC'};
   const pls = [];
   M.forEach(m => { let e = null; T.forEach(t => { if (t.desde <= m.d && (!e || t.desde >= e.desde)) e = t; }); if (e && e.eps > 0) pls.push(m.c / e.eps); });
   const u = T.length ? T.reduce((a, b) => (b.desde > a.desde ? b : a)) : null;
@@ -202,7 +199,7 @@ module.exports = async (req, res) => {
     const s = String(req.query.s || '').trim().toUpperCase();
     if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
     try {
-      const o = await plh(s, req.query.dbg === 'px' ? 'px' : req.query.dbg === '1');
+      const o = await plh(s, req.query.dbg === '1');
       res.setHeader('Cache-Control', 'public, max-age=3600');
       res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
       res.statusCode = 200; return res.end(JSON.stringify({t: Date.now(), ...o}));
@@ -211,7 +208,7 @@ module.exports = async (req, res) => {
       res.statusCode = 502; return res.end(JSON.stringify({s, erro: String(e && e.message || e)}));
     }
   }
-  const comFund = !!(req.query && (req.query.f === '1' || req.query.f === 'raw')); RAW = req.query && req.query.f === 'raw'; // TEMP v203
+  const comFund = !!(req.query && req.query.f === '1');
   const lista = k => [...new Set(String((req.query && req.query[k]) || '').toUpperCase().split(',').map(s => s.trim()).filter(Boolean))];
   const u = lista('u').filter(s => RE_U.test(s)).slice(0, 40), b = lista('b').filter(s => RE_B.test(s)).slice(0, 20);
   if (!u.length && !b.length) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'nenhum símbolo válido'})); }

@@ -283,6 +283,25 @@ html.semRolar,html.semRolar body{overflow:hidden}
 @media(min-width:901px){.lado .abOrg{flex-direction:row;justify-content:flex-start;padding:8px 10px;gap:10px;font-size:14px}}
 #abasEd{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #abasEd[hidden]{display:none}
+#fichaOv{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ui,system-ui,sans-serif)}
+#fichaOv .fiC{background:var(--bg);color:var(--ink);width:min(520px,100%);max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+@media(min-width:600px){#fichaOv{align-items:center}#fichaOv .fiC{border-radius:18px}}
+#fichaOv .fiTopo{display:flex;align-items:flex-start;gap:10px}
+#fichaOv h3{margin:0;font-size:18px;flex:1;line-height:1.25}#fichaOv h3 small{font-size:13px;color:var(--mut);font-weight:600}
+#fichaOv .fiX{flex:none;width:36px;height:36px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+#fichaOv .fiSelo{display:inline-block;margin:8px 0 4px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;background:var(--mut)}
+#fichaOv .fiSelo.az{background:var(--up)}#fichaOv .fiSelo.vm{background:var(--dn)}
+#fichaOv .fiDica,#fichaOv .fiAv{margin:4px 0;font-size:13.5px;color:var(--mut)}#fichaOv .fiAv{color:var(--ink)}
+#fichaOv .fiL{list-style:none;margin:8px 0 0;padding:0}
+#fichaOv .fiL li{border-top:1px solid var(--rule)}
+#fichaOv .fiL button{display:flex;width:100%;align-items:center;gap:8px;padding:10px 2px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+#fichaOv .fiL button span{flex:1}#fichaOv .fiL button i{font-style:normal;color:var(--mut);transition:transform .15s}#fichaOv .fiL button.ab i{transform:rotate(90deg)}
+#fichaOv .fiL button.az span{color:var(--up)}#fichaOv .fiL button.vm span{color:var(--dn)}
+#fichaOv .fiL p{margin:0 2px 10px;font-size:13.5px;color:var(--mut);line-height:1.4}
+#fichaOv .fiFonte{margin:10px 0 2px;font-size:12px;color:var(--mut)}#fichaOv .fiPe{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--mut)}
+.fiBt{flex:none;border:0;background:transparent;color:var(--mut);font-size:17px;line-height:1;padding:4px 6px;margin:-4px 0 -4px 2px;cursor:pointer;vertical-align:middle;min-width:30px;min-height:30px}
+.fiBt[hidden]{display:none}
+.tvVarL .fiBt,.tvTopo .fiBt{align-self:center;padding:4px 2px;min-width:26px}
 #abasEd .abC{background:var(--bg);color:var(--ink);width:min(520px,100%);max-height:86vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.35)}
 @media(min-width:600px){#abasEd{align-items:center}#abasEd .abC{border-radius:18px}}
 #abasEd h3{margin:0 0 4px;font-size:17px}
@@ -907,7 +926,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
       <button type="button" class="fechar" id="tvFechar" aria-label="Sair da tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Fechar</span></button>
     </div>
     <div class="tvPreco" id="tvPreco" aria-live="off"></div>
-    <div class="tvVarL"><label class="tvAtv" title="Trocar o ativo do gráfico"><span>Ativo ▾</span><b id="tvAtvT">BTC</b><select id="tvAtv" aria-label="Ativo do gráfico"></select></label><div class="tvVar" id="tvVar" aria-label="Variação da vela atual em cada tempo"></div></div>
+    <div class="tvVarL"><label class="tvAtv" title="Trocar o ativo do gráfico"><span>Ativo ▾</span><b id="tvAtvT">BTC</b><select id="tvAtv" aria-label="Ativo do gráfico"></select></label><button type="button" class="fiBt" id="tvFicha" hidden aria-label="Ficha da ação" title="Ficha da ação">ⓘ</button><div class="tvVar" id="tvVar" aria-label="Variação da vela atual em cada tempo"></div></div>
     <div class="ctrls">
       <div class="pn" data-p="tempo"><div class="seg" id="tvTf" role="group" aria-label="Tempo de cada vela"></div></div>
       <div class="pn" data-p="medias"><div class="chips" id="tvMm" role="group" aria-label="Médias móveis exponenciais"></div></div>
@@ -3134,7 +3153,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 202. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 203. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5386,7 +5405,9 @@ try { velasTV = (() => {
     st.ativo = k; modo = null; pend = null; sel = null; miraA = null; hist.length = 0; des = lerDes(); pintaModos(); pintaAtv(); dica(); escalaArco(); try { aplicaInd(); } catch (e) {} try { pintaAlr(); if (alrSel) fechaAlrEd(); } catch (e) {} }
   function pintaAtv() { const s = $('tvAtv'); if (!s) return;
     if (!s.options.length) s.innerHTML = ATIVOS.map(a => `<option value="${a.k}">${esc(a.idx ? a.nome : a.nome + ' (' + a.k + ')')}</option>`).join('');
-    s.value = st.ativo; $('tvAtvT').textContent = atv().curto; }
+    s.value = st.ativo; $('tvAtvT').textContent = atv().curto;
+    const fb = $('tvFicha'); if (fb) fb.hidden = st.ativo === 'BTC' || atv().idx; } // v203: ficha só em ação
+  $('tvFicha').addEventListener('click', () => { const a = atv(); if (window.__ficha && a.k !== 'BTC' && !a.idx) window.__ficha(a.yh, a.k, a.nome); });
   $('tvAtv').addEventListener('change', ev => { const k = ev.target.value; if (k === st.ativo) return; poeAtivo(k); monta();
     if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); setTimeout(preBusca, 1500); });
   setInterval(() => { if (!ehBTC() && naTela()) acaoVivo(st.ativo, true); preBusca(); }, 60000);
@@ -5746,7 +5767,7 @@ try { velasTV = (() => {
   $('tvFxOk').addEventListener('click', () => { fxAberto = false; pintaAbas(); });
   const ajeita = () => requestAnimationFrame(() => requestAnimationFrame(() => { legenda(); agenda(); }));
   // na tela cheia, o botão Ativo sobe para a barra de cima, ao lado dos tempos; na tela menor, volta para o lado das porcentagens
-  const atvL = document.querySelector('.tvAtv'), poeAtvL = () => { try { if (cheio()) $('tvTfC').before(atvL); else $('tvVar').before(atvL); } catch (e) {} };
+  const atvL = document.querySelector('.tvAtv'), poeAtvL = () => { try { if (cheio()) $('tvTfC').before(atvL); else $('tvVar').before(atvL); const fb = $('tvFicha'); if (fb) atvL.after(fb); } catch (e) {} }; // v203: ⓘ vai junto
   function abreCheia() {
     bloco.classList.add('cheio'); poeAtvL(); document.documentElement.classList.add('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
     try { const r = bloco.requestFullscreen ? bloco.requestFullscreen({navigationUI: 'hide'}) : null; if (r && r.catch) r.catch(() => {}); } catch (e) {}
@@ -6981,7 +7002,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -7700,6 +7721,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const icGraf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-8"/></svg>';
   const EXT = {pre: 'antes da abertura', pos: 'depois do fechamento'};
 
+  const acao = x => x.t === 'cnbc' && !x.fx && !IND[x.c]; // v203: ficha só em ação
   let buscou = 0, falhou = false;
   function pinta() {
     $('cqL').innerHTML = lista.map(c => {
@@ -7709,7 +7731,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const ext = e ? `<span class="cqP cqE" title="${EXT[te]}${e.tm ? ' · ' + hora(e.tm) : ''}"><b>${te === 'pos' ? icLua : icSol}${nf(e.p, casas(x, e.p))}</b><span class="${cls(e.ch)}">${pct(e.ch)}</span></span>` : '';
       return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}>
         <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 16 : [...mk].length === 3 ? 12 : 10}px">${esc(mk)}</span>
-        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}</span>
+        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}${acao(x) ? `<button type="button" class="fiBt" data-ficha="${esc(x.id)}" data-c="${esc(c)}" aria-label="Ficha de ${esc(c)}">ⓘ</button>` : ''}</span>
         <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>${ext}
         <span class="cqP">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação</span>'}</span></div>`;
     }).join('');
@@ -7756,8 +7778,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     window.__gIni = GRAF[g] || null;
     try { history.replaceState(null, '', location.pathname + (GRAF[g] ? '#tecnica' : '#cotacoes')); } catch (e) {}
     if (GRAF[g]) abreGraf(GRAF[g]); else { const a = document.querySelector('#lado a[data-ir="cotacoes"]'); if (a) a.click(); } })();
-  $('cqL').addEventListener('click', ev => { const i = ev.target.closest('[data-graf]'); if (i) abreGraf(i.dataset.graf); });
-  $('cqL').addEventListener('keydown', ev => { const i = ev.target.closest('[data-graf]'); if (i && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); abreGraf(i.dataset.graf); } });
+  $('cqL').addEventListener('click', ev => { const fb = ev.target.closest('[data-ficha]'); if (fb) { ev.stopPropagation(); if (window.__ficha) window.__ficha(fb.dataset.ficha, fb.dataset.c, NOMEA[fb.dataset.c] || ''); return; } const i = ev.target.closest('[data-graf]'); if (i) abreGraf(i.dataset.graf); });
+  $('cqL').addEventListener('keydown', ev => { if (ev.target.closest('[data-ficha]')) return; const i = ev.target.closest('[data-graf]'); if (i && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); abreGraf(i.dataset.graf); } });
 
   // editar a lista (fica só neste aparelho)
   const msg = (t, ok) => { $('cqMsg').textContent = t; $('cqMsg').className = 'posMsg' + (t ? (ok ? ' ok' : ' erro') : ''); };
@@ -7978,8 +8000,118 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 })();
 </script>
 <script>
+// ---------- v203 (pedido do Diego 15/12): ficha da ação. window.__ficha(simbolo CNBC, código, nome). Busca só ao tocar; cache btc-ficha-v1 (12 h, cache ao vivo)
+(() => {
+  const API = /bitcoin-hoje/.test(location.hostname) ? '/api/cotacoes.js' : 'https://bitcoin-hoje-inky.vercel.app/api/cotacoes.js';
+  // cortes do selo e da linha Empresa (juntos num objeto só)
+  const FL = {plBarata: 0.8, plCara: 1.25, ptPl: 2, fpeCresce: 0.85, fpeCai: 1.1, ptFpe: 1, faixaBaixa: 25, faixaAlta: 90, ptFaixa: 0.5, barata: 2, cara: -2,
+    margem: 10, roe: 15, divida: 1, cacheH: 12, erroH: 1};
+  const CICLO = ['FCX', 'CCJ'], ENERGIA = ['VST', 'CEG'], BTCLIG = ['MSTR'];
+  const K = 'btc-ficha-v1';
+  const ler = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } };
+  const grava = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
+  const num = v => { if (v == null) return null; const x = parseFloat(String(v).replace(/,/g, '').replace('%', '')); return isFinite(x) ? x : null; };
+  const nfC = new Map(), nf = (v, d = 1) => { if (!nfC.has(d)) nfC.set(d, new Intl.NumberFormat('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d})); return nfC.get(d).format(v); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const dataBR = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  const capView = (v, moeda) => { const m = /^([\d.,]+)\s*([TBMK])?$/i.exec(String(v || '').trim()); if (!m) return null; const x = num(m[1]); if (x == null) return null;
+    const u = {T: 'tri', B: 'bi', M: 'mi', K: 'mil'}[(m[2] || '').toUpperCase()] || ''; return (moeda === 'BRL' ? 'R$ ' : 'US$ ') + nf(x, x >= 100 ? 0 : x >= 10 ? 1 : 2) + (u ? ' ' + u : ''); };
+
+  async function busca(sym, forca) {
+    const C = ler(), o = C[sym], ag = Date.now();
+    const plhOk = o && o.plh && (o.plh.erro ? ag - o.plh.t < FL.erroH * 36e5 : true);
+    if (!forca && o && o.q && ag - o.t < FL.cacheH * 36e5 && plhOk) return o;
+    const us = !/-BR$/.test(sym);
+    const [q, plh] = await Promise.all([
+      fetch(`${API}?u=${encodeURIComponent(sym)}&f=1`, {cache: 'no-store'}).then(r => r.json()).then(j => j && j.q && j.q[sym] || null).catch(() => null),
+      us ? fetch(`${API}?q=plh&s=${encodeURIComponent(sym)}`).then(r => r.json()).catch(e => ({erro: String(e)})) : Promise.resolve({sem: 'ação fora da SEC (bolsa brasileira)'})]);
+    if (!q) return o || null;
+    const n = {t: ag, q: {p: q.p, nome: q.nome, tm: q.tm, fund: q.fund || null}, plh: Object.assign({t: ag}, plh || {erro: 'sem resposta'})};
+    C[sym] = n; Object.keys(C).forEach(k => { if (ag - (C[k].t || 0) > 7 * 864e5) delete C[k]; }); grava(C); return n;
+  }
+
+  // leitura: selo + linhas {t (título), c ('az'|'vm'|'ci'), x (explicação)}
+  function le(cod, o) {
+    const f = (o.q && o.q.fund) || {}, p = o.q.p, h = o.plh || {}, moeda = f.currencyCode || 'USD';
+    const pe = num(f.pe), fpe = num(f.fpe), eps = num(f.eps), hi = num(f.yrhiprice), lo = num(f.yrloprice), dy = num(f.dividendyield);
+    const epsS = h.epsTTM, plS = epsS > 0 ? p / epsS : null;
+    const prejuizo = epsS != null ? epsS <= 0 : (eps != null && eps <= 0) || (pe != null && pe <= 0);
+    const plHoje = plS || (pe > 0 ? pe : null);
+    const L = []; let pts = 0, selo;
+    // P/L hoje × normal
+    if (prejuizo) L.push({t: 'P/L: dando prejuízo', c: 'vm', x: 'Nos últimos 12 meses a empresa teve prejuízo. Sem lucro, o P/L (preço ÷ lucro) não diz se está cara ou barata.'});
+    else if (h.med > 0 && plHoje) { const r = plHoje / h.med, c = r <= FL.plBarata ? 'az' : r >= FL.plCara ? 'vm' : 'ci';
+      if (r <= FL.plBarata) pts += FL.ptPl; else if (r >= FL.plCara) pts -= FL.ptPl;
+      L.push({t: `P/L hoje ${nf(plHoje)} × normal dela ${nf(h.med)}`, c, x: `P/L é quantos anos de lucro o preço paga. Nos últimos 5 anos ficou no meio em ${nf(h.med)} (metade do tempo entre ${nf(h.p25)} e ${nf(h.p75)}, ${h.n} meses). Hoje está ${r < 1 ? nf((1 - r) * 100, 0) + '% abaixo' : nf((r - 1) * 100, 0) + '% acima'} do normal dela.`}); }
+    else L.push({t: `P/L hoje ${plHoje ? nf(plHoje) : '—'} · sem histórico`, c: 'ci', x: 'Não deu para montar o P/L normal dela: ' + (h.sem || (h.erro ? 'a fonte dos balanços (SEC) não respondeu agora' : 'sem dados')) + '.'});
+    // P/L esperado × atual
+    if (fpe > 0 && pe > 0) { const r = fpe / pe, c = r <= FL.fpeCresce ? 'az' : r >= FL.fpeCai ? 'vm' : 'ci';
+      if (r <= FL.fpeCresce) pts += FL.ptFpe; else if (r >= FL.fpeCai) pts -= FL.ptFpe;
+      L.push({t: `P/L esperado ${nf(fpe)} × atual ${nf(pe)}: lucro deve ${r < 0.97 ? 'crescer' : r > 1.03 ? 'cair' : 'ficar parecido'}`, c,
+        x: `O P/L esperado usa o lucro que os analistas preveem para os próximos 12 meses. Menor que o atual quer dizer que esperam lucro maior; maior quer dizer lucro menor.`}); }
+    else if (fpe > 0 && !(pe > 0)) L.push({t: `P/L esperado ${nf(fpe)}: lucro deve voltar`, c: 'ci', x: 'Hoje dá prejuízo, mas os analistas esperam lucro nos próximos 12 meses. É previsão, pode não acontecer.'});
+    // 52 semanas
+    if (hi > 0 && lo > 0 && hi > lo) { const pos = Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)), c = pos <= FL.faixaBaixa ? 'az' : pos >= FL.faixaAlta ? 'vm' : 'ci';
+      if (pos <= FL.faixaBaixa) pts += FL.ptFaixa; else if (pos >= FL.faixaAlta) pts -= FL.ptFaixa;
+      L.push({t: `52 semanas: ${nf((1 - p / hi) * 100, 0)}% abaixo da máxima, ${nf((p / lo - 1) * 100, 0)}% acima da mínima`, c,
+        x: `No último ano foi de ${nf(lo, 2)} a ${nf(hi, 2)}. Hoje está a ${nf(pos, 0)}% do caminho entre a mínima e a máxima. Perto da mínima pode ser oportunidade ou problema na empresa.`}); }
+    // dividendo e valor de mercado
+    L.push(dy > 0 ? {t: `Dividendo: ${nf(dy, 2)}% ao ano`, c: 'ci', x: `Quanto ela paga por ano em dividendos, em % do preço de hoje${f.dividend ? ` (${moeda === 'BRL' ? 'R$' : 'US$'} ${nf(num(f.dividend), 2)} por ação)` : ''}.`}
+      : {t: 'Dividendo: não paga', c: 'ci', x: 'A empresa não paga dividendo hoje (ou a fonte não informou). Prefere usar o lucro no próprio negócio.'});
+    const cap = capView(f.mktcapView, moeda); if (cap) L.push({t: `Valor de mercado: ${cap}`, c: 'ci', x: 'Preço da ação × número de ações: quanto o mercado diz que a empresa inteira vale hoje.'});
+    // Empresa (fora do selo)
+    const mg = num(f.NETPROFTTM), roe = num(f.ROETTM), de = num(f.DEBTEQTYQ);
+    if (mg == null || roe == null || de == null) L.push({t: 'Empresa: faltou dado', c: 'ci', x: 'A fonte não trouxe margem, retorno ou dívida desta ação; sem os três, não classifico.'});
+    else { const fal = []; if (!(mg >= FL.margem)) fal.push(`margem ${nf(mg, 1)}% (< ${FL.margem}%)`); if (!(roe >= FL.roe)) fal.push(`retorno ${nf(roe, 1)}% (< ${FL.roe}%)`); if (!(de / 100 <= FL.divida)) fal.push(`dívida ${nf(de / 100, 1)}× o patrimônio (> ${FL.divida})`);
+      const ok = 3 - fal.length, r = ok === 3 ? 'boa' : ok === 2 ? 'razoável' : 'atenção';
+      L.push({t: `Empresa: ${r}${fal.length ? ' · ' + fal.join(', ') : ''}`, c: ok === 3 ? 'az' : ok === 2 ? 'ci' : 'vm',
+        x: `Margem líquida ${nf(mg, 1)}% (lucro ÷ vendas; ≥${FL.margem}%), retorno sobre o patrimônio ${nf(roe, 1)}% (≥${FL.roe}%) e dívida ${nf(de / 100, 2)}× o patrimônio (≤${FL.divida}). Diz se o negócio é bom, não se o preço está bom.` +
+          (ENERGIA.includes(cod) ? ' Em energia, dívida alta é comum: usinas custam caro e o caixa é previsível.' : '')}); }
+    // selo
+    if (BTCLIG.includes(cod)) selo = {t: 'Sem selo', c: 'ci', n: 'O lucro acompanha o Bitcoin; P/L não serve.'};
+    else if (prejuizo) selo = {t: 'Dando prejuízo: P/L não serve', c: 'ci'};
+    else if (!(h.med > 0)) selo = {t: 'Sem base para comparar', c: 'ci'};
+    else selo = pts >= FL.barata ? {t: 'Barata', c: 'az'} : pts <= FL.cara ? {t: 'Cara', c: 'vm'} : {t: 'Preço normal', c: 'ci'};
+    const av = []; if (CICLO.includes(cod)) av.push('Empresa de ciclo: P/L baixo pode ser auge do lucro.');
+    if (BTCLIG.includes(cod)) av.push('O lucro acompanha o Bitcoin; P/L não serve.');
+    if (ENERGIA.includes(cod)) av.push('Energia: dívida alta é comum no setor (usinas custam caro, caixa previsível).');
+    return {selo, L, av, moeda};
+  }
+
+  let ov = null;
+  function fecha() { if (ov) { ov.remove(); ov = null; } document.removeEventListener('keydown', tecla); }
+  const tecla = e => { if (e.key === 'Escape') fecha(); };
+  function pinta(cod, nome, o, msg) {
+    const C = ov.querySelector('.fiC');
+    if (!o) { C.innerHTML = `<div class="fiTopo"><h3>${esc(nome || cod)}</h3><button type="button" class="fiX" aria-label="Fechar">×</button></div><p class="fiDica">${esc(msg || 'Buscando…')}</p>`; return; }
+    const r = le(cod, o), h = o.plh || {};
+    const fonte = ['CNBC (números de hoje' + (o.q.tm ? ', ' + new Date(o.q.tm).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'}) : '') + ')',
+      h.ult ? `SEC (último balanço: trimestre até ${dataBR(h.ult.fim)}, entregue em ${dataBR(h.ult.entregue)})` : null].filter(Boolean).join(' · ');
+    C.innerHTML = `<div class="fiTopo"><h3>${esc(o.q.nome || nome || cod)} <small>${esc(cod)}</small></h3><button type="button" class="fiX" aria-label="Fechar">×</button></div>
+      <div class="fiSelo ${r.selo.c}">${esc(r.selo.t)}</div>${r.selo.n ? `<p class="fiDica">${esc(r.selo.n)}</p>` : ''}
+      ${r.av.filter(a => a !== r.selo.n).map(a => `<p class="fiAv">⚠ ${esc(a)}</p>`).join('')}
+      <ul class="fiL">${r.L.map(l => `<li><button type="button" class="${l.c}" aria-expanded="false"><span>${esc(l.t)}</span><i>›</i></button><p hidden>${esc(l.x)}</p></li>`).join('')}</ul>
+      <p class="fiFonte">Fonte: ${esc(fonte)}.${msg ? ' ' + esc(msg) : ''}</p><p class="fiPe">Leitura, não recomendação de compra.</p>`;
+  }
+  async function abre(sym, cod, nome) {
+    fecha();
+    ov = document.createElement('div'); ov.id = 'fichaOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Ficha de ' + (cod || sym));
+    ov.innerHTML = '<div class="fiC"></div>';
+    (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(ov); // em tela cheia, só o que está dentro dela aparece
+    ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('.fiX')) { fecha(); return; }
+      const b = ev.target.closest('.fiL button'); if (b) { const p = b.nextElementSibling, ab = p.hidden; p.hidden = !ab; b.setAttribute('aria-expanded', String(ab)); b.classList.toggle('ab', ab); } });
+    document.addEventListener('keydown', tecla);
+    const C0 = ler()[sym]; pinta(cod, nome, C0 && C0.q ? C0 : null);
+    const eu = ov, o = await busca(sym).catch(() => null);
+    if (ov !== eu) return;
+    pinta(cod, nome, o, o ? (o === C0 && Date.now() - o.t > FL.cacheH * 36e5 ? 'Sem conexão: mostrando a última busca.' : '') : 'Não consegui buscar agora. Tente de novo em instantes.');
+  }
+  window.__ficha = abre;
+})();
+</script>
+<script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 202; let ult = 0;
+(() => { const VERSAO = 203; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
