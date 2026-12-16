@@ -5,6 +5,10 @@
 // GET /api/cotacoes.js?u=NVDA,.SPX,EUR%3D&b=WEGE3,SMLL
 // Resposta: {t, q: {SIMBOLO: {p, pc, ch, tm, nome, atraso, mkt, ext: {p, ch, tm, tipo} | null}}, erros: {SIMBOLO: texto}}
 //   p = último preço, pc = fechamento anterior, ch = variação % do dia, tm = horário da cotação (ms), mkt = 'aberto' | 'pre' | 'pos' | 'fechado'
+// v203 — ficha da ação:
+// GET ?u=NVDA&f=1  também devolve q.NVDA.fund = os números da CNBC (fund=1) que existirem (WEGE3 vai como WEGE3-BR). Sem f=1 a resposta não muda.
+// GET ?q=plh&s=NVDA  P/L normal da ação pela SEC (lucro por ação diluído dos balanços) e fechamentos mensais da CNBC (ajustados):
+//   {s, med, p25, p75, n, epsTTM, ult: {fim, entregue}, fonte} ou {s, sem: motivo}. Cache de 24 h.
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
 const RE_U = /^\.?[A-Z][A-Z0-9.\-]{0,11}=?$/, RE_B = /^[A-Z0-9]{4,6}$/;
@@ -22,7 +26,12 @@ const n = v => { if (v == null) return null; const x = parseFloat(String(v).repl
 const tempo = s => { if (!s) return null; const t = Date.parse(String(s).replace(/([+-]\d{2})(\d{2})$/, '$1:$2')); return isFinite(t) ? t : null; };
 const MKT = {REG_MKT: 'aberto', PRE_MKT: 'pre', POST_MKT: 'pos'};
 
-async function cnbc(syms, q, erros) {
+// campos de fundamentos da CNBC (fund=1). Guardados como vêm; a ficha interpreta. Campo ausente fica fora.
+const FUND = ['pe', 'fpe', 'eps', 'feps', 'dividendyield', 'dividend', 'beta', 'mktcapView', 'yrhiprice', 'yrloprice', 'yrhidate', 'yrlodate', 'ROETTM', 'NETPROFTTM', 'DEBTEQTYQ', 'GROSMGNTTM', 'REVTTM', 'currencyCode'];
+const fundDe = x => { const o = {}; FUND.forEach(k => { const v = x[k]; if (v != null && String(v).trim() !== '' && !/^(-|--|N\/A|NA)$/i.test(String(v).trim())) o[k] = String(v).trim(); }); return Object.keys(o).length ? o : null; };
+
+let RAW = false; // TEMP v203
+async function cnbc(syms, q, erros, comFund) {
   if (!syms.length) return;
   const url = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' + encodeURIComponent(syms.join('|')) +
     '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
@@ -39,6 +48,8 @@ async function cnbc(syms, q, erros) {
     q[s] = {p, pc, ch, tm: tempo(x.last_time), nome: x.onAirName || x.altName || x.name || s, atraso: String(x.realTime) !== 'true',
       mkt: MKT[x.curmktstatus] || 'fechado',
       ext: exP > 0 && ex.type && ex.type !== 'REG_MKT' ? {p: exP, ch: n(ex.change_pct), tm: tempo(ex.last_time), tipo: MKT[ex.type] || ex.type} : null, fonte: 'cnbc'};
+    if (comFund) q[s].fund = fundDe(x);
+    if (RAW) { q[s].raw = {}; Object.keys(x).forEach(k => { if (typeof x[k] !== 'object') q[s].raw[k] = x[k]; }); } // TEMP v203
   });
   syms.forEach(s => { if (!vistos.has(s) && !erros[s]) erros[s] = 'cnbc: não encontrado'; });
 }
@@ -56,14 +67,130 @@ async function b3(sym, q, erros) {
   } catch (e) { erros['B3:' + sym] = 'b3: ' + (e && e.message || e); }
 }
 
+// ---- v203: P/L normal da ação (SEC + fechamentos mensais da CNBC) ----
+// A SEC pede um User-Agent que identifique o app. Sem e-mail no código (repositório público): se ela exigir contato,
+// pôr na variável de ambiente SEC_UA do Vercel (ex.: "BitcoinHoje nome@dominio").
+const SEC_UA = process.env.SEC_UA || 'BitcoinHoje/1.0 (app pessoal; github.com/difaffonso/bitcoin-hoje)';
+async function sec(url, ms = 12000) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, {headers: {'User-Agent': SEC_UA, Accept: 'application/json'}, signal: ctl.signal});
+    if (!r.ok) throw new Error('sec HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(to); }
+}
+let CIKS = null, CIKS_T = 0;
+async function cikDe(s) {
+  if (!CIKS || Date.now() - CIKS_T > 864e5) {
+    const j = await sec('https://www.sec.gov/files/company_tickers.json'), m = {};
+    Object.values(j || {}).forEach(x => { if (x && x.ticker) m[String(x.ticker).toUpperCase()] = x.cik_str; });
+    CIKS = m; CIKS_T = Date.now();
+  }
+  const c = CIKS[s] || CIKS[s.replace('.', '-')];
+  return c ? String(c).padStart(10, '0') : null;
+}
+const DIA = 864e5, dt = d => Date.parse(d + 'T00:00:00Z'), dias = (a, b) => (dt(b) - dt(a)) / DIA;
+// Lucro por ação de cada trimestre em unidades de hoje (desdobramentos ajustados) e a data em que ficou conhecido.
+function trimestres(fatos) {
+  const xs = fatos.filter(x => x && x.start && x.end && x.filed && isFinite(x.val) && /^10-[QK]/.test(x.form || ''));
+  // 1) desdobramentos: cada entrega (accn) ganha um fator, do mais novo para o mais antigo, comparando períodos repetidos
+  const porAccn = new Map(); xs.forEach(x => { if (!porAccn.has(x.accn)) porAccn.set(x.accn, {filed: x.filed, l: []}); porAccn.get(x.accn).l.push(x); });
+  const entregas = [...porAccn.values()].sort((a, b) => b.filed.localeCompare(a.filed));
+  const cur = new Map(); // "início|fim" -> valor em unidades de hoje
+  entregas.forEach(e => {
+    const rs = e.l.map(x => { const c = cur.get(x.start + '|' + x.end); return c && x.val && Math.sign(c) === Math.sign(x.val) ? x.val / c : null; }).filter(r => r > 0).sort((a, b) => a - b);
+    let f = 1;
+    if (rs.length) { const md = rs[Math.floor(rs.length / 2)], k = Math.round(md); if (k >= 2 && Math.abs(md / k - 1) < 0.04) f = k; else { const k2 = Math.round(1 / md); if (k2 >= 2 && Math.abs(md * k2 - 1) < 0.04) f = 1 / k2; } }
+    e.f = f;
+    e.l.forEach(x => { const id = x.start + '|' + x.end; if (!cur.has(id)) cur.set(id, x.val / f); });
+  });
+  // primeira entrega de cada período (quando ficou conhecido), valor em unidades de hoje
+  const per = new Map();
+  xs.forEach(x => { const id = x.start + '|' + x.end, o = per.get(id); if (!o || x.filed < o.filed) per.set(id, {start: x.start, end: x.end, filed: x.filed, v: cur.get(id), d: dias(x.start, x.end)}); });
+  const ps = [...per.values()];
+  // 2) trimestres: diretos (80–100 dias) ou diferença de acumulados do mesmo início (6, 9 e 12 meses)
+  const tri = new Map(); // fim -> {fim, v, filed}
+  ps.filter(p => p.d >= 80 && p.d <= 100).forEach(p => tri.set(p.end, {fim: p.end, v: p.v, filed: p.filed}));
+  const porIni = new Map(); ps.forEach(p => { if (!porIni.has(p.start)) porIni.set(p.start, []); porIni.get(p.start).push(p); });
+  porIni.forEach(l => {
+    l.sort((a, b) => a.end.localeCompare(b.end));
+    for (let i = 1; i < l.length; i++) {
+      const a = l[i - 1], b = l[i], g = dias(a.end, b.end);
+      if (g >= 80 && g <= 100 && b.d <= 380 && !tri.has(b.end)) tri.set(b.end, {fim: b.end, v: b.v - a.v, filed: b.filed > a.filed ? b.filed : a.filed});
+    }
+  });
+  // 4º trimestre = ano − 3 trimestres (quando o ano não vem acumulado com o mesmo início dos trimestres)
+  ps.filter(p => p.d >= 350 && p.d <= 380 && !tri.has(p.end)).forEach(p => {
+    const q = [...tri.values()].filter(t => t.fim > p.start && t.fim < p.end);
+    if (q.length === 3) tri.set(p.end, {fim: p.end, v: p.v - q.reduce((s, t) => s + t.v, 0), filed: p.filed});
+  });
+  return [...tri.values()].sort((a, b) => a.fim.localeCompare(b.fim));
+}
+// lucro de 12 meses: 4 trimestres seguidos; vale a partir da entrega do último
+function ttm(tri) {
+  const o = [];
+  for (let i = 3; i < tri.length; i++) {
+    const q = tri.slice(i - 3, i + 1); let ok = true;
+    for (let k = 1; k < 4; k++) { const g = dias(q[k - 1].fim, q[k].fim); if (g < 80 || g > 100) ok = false; }
+    if (ok) o.push({fim: q[3].fim, eps: q.reduce((s, t) => s + t.v, 0), desde: q.map(t => t.filed).sort().pop()});
+  }
+  return o;
+}
+async function mensais(s) { // último fechamento (ajustado) de cada mês fechado, ~6 anos
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000), agora = new Date();
+  const ini = new Date(Date.UTC(agora.getUTCFullYear() - 6, agora.getUTCMonth(), 1)).toISOString().slice(0, 10).replace(/-/g, '') + '000000';
+  const fim = agora.toISOString().slice(0, 10).replace(/-/g, '') + '235959';
+  try {
+    const r = await fetch(`https://ts-api.cnbc.com/harmony/app/bars/${encodeURIComponent(s)}/1D/${ini}/${fim}/adjusted/EST5EDT.json`, {headers: {'User-Agent': UA, Accept: 'application/json'}, signal: ctl.signal});
+    if (!r.ok) throw new Error('cnbc velas ' + r.status);
+    const j = await r.json(), b = j && j.barData && j.barData.priceBars; if (!Array.isArray(b)) throw new Error('cnbc velas sem dados');
+    const m = new Map(), mesHoje = agora.toISOString().slice(0, 7);
+    b.forEach(x => { const t = String(x.tradeTime), c = +x.close; if (!/^\d{8}/.test(t) || !(c > 0)) return; const d = t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8); if (d.slice(0, 7) === mesHoje) return; const k = d.slice(0, 7), o = m.get(k); if (!o || d > o.d) m.set(k, {d, c}); });
+    return [...m.values()].sort((a, b) => a.d.localeCompare(b.d));
+  } finally { clearTimeout(to); }
+}
+const quant = (a, p) => { const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
+const r2 = v => Math.round(v * 100) / 100;
+async function plh(s, dbg) {
+  const cik = await cikDe(s);
+  if (!cik) return {s, sem: 'ação fora da SEC'};
+  let j;
+  try { j = await sec(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/us-gaap/EarningsPerShareDiluted.json`); }
+  catch (e) { if (/404/.test(e.message)) return {s, sem: 'sem lucro por ação diluído na SEC'}; throw e; }
+  const fatos = (j && j.units && (j.units['USD/shares'] || Object.values(j.units)[0])) || [];
+  const T = ttm(trimestres(fatos)), M = (await mensais(s)).slice(-60);
+  const pls = [];
+  M.forEach(m => { let e = null; T.forEach(t => { if (t.desde <= m.d && (!e || t.desde >= e.desde)) e = t; }); if (e && e.eps > 0) pls.push(m.c / e.eps); });
+  const u = T.length ? T.reduce((a, b) => (b.desde > a.desde ? b : a)) : null;
+  const base = {s, n: pls.length, epsTTM: u ? r2(u.eps) : null, ult: u ? {fim: u.fim, entregue: u.desde} : null, fonte: 'SEC (lucro por ação diluído) e CNBC (fechamentos mensais)'};
+  if (dbg) base.dbg = {T: T.map(t => [t.fim, r2(t.eps), t.desde]), M: M.length, pls: pls.map(r2)};
+  if (pls.length < 24) return {...base, sem: 'menos de 24 meses com lucro'};
+  pls.sort((a, b) => a - b);
+  return {...base, med: r2(quant(pls, 0.5)), p25: r2(quant(pls, 0.25)), p75: r2(quant(pls, 0.75))};
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (req.query && req.query.q === 'plh') {
+    const s = String(req.query.s || '').trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
+    try {
+      const o = await plh(s, req.query.dbg === '1');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
+      res.statusCode = 200; return res.end(JSON.stringify({t: Date.now(), ...o}));
+    } catch (e) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.statusCode = 502; return res.end(JSON.stringify({s, erro: String(e && e.message || e)}));
+    }
+  }
+  const comFund = !!(req.query && (req.query.f === '1' || req.query.f === 'raw')); RAW = req.query && req.query.f === 'raw'; // TEMP v203
   const lista = k => [...new Set(String((req.query && req.query[k]) || '').toUpperCase().split(',').map(s => s.trim()).filter(Boolean))];
   const u = lista('u').filter(s => RE_U.test(s)).slice(0, 40), b = lista('b').filter(s => RE_B.test(s)).slice(0, 20);
   if (!u.length && !b.length) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'nenhum símbolo válido'})); }
   const q = {}, erros = {};
-  await Promise.all([cnbc(u, q, erros), ...b.map(s => b3(s, q, erros))]);
+  await Promise.all([cnbc(u, q, erros, comFund), ...b.map(s => b3(s, q, erros))]);
   res.setHeader('Cache-Control', 'public, max-age=15');
   res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=20, stale-while-revalidate=120');
   res.statusCode = Object.keys(q).length ? 200 : 502;
