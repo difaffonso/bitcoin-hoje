@@ -214,3 +214,6 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 - Pedido do Diego 16/12: indicador "Perfil de ordens" (st.ind.lvp, desligado; só BTC), no painel de indicadores logo depois do Perfil de volume. Barras horizontais no lado direito (perfilOrd(W, H0), na mesma camada do perfilVol), uma por degrau de US$ 500 de window.__livro.degraus (Coinbase + Bitstamp, até 25% do preço): compra --up abaixo do preço, venda --dn acima, mesma escala para os dois lados (mostra qual lado tem mais), largura máx. 24% (140 px). Forte (opacidade maior) = 3×+ o degrau normal do lado (relMedia); até 6 maiores dessas levam o valor ("33 mi"). Nota "Perfil de ordens · Coinbase + Bitstamp · hora da leitura".
 - Perfil de volume = o que já foi negociado; perfil de ordens = intenção agora, pode ser cancelada. Livro novo redesenha (__grLivro → agenda()). Índice: linha "Perfil de ordens (no Gráfico)" com gr: 'lvp'.
 
+
+## Cor das linhas inclinadas (v216)
+- Pedido do Diego 16/12: Tendência e Segmento (e a linha pontilhada enquanto se marca) saem em branco (cor do texto --ink; escura no tema claro), porque azul no app quer dizer suporte/compra. Escolha no menu "Linhas inclinadas" da barra lateral: Branca (padrão), Azul, Amarela. Guardada em st.tenCor (btc-grafico-v1); TENC logo depois do st. As horizontais seguem pela posição (suporte azul, resistência vermelha).
