@@ -3164,7 +3164,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 214. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 215. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4901,7 +4901,7 @@ try { velasTV = (() => {
       if (ya > H0 || ya + hy < 0) return; const w = Math.max(1, q.u / mx * Wm), forte = md[q.l] > 0 && q.u >= RM * md[q.l];
       g += `<rect x="${(W - w).toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${hy.toFixed(1)}" fill="${q.l === 'c' ? cU : cD}" opacity="${forte ? .58 : .22}"/>`; });
     top.forEach(q => { const y = yDe(q.k + P / 2), w = q.u / mx * Wm; if (y == null || y < 8 || y > H0 - 4) return;
-      lab += `<span class="vpn" style="top:${(y - 8).toFixed(0)}px;left:${Math.max(4, W - w - 64).toFixed(0)}px;color:${q.l === 'c' ? cU : cD};font-weight:700">${(q.u / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: q.u >= 1e7 ? 0 : 1})} mi</span>`; });
+      lab += `<span class="vpn" style="top:${(y - 8).toFixed(0)}px;left:${Math.max(40, W - w - 3).toFixed(0)}px;color:${q.l === 'c' ? cU : cD};font-weight:700">${(q.u / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: q.u >= 1e7 ? 0 : 1})} mi</span>`; });
     const hm = new Date(L.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
     return `<svg width="${W}" height="${H0}" style="position:absolute;left:0;top:0;pointer-events:none">${g}</svg>` + lab + nota(`Perfil de ordens · Coinbase + Bitstamp · ${hm}`);
   }
@@ -8367,7 +8367,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 214; let ult = 0;
+(() => { const VERSAO = 215; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
