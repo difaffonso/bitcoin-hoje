@@ -13,8 +13,8 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
-- limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW).
-- api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase, cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
+- limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW; v210: "livro", lidos pelo servidor e devolvidos em ?q=livro → cortes).
+- api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase (v210: também ?q=livro), cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
 - .github/workflows/alertas.yml, sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
 
@@ -29,7 +29,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
-- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1, btc-ficha-v2.
+- Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1, btc-ficha-v2, btc-livro-v1.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -52,6 +52,7 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - v169: alertas do plano (degraus da escada) que tocaram entram do mesmo jeito, com o texto "Alerta do plano: …".
 - v182: fase do Wyckoff mudou desde ontem; "possível Spring em andamento".
 - v185: Simulador: sugestão nova de entrada (sem posição), posição que bateu stop/alvo/liquidação (até ver a tela, no máximo 24 h) e gestão REALIZAR PARTE/SAIR.
+- v210: "Preço chegando em compra firme (X–Y mil)" a ≤ 2% e "Compra de X–Y mil foi retirada" (window.__livroAt).
 - Fonte nova ou alerta novo: acrescentar aqui também.
 - v167: o preço do resumo (__planoIn.p) é o fechamento da última vela semanal. Por isso as velas 1D e 1W se renovam a cada minuto (vivoTodos, junto do tempo aberto no gráfico) e ao voltar o app para a frente (visibilitychange/pageshow). Antes só eram buscadas ao abrir o app e o resumo ficava com preço velho.
 
@@ -189,3 +190,14 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 - Pedido do Diego 16/12: na tela cheia, sem o texto fixo "Escolha uma ferramenta…" (o gráfico ganha ~36 px). #tvDica fica .vazio (escondido); aviso de ação (ferramenta escolhida, alerta criado, apagada…) aparece flutuando sobre o gráfico, acima da barra do Simulador, e some em 7 s (fica enquanto uma ferramenta estiver ativa). Fora da tela cheia continua igual (DICA0).
 - v208 (pedido do Diego 16/12): barra lateral da tela cheia retrátil. st.ladoF em btc-grafico-v1 (preferência do Diego; padrão recolhida). Recolhida: classe .ladoF no #tvBloco, some a .tvLado (o gráfico ganha ~48 px de largura) e aparece a aba #tvLadoBt na borda esquerda do gráfico (v209: a 22% da altura, acima do meio; lápis; com ferramenta em uso, mostra o ícone dela em destaque). Toque na aba abre a barra; botão "Recolher" (‹) no fim da barra fecha. Feito em pintaLado().
 - v209 (pedido do Diego 16/12): na tela cheia some a linha "BTC agora · contra o fechamento da vela anterior de …" (small.tvAgora no #tvPreco); fora dela continua.
+
+## Ordens esperando (v210)
+- Pedido do Diego 16/12. Livro de ordens do Bitcoin: onde há compra e venda esperando e se são firmes. Confirmação, nunca sinal sozinho. Texto: "ordens esperando"/"faixa de compra", nunca "parede" nem "suporte garantido"; no detalhe "Ordem pode ser cancelada a qualquer momento. Mostra intenção, não compra feita."
+- Fonte: api/coinbase.js?q=livro (sem ?q= continua as velas de 1 h; o arquivo virou CommonJS). Lógica em api/_livro.js: Coinbase /products/BTC-USD/book?level=2 + Bitstamp /api/v2/order_book/btcusd/ somadas em US$ em degraus de US$ 500 até 25% do preço; o que está a menos de 0,3% fica fora. Binance /api/v3/depth limit 5000 vai separada (só o alcance dela, ~±3–4%) e nunca entra nas faixas. Uma fonte falhou: segue com a outra, "faltou" na resposta e estado "parcial" (sem comparação). Cache 60 s (memória + CDN). Devolve só o resumo; o histórico do Blob é lido no máximo a cada 10 min e nunca sai inteiro (sem devs, inscrições nem chaves).
+- Faixas: degrau ≥ 3× a mediana do mesmo lado (mult), vizinhos juntos, as 3 maiores de cada lado (max). Cortes em limiares.json "livro" (passo, alcance, perto, mult, minMi, max, firmePres, firmeTam, novaH, histH, encolhe, encolheDist, sumidaH, sumidaMin, cenDist, atDist, coincide). Conferido em 16/12 com o preço a ~43,3 mil: 2 faixas de compra (40–40,5 e 38–38,5 mil, US$ 27–33 mi) e 1 de venda (43,5–44 mil, US$ 7 mi); cortes mantidos.
+- Histórico: api/alertas-checa.js grava 1 leitura por hora (55 min ou mais desde a última), 7 dias, em e.livro do alertas/estado.json: {t, p, lo, hi (mín./máx. desde a leitura anterior, velas de 1 min da OKX), f (1 Coinbase + 2 Bitstamp), bc, c, bv, v (US$ mil por degrau)} (~600 bytes cada). Roda mesmo sem ninguém com aviso; tempo limite 6 s por fonte e 9 s no total; try/catch. Um put só por checagem (baleias, livro e alertas juntos; SUJA marca o que mudou).
+- Estados (só leituras com as duas fontes): "encolhendo" = perdeu 40%+ do maior tamanho de 24 h com o preço a ≤ 2%; "nova" = menos de 6 h (só com 6 h+ de histórico); "medindo há N h" com menos de 24 h de histórico (nunca "firme"); "firme" = presente (≥ 60% do tamanho de agora) em 70%+ das leituras de 24 h; senão "vai e volta" (instavel). Sumidas (vistas em 3+ leituras das últimas 6 h, hoje com menos de 60% do tamanho): "executada" se o preço tocou depois (lo/hi das leituras e preço agora), senão "retirada".
+- App (bloco "v210" antes da leitura geral): cache btc-livro-v1 (ao vivo, fora da cópia de segurança); busca a cada 1 min com Sinais ou Gráfico abertos, senão a cada 10 min. window.__livro (resposta), __livroLe(p, NV, zonas de volume, CZ.C), __livroFx, __livroEst, __livroBusca, __livroAt.
+- Onde aparece: linha "Ordens esperando" em Sinais (#sgLivro; faixa mais perto de cada lado; ao tocar, lista com valor, distância, estado, fontes, Binance à parte, hora da leitura e "coincide com" suporte/resistência ou zona de muito volume a ≤ 1,5%). Cenário agora: tópico "livro", fora da soma do Curto prazo (não está em LIM.peso): azul = preço a ≤ 3% de compra firme e à vista (CVD 24 h, CZ.C) sem vender; vermelho = compra retirada/encolhendo com o preço perto, ou venda firme a ≤ 3% acima com o à vista vendendo; resto cinza. Atenção agora (ver acima). Gráfico (só BTC): item "Ordens esperando" (st.ind.livro, desligado), faixas translúcidas à direita da última vela (compra --up, venda --dn; mais fortes quando firmes; etiqueta "C firme"/"V nova" no eixo). Índice: linha no tema Níveis com val e gr: 'livro'.
+- Não mexe em "Plano:", combinações, Plano de ciclo, Simulador nem pesos do Curto prazo. Rever depois de algumas semanas de histórico.
+

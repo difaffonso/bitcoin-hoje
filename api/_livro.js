@@ -95,7 +95,7 @@ function estados(R, H) {
     let est;
     if (R.f !== 3) est = 'parcial';
     else if (max24 > 0 && fx.mil <= max24 * (1 - LV.encolhe / 100) && dist <= LV.encolheDist) est = 'encolhendo';
-    else if (idade < LV.novaH) est = 'nova';
+    else if (idade < LV.novaH && horas >= LV.novaH) est = 'nova'; // só dá para dizer "nova" com 6 h de histórico
     else if (horas < LV.histH) est = 'medindo';
     else if (fr * 100 >= LV.firmePres) est = 'firme';
     else est = 'instavel';
