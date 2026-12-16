@@ -32,5 +32,24 @@
     "distAlta": 50,
     "posE": 180,
     "casos": 5
+  },
+  "livro": {
+    "passo": 500,
+    "alcance": 25,
+    "perto": 0.3,
+    "mult": 3,
+    "minMi": 0,
+    "max": 3,
+    "firmePres": 70,
+    "firmeTam": 60,
+    "novaH": 6,
+    "histH": 24,
+    "encolhe": 40,
+    "encolheDist": 2,
+    "sumidaH": 6,
+    "sumidaMin": 3,
+    "cenDist": 3,
+    "atDist": 2,
+    "coincide": 1.5
   }
 }

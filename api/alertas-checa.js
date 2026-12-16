@@ -6,10 +6,13 @@
 // v169: alertas do plano (o: 'plano', degraus da escada) que já tocaram voltam a armar quando o Bitcoin se afasta 5% do nível.
 // v154: uma vez por hora lê as baleias; quando 2 dos 3 sinais viram azuis, avisa os aparelhos que pediram (d.bal),
 // no máximo um aviso a cada 3 dias. Estado guardado em e.bal = {estado, av, t}; v157: lê quando e.bal.t tiver 55 min ou mais.
+// v210: uma leitura por hora do livro de ordens (resumo dos degraus, api/_livro.js) em e.livro, 7 dias, mesmo sem ninguém com aviso.
+// Gravada junto com as baleias e os alertas (um put só por checagem). Nunca atrapalha os alertas: try/catch e tempo limite curto.
 
 const crypto = require('crypto');
 const A = require('./_alertas-comum.js');
 const B = require('./_baleias.js');
+const LB = require('./_livro.js');
 const ISS = 'https://token.actions.githubusercontent.com', AUD = 'bitcoin-hoje-alertas', REPO = 'difaffonso/bitcoin-hoje';
 let JWKS = null, JWKS_T = 0;
 
@@ -31,29 +34,45 @@ async function confere(tok) {
 async function checaBaleias(e, agora) {
   const quem = Object.values(e.devs).filter(d => d.sub && d.bal);
   if (!quem.length || !e.vapid || (e.bal && e.bal.t > agora - 55 * 60e3)) return null; // v157: lê quando a última leitura tiver 55 min ou mais (o cron atrasa)
-  const L = await B.leitura(); if (!L) { e.bal = Object.assign({estado: 'nao', av: 0}, e.bal, {t: agora}); await A.grava(e); return {sem_dados: true}; }
+  const L = await B.leitura(); if (!L) { e.bal = Object.assign({estado: 'nao', av: 0}, e.bal, {t: agora}); SUJA.add(e); return {sem_dados: true}; }
   const ant = e.bal || {estado: 'nao', av: 0}; let enviados = 0;
   if (L.estado === 'entrando' && ant.estado !== 'entrando' && !(ant.av > agora - 3 * 864e5)) {
     const txt = B.textoAviso(L);
     for (const d of quem) { try { await A.avisa(e, d.sub, txt); enviados++; } catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; } }
     ant.av = agora; }
-  e.bal = {estado: L.estado, av: ant.av || 0, t: agora}; await A.grava(e);
+  e.bal = {estado: L.estado, av: ant.av || 0, t: agora}; SUJA.add(e);
   return {estado: L.estado, f: L.f, c: L.c, enviados};
 }
 
+// v210: livro de ordens, 1 leitura por hora (55 min ou mais desde a última), 7 dias. Tempo limite curto: nunca segura os alertas.
+const SUJA = new WeakSet();
+async function checaLivro(e, agora) {
+  const H = Array.isArray(e.livro) ? e.livro : [], ult = H.length ? H[H.length - 1] : null;
+  if (ult && ult.t > agora - 55 * 60e3) return null;
+  const tempo = new Promise(r => setTimeout(() => r({erro: 'tempo'}), 9000));
+  const [R, ex] = await Promise.race([Promise.all([LB.leitura(6000), A.extremosBTC(ult ? ult.t : agora - 60 * 60e3).catch(() => null)]), tempo.then(x => [x, null])]);
+  if (!R || R.erro) return {erro: R ? R.erro : 'sem leitura', faltou: R && R.erros ? Object.keys(R.erros) : undefined};
+  let lo = R.p, hi = R.p; if (ex && ex.barras) ex.barras.forEach(b => { if (b[2] < lo) lo = b[2]; if (b[1] > hi) hi = b[1]; });
+  e.livro = H.filter(x => x && x.t > agora - 7 * 864e5).concat([LB.paraHist(R, lo, hi)]); SUJA.add(e);
+  return {n: e.livro.length, f: R.f, faltou: Object.keys(R.erros || {})};
+}
+
 module.exports = async (req, res) => {
-  A.cors(res);
+  A.cors(res); let eG = null;
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
   try {
     const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!(await confere(tok))) return A.manda(res, 401, {erro: 'só a tarefa agendada do repositório pode chamar'});
     // sem guarda ligada ao projeto ainda: nada a conferir (não falha, para a tarefa agendada não acusar erro)
     if (!A.temGuarda()) return A.manda(res, 200, {ok: true, ativos: 0, sem_guarda: true});
-    const e = await A.ler(), ativos = new Set(), agora = Date.now(); let nAl = 0;
-    let bal = null; try { bal = await checaBaleias(e, agora); } catch (er) { bal = {erro: String(er && er.message || er).slice(0, 80)}; }
+    const e = await A.ler(), ativos = new Set(), agora = Date.now(); let nAl = 0; eG = e;
+    const [bal, livro] = await Promise.all([
+      checaBaleias(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)})),
+      checaLivro(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)}))]);
+    const gravaSeSuja = async () => { if (SUJA.has(e)) { SUJA.delete(e); await A.grava(e); } };
     const reaPl = [];
     Object.values(e.devs).forEach(d => { if (d.sub) (d.alertas || []).forEach(a => { if (!a.disp) { ativos.add(a.ativo); nAl++; } else if (a.o === 'plano') reaPl.push(a); }); });
-    if ((!ativos.size && !reaPl.length) || !e.vapid) return A.manda(res, 200, {ok: true, ativos: 0, alertas: 0, bal});
+    if ((!ativos.size && !reaPl.length) || !e.vapid) { await gravaSeSuja(); return A.manda(res, 200, {ok: true, ativos: 0, alertas: 0, bal, livro}); }
     const busca = new Set(ativos); if (reaPl.length) busca.add('BTC');
     const ex = {}; await Promise.all([...busca].map(async k => {
       let desde = agora; Object.values(e.devs).forEach(d => (d.alertas || []).forEach(a => { if (a.ativo === k && !a.disp && a.criado < desde) desde = a.criado; }));
@@ -70,10 +89,12 @@ module.exports = async (req, res) => {
     }
     let rearmados = 0; const ub = ex.BTC && ex.BTC.ult;
     reaPl.forEach(a => { if (A.rearma(a, ub)) { delete a.disp; delete a.dp; a.criado = agora; a.rea = agora; rearmados++; mudou = true; } });
-    if (mudou) await A.grava(e);
+    if (mudou) SUJA.add(e);
+    await gravaSeSuja();
     // alertas: quantos alertas esperavam tocar nesta checagem (só a contagem; os valores não vão para o registro público)
-    return A.manda(res, 200, {ok: true, ativos: ativos.size, alertas: nAl, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, rearmados, falhas, bal});
+    return A.manda(res, 200, {ok: true, ativos: ativos.size, alertas: nAl, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, rearmados, falhas, bal, livro});
   } catch (er) {
+    try { if (eG && SUJA.has(eG)) await A.grava(eG); } catch (x) { /* nada */ }
     return A.manda(res, 500, {erro: 'falha na checagem', detalhe: String(er && er.message || er).slice(0, 200)});
   }
 };
