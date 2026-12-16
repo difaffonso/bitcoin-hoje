@@ -171,22 +171,33 @@ function fatorDe(A, U) {
 }
 const quant = (a, p) => { const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
 const r2 = v => Math.round(v * 100) / 100;
+const CONCEITOS = ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'IncomeLossFromContinuingOperationsPerDilutedShare'];
+const VALE = 200; // dias: lucro de 12 meses entregue há mais que isso está velho (balanço novo não veio)
 async function plh(s, dbg) {
   const cik = await cikDe(s);
   if (!cik) return {s, sem: 'ação fora da SEC'};
-  let j;
-  try { j = await sec(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/us-gaap/EarningsPerShareDiluted.json`); }
-  catch (e) { if (/404/.test(e.message)) return {s, sem: 'sem lucro por ação diluído na SEC'}; throw e; }
-  const fatos = (j && j.units && (j.units['USD/shares'] || Object.values(j.units)[0])) || [];
+  // v204: algumas empresas mudam o nome do campo (FCX parou o EarningsPerShareDiluted em 2022). Junta os campos de lucro por ação diluído:
+  // período que já veio no primeiro campo não é repetido pelos outros.
+  const fatos = [], vistos = new Set(), usados = [];
+  for (const c of CONCEITOS) {
+    let j; try { j = await sec(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/us-gaap/${c}.json`); }
+    catch (e) { if (/404/.test(e.message)) continue; throw e; }
+    const l = (j && j.units && (j.units['USD/shares'] || Object.values(j.units)[0])) || []; let k = 0;
+    const novos = new Set(l.filter(x => x && !vistos.has(x.start + '|' + x.end)).map(x => x.start + '|' + x.end));
+    l.forEach(x => { if (x && novos.has(x.start + '|' + x.end)) { fatos.push(x); k++; } });
+    novos.forEach(id => vistos.add(id)); if (k) usados.push(c);
+  }
+  if (!fatos.length) return {s, sem: 'sem lucro por ação diluído na SEC'};
   const [A, U] = await Promise.all([diarias(s, 'adjusted'), diarias(s, 'unadjusted').catch(() => null)]);
   const fat = U && U.length ? fatorDe(A, U) : null;
   const T = ttm(trimestres(fatos, fat)), M = mensais(A).slice(-60);
   if (!T.length) return {s, sem: 'sem balanços trimestrais (10-Q) na SEC'};
   const pls = [];
-  M.forEach(m => { let e = null; T.forEach(t => { if (t.desde <= m.d && (!e || t.desde >= e.desde)) e = t; }); if (e && e.eps > 0) pls.push(m.c / e.eps); });
-  const u = T.length ? T.reduce((a, b) => (b.desde > a.desde ? b : a)) : null;
+  M.forEach(m => { let e = null; T.forEach(t => { if (t.desde <= m.d && (!e || t.desde >= e.desde)) e = t; }); if (e && e.eps > 0 && dias(e.desde, m.d) <= VALE) pls.push(m.c / e.eps); });
+  let u = T.length ? T.reduce((a, b) => (b.desde > a.desde ? b : a)) : null;
+  if (u && dias(u.desde, new Date().toISOString().slice(0, 10)) > VALE) return {s, sem: 'balanço na SEC está velho (último entregue em ' + u.desde + ')', ult: {fim: u.fim, entregue: u.desde}};
   const base = {s, n: pls.length, epsTTM: u ? r2(u.eps) : null, ult: u ? {fim: u.fim, entregue: u.desde} : null, fonte: 'SEC (lucro por ação diluído) e CNBC (fechamentos mensais)'};
-  if (dbg) base.dbg = {T: T.map(t => [t.fim, r2(t.eps), t.desde]), M: M.length, pls: pls.map(r2)};
+  if (dbg) base.dbg = {usados, T: T.map(t => [t.fim, r2(t.eps), t.desde]), M: M.length, pls: pls.map(r2)};
   if (pls.length < 24) return {...base, sem: 'menos de 24 meses com lucro'};
   pls.sort((a, b) => a - b);
   return {...base, med: r2(quant(pls, 0.5)), p25: r2(quant(pls, 0.25)), p75: r2(quant(pls, 0.75))};
