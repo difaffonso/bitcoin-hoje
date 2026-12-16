@@ -197,7 +197,7 @@ async function plh(s, dbg) {
   let u = T.length ? T.reduce((a, b) => (b.desde > a.desde ? b : a)) : null;
   if (u && dias(u.desde, new Date().toISOString().slice(0, 10)) > VALE) return {s, sem: 'balanço na SEC está velho (último entregue em ' + u.desde + ')', ult: {fim: u.fim, entregue: u.desde}};
   const base = {s, n: pls.length, epsTTM: u ? r2(u.eps) : null, ult: u ? {fim: u.fim, entregue: u.desde} : null, fonte: 'SEC (lucro por ação diluído) e CNBC (fechamentos mensais)'};
-  if (dbg) base.dbg = {usados, T: T.map(t => [t.fim, r2(t.eps), t.desde]), M: M.length, pls: pls.map(r2)};
+  if (dbg) base.dbg = {usados, ult8: fatos.slice().sort((a, b) => String(a.filed).localeCompare(String(b.filed))).slice(-8).map(x => [x.start, x.end, x.val, x.form, x.filed]), T: T.map(t => [t.fim, r2(t.eps), t.desde]), M: M.length, pls: pls.map(r2)};
   if (pls.length < 24) return {...base, sem: 'menos de 24 meses com lucro'};
   pls.sort((a, b) => a - b);
   return {...base, med: r2(quant(pls, 0.5)), p25: r2(quant(pls, 0.25)), p75: r2(quant(pls, 0.75))};
