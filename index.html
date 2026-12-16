@@ -301,6 +301,7 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #fichaOv .fiFonte{margin:10px 0 2px;font-size:12px;color:var(--mut)}#fichaOv .fiPe{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--mut)}
 .fiBt{flex:none;border:0;background:transparent;color:var(--mut);font-size:17px;line-height:1;padding:4px 6px;margin:-4px 0 -4px 2px;cursor:pointer;vertical-align:middle;min-width:30px;min-height:30px}
 .fiBt[hidden]{display:none}
+.fiBt.az{color:var(--up);font-weight:700}.fiBt.vm{color:var(--dn);font-weight:700}.fiBt.ci{color:var(--ink)}
 .tvVarL .fiBt,.tvTopo .fiBt{align-self:center;padding:4px 2px;min-width:26px}
 #abasEd .abC{background:var(--bg);color:var(--ink);width:min(520px,100%);max-height:86vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.35)}
 @media(min-width:600px){#abasEd{align-items:center}#abasEd .abC{border-radius:18px}}
@@ -3153,7 +3154,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 205. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 206. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5406,7 +5407,9 @@ try { velasTV = (() => {
   function pintaAtv() { const s = $('tvAtv'); if (!s) return;
     if (!s.options.length) s.innerHTML = ATIVOS.map(a => `<option value="${a.k}">${esc(a.idx ? a.nome : a.nome + ' (' + a.k + ')')}</option>`).join('');
     s.value = st.ativo; $('tvAtvT').textContent = atv().curto;
-    const fb = $('tvFicha'); if (fb) fb.hidden = st.ativo === 'BTC' || atv().idx; } // v203: ficha só em ação
+    const fb = $('tvFicha'); if (fb) { fb.hidden = st.ativo === 'BTC' || atv().idx; const k = !fb.hidden && window.__fichaSelo ? window.__fichaSelo(atv().yh, atv().k) : null; // v203: ficha só em ação; v206: cor pelo selo
+      fb.classList.toggle('az', k === 'barata'); fb.classList.toggle('vm', k === 'cara'); fb.classList.toggle('ci', k === 'normal'); } }
+  document.addEventListener('ficha-mudou', () => { try { pintaAtv(); } catch (e) {} });
   $('tvFicha').addEventListener('click', () => { const a = atv(); if (window.__ficha && a.k !== 'BTC' && !a.idx) window.__ficha(a.yh, a.k, a.nome); });
   $('tvAtv').addEventListener('change', ev => { const k = ev.target.value; if (k === st.ativo) return; poeAtivo(k); monta();
     if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); setTimeout(preBusca, 1500); });
@@ -7731,7 +7734,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const ext = e ? `<span class="cqP cqE" title="${EXT[te]}${e.tm ? ' · ' + hora(e.tm) : ''}"><b>${te === 'pos' ? icLua : icSol}${nf(e.p, casas(x, e.p))}</b><span class="${cls(e.ch)}">${pct(e.ch)}</span></span>` : '';
       return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}>
         <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 16 : [...mk].length === 3 ? 12 : 10}px">${esc(mk)}</span>
-        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}${acao(x) ? `<button type="button" class="fiBt" data-ficha="${esc(x.id)}" data-c="${esc(c)}" aria-label="Ficha de ${esc(c)}">ⓘ</button>` : ''}</span>
+        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}${acao(x) ? `<button type="button" class="fiBt${(k => k === 'barata' ? ' az' : k === 'cara' ? ' vm' : k === 'normal' ? ' ci' : '')(window.__fichaSelo && window.__fichaSelo(x.id, c))}" data-ficha="${esc(x.id)}" data-c="${esc(c)}" aria-label="Ficha de ${esc(c)}">ⓘ</button>` : ''}</span>
         <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>${ext}
         <span class="cqP">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação</span>'}</span></div>`;
     }).join('');
@@ -7768,6 +7771,11 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   new MutationObserver(() => { if (naTela()) { pinta(); busca(true); } }).observe(tela, {attributes: true, attributeFilter: ['hidden']});
   document.addEventListener('visibilitychange', () => { if (naTela()) busca(true); });
   setInterval(() => { if (naTela()) busca(true); }, 30000);
+  // v206: cor do ⓘ pelo selo; as fichas são buscadas aos poucos com a tela aberta
+  const preFicha = () => { if (naTela() && window.__fichaPre) window.__fichaPre(lista.map(tipo).filter(acao).map(x => [x.id, x.c])); };
+  let repT = null; document.addEventListener('ficha-mudou', () => { clearTimeout(repT); repT = setTimeout(() => { if (naTela()) pinta(); }, 300); });
+  new MutationObserver(() => setTimeout(preFicha, 2500)).observe(tela, {attributes: true, attributeFilter: ['hidden']});
+  setInterval(preFicha, 15 * 60e3); setTimeout(preFicha, 4000);
   pinta(); if (naTela()) busca(true);
 
   // tocar no ativo abre o gráfico de velas nele
@@ -8005,7 +8013,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const API = /bitcoin-hoje/.test(location.hostname) ? '/api/cotacoes.js' : 'https://bitcoin-hoje-inky.vercel.app/api/cotacoes.js';
   // cortes do selo e da linha Empresa (juntos num objeto só)
   const FL = {plBarata: 0.8, plCara: 1.25, ptPl: 2, fpeCresce: 0.85, fpeCai: 1.1, ptFpe: 1, faixaBaixa: 25, faixaAlta: 90, ptFaixa: 0.5, barata: 2, cara: -2,
-    margem: 10, roe: 15, divida: 1, cacheH: 12, erroH: 1};
+    margem: 10, roe: 15, divida: 1, cacheH: 12, erroH: 1, incl: 10, preMin: 10};
   const CICLO = ['FCX', 'CCJ'], ENERGIA = ['VST', 'CEG'], BTCLIG = ['MSTR'];
   const K = 'btc-ficha-v2'; try { localStorage.removeItem('btc-ficha-v1'); } catch (e) {} // v205: v2 apaga as fichas guardadas quando a SEC ainda recusava
   const ler = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } };
@@ -8017,17 +8025,24 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const capView = (v, moeda) => { const m = /^([\d.,]+)\s*([TBMK])?$/i.exec(String(v || '').trim()); if (!m) return null; const x = num(m[1]); if (x == null) return null;
     const u = {T: 'tri', B: 'bi', M: 'mi', K: 'mil'}[(m[2] || '').toUpperCase()] || ''; return (moeda === 'BRL' ? 'R$ ' : 'US$ ') + nf(x, x >= 100 ? 0 : x >= 10 ? 1 : 2) + (u ? ' ' + u : ''); };
 
+  // v206: linha "Gráfico" (fora do selo): médias de 50 e 200 pregões dos fechamentos diários (api/velas.js?n=260)
+  const VEL = API.replace('cotacoes.js', 'velas.js');
+  const media = (a, n, fim) => { if (fim < n) return null; let s = 0; for (let i = fim - n; i < fim; i++) s += a[i]; return s / n; };
+  function grafDe(j) { const c = (j && Array.isArray(j.d) ? j.d : []).map(x => x[1]).filter(v => v > 0); if (c.length < 210) return null;
+    const N = c.length; return {m200: media(c, 200, N), m50: media(c, 50, N), m50a: media(c, 50, N - FL.incl), u: c[N - 1], d: j.d[N - 1][0]}; }
   async function busca(sym, forca) {
     const C = ler(), o = C[sym], ag = Date.now();
     const plhOk = o && o.plh && (o.plh.erro ? ag - o.plh.t < FL.erroH * 36e5 : true);
     if (!forca && o && o.q && ag - o.t < FL.cacheH * 36e5 && plhOk) return o;
     const us = !/-BR$/.test(sym);
-    const [q, plh] = await Promise.all([
+    const [q, plh, g] = await Promise.all([
       fetch(`${API}?u=${encodeURIComponent(sym)}&f=1`, {cache: 'no-store'}).then(r => r.json()).then(j => j && j.q && j.q[sym] || null).catch(() => null),
-      us ? fetch(`${API}?q=plh&s=${encodeURIComponent(sym)}`).then(r => r.json()).catch(e => ({erro: String(e)})) : Promise.resolve({sem: 'ação fora da SEC (bolsa brasileira)'})]);
+      us ? fetch(`${API}?q=plh&s=${encodeURIComponent(sym)}`).then(r => r.json()).catch(e => ({erro: String(e)})) : Promise.resolve({sem: 'ação fora da SEC (bolsa brasileira)'}),
+      fetch(`${VEL}?s=${encodeURIComponent(sym)}&n=260`).then(r => r.json()).then(grafDe).catch(() => null)]);
     if (!q) return o || null;
-    const n = {t: ag, q: {p: q.p, nome: q.nome, tm: q.tm, fund: q.fund || null}, plh: Object.assign({t: ag}, plh || {erro: 'sem resposta'})};
-    C[sym] = n; Object.keys(C).forEach(k => { if (ag - (C[k].t || 0) > 7 * 864e5) delete C[k]; }); grava(C); return n;
+    const n = {t: ag, q: {p: q.p, nome: q.nome, tm: q.tm, fund: q.fund || null}, plh: Object.assign({t: ag}, plh || {erro: 'sem resposta'}), g: g || (o && o.g) || null};
+    C[sym] = n; Object.keys(C).forEach(k => { if (ag - (C[k].t || 0) > 7 * 864e5) delete C[k]; }); grava(C);
+    try { document.dispatchEvent(new CustomEvent('ficha-mudou')); } catch (e) {} return n;
   }
 
   // leitura: selo + linhas {t (título), c ('az'|'vm'|'ci'), x (explicação)}
@@ -8056,6 +8071,17 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       if (pos <= FL.faixaBaixa) pts += FL.ptFaixa; else if (pos >= FL.faixaAlta) pts -= FL.ptFaixa;
       L.push({t: `52 semanas: ${nf((1 - p / hi) * 100, 0)}% abaixo da máxima, ${nf((p / lo - 1) * 100, 0)}% acima da mínima`, c,
         x: `No último ano foi de ${nf(lo, 2)} a ${nf(hi, 2)}. Hoje está a ${nf(pos, 0)}% do caminho entre a mínima e a máxima. Perto da mínima pode ser oportunidade ou problema na empresa.`}); }
+    // Gráfico (v206, fora do selo): preço contra a média de 200 pregões e a direção da média de 50
+    const g = o.g; let gc = null;
+    if (g && g.m200 > 0 && g.m50 > 0 && g.m50a > 0) {
+      const d200 = (p / g.m200 - 1) * 100, sobe = g.m50 > g.m50a, acima = p > g.m200;
+      let t, x;
+      if (acima && g.m50 > g.m200) { gc = 'az'; t = `Gráfico: tendência de alta (${nf(d200, 0)}% acima da média de 200 dias)`; x = 'O preço está acima da média dos últimos 200 pregões e a média curta (50) está acima da longa: o mercado vem comprando.'; }
+      else if (!acima && g.m50 < g.m200 && !sobe) { gc = 'vm'; t = `Gráfico: ainda caindo (${nf(-d200, 0)}% abaixo da média de 200 dias)`; x = 'O preço está abaixo da média dos últimos 200 pregões e a média de 50 continua descendo: a queda ainda não parou.'; }
+      else if (!acima && sobe) { gc = 'ci'; t = `Gráfico: virando para cima (${nf(-d200, 0)}% abaixo da média de 200 dias)`; x = 'Ainda abaixo da média de 200 pregões, mas a média de 50 voltou a subir: pode ser o começo de uma virada, ainda sem confirmação.'; }
+      else { gc = 'ci'; t = `Gráfico: sem direção clara (${d200 >= 0 ? nf(d200, 0) + '% acima' : nf(-d200, 0) + '% abaixo'} da média de 200 dias)`; x = 'Preço e médias se cruzando: o gráfico não mostra tendência firme agora.'; }
+      x += ' É o momento do gráfico, separado do selo (que olha o preço contra o lucro).';
+      L.push({t, c: gc, x, k: 'graf'}); }
     // dividendo e valor de mercado
     L.push(dy > 0 ? {t: `Dividendo: ${nf(dy, 2)}% ao ano`, c: 'ci', x: `Quanto ela paga por ano em dividendos, em % do preço de hoje${f.dividend ? ` (${moeda === 'BRL' ? 'R$' : 'US$'} ${nf(num(f.dividend), 2)} por ação)` : ''}.`}
       : {t: 'Dividendo: não paga', c: 'ci', x: 'A empresa não paga dividendo hoje (ou a fonte não informou). Prefere usar o lucro no próprio negócio.'});
@@ -8072,10 +8098,14 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (BTCLIG.includes(cod)) selo = {t: 'Sem selo', c: 'ci', n: 'O lucro acompanha o Bitcoin; P/L não serve.'};
     else if (prejuizo) selo = {t: 'Dando prejuízo: P/L não serve', c: 'ci'};
     else if (!(h.med > 0)) selo = {t: 'Sem base para comparar', c: 'ci'};
-    else selo = pts >= FL.barata ? {t: 'Barata', c: 'az'} : pts <= FL.cara ? {t: 'Cara', c: 'vm'} : {t: 'Preço normal', c: 'ci'};
+    else selo = pts >= FL.barata ? {t: 'Barata', c: 'az', k: 'barata'} : pts <= FL.cara ? {t: 'Cara', c: 'vm', k: 'cara'} : {t: 'Preço normal', c: 'ci', k: 'normal'};
     const av = []; if (CICLO.includes(cod)) av.push('Empresa de ciclo: P/L baixo pode ser auge do lucro.');
     if (BTCLIG.includes(cod)) av.push('O lucro acompanha o Bitcoin; P/L não serve.');
     if (ENERGIA.includes(cod)) av.push('Energia: dívida alta é comum no setor (usinas custam caro, caixa previsível).');
+    // v206: leitura cruzada selo × gráfico (só informa)
+    if (selo.k === 'barata' && gc === 'az') av.push('Barata e com o gráfico em alta: os dois concordam.');
+    else if (selo.k === 'barata' && gc === 'vm') av.push('Barata, mas o gráfico ainda está caindo: preço bom, momento de entrada ainda não.');
+    else if (selo.k === 'cara' && gc === 'vm') av.push('Cara e com o gráfico caindo: os dois contra.');
     return {selo, L, av, moeda};
   }
 
@@ -8108,11 +8138,17 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     pinta(cod, nome, o, o ? (o === C0 && Date.now() - o.t > FL.cacheH * 36e5 ? 'Sem conexão: mostrando a última busca.' : '') : 'Não consegui buscar agora. Tente de novo em instantes.');
   }
   window.__ficha = abre;
+  // v206: cor do ⓘ = selo guardado (azul barata, cinza normal, vermelho cara; sem selo = cor normal)
+  window.__fichaSelo = (sym, cod) => { const o = ler()[sym]; if (!o || !o.q) return null; try { return le(cod, o).selo.k || null; } catch (e) { return null; } };
+  // busca as fichas das ações da lista, uma de cada vez, só as sem cópia de menos de 12 h (no máximo 1 rodada a cada FL.preMin minutos)
+  let preT = 0, preRodando = false;
+  window.__fichaPre = async itens => { if (preRodando || Date.now() - preT < FL.preMin * 60e3) return; preRodando = true; preT = Date.now();
+    try { for (const [sym] of itens) { if (document.hidden) break; await busca(sym).catch(() => null); } } finally { preRodando = false; } };
 })();
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 205; let ult = 0;
+(() => { const VERSAO = 206; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
