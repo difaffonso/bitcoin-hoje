@@ -3153,7 +3153,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 203. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 204. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -8042,7 +8042,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (prejuizo) L.push({t: 'P/L: dando prejuízo', c: 'vm', x: 'Nos últimos 12 meses a empresa teve prejuízo. Sem lucro, o P/L (preço ÷ lucro) não diz se está cara ou barata.'});
     else if (h.med > 0 && plHoje) { const r = plHoje / h.med, c = r <= FL.plBarata ? 'az' : r >= FL.plCara ? 'vm' : 'ci';
       if (r <= FL.plBarata) pts += FL.ptPl; else if (r >= FL.plCara) pts -= FL.ptPl;
-      L.push({t: `P/L hoje ${nf(plHoje)} × normal dela ${nf(h.med)}`, c, x: `P/L é quantos anos de lucro o preço paga. Nos últimos 5 anos ficou no meio em ${nf(h.med)} (metade do tempo entre ${nf(h.p25)} e ${nf(h.p75)}, ${h.n} meses). Hoje está ${r < 1 ? nf((1 - r) * 100, 0) + '% abaixo' : nf((r - 1) * 100, 0) + '% acima'} do normal dela.`}); }
+      const mo = c === 'az' ? 'bom' : c === 'vm' ? 'ruim' : 'neutro'; // v204: momento pelo P/L normal da própria empresa (mesmos cortes do selo)
+      L.push({t: `P/L hoje ${nf(plHoje)} × normal dela ${nf(h.med)} · momento ${mo}`, c, x: `P/L é quantos anos de lucro o preço paga, e cada empresa tem o seu normal. O dela nos últimos 5 anos ficou no meio em ${nf(h.med)} (metade do tempo entre ${nf(h.p25)} e ${nf(h.p75)}, ${h.n} meses). Hoje está ${r < 1 ? nf((1 - r) * 100, 0) + '% abaixo' : nf((r - 1) * 100, 0) + '% acima'} do normal dela: ` + (mo === 'bom' ? `momento bom (${nf((1 - FL.plBarata) * 100, 0)}% ou mais abaixo do normal).` : mo === 'ruim' ? `momento ruim (${nf((FL.plCara - 1) * 100, 0)}% ou mais acima do normal).` : `momento neutro (perto do normal).`)}); }
     else L.push({t: `P/L hoje ${plHoje ? nf(plHoje) : '—'} · sem histórico`, c: 'ci', x: 'Não deu para montar o P/L normal dela: ' + (h.sem || (h.erro ? 'a fonte dos balanços (SEC) não respondeu agora' : 'sem dados')) + '.'});
     // P/L esperado × atual
     if (fpe > 0 && pe > 0) { const r = fpe / pe, c = r <= FL.fpeCresce ? 'az' : r >= FL.fpeCai ? 'vm' : 'ci';
@@ -8111,7 +8112,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 203; let ult = 0;
+(() => { const VERSAO = 204; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
