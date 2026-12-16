@@ -3164,7 +3164,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 212. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 213. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6013,11 +6013,12 @@ try { (() => {
     const semF = l => { const G = L.degraus; if (!G) return ''; const b = l === 'c' ? G.bc : G.bv, a = l === 'c' ? G.c : G.v; let im = -1; a.forEach((x, i) => { if (im < 0 || x > a[im]) im = i; });
       if (im < 0 || !(a[im] > 0)) return ''; const lo = b + im * C.passo, m = multDe(a[im] * 1000, l, 1);
       return `<li><b class="${l === 'c' ? 'f' : 'c'}">${l === 'c' ? 'Compra' : 'Venda'}: nenhuma faixa forte até ${C.alcance}%</b>. O maior degrau é ${esc(nm(lo))}–${esc(nm(lo + C.passo))} mil, com ${esc(mi(a[im] * 1000))}${m != null ? ` (${esc(relN(m))}, ${xT(m)} um degrau normal)` : ''}.</li>`; };
-    const nivL = (() => { const A = (CT.acima || []).filter(x => x.v < pp * (1 + C.alcance / 100)).slice(0, 2), B0 = (CT.abaixo || []).filter(x => x.v > pp * (1 - C.alcance / 100)).slice(0, 2);
+    const nivL = (() => { const lp = L.p || pp, dentro = x => x.v > lp * (1 - C.alcance / 100) + C.passo && x.v < lp * (1 + C.alcance / 100) - C.passo;
+      const A = (CT.acima || []).filter(x => x.v > lp && dentro(x)).slice(0, 2), B0 = (CT.abaixo || []).filter(x => x.v < lp && dentro(x)).slice(0, 2);
       return [...A.map(x => ['Resistência', 'v', x]), ...B0.map(x => ['Suporte', 'c', x])].slice(0, C.nivelMax).map(([r, l, x]) => { const k = Math.floor(x.v / C.passo) * C.passo, lo = k - C.passo, hi = k + C.passo, u = somaD(l, lo, hi);
         if (u == null) return ''; const m = multDe(u, l, 2), dd = (x.v / pp - 1) * 100;
         return `<li><b class="${l === 'c' ? 'f' : 'c'}">${r} ${esc(nm(x.v))} mil</b> <small>(${esc(x.n)}, ${dd > 0 ? '+' : '−'}${nf(Math.abs(dd), 1)}%)</small>: ${l === 'c' ? 'compra' : 'venda'} esperando ${esc(mi(u))} entre ${esc(nm(lo))} e ${esc(nm(hi))} mil${m != null ? ` · <b>${esc(relN(m))}</b> (${xT(m)} o normal)` : ''}</li>`; }).filter(Boolean).join(''); })();
-    const html = `<ul class="lvL">${cpr.concat(vnd).map(li).join('') || '<li>Nenhuma faixa forte agora (degrau com 3× a mediana do lado).</li>'}${cpr.length ? '' : semF('c')}${vnd.length ? '' : semF('v')}${sum.map(liS).join('')}</ul>` +
+    const html = `<ul class="lvL">${cpr.concat(vnd).map(li).join('') || '<li>Nenhuma faixa forte agora (degrau com 3× a mediana do lado).</li>'}${L.compra.length ? '' : semF('c')}${L.venda.length ? '' : semF('v')}${sum.map(liS).join('')}</ul>` +
       (nivL ? `<p class="lvH">Nos níveis de suporte e resistência</p><ul class="lvL">${nivL}</ul>` : '') +
       `<p class="note">Relevância: US$ por degrau de US$ 500 contra o degrau normal (mediana) do mesmo lado até ${C.alcance}% do preço. Pequena abaixo de 1×, normal até ${C.relMedia}×, média até ${C.relGrande}×, grande até ${C.relMuito}×, muito grande a partir de ${C.relMuito}×.${L.mediana ? ` Degrau normal agora: compra ${esc(mi(L.mediana.c))}, venda ${esc(mi(L.mediana.v))}.` : ''}</p>` +
       `<p class="note">Leitura de ${hm}${velho ? ' (antiga)' : ''} · fontes: ${esc((L.fontes || []).join(' + '))}${L.faltou && L.faltou.length ? ` · faltou ${esc(L.faltou.join(' e '))}` : ''}. ${esc(hs)} ${esc(bn)}</p>` +
@@ -8343,7 +8344,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 212; let ult = 0;
+(() => { const VERSAO = 213; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
