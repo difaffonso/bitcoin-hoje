@@ -187,3 +187,4 @@ Nota diária só em dia de queda: queda do dia ÷ desvio de 30 dias (20%); queda
 
 ## Gráfico: tela cheia sem letreiro (v207)
 - Pedido do Diego 16/12: na tela cheia, sem o texto fixo "Escolha uma ferramenta…" (o gráfico ganha ~36 px). #tvDica fica .vazio (escondido); aviso de ação (ferramenta escolhida, alerta criado, apagada…) aparece flutuando sobre o gráfico, acima da barra do Simulador, e some em 7 s (fica enquanto uma ferramenta estiver ativa). Fora da tela cheia continua igual (DICA0).
+- v208 (pedido do Diego 16/12): barra lateral da tela cheia retrátil. st.ladoF em btc-grafico-v1 (preferência do Diego; padrão recolhida). Recolhida: classe .ladoF no #tvBloco, some a .tvLado (o gráfico ganha ~48 px de largura) e aparece a aba #tvLadoBt na borda esquerda do gráfico (lápis; com ferramenta em uso, mostra o ícone dela em destaque). Toque na aba abre a barra; botão "Recolher" (‹) no fim da barra fecha. Feito em pintaLado().

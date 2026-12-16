@@ -197,6 +197,12 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #tvBloco.cheio .fxBt{display:inline-flex}
 @media(max-width:480px){#tvBloco.cheio .fechar span{display:none}#tvBloco.cheio .tvTfC{gap:3px}#tvBloco.cheio .tvTfC button{padding:3px 8px}#tvBloco.cheio .fxBt,#tvBloco.cheio .fechar{padding:4px 8px}}
 #tvBloco.cheio .tvArea{flex:1 1 auto;min-height:140px;display:flex;gap:4px;position:relative}
+.tvLadoBt{display:none}
+#tvBloco.cheio.ladoF .tvLado{display:none}
+#tvBloco.cheio.ladoF .tvArea{gap:0}
+#tvBloco.cheio.ladoF .tvLadoBt{display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:42%;z-index:25;width:26px;height:48px;padding:0;border:1px solid var(--rule);border-left:0;border-radius:0 10px 10px 0;background:var(--bg);color:var(--ink);opacity:.92;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tvBloco.cheio.ladoF .tvLadoBt svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tvBloco.cheio.ladoF .tvLadoBt.at{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #tvBloco.cheio .tvLado{display:flex;flex-direction:column;gap:2px;flex:none;width:44px;overflow-y:auto;scrollbar-width:none}
 .tvLado button{width:42px;height:42px;flex:none;border:0;background:transparent;color:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;touch-action:manipulation;padding:0}
 .tvLado svg,.tvFly svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -943,7 +949,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <p class="note" id="tvDica" aria-live="polite"></p>
     <div class="tvAcoes" id="tvAcoes"></div>
     <div class="tvArea">
-      <div class="tvLado" id="tvLado" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas de desenho"></div>
+      <div class="tvLado" id="tvLado" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas de desenho"></div><button type="button" id="tvLadoBt" class="tvLadoBt" title="Ferramentas de desenho"></button>
       <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div><button type="button" id="alrMostra" hidden></button><div id="alrEd" hidden></div></div>
       <div class="tvFly" id="tvFly" hidden></div>
       <div class="tvFx" id="tvFx" hidden role="dialog" aria-label="Indicadores e médias"><details class="sanf"><summary><span class="rot">Indicadores</span><span class="res" id="tvResInd"></span></summary><div class="lst" id="tvIndC" role="group" aria-label="Indicadores"></div></details><details class="sanf"><summary><span class="rot">Médias móveis</span><span class="res" id="tvResMm"></span></summary><div class="chips" id="tvMmC" role="group" aria-label="Médias móveis exponenciais"></div></details><details class="sanf"><summary><span class="rot">Espessura das linhas</span><span class="res" id="tvResEsp"></span></summary><div id="tvEspC" role="group" aria-label="Espessura das linhas"></div></details><button type="button" class="ok" id="tvFxOk">Pronto</button></div>
@@ -3155,7 +3161,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 207. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 208. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4750,6 +4756,7 @@ try { velasTV = (() => {
     lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
     desf: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
     hoje: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
+    recolhe: '<path d="M15 5l-7 7 7 7"/>', lapis: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
     alerta: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'};
   // barra lateral da tela cheia: grupos com variações numa barrinha que abre ao lado
   const GRUPOS = [['incl', 'Linhas inclinadas', ['seg', 'tend']], ['horiz', 'Linhas horizontais', ['linha', 'hraio', 'alerta']], ['vert', '', ['vert']], ['zona', 'Zonas', ['ret', 'zona']], ['medir', 'Medir', ['regua', 'fib']]];
@@ -5730,8 +5737,15 @@ try { velasTV = (() => {
       + bt(`data-l="olho" aria-pressed="${!!st.oculto}"`, st.oculto ? ICO.olhoX : ICO.olho, st.oculto ? 'Marcações e alertas escondidos: toque para mostrar' : 'Esconder marcações e alertas')
       + '<hr>' + bt(`data-l="desfazer"${hist.length ? '' : ' disabled'}`, ICO.desf, 'Desfazer')
       + bt(`data-l="lixo" aria-expanded="${fly === 'lixo'}"${sel != null || des.length ? '' : ' disabled'}`, ICO.lixo, sel != null ? 'Apagar a selecionada' : 'Apagar marcações')
-      + bt('data-l="hoje"', ICO.hoje, 'Ir para a última vela');
+      + bt('data-l="hoje"', ICO.hoje, 'Ir para a última vela')
+      + '<hr>' + bt('data-l="recolhe"', ICO.recolhe, 'Recolher a barra de ferramentas');
     const L = $('tvLado'); L.innerHTML = h;
+    // v208 (pedido do Diego 16/12): barra recolhida (st.ladoF, padrão recolhida): some a barra e fica só a aba #tvLadoBt na borda esquerda do gráfico
+    const fec = st.ladoF !== false; bloco.classList.toggle('ladoF', fec);
+    const LB = $('tvLadoBt'); if (LB) { const f0 = modo && FERR.find(x => x[0] === modo);
+      LB.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${f0 ? ICO[modo] : ICO.lapis}</svg>`; LB.classList.toggle('at', !!modo);
+      LB.setAttribute('aria-label', f0 ? `Ferramentas (em uso: ${f0[1]}): abrir a barra` : 'Abrir a barra de ferramentas'); }
+    if (fec) fly = null;
     const F = $('tvFly'); if (!fly || !cheio()) { F.hidden = true; F.innerHTML = ''; return; }
     if (fly === 'lixo') F.innerHTML = `<button type="button" class="perigo" data-a="tudo">Apagar todas (${des.length})</button><button type="button" class="sim" data-a="fecha">Cancelar</button>`;
     else { const g = GRUPOS.find(x => x[0] === fly);
@@ -5762,7 +5776,9 @@ try { velasTV = (() => {
     else if (l === 'desfazer') acao('desfazer');
     else if (l === 'lixo') { if (sel != null) { fly = null; acao('apagar'); } else fly = fly === 'lixo' ? null : 'lixo'; }
     else if (l === 'hoje') acao('hoje');
+    else if (l === 'recolhe') { st.ladoF = true; salvaSt(); fly = null; }
     pintaAbas(); });
+  $('tvLadoBt').addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); st.ladoF = false; salvaSt(); pintaAbas(); });
   $('tvFly').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.type === 'submit') return;
     if (b.dataset.m) { fly = null; escolhe(b.dataset.m); } else if (b.dataset.a === 'tudo') { fly = null; acao('tudo'); } else if (b.dataset.a === 'fecha') fly = null;
     pintaAbas(); });
@@ -8152,7 +8168,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 207; let ult = 0;
+(() => { const VERSAO = 208; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
