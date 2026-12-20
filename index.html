@@ -56,6 +56,17 @@ main[data-tela] .nvTopo h1::before{content:none;display:none}
 .nvSinoC .avTop{margin:0}
 .nvSinoC .avTop a,.nvSinoC .avTop button{min-height:44px}
 .nvVazio{font:400 16px/1.4 Gabarito,system-ui,sans-serif;margin:4px 0 8px}
+/* v231 (pedido 13): chaves "Números na tela" do Hoje */
+.hjSw{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-top:1px solid var(--rule);cursor:pointer}
+.hjSw span{flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+.hjSw b{font:700 16px/1.25 Gabarito,system-ui,sans-serif}
+.hjSw small{font:400 14px/1.3 Gabarito,system-ui,sans-serif;color:var(--mut)}
+.hjSw em{font:600 15px/1.3 Gabarito,system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.hjSw input{flex:none;appearance:none;-webkit-appearance:none;width:52px;height:32px;margin:0;border-radius:16px;background:var(--rule);position:relative;cursor:pointer;transition:background .15s}
+.hjSw input::before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#FFFFFF;transition:transform .15s}
+.hjSw input:checked{background:var(--nvA1,#2F6FDE)}
+.hjSw input:checked::before{transform:translateX(20px)}
+.hjSw input:focus-visible{outline:3px solid var(--nvTi);outline-offset:2px}
 /* Sinais */
 .sg{background:var(--nvA3)}
 .sgA{position:absolute;left:0;right:0;top:0;background:var(--nvV1)}
@@ -1285,6 +1296,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <svg id="hjSvg" role="img" aria-label="Preço do Bitcoin no último ano"></svg>
     <header class="nvTopo" id="hjTopo"><h1>Bitcoin</h1><div class="nvIcs">
       <a class="nvIc" href="#tecnica" data-ir="tecnica" aria-label="Abrir o gráfico completo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></a>
+      <button type="button" class="nvIc" id="hjNumBt" aria-label="Números na tela" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
       <button type="button" class="nvIc" id="hjSino" aria-label="Avisos" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="nvN" id="hjN" hidden></span></button>
     </div></header>
     <p class="hjP" id="hjP"></p><p class="hjVelho" id="hjVelho" hidden></p>
@@ -1300,6 +1312,10 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="nvSinoH"><b>Avisos de hoje</b><button type="button" class="nvSinoX" id="hjAvX" aria-label="Fechar">×</button></div>
   <div class="avTop" id="avTop" hidden></div>
   <p class="nvVazio" id="hjAvV">Nenhum aviso agora.</p>
+</div></div>
+<div class="nvSino" id="hjNum" hidden role="dialog" aria-modal="true" aria-label="Números na tela"><div class="nvSinoC">
+  <div class="nvSinoH"><b>Números na tela</b><button type="button" class="nvSinoX" id="hjNumX" aria-label="Fechar">×</button></div>
+  <div id="hjNumL"></div>
 </div></div>
 <!-- saíram do Início (título, abertura e notas); ficam guardados porque o código ainda escreve neles -->
 <div hidden>
@@ -3138,7 +3154,7 @@ try { (() => {
   const kB = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v) / 1000, 0) + ' mil BTC';
   let S = ler() || {}, buscando = false;
   // v159: custo de quem comprou nos últimos 155 dias (preço realizado de curto prazo, BGeometrics): {v, d (data do dado), t (quando foi lido)}
-  const pubSth = () => { const A = S.sth, u = A && A.length ? A[A.length - 1] : null; window.__sth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.sthT} : null; try { window.__sthGraf && window.__sthGraf(); } catch (e) {} };
+  const pubSth = () => { const A = S.sth, u = A && A.length ? A[A.length - 1] : null; window.__sth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.sthT} : null; try { window.__sthGraf && window.__sthGraf(); } catch (e) {} try { window.__nvPinta && window.__nvPinta(); } catch (e) {} }; // v231: Hoje repinta
   pubSth();
   // v171/v172: custo de quem segura há 155+ dias (preço realizado de longo prazo, BGeometrics): {v, d, t, S: [[dia, US$]]}.
   // S.lthR = últimos 75 dias (vem junto do custo de curto prazo, a cada 12 h); S.lth = histórico desde 2012 (?q=lth, 1 vez por dia; para a linha e o teste).
@@ -3147,7 +3163,7 @@ try { (() => {
     const A = H.concat(R.filter(x => x[0] > uH)), u = A.length ? A[A.length - 1] : null;
     window.__lth = u && u[1] > 0 ? {v: u[1], d: u[0], t: S.lthRT || S.lthT, S: A, hist: H.length > 700} : null;
     window.__lthEst = window.__lth ? '' : S.lthRTry || S.lthTry ? `a BGeometrics não respondeu (${hm(Math.max(S.lthRTry || 0, S.lthTry || 0))}${S.lthErr ? ': ' + S.lthErr : ''}; o plano grátis tem limite de 10 consultas por hora); tenta de novo sozinho` : 'buscando';
-    try { window.__lthGraf && window.__lthGraf(); } catch (e) {} try { window.__placar && window.__placar(); } catch (e) {} try { window.__lthMv && window.__lthMv(); } catch (e) {} };
+    try { window.__lthGraf && window.__lthGraf(); } catch (e) {} try { window.__placar && window.__placar(); } catch (e) {} try { window.__lthMv && window.__lthMv(); } catch (e) {} try { window.__nvPinta && window.__nvPinta(); } catch (e) {} }; // v231: Hoje repinta
   window.__lthPub = pubLth; pubLth();
   // v174: busca direto da BGeometrics no aparelho (libera CORS; usa o limite do IP do Diego, 1 consulta por dia); se falhar, pelo servidor
   const lthBusca = () => { if ((!S.lthT || Date.now() - S.lthT > 864e5) && Date.now() - (S.lthTry2 || 0) > 2 * 3600e3) { S.lthTry2 = S.lthTry = Date.now();
@@ -3692,7 +3708,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 230. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 231. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6662,7 +6678,7 @@ try { (() => {
     fetch(API, {cache: 'no-store'}).then(r => r.ok ? r.json() : r.json().then(j => Promise.reject(j)).catch(x => Promise.reject(x)))
       .then(j => { if (!j || !j.t || !Array.isArray(j.compra)) return; window.__livro = j; window.__livroErro = null; em = Date.now();
         try { localStorage.setItem(K, JSON.stringify({em, d: j})); } catch (e) {}
-        try { window.__leitura && window.__leitura(); } catch (e) {} try { window.__grLivro && window.__grLivro(); } catch (e) {} try { window.__fichaBTCPinta && window.__fichaBTCPinta(); } catch (e) {} })
+        try { window.__leitura && window.__leitura(); } catch (e) {} try { window.__grLivro && window.__grLivro(); } catch (e) {} try { window.__fichaBTCPinta && window.__fichaBTCPinta(); } catch (e) {} try { window.__nvPinta && window.__nvPinta(); } catch (e) {} })
       .catch(j => { window.__livroErro = (j && j.erro) ? j.erro + (j.faltou && j.faltou.length ? ` (faltou ${j.faltou.join(' e ')})` : '') : 'sem resposta'; em = Date.now() - (aberta() ? 0 : 480e3); })
       .finally(() => { busy = false; }); };
   setTimeout(() => busca(), 1500); setInterval(() => busca(), 30e3);
@@ -9530,6 +9546,25 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     else m.content = escuro() ? '#15181f' : '#ffffff'; };
 
   // ---------- HOJE
+  // v231 (pedido 13): "Números na tela" do Hoje. Só leitura de __lth, __sth e __livro (a mesma escolha do cartão "Ordens esperando" do Explorar).
+  // Escolha em btc-hoje-num-v1 (dado do Diego, entra na cópia de segurança); as 3 começam desligadas.
+  const NUMK = 'btc-hoje-num-v1';
+  const numLe = () => { let o = null; try { o = JSON.parse(localStorage.getItem(NUMK) || 'null'); } catch (e) {} return {lth: !!(o && o.lth), sth: !!(o && o.sth), ord: !!(o && o.ord)}; };
+  const numGrava = o => { try { localStorage.setItem(NUMK, JSON.stringify(o)); } catch (e) {} };
+  const dBR = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '';
+  const numDados = p => { const lt = window.__lth && window.__lth.v > 0 ? window.__lth : null, st = window.__sth && window.__sth.v > 0 ? window.__sth : null;
+    const LV = window.__livro, pp = p || (LV && LV.p); let a = null, b = null;
+    if (LV && LV.compra && LV.venda && pp) { a = LV.compra.filter(f => f.lo < pp).sort((x, y) => y.hi - x.hi)[0] || null; b = LV.venda.filter(f => f.hi > pp).sort((x, y) => x.lo - y.lo)[0] || null; }
+    const fx = f => window.__livroFx ? window.__livroFx(f) : milS(f.lo).replace(' mil', '') + '–' + milS(f.hi);
+    return {lt, st, a, b, fx}; };
+  const numLista = () => { const L = $('hjNumL'); if (!L) return; const o = numLe(), I = window.__planoIn, D = numDados(I && I.p > 0 ? I.p : null);
+    if (!L.firstChild) L.innerHTML = [['lth', 'Custo de longo prazo', 'Custo médio de quem segura há 155 dias ou mais'], ['sth', 'Custo de curto prazo', 'Custo médio de quem comprou nos últimos 155 dias'],
+      ['ord', 'Ordens esperando', 'Compra e venda mais próximas do preço. Podem ser canceladas a qualquer momento']]
+      .map(([k, n, d]) => `<label class="hjSw"><span><b>${n}</b><small>${d}</small><em data-v="${k}"></em></span><input type="checkbox" role="switch" data-k="${k}"></label>`).join('');
+    const V = {lth: D.lt ? `${milS(D.lt.v)} · dado de ${dBR(D.lt.d)}` : '', sth: D.st ? `${milS(D.st.v)} · dado de ${dBR(D.st.d)}` : '',
+      ord: [D.a ? 'compra ' + D.fx(D.a) : '', D.b ? 'venda ' + D.fx(D.b) : ''].filter(Boolean).join(' · ')};
+    L.querySelectorAll('[data-v]').forEach(e => { e.textContent = V[e.dataset.v] || 'sem dado agora'; });
+    L.querySelectorAll('[data-k]').forEach(e => { e.checked = o[e.dataset.k]; }); };
   const SETA = {f: '<path d="M12 20V5M5 12l7-7 7 7"/>', c: '<path d="M12 4v15M5 12l7 7 7-7"/>', '': '<path d="M5 12h14"/>'};
   function pintaHoje() {
     const box = $('hjGr'), svg = $('hjSvg'); if (!box || !svg) return;
@@ -9564,12 +9599,28 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const cP = corEm(F, best[1] + hP / 2), elP = $('hjP'), elV = $('hjVelho');
     elP.style.left = best[0] + 'px'; elP.style.top = best[1] + 'px'; elP.style.color = corTxt(cP);
     elV.hidden = !velho; elV.textContent = velho; elV.style.left = best[0] + 'px'; elV.style.top = (best[1] + hP + 2) + 'px'; elV.style.color = corTxt(cP);
-    // rótulos: só "custo médio X mil" e "vender X mil", onde a linha e o preço não passam
-    const rot = [];
-    const livre = (t, yy) => { const f = `600 15px ${FONTE}`, w = larg(t, f), xs = [20, W / 2 - w / 2, W - w - 40];
+    // rótulos: "custo médio X mil" e "vender X mil" (lugar igual ao de antes), onde a linha e o preço não passam
+    const rot = [], riscos = [], fR = `600 15px ${FONTE}`;
+    const livre = (t, yy) => { const f = fR, w = larg(t, f), xs = [20, W / 2 - w / 2, W - w - 40];
       let bx = xs[0], bn = Infinity; xs.forEach(xx => { let n = bate(xx, yy - 13, w, 17); if (xx < best[0] + wP + 8 && xx + w > best[0] - 8 && yy > best[1] - 8 && yy - 14 < best[1] + hP + 8) n += 1000; if (n < bn) { bn = n; bx = xx; } }); return bx; };
     if (N.RP) { const yy = y(N.RP) + 20; if (yy > yT + 14 && yy < yB) { const t = 'custo médio ' + milS(N.RP); rot.push([livre(t, yy), yy, t, corTxt(corEm(F, yy - 6))]); } }
     if (N.E1) { const yy = y(N.E1) - 8; if (yy > yT + 16 && yy < yB) { const t = 'vender ' + milS(N.E1); rot.push([livre(t, yy), yy, t, corTxt(corEm(F, yy - 6))]); } }
+    // v231 (pedido 13): números ligados em "Números na tela". Desviam da linha, do preço grande, do ponto de agora e dos outros rótulos;
+    // sem lugar, deslocam até 24 px; ainda batendo, somem (venda esperando, compra esperando, curto prazo, longo prazo, nesta ordem).
+    const uP = P[P.length - 1], ocup = [[best[0] - 8, best[1] - 8, wP + 16, hP + 16 + (velho ? 20 : 0)], [uP[0] - 16, uP[1] - 16, 32, 32]];
+    rot.forEach(r => ocup.push([r[0], r[1] - 13, larg(r[2], fR), 17]));
+    const sobre = (a, b) => a[0] < b[0] + b[2] + 4 && a[0] + a[2] + 4 > b[0] && a[1] < b[1] + b[3] + 3 && a[1] + a[3] + 3 > b[1];
+    const lugar = (t, y0) => { const w = larg(t, fR), xs = [20, W / 2 - w / 2, W - w - 40, W - w - 10]; let m = null;
+      [0, 8, -8, 16, -16, 24, -24].forEach(dy => { const yy = y0 + dy; if (yy - 13 < yT || yy > H - 4) return;
+        xs.forEach(xx => { const r = [xx, yy - 13, w, 17]; if (ocup.some(o => sobre(r, o))) return; const sc = Math.abs(dy) * 100 + bate(xx, yy - 13, w, 17); if (!m || sc < m.sc) m = {sc, xx, yy, r}; }); });
+      return m; };
+    const extra = (t, v) => { const yv = y(v), dentro = yv >= yT && yv <= yB, txt = dentro ? t : (yv < yT ? '↑ ' : '↓ ') + t, y0 = dentro ? yv + 5 : yv < yT ? yT + 14 : H - 6;
+      const m = lugar(txt, y0); if (!m) return; ocup.push(m.r); rot.push([m.xx, m.yy, txt, corTxt(corEm(F, m.yy - 6))]); if (dentro) riscos.push([yv, corTxt(corEm(F, yv))]); };
+    const NO = numLe(), ND = numDados(pAg), ariaN = [];
+    if (NO.lth) { if (ND.lt) extra('longo prazo ' + milS(ND.lt.v), ND.lt.v); ariaN.push(ND.lt ? `Custo de longo prazo em ${milS(ND.lt.v)} (dado de ${dBR(ND.lt.d)}).` : 'Custo de longo prazo: sem dado agora.'); }
+    if (NO.sth) { if (ND.st) extra('curto prazo ' + milS(ND.st.v), ND.st.v); ariaN.push(ND.st ? `Custo de curto prazo em ${milS(ND.st.v)} (dado de ${dBR(ND.st.d)}).` : 'Custo de curto prazo: sem dado agora.'); }
+    if (NO.ord) { if (ND.a) extra('compra esperando ' + ND.fx(ND.a), (ND.a.lo + ND.a.hi) / 2); if (ND.b) extra('venda esperando ' + ND.fx(ND.b), (ND.b.lo + ND.b.hi) / 2);
+      ariaN.push(ND.a || ND.b ? 'Ordens esperando: ' + [ND.a ? 'compra em ' + ND.fx(ND.a) : '', ND.b ? 'venda em ' + ND.fx(ND.b) : ''].filter(Boolean).join(', ') + '.' : 'Ordens esperando: sem dado agora.'); }
     const ult = P[P.length - 1], cPt = ult[1] >= yAg ? '#FFFFFF' : C.tinta;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = `<defs><clipPath id="hjCeu"><rect x="0" y="0" width="${W}" height="${yAg}"/></clipPath><clipPath id="hjAgua"><rect x="0" y="${yAg}" width="${W}" height="${Math.max(0, H - yAg)}"/></clipPath></defs>` +
@@ -9577,8 +9628,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       `<path d="${d}" fill="none" stroke="${C.tinta}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#hjCeu)"/>` +
       `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#hjAgua)"/>` +
       `<circle cx="${ult[0].toFixed(1)}" cy="${ult[1].toFixed(1)}" r="15" fill="${cPt}" opacity=".25"/><circle cx="${ult[0].toFixed(1)}" cy="${ult[1].toFixed(1)}" r="8" fill="${cPt}"/>` +
+      riscos.map(r => `<line x1="0" y1="${r[0].toFixed(1)}" x2="14" y2="${r[0].toFixed(1)}" stroke="${r[1]}" stroke-width="2.5"/>`).join('') +
       rot.map(r => `<text x="${r[0].toFixed(1)}" y="${r[1].toFixed(1)}" style="font:600 15px ${FONTE};fill:${r[3]}">${esc(r[2])}</text>`).join('');
-    svg.setAttribute('aria-label', `Preço do Bitcoin no último ano: ${pAg ? nfm(pAg) : ''}.` + (N.RP ? ` Custo médio do mercado em ${milS(N.RP)}.` : '') + (N.E1 ? ` Primeira venda do plano em ${milS(N.E1)}.` : ''));
+    svg.setAttribute('aria-label', `Preço do Bitcoin no último ano: ${pAg ? nfm(pAg) : ''}.` + (N.RP ? ` Custo médio do mercado em ${milS(N.RP)}.` : '') + (N.E1 ? ` Primeira venda do plano em ${milS(N.E1)}.` : '') + (ariaN.length ? ' ' + ariaN.join(' ') : ''));
     topoHoje = corEm(F, 1); const tp = $('hjTopo'); if (tp) tp.style.color = corTxt(topoHoje);
     corTopo();
   }
@@ -9613,6 +9665,16 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     ab.addEventListener('click', () => { painelHoje(); pn.hidden = false; try { $('hjAvX').focus(); } catch (e) {} });
     $('hjAvX').addEventListener('click', fecha);
     pn.addEventListener('click', ev => { if (ev.target === pn) return fecha(); if (ev.target.closest && ev.target.closest('a[href]')) pn.hidden = true; });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fecha(); });
+    document.addEventListener('tela', () => { pn.hidden = true; }); })();
+  // v231 (pedido 13): quadro "Números na tela" (igual ao do sino: ×, Esc, toque fora; o foco volta ao botão). Ligar/desligar repinta na hora.
+  (() => { const pn = $('hjNum'), ab = $('hjNumBt'); if (!pn || !ab) return;
+    const fecha = () => { if (pn.hidden) return; pn.hidden = true; try { ab.focus(); } catch (e) {} };
+    ab.addEventListener('click', () => { numLista(); pn.hidden = false; try { $('hjNumX').focus(); } catch (e) {} });
+    $('hjNumX').addEventListener('click', fecha);
+    pn.addEventListener('click', ev => { if (ev.target === pn) fecha(); });
+    pn.addEventListener('change', ev => { const k = ev.target && ev.target.dataset ? ev.target.dataset.k : null; if (!k) return; const o = numLe(); o[k] = !!ev.target.checked; numGrava(o);
+      try { pintaHoje(); } catch (e) { console.error(e); } });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fecha(); });
     document.addEventListener('tela', () => { pn.hidden = true; }); })();
 
@@ -9863,6 +9925,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const pinta = () => { const t = atual(); temaNv();
     try { painelHoje(); } catch (e) { console.error(e); }
     if (t === 'inicio') try { pintaHoje(); } catch (e) { console.error(e); }
+    if (t === 'inicio' && $('hjNum') && !$('hjNum').hidden) try { numLista(); } catch (e) {}
     if (t === 'sinais') try { pintaSinais(); } catch (e) { console.error(e); }
     if (t === 'plano') try { pintaPlano(); } catch (e) { console.error(e); }
     if (t === 'explorar') try { pintaExplorar(); } catch (e) { console.error(e); } };
@@ -9880,7 +9943,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 230; let ult = 0;
+(() => { const VERSAO = 231; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

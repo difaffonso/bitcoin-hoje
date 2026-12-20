@@ -310,3 +310,11 @@ Commit para voltar: v228 = 3f1a522 (git revert do commit "v229: …" ou checkout
 - Espaço (de baixo para cima): botões 52 px, frase 90 px, "N sustentam" (22/700). hTopo: cada metade com sinais ganha 1 fileira, o resto pela área das bolhas. Legenda "Bolha maior = liga um botão" (#sgLeg, 13 px) no topo, só com bolha grande.
 - Testado com window.__resumo de teste em 390×715 (área 715), 390×651, 360×576, claro e escuro: (a) Fundo + Venda real ligadas e Recompra falta 1, 9 × 9; (b) Recompra + Fundo, À vista "segurando" azul; (c) nada; (d) "Plano:" longo com Fed.
 
+
+## Pedido 13 (v231): números extras na tela Hoje
+Commit para voltar: v230 = b8c12b7 (git revert do commit "v231: …" ou checkout do index.html do b8c12b7).
+- Botão #hjNumBt (ícone de controles, "Números na tela") em #hjTopo, entre o do gráfico e o sino. Abre #hjNum (mesmo quadro do sino: .nvSino/.nvSinoC, ×, Esc, toque fora; foco volta ao botão) com 3 chaves (.hjSw, 56 px): Custo de longo prazo, Custo de curto prazo, Ordens esperando, cada uma com o valor de agora (custos com a data do dado; sem dado: "sem dado agora").
+- Chave nova btc-hoje-num-v1 = {lth, sth, ord} (dado do Diego, entra na cópia de segurança; começam desligadas). Ligar/desligar repinta na hora (pintaHoje).
+- Dados só de window.__lth.v, window.__sth.v e window.__livro (compra mais próxima abaixo e venda mais próxima acima do preço, a mesma escolha do cartão "Ordens esperando" do Explorar; texto por __livroFx). pubSth, pubLth e a busca do livro chamam __nvPinta.
+- No gráfico (script "telas", pintaHoje): rótulos 600 15px na cor do texto da faixa ("longo prazo X mil", "curto prazo X mil", "compra/venda esperando A–B mil" no meio da faixa) com risquinho de 14 px na borda esquerda na altura exata. Fora da escala: "↑"/"↓" na borda de cima/baixo, sem mudar lo/hi. Desviam da linha, do preço grande, do ponto de agora e dos outros rótulos (lugar()); deslocam até 24 px; sem lugar, somem (ordem de prioridade: longo, curto, compra, venda). "custo médio" e "vender" não mudaram (livre() igual). Sem dado: nada desenhado. Ligados entram no aria-label.
+- Tudo desligado = SVG idêntico à v230 (conferido). Só leitura: não entra no "Plano:", combinações, Curto prazo nem Simulador.
