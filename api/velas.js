@@ -7,6 +7,7 @@
 // Resposta: {s, nome, aberto, t, tf: {'4h': [...], '1D': [...], '3D': [...], '1W': [...], '1M': [...]}}
 // Cada vela: [início em ms UTC, abertura, máxima, mínima, fechamento, volume]
 // - 1D: um pregão, com a hora 00:00 UTC da data do pregão (como as velas diárias da OKX). O pregão de hoje é montado com as barras de 30 minutos.
+// - Câmbio (v235, s=BRL=, EUR=…): 24 h nos dias úteis; o 4h vira 6 velas por dia no relógio de Nova York.
 // - 4h: cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York (como no TradingView), com a hora real de início.
 //   A CNBC guarda só uns 3 meses de barras de 30 minutos, então o 4h tem perto de 130 velas.
 // - 3D: três pregões seguidos, contados desde o primeiro pregão de 2015, para a divisão não mudar de um dia para o outro.
@@ -50,7 +51,9 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const s = String((req.query && req.query.s) || '').trim().toUpperCase();
-  if (!/^\.?[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
+  // v235: câmbio da CNBC termina em "=" (BRL=, EUR=): aceita só três letras e um "=" no fim; o resto continua igual
+  const fx = /^[A-Z]{3}=$/.test(s);
+  if (!fx && !/^\.?[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
   try {
     const so = !!(req.query && req.query.p === '1'), agora = Date.now();
     const et = etAgora(), fim = et.slice(0, 8) + '235959';
@@ -69,11 +72,12 @@ module.exports = async (req, res) => {
     // e saem as barras sem nenhum movimento e sem volume (sobras depois do fechamento nos dias de meio pregão)
     const diasD = new Set(d.rows.map(x => x.et.slice(0, 8))), hoje = et.slice(0, 8);
     const dsem = new Date(diaUTC(et) * 1000).getUTCDay(); if (dsem >= 1 && dsem <= 5) diasD.add(hoje);
+    // v235: câmbio negocia 24 h nos dias úteis: vale o dia inteiro (no relógio de Nova York), não a janela da bolsa
     // B3 (WEGE3-BR, .SMLL): o pregão de São Paulo cai mais cedo no relógio de Nova York, então a janela é mais larga
-    const b3 = /-BR$|^\.(SMLL|BVSP)$/.test(s), [hI, hF] = b3 ? [700, 1800] : [930, 1600];
+    const b3 = /-BR$|^\.(SMLL|BVSP)$/.test(s), [hI, hF] = fx ? [0, 2400] : b3 ? [700, 1800] : [930, 1600];
     const reg = m30 ? m30.rows.filter(x => { const hm = +x.et.slice(8, 12); return hm >= hI && hm < hF && diasD.has(x.et.slice(0, 8)) && !(x.o === x.h && x.h === x.l && x.l === x.c && !x.v); }).sort((a, b) => a.ms - b.ms) : [];
     const hm = +et.slice(8, 12), ult = reg[reg.length - 1];
-    const aberto = !!(ult && ult.et.slice(0, 8) === et.slice(0, 8) && (b3 ? agora - ult.ms < 45 * 60e3 : hm >= 930 && hm < 1600));
+    const aberto = !!(ult && ult.et.slice(0, 8) === et.slice(0, 8) && (b3 || fx ? agora - ult.ms < 45 * 60e3 : hm >= 930 && hm < 1600));
     if (so) { // só a cotação: o último preço do pregão normal, ou o último fechamento diário se ele for mais novo
       const uD = d.rows[d.rows.length - 1], usa30 = ult && (!uD || ult.et.slice(0, 8) >= uD.et.slice(0, 8)), x = usa30 ? ult : uD;
       if (!x) throw new Error('sem cotação');
@@ -92,7 +96,7 @@ module.exports = async (req, res) => {
     // na B3, as primeiras 4 horas do pregão e o resto
     const ini = new Map(); reg.forEach(x => { const d0 = x.et.slice(0, 8); if (!ini.has(d0)) ini.set(d0, x.ms); });
     const H4 = junta(reg.map(x => [Math.round(x.ms / 1000), x.o, x.h, x.l, x.c, x.v, x.et, x.ms]),
-      r => r[6].slice(0, 8) + ((b3 ? r[7] - ini.get(r[6].slice(0, 8)) < 4 * 36e5 : +r[6].slice(8, 12) < 1330) ? 'a' : 'b'), (k, r) => r[0]);
+      r => r[6].slice(0, 8) + (fx ? String(Math.floor(+r[6].slice(8, 10) / 4)) : (b3 ? r[7] - ini.get(r[6].slice(0, 8)) < 4 * 36e5 : +r[6].slice(8, 12) < 1330) ? 'a' : 'b'), (k, r) => r[0]); // câmbio: 6 velas de 4 h por dia (0h, 4h, 8h… de Nova York)
     const corpo = {
       s, nome: d.nome || s,
       aberto,

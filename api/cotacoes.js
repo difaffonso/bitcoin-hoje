@@ -10,6 +10,7 @@
 //   Conferido em 16/12: pe, fpe, eps, feps, dividendyield (%), dividend, beta, mktcapView ('2.861T'), yrhiprice/yrloprice (com vírgula de milhar), yrhidate/yrlodate,
 //   ROETTM (%), NETPROFTTM (margem líquida %), DEBTEQTYQ (dívida/patrimônio em %: 12,14% = 0,12×), GROSMGNTTM (%), currencyCode. WEGE3-BR vem sem fpe/feps; MSTR sem dividendo.
 // Desdobramentos: fator = fechamento não ajustado ÷ ajustado da CNBC na data de entrega do balanço (NVDA: 40 até jul/2021, 10 até jun/2024).
+// GET ?q=busca&s=texto  v235: busca de símbolo (ver buscaSimbolo, mais abaixo)
 // GET ?q=plh&s=NVDA (&dbg=1 mostra o lucro de 12 meses de cada trimestre)  P/L normal da ação pela SEC (lucro por ação diluído dos balanços) e fechamentos mensais da CNBC (ajustados):
 //   {s, med, p25, p75, n, epsTTM, ult: {fim, entregue}, fonte} ou {s, sem: motivo}. Cache de 24 h.
 
@@ -203,9 +204,46 @@ async function plh(s, dbg) {
   return {...base, med: r2(quant(pls, 0.5)), p25: r2(quant(pls, 0.25)), p75: r2(quant(pls, 0.75))};
 }
 
+// ---- v235: busca de símbolo (Editar lista de Cotações) ----
+// GET ?q=busca&s=pala  até 8 opções da busca de símbolos da CNBC: {t, s, r: [{c (código da lista do app), n (nome), t (tipo)}]}
+// Só entram os tipos que o app sabe cotar: ação/fundo dos EUA, ação/fundo da B3 (-BR) e câmbio (BRL= → USDBRL, EUR= → EURUSD). Cache 1 dia.
+const FXUSD = ['EUR', 'GBP', 'AUD', 'NZD']; // cotadas em dólar (EURUSD); as outras são dólar contra a moeda (USDBRL)
+function opcaoDe(x) {
+  const sym = String(x.symbolName || x.symbol || '').toUpperCase().trim(), nome = String(x.companyName || x.name || x.altName || '').trim();
+  const it = String(x.issueType || x.assetType || x.type || '').toUpperCase(), ex = String(x.exchangeName || x.exchange || '').toUpperCase(), pais = String(x.countryCode || '').toUpperCase();
+  if (!sym || !nome) return null;
+  let m = /^([A-Z]{3})=$/.exec(sym);
+  if (m) return m[1] === 'USD' ? null : {c: FXUSD.includes(m[1]) ? m[1] + 'USD' : 'USD' + m[1], n: nome, t: 'câmbio'};
+  const fundo = /ETF|FUND|ETN/.test(it);
+  if ((m = /^([A-Z]{4}\d{1,2})-BR$/.exec(sym))) return {c: m[1], n: nome, t: fundo ? 'fundo B3' : 'B3'};
+  if (/^[A-Z]{1,5}(\.[A-Z])?$/.test(sym) && (pais === 'US' || /NYSE|NASDAQ|AMEX|ARCA|BATS|CBOE/.test(ex))) return {c: sym, n: nome, t: fundo ? 'fundo EUA' : 'ação EUA'};
+  return null;
+}
+async function buscaSimbolo(q) {
+  const url = 'https://symlookup.cnbc.com/symservice/symlookup.do?prefix=' + encodeURIComponent(q) + '&partnerid=20064&pgok=1&pgsize=30';
+  const j = await pega(url, 6000), L = Array.isArray(j) ? j : (j && (j.results || j.data || j.symbols)) || [];
+  if (!Array.isArray(L)) throw new Error('resposta sem lista');
+  const vistos = new Set(), r = [];
+  L.forEach(x => { const o = x && typeof x === 'object' ? opcaoDe(x) : null; if (o && !vistos.has(o.c)) { vistos.add(o.c); r.push(o); } });
+  return r.slice(0, 8);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (req.query && req.query.q === 'busca') {
+    const s = String(req.query.s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 .&-]/g, '').trim().slice(0, 30);
+    if (s.length < 2) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'busca curta'})); }
+    try {
+      const r = await buscaSimbolo(s);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
+      res.statusCode = 200; return res.end(JSON.stringify({t: Date.now(), s, r}));
+    } catch (e) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.statusCode = 502; return res.end(JSON.stringify({s, erro: String(e && e.message || e)}));
+    }
+  }
   if (req.query && req.query.q === 'plh') {
     const s = String(req.query.s || '').trim().toUpperCase();
     if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) { res.statusCode = 400; return res.end(JSON.stringify({erro: 'símbolo inválido'})); }
