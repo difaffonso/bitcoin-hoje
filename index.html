@@ -3630,7 +3630,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 223. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 224. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4567,6 +4567,18 @@ try { velasTV = (() => {
     ['GEV', 'GE Vernova', 'GEV'], ['CEG', 'Constellation', 'CEG'], ['FCX', 'Freeport', 'FCX'], ['ABT', 'Abbott', 'ABT'], ['SYK', 'Stryker', 'SYK'],
     ['WEGE3', 'WEG', 'WEGE3', 'WEGE3-BR'], ['SMLL', 'Small caps B3', 'SMLL', '.SMLL']]
     .map(([k, nome, curto, yh]) => ({k, nome, curto, yh: yh || k, idx: /^\./.test(yh || ''), br: /-BR$|^\.(SMLL|BVSP)$/.test(yh || '')}));
+  // v224 (pedido do Diego 20/12): todos os ativos da lista de Cotações (cotacoes-lista-v1, só lida) também têm gráfico. Mesmo código da lista como chave.
+  // Ações, índices e câmbio: /api/velas.js (CNBC). Cripto: velas da OKX direto do aparelho (ok = par da OKX). Sem ficha em índice, câmbio e cripto (sf).
+  const JA = {BTCUSDT: 'BTC', SPX: 'SPX', SMLL: 'SMLL', WEGE3: 'WEGE3'}, INDG = {NDX: ['.NDX', 'Nasdaq 100'], IXIC: ['.IXIC', 'Nasdaq'], DJI: ['.DJI', 'Dow Jones'], VIX: ['.VIX', 'VIX'], RUT: ['.RUT', 'Russell 2000'], IBOV: ['.BVSP', 'Ibovespa'], DXY: ['.DXY', 'Índice do dólar']};
+  const grDe = c => { const o = grDe0(c); if (o) o.lista = true; return o; };
+  const grDe0 = c => { let m; if (JA[c] || ATIVOS.some(a => a.k === c)) return null;
+    if (INDG[c]) return {k: c, nome: INDG[c][1], curto: c, yh: INDG[c][0], idx: true, br: c === 'IBOV', sf: true};
+    if ((m = /^(EUR|GBP|AUD|NZD)USD$/.exec(c))) return {k: c, nome: c.slice(0, 3) + '/USD', curto: c, yh: m[1] + '=', fx: true, sf: true};
+    if ((m = /^USD(BRL|JPY|CHF|CAD|MXN|CNY|ARS|CLP|COP)$/.exec(c))) return {k: c, nome: 'USD/' + m[1], curto: c, yh: m[1] + '=', fx: true, sf: true};
+    if ((m = /^([A-Z0-9]{2,10})(USDT|USDC|BTC|ETH|USD)$/.exec(c)) && !/^[A-Z]{4}\d{1,2}$/.test(c)) { const q = m[2] === 'USD' ? 'USDT' : m[2]; return {k: c, nome: m[1] + '/' + q, curto: m[1] + (q === 'USDT' ? '' : '/' + q), yh: m[1] + '-' + q, ok: m[1] + '-' + q, q, sf: true}; }
+    if (/^[A-Z]{4}\d{1,2}$/.test(c)) return {k: c, nome: c, curto: c, yh: c + '-BR', br: true};
+    return /^[A-Z0-9.]{1,12}$/.test(c) ? {k: c, nome: c, curto: c, yh: c} : null; };
+  try { const L = JSON.parse(localStorage.getItem('cotacoes-lista-v1') || 'null'); (Array.isArray(L) ? L : []).forEach(c => { const o = typeof c === 'string' && grDe(c); if (o) ATIVOS.push(o); }); } catch (e) {}
   const API = /bitcoin-hoje/.test(location.hostname) ? '/api/velas.js' : 'https://bitcoin-hoje-inky.vercel.app/api/velas.js';
   const TFS = [['4h', '4h', '4H', '4 horas'], ['1D', 'D', '1Dutc', '1 dia'], ['3D', '3D', '3Dutc', '3 dias'], ['1W', 'S', '1Wutc', '1 semana'], ['1M', 'M', '1Mutc', '1 mês']];
   // médias do gráfico: [período, cor, tipo]; a MA 300 é simples, as EMAs 400 e 500 são longas; a 500 entra ligada uma vez (versão 79), depois segue a escolha dele
@@ -4758,10 +4770,11 @@ try { velasTV = (() => {
   const sonda = document.createElement('span'); sonda.style.display = 'none'; document.body.appendChild(sonda);
   const cor = v => { sonda.style.color = `var(${v})`; return getComputedStyle(sonda).color; };
   const alfa = (c, a) => { const m = String(c).match(/[\d.]+/g); return m && m.length >= 3 ? `rgba(${m[0]},${m[1]},${m[2]},${a})` : c; };
+  const NFD = {}, nfD = d => NFD[d] || (NFD[d] = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d}));
   const nfp = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0}), nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   // fB: preço do Bitcoin (Início); fP: preço do gráfico, com centavos nas ações
   const nf2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}), nfc = new Intl.NumberFormat('pt-BR', {notation: 'compact', maximumFractionDigits: 1});
-  const fB = v => nfp.format(v), fP = v => (st.ativo === 'BTC' ? nfp : nf2).format(v), fV = v => st.ativo === 'BTC' ? nfp.format(v) : nfc.format(v), f1 = v => v == null ? '–' : nf1.format(v);
+  const fB = v => nfp.format(v), fP = v => (st.ativo === 'BTC' ? nfp : nfD(atv().dec || 2)).format(v), fV = v => st.ativo === 'BTC' ? nfp.format(v) : nfc.format(v), f1 = v => v == null ? '–' : nf1.format(v);
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const quando = (t, hora) => { const d = new Date(t * 1000); const s = `${d.getUTCDate()} ${MES[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`;
     return hora ? s + ` ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` : s; };
@@ -5837,7 +5850,9 @@ try { velasTV = (() => {
   function fonte() {
     const v = DA()[st.tf].vivo, hora = d => d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
     if (!ehBTC()) { const a = atv(), D = DA(), m = D.meta || {};
-      $('tvFonte').textContent = (v ? `Velas de ${a.nome} (${a.idx ? 'índice ' + a.nome : a.k}, em ${a.br ? 'real, com uns 15 minutos de atraso' : 'dólar'}), das barras públicas da CNBC, buscadas às ${hora(new Date(v))}; a página busca de novo a cada minuto com o gráfico aberto.`
+      if (a.ok) { $('tvFonte').textContent = (v ? `Velas de ${a.nome} (par ${a.ok}), da OKX, buscadas às ${hora(new Date(v))}; a página busca de novo a cada minuto com o gráfico aberto.` : D.erro ? `Não consegui buscar as velas de ${a.nome} agora. A página tenta de novo a cada minuto.` : `Buscando as velas de ${a.nome}…`) +
+        ` Cripto negocia 24 horas; as velas de 1 dia, 3 dias, semana e mês fecham à meia-noite UTC (21h de Brasília). ${zTxt()} Suas marcações ficam separadas por ativo.`; return; }
+      $('tvFonte').textContent = (v ? `Velas de ${a.nome} (${a.idx ? 'índice ' + a.nome : a.fx ? 'câmbio ' + a.nome : a.k}, ${a.fx ? 'cotação' : 'em ' + (a.br ? 'real, com uns 15 minutos de atraso' : 'dólar')}), das barras públicas da CNBC, buscadas às ${hora(new Date(v))}; a página busca de novo a cada minuto com o gráfico aberto.`
         : D.erro ? `Não consegui buscar as velas de ${a.nome} agora. A página tenta de novo a cada minuto.` : `Buscando as velas de ${a.nome}…`) +
         ` A bolsa americana negocia das 11h30 às 18h de Brasília (10h30 às 17h quando os EUA estão no horário de verão); fora disso a última vela fica parada${v && m.aberto === false ? ', e agora ela está fechada' : ''}.` +
         ` No 4h, cada pregão vira duas velas, das 9h30 às 13h30 e das 13h30 às 16h de Nova York, como no TradingView; a fonte só guarda uns 3 meses dessas barras, então o 4h tem perto de 130 velas e a EMA 200 não aparece nele. O 3D junta três pregões seguidos, contados desde o começo de 2015; o semanal e o mensal juntam os pregões da semana e do mês.` +
@@ -5920,28 +5935,35 @@ try { velasTV = (() => {
   async function acaoVivo(k, forca) {
     const a = ATIVOS.find(x => x.k === k); if (!a || k === 'BTC') return; const D = dadosA[k] || (dadosA[k] = vazioA());
     if (D.buscando || (D.tentou && !forca)) return; D.tentou = true; D.buscando = true; let ok = false; const tinha = D[st.tf].rows.length > 0;
-    try { const j = await busca(API + '?s=' + encodeURIComponent(a.yh), 15000);
+    try { const j = a.ok ? await velasOkx(a.ok) : await busca(API + '?s=' + encodeURIComponent(a.yh), 15000);
       if (j && j.tf) TFS.forEach(([tf]) => { const r = (Array.isArray(j.tf[tf]) ? j.tf[tf] : []).filter(x => Array.isArray(x) && x.length >= 5 && x.slice(0, 5).every(v => typeof v === 'number' && isFinite(v)))
         .map(x => [x[0], x[1], x[2], x[3], x[4], typeof x[5] === 'number' ? x[5] : null]);
         if (r.length) { D[tf] = {rows: r, vivo: Date.now()}; ok = true; } });
-      if (ok) D.meta = {aberto: !!j.aberto}; D.erro = !ok;
+      if (ok) { D.meta = {aberto: !!j.aberto}; const r = D['1D'].rows, u = r.length ? r[r.length - 1][4] : 0; a.dec = !(u > 0) ? 2 : u < 1 ? 6 : u < 20 ? 4 : 2; if (st.ativo === k) casas(); } D.erro = !ok;
     } finally { D.buscando = false; if (st.ativo === k) { if (!pend) monta(tinha); else { fonte(); pintaVar(); } }
       if (!ok && !D[st.tf].rows.length && (D.falhas = (D.falhas || 0) + 1) <= 3) setTimeout(() => { if (st.ativo === k) acaoVivo(k, true); }, 4000); else if (ok) D.falhas = 0; }
   }
+  // v224: cripto da lista (não BTC): velas da OKX direto do aparelho, os 5 tempos, no mesmo formato do /api/velas.js
+  async function velasOkx(inst) { const tf = {};
+    await Promise.all(TFS.map(async ([k, , bar]) => { try { const j = await busca(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(inst)}&bar=${bar}&limit=300`, 12000);
+      if (j && j.code === '0' && Array.isArray(j.data)) tf[k] = j.data.map(r => [+r[0], +r[1], +r[2], +r[3], +r[4], +r[5]]).filter(r => r.every(v => isFinite(v))).reverse(); } catch (e) {} }));
+    return {tf, aberto: true}; }
+  // v224: casas decimais pelo preço (ETH/BTC, câmbio); BTC continua sem casas
+  const casas = () => { const d = ehBTC() ? 0 : atv().dec || 2; try { velas.applyOptions({priceFormat: {type: 'custom', formatter: fP, minMove: Math.pow(10, -d)}}); } catch (e) {} };
   // com o gráfico aberto, busca uma vez os outros ativos, um de cada vez, para a troca ser imediata
   let preBuscando = false;
   async function preBusca() { if (preBuscando || !naTela()) return; preBuscando = true;
-    try { for (const a of ATIVOS) { if (a.k === 'BTC' || a.k === st.ativo || (dadosA[a.k] && dadosA[a.k].tentou)) continue; if (!naTela()) break; await acaoVivo(a.k); } } finally { preBuscando = false; } }
+    try { for (const a of ATIVOS) { if (a.k === 'BTC' || a.lista || a.k === st.ativo || (dadosA[a.k] && dadosA[a.k].tentou)) continue; if (!naTela()) break; await acaoVivo(a.k); } } finally { preBuscando = false; } }
   function poeAtivo(k) { if (k === st.ativo || !ATIVOS.some(a => a.k === k)) return;
-    st.ativo = k; modo = null; pend = null; sel = null; miraA = null; hist.length = 0; des = lerDes(); pintaModos(); pintaAtv(); dica(); escalaArco(); try { aplicaInd(); } catch (e) {} try { pintaAlr(); if (alrSel) fechaAlrEd(); } catch (e) {} }
+    st.ativo = k; modo = null; pend = null; sel = null; miraA = null; hist.length = 0; des = lerDes(); pintaModos(); pintaAtv(); dica(); escalaArco(); casas(); try { aplicaInd(); } catch (e) {} try { pintaAlr(); if (alrSel) fechaAlrEd(); } catch (e) {} }
   function pintaAtv() { const s = $('tvAtv'); if (!s) return;
     if (!s.options.length) s.innerHTML = ATIVOS.map(a => `<option value="${a.k}">${esc(a.idx ? a.nome : a.nome + ' (' + a.k + ')')}</option>`).join('');
     s.value = st.ativo; $('tvAtvT').textContent = atv().curto;
-    const fb = $('tvFicha'); if (fb) { fb.hidden = atv().idx; const B = st.ativo === 'BTC'; // v203: ficha em ação; v210: também no BTC (cor pelo Ciclo)
+    const fb = $('tvFicha'); if (fb) { fb.hidden = atv().idx || atv().sf; const B = st.ativo === 'BTC'; // v203: ficha em ação; v210: também no BTC (cor pelo Ciclo)
       const k = fb.hidden ? null : B ? ({az: 'barata', vm: 'cara', ci: 'normal'})[window.__fichaBTCSelo && window.__fichaBTCSelo()] : window.__fichaSelo ? window.__fichaSelo(atv().yh, atv().k) : null; // v206: cor pelo selo
       fb.classList.toggle('az', k === 'barata'); fb.classList.toggle('vm', k === 'cara'); fb.classList.toggle('ci', k === 'normal'); fb.setAttribute('aria-label', B ? 'Ficha do Bitcoin' : 'Ficha da ação'); } }
   document.addEventListener('ficha-mudou', () => { try { pintaAtv(); } catch (e) {} });
-  $('tvFicha').addEventListener('click', () => { const a = atv(); if (!window.__ficha || a.idx) return; if (a.k === 'BTC') window.__ficha('BTC', 'BTC', 'Bitcoin'); else window.__ficha(a.yh, a.k, a.nome); });
+  $('tvFicha').addEventListener('click', () => { const a = atv(); if (!window.__ficha || a.idx || a.sf) return; if (a.k === 'BTC') window.__ficha('BTC', 'BTC', 'Bitcoin'); else window.__ficha(a.yh, a.k, a.nome); });
   $('tvAtv').addEventListener('change', ev => { const k = ev.target.value; if (k === st.ativo) return; poeAtivo(k); monta();
     if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); setTimeout(preBusca, 1500); });
   setInterval(() => { if (!ehBTC() && naTela()) acaoVivo(st.ativo, true); preBusca(); }, 60000);
@@ -6133,7 +6155,7 @@ try { velasTV = (() => {
     alGuarda(l.filter(a => !a.o).concat(novos)); alMudou(); }
   window.__alPlano = () => { try { alPlano(); } catch (e) { console.error(e); } };
   window.__alSeloRefaz = () => { try { alSelo(); } catch (e) {} };
-  window.__grDesenha = () => { try { desenha(); } catch (e) {} }; window.__grLivro = () => { if (!ehBTC()) return; if (st.ind.livro === true) agendaDes(); if (st.ind.lvp === true) { try { agenda(); } catch (e) {} } }; window.__grSimOff = () => st.ind.sim === false; window.__grAtivo = () => st.ativo; window.__grPreco = () => precoDe('BTC'); window.__grY = v => { try { return yDe(v); } catch (e) { return null; } };
+  window.__grDesenha = () => { try { desenha(); } catch (e) {} }; window.__grLivro = () => { if (!ehBTC()) return; if (st.ind.livro === true) agendaDes(); if (st.ind.lvp === true) { try { agenda(); } catch (e) {} } }; window.__grSimOff = () => st.ind.sim === false; window.__grAtivo = () => st.ativo; window.__grTem = c => { if (JA[c]) return JA[c]; if (ATIVOS.some(a => a.k === c)) return c; const o = grDe(c); if (!o) return null; ATIVOS.push(o); const sA = $('tvAtv'); if (sA) sA.innerHTML = ''; pintaAtv(); return c; }; window.__grNome = (c, nome) => { const a = ATIVOS.find(x => x.k === c); if (a && a.lista && nome && a.nome !== nome) { a.nome = nome; const sA = $('tvAtv'); if (sA) { sA.innerHTML = ''; pintaAtv(); } } }; window.__grPreco = () => precoDe('BTC'); window.__grY = v => { try { return yDe(v); } catch (e) { return null; } };
   // v185: avisos de preço comuns (BTC) no stop e nos alvos da posição do Simulador; não repete um que já existe no mesmo preço
   window.__alSimCria = ps => { const agora = precoDe('BTC'); if (!(agora > 0)) return null; const l = alLista(); let n = 0;
     ps.forEach(v => { v = Math.round(v); if (!(v > 0) || l.filter(a => !a.o).length >= 60 || l.some(a => a.ativo === 'BTC' && !a.o && !a.disp && Math.abs(a.p - v) < 1)) return;
@@ -6153,7 +6175,9 @@ try { velasTV = (() => {
         const n = Math.max(2, Math.min(100, Math.ceil((agora - desde) / 60000) + 1));
         const j = await busca(`https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1m&limit=${n}`);
         if (j && j.code === '0' && Array.isArray(j.data) && j.data.length) { ex.BTC = {barras: j.data.map(r => [+r[0], +r[2], +r[3]]), ult: +j.data[0][4]}; ultChecaBTC.t = agora; } }
-      const acs = ks.filter(k => k !== 'BTC'), sy = k => (ATIVOS.find(x => x.k === k) || {}).yh || k;
+      const okA = k => (ATIVOS.find(x => x.k === k) || {}).ok; // v224: cripto da lista pelo ticker da OKX
+      await Promise.all(ks.filter(okA).map(async k => { try { const j = await busca('https://www.okx.com/api/v5/market/ticker?instId=' + encodeURIComponent(okA(k))); const u = j && j.data && j.data[0] && +j.data[0].last; if (u > 0) ex[k] = {barras: [], ult: u}; } catch (e) {} }));
+      const acs = ks.filter(k => k !== 'BTC' && !okA(k)), sy = k => (ATIVOS.find(x => x.k === k) || {}).yh || k;
       if (acs.length) { const j = await busca(BASE + '/api/cotacoes.js?u=' + encodeURIComponent(acs.map(sy).join(',')), 9000);
         if (j && j.q) acs.forEach(k => { const q = j.q[sy(k)]; if (q && nf(q.p) && q.p > 0) ex[k] = {barras: [], ult: q.p}; }); }
       const l = alLista(), tocaram = [];
@@ -8682,6 +8706,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const CRIPTO = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'ADA', 'DOGE', 'LTC', 'LINK', 'DOT', 'AVAX', 'TRX', 'TON', 'SUI', 'BCH', 'XLM', 'UNI', 'AAVE', 'NEAR', 'HBAR', 'PEPE', 'SHIB'];
   const IND = {SPX: ['.SPX', 'S&P 500'], NDX: ['.NDX', 'Nasdaq 100'], IXIC: ['.IXIC', 'Nasdaq'], DJI: ['.DJI', 'Dow Jones'], VIX: ['.VIX', 'VIX'], RUT: ['.RUT', 'Russell 2000'], IBOV: ['.BVSP', 'Ibovespa'], SMLL: ['.SMLL', 'Small caps B3'], DXY: ['.DXY', 'Índice do dólar']};
   const GRAF = {BTCUSDT: 'BTC', MSTR: 'MSTR', SPX: 'SPX', CCJ: 'CCJ', VST: 'VST', NVDA: 'NVDA', MRVL: 'MRVL', GEV: 'GEV', CEG: 'CEG', FCX: 'FCX', ABT: 'ABT', SYK: 'SYK', WEGE3: 'WEGE3', SMLL: 'SMLL'}; // os que o gráfico de velas já tem
+  const grafDe = c => GRAF[c] || (window.__grTem ? window.__grTem(c) : null); // v224: todo ativo da lista tem gráfico (o Gráfico cria o que faltar)
   function tipo(c) {
     let m = /^([A-Z0-9]{2,10})(USDT|USDC|BTC|ETH|USD)$/.exec(c);
     if (m && (CRIPTO.includes(m[1]) || /^USD[TC]$/.test(m[2]))) return {c, t: 'cripto', id: m[1] + '-' + (m[2] === 'USD' ? 'USDT' : m[2]), q: m[2], base: m[1]};
@@ -8761,7 +8786,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const poeH = (el, h) => { if (el.__h !== h) { el.__h = h; el.innerHTML = h; } };
   // cada ativo tem um quadrado e uma linha feitos uma vez só; atualizar troca só os valores (sem piscar, sem perder a rolagem nem o marcado)
   const NOS = new Map();
-  const no = c => { let n = NOS.get(c); if (n) return n; const x = tipo(c), g = GRAF[c];
+  const no = c => { let n = NOS.get(c); if (n) return n; const x = tipo(c), g = grafDe(c); if (g && window.__grNome) { try { window.__grNome(g, nomeDe(x) || c); } catch (e) {} }
     const q = document.createElement('button'); q.type = 'button'; q.className = 'cqQ'; q.dataset.c = c; q.innerHTML = '<span class="t"></span><span class="v"></span><span class="p"></span>';
     const r = document.createElement('div'); r.className = 'cqR' + (g ? ' gr' : ''); r.dataset.c = c;
     if (g) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.dataset.graf = g; r.setAttribute('aria-label', 'Abrir o gráfico de ' + rot(x)); }
@@ -8790,9 +8815,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const q = ult[c], v = vDe(c), e = extDe(c);
     poeTx($('cqPnN'), nomeP(x, q)); poeTx($('cqPnP'), q ? nf(q.p, casas(x, q.p)) : 'sem cotação'); poeTx($('cqPnV'), v == null ? '' : pct(v)); $('cqPnV').className = kDe(v);
     poeH($('cqPnS'), [e ? extH(x, e) : '', q && q.atraso ? '<span>com atraso</span>' : '', q && q.tm ? `<span>cotação ${esc(hora(q.tm))}</span>` : ''].filter(Boolean).join(''));
-    $('cqPnG').hidden = !GRAF[c]; $('cqPnF').hidden = !temFicha(x); $('cqPnG').parentElement.hidden = !GRAF[c] && !temFicha(x);
+    $('cqPnG').hidden = !grafDe(c); $('cqPnF').hidden = !temFicha(x); $('cqPnG').parentElement.hidden = !grafDe(c) && !temFicha(x);
     pn.hidden = false; }
-  function pinta() {
+  // v224: o Gráfico pode ficar pronto depois da lista; aqui cada linha ganha o toque do gráfico e o nome certo quando ele já existe
+  const marcaGraf = () => NOS.forEach((n, c) => { const r = n && n.r; if (!r || r.dataset.graf) return; const g = grafDe(c); if (!g) return; const x = tipo(c);
+    r.classList.add('gr'); r.setAttribute('role', 'button'); r.tabIndex = 0; r.dataset.graf = g; r.setAttribute('aria-label', 'Abrir o gráfico de ' + rot(x));
+    if (window.__grNome) try { window.__grNome(g, nomeDe(x) || c); } catch (e) {} });
+  function pinta() { marcaGraf();
     const V = visiveis(), up = V.filter(x => vDe(x.c) > 0).length, dn = V.filter(x => vDe(x.c) < 0).length;
     poeTx($('cqSobe'), up + (up === 1 ? ' sobe' : ' sobem')); poeTx($('cqCai'), dn + (dn === 1 ? ' cai' : ' caem'));
     document.querySelectorAll('.cqVis [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vista ? 'true' : 'false'));
@@ -8851,16 +8880,16 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     let n = 0; const poe = () => { const s = $('tvAtv'); if (s && [...s.options].some(o => o.value === k)) { if (s.value !== k) { s.value = k; s.dispatchEvent(new Event('change')); } return; } if (++n < 40) setTimeout(poe, 150); }; setTimeout(poe, 150); };
   // vindo do widget da tela de início: ?g=CÓDIGO abre o gráfico desse ativo (ou Cotações, se o gráfico não tiver o ativo)
   (() => { let g = null; try { g = new URLSearchParams(location.search).get('g'); } catch (e) {} if (!g) return;
-    window.__gIni = GRAF[g] || null;
-    try { history.replaceState(null, '', location.pathname + (GRAF[g] ? '#tecnica' : '#cotacoes')); } catch (e) {}
-    if (GRAF[g]) abreGraf(GRAF[g]); else { const a = document.querySelector('#lado a[data-ir="cotacoes"]'); if (a) a.click(); } })();
+    window.__gIni = grafDe(g) || null;
+    try { history.replaceState(null, '', location.pathname + (grafDe(g) ? '#tecnica' : '#cotacoes')); } catch (e) {}
+    if (grafDe(g)) abreGraf(grafDe(g)); else { const a = document.querySelector('#lado a[data-ir="cotacoes"]'); if (a) a.click(); } })();
   // v222: ⓘ abre a ficha; na Lista, tocar na linha abre o gráfico (como antes); no Mapa, tocar marca o quadrado e mostra o painel de baixo
   const abreFicha = (sym, c) => { if (window.__ficha) window.__ficha(sym, c, sym === 'BTC' ? 'Bitcoin' : NOMEA[c] || ''); };
   $('cqL').addEventListener('click', ev => { const fb = ev.target.closest('[data-ficha]'); if (fb) { ev.stopPropagation(); abreFicha(fb.dataset.ficha, fb.dataset.c); return; } const i = ev.target.closest('[data-graf]'); if (i) abreGraf(i.dataset.graf); });
   $('cqL').addEventListener('keydown', ev => { if (ev.target.closest('[data-ficha]')) return; const i = ev.target.closest('[data-graf]'); if (i && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); abreGraf(i.dataset.graf); } });
   $('cqMapa').addEventListener('click', ev => { const b = ev.target.closest('.cqQ'); if (!b) return; marcado = marcado === b.dataset.c ? null : b.dataset.c;
     NOS.forEach((n, c) => n.q.setAttribute('aria-pressed', marcado === c ? 'true' : 'false')); painel(); });
-  $('cqPnG').addEventListener('click', () => { if (marcado && GRAF[marcado]) abreGraf(GRAF[marcado]); });
+  $('cqPnG').addEventListener('click', () => { if (marcado && grafDe(marcado)) abreGraf(grafDe(marcado)); });
   $('cqPnF').addEventListener('click', () => { const n = marcado && NOS.get(marcado); if (!n || !temFicha(n.x)) return; n.x.t === 'cripto' ? abreFicha('BTC', 'BTC') : abreFicha(n.x.id, marcado); });
   document.querySelector('.cqVis').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b || b.dataset.v === vista) return; vista = b.dataset.v; por('btc-cot-vista-v1', vista); pinta(); });
   document.querySelector('.cqFil').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; pinta(); } else if (ev.target.closest('#cqOrd')) { ordAlta = !ordAlta; pinta(); } });
@@ -9574,7 +9603,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 223; let ult = 0;
+(() => { const VERSAO = 224; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

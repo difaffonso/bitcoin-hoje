@@ -257,3 +257,11 @@ Commits para voltar: v221 = c74436e · v222 = 119c1c1 · v223 = 5ded961 (Minha p
 - "Próxima venda do plano" (#psProxS): 1º degrau não vendido de __escadaD; toque abre a Escada.
 - Folhas (window.__folha, data-folha="id"): Mudar números (#psNumF, mesmos ids e salvamento; Colar, + Ordem, Apagar tudo com confirmação), Anotar (#psAnF: Comprei/Vendi, data, preço, valor ↔ quantidade, foto do dia por window.__nvVer, frase do plano: compra = __idxF.planoC, venda = no degrau ou não por LIM.degrau; grava pelo formulário antigo do diário), Escada (#escEd), Diário (#diario), Cópia (#bkS).
 - data-alvo que aponta para uma folha dentro da Posição abre a folha (Plano "Ajustar níveis" → escEd, link do Diário → diario, Índice). CAT: Escada, Anotar, Quanto falta para empatar, Próxima venda, Mudar números, Cópia de segurança.
+
+## Gráfico de todos os ativos de Cotações (v224)
+- Pedido do Diego 20/12. O Gráfico lê cotacoes-lista-v1 (só leitura) e acrescenta ao ATIVOS cada código que ainda não tem (grDe, marca lista: true; chave = o código da lista). Ativo novo em Editar lista entra na hora (window.__grTem); Cotações dá o nome (window.__grNome) e usa grafDe(c) no lugar do GRAF.
+- Ações, índices (.NDX, .DJI…) e câmbio (EUR=…): /api/velas.js como antes. Cripto (ETHUSDT, ETHBTC…): velas da OKX direto do aparelho (velasOkx, 5 tempos, 300 velas). Sem ficha em índice, câmbio e cripto (sf).
+- Casas decimais pelo preço (a.dec: < 1 = 6, < 20 = 4, senão 2; BTC 0), também no passo da escala (casas()).
+- Alertas desses ativos: só no app (cripto pelo ticker da OKX, o resto por /api/cotacoes.js); o servidor continua só com os 7 de A.ATIVOS. preBusca não busca os da lista antes (só ao abrir).
+- Commit: v224 = (ver git log, "v224: gráfico de todos os ativos de Cotações").
+
