@@ -174,7 +174,18 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 .cqPnL b{font:800 19px/24px Gabarito,system-ui,sans-serif}.cqPnL span{font:700 16px/24px Gabarito,system-ui,sans-serif}
 .cqPnS{margin:4px 0 0;min-height:19px;font:400 14px/19px Gabarito,system-ui,sans-serif;color:var(--nvTi);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .cqPnS:empty{display:none}
-.cqPnB{display:flex;gap:8px;margin-top:10px}.cqPnB .nvBt{flex:1;min-height:46px}
+.cqPnB{display:flex;gap:8px;margin-top:10px}.cqPnB .nvBt{flex:1;min-height:46px;padding:0 8px}
+/* v227: Projeção de um ativo com posição aberta (folha #pjF, aberta pelo painel de Cotações) */
+.pjH{display:flex;justify-content:space-between;margin-top:6px;font:600 13px/18px Gabarito,system-ui,sans-serif;color:var(--mut)}
+.pjR{display:flex;align-items:baseline;gap:10px;min-height:44px;padding-top:10px;box-sizing:border-box;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.pjR b{width:96px;flex:none;font:700 18px/24px Gabarito,system-ui,sans-serif}.pjR span{min-width:0;font:400 14px/24px Gabarito,system-ui,sans-serif;color:var(--mut)}
+.pjR span.vd{color:var(--nvConT)}.pjR span.cp{color:var(--nvFavT)}.pjR.ag span{color:var(--nvTi);font-weight:700}
+.pjR i{margin-left:auto;flex:none;font:700 18px/24px Gabarito,system-ui,sans-serif;font-style:normal}
+.pjS{margin-top:18px;padding:14px 16px;border-radius:18px;background:var(--nvCard)}.pjS p{margin:0}
+.pjS small{display:block;font:600 13px/18px Gabarito,system-ui,sans-serif;color:var(--mut)}
+#pjV{font:800 30px/36px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}#pjP{margin:2px 0 6px;font-size:15px;font-variant-numeric:tabular-nums}
+#pjP .up{color:var(--nvFavT)}#pjP .dn{color:var(--nvConT)}
+#pjIn{width:100%;height:44px;margin:4px 0 0;accent-color:var(--nvA1);cursor:pointer}#pjVolta{margin-top:6px}
 .cqF{color:var(--nvFavT)}.cqC{color:var(--nvConT)}.cqZ{color:var(--mutN,light-dark(#43506B,#B4C2DB))}
 .cqX{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .cqX svg{width:14px;height:14px;flex:none}
@@ -1901,9 +1912,19 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <section class="cqPn" id="cqPn" hidden aria-live="polite" aria-label="Ativo marcado">
     <div class="cqPnL"><h2 id="cqPnN"></h2><b id="cqPnP"></b><span id="cqPnV"></span></div>
     <p class="cqPnS" id="cqPnS"></p>
-    <div class="cqPnB"><button type="button" class="nvBt" id="cqPnG">Gráfico</button><button type="button" class="nvBt sec" id="cqPnF">Ver ficha</button></div>
+    <div class="cqPnB"><button type="button" class="nvBt" id="cqPnG">Gráfico</button><button type="button" class="nvBt sec" id="cqPnF">Ver ficha</button><button type="button" class="nvBt sec" id="cqPnJ" hidden>Projeção</button></div>
   </section>
 </section>
+<div class="nvFolha" id="pjF" hidden role="dialog" aria-modal="true" aria-labelledby="pjFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="pjFT">Projeção</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="nvFolhaN" id="pjN"></p>
+  <div class="pjH" aria-hidden="true"><span>preço</span><span>você teria</span></div>
+  <div id="pjL"></div>
+  <div class="pjS"><small>você teria</small><p id="pjV" aria-live="polite"></p><p id="pjP"></p>
+    <label for="pjIn">E se o preço mudar?</label><input id="pjIn" type="range" min="0" max="1000" step="1" value="500">
+    <button type="button" class="nvBt sec" id="pjVolta" hidden>Voltar ao preço de agora</button></div>
+  <p class="note" id="pjNota"></p>
+</div></div>
 <div class="nvFolha" id="cqEdF" hidden role="dialog" aria-modal="true" aria-labelledby="cqEdT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="cqEdT">Editar lista</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="nvFolhaN">A ordem daqui é a do widget. O filtro e a ordem pela maior alta só mudam a tela.</p>
@@ -3669,7 +3690,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 226. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 227. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7596,6 +7617,11 @@ try { (() => {
   // ---------- v223: tela Posição nova (topo, barra, réguas, próxima venda). Só lê conta() e o que a tela já calcula (__escadaD, LIM.degrau).
   const cvP = document.createElement('canvas').getContext('2d'), largP = (t, f) => { cvP.font = f + ' Gabarito, system-ui, sans-serif'; return cvP.measureText(t).width; };
   const milP = v => nf(v / 1000, 1).replace(/,0$/, '');
+  // v227: posição aberta de um ativo, para a Projeção de Cotações (só leitura): BTC = Ledger + Quantfury; ação = quantidade, preço médio e as ordens dela
+  window.__posAtivo = s => { s = String(s || '').toUpperCase();
+    if (s === 'BTC') { const q = (num(d.ledger) || 0) + (num(d.qf) || 0); return q > 0 ? {s, q, olho} : null; }
+    const a = ACOES.find(x => x.s === s), q = a ? num(d[a.k]) || 0 : 0; if (!(q > 0)) return null;
+    return {s, nome: a.nome, q, pm: num(d[a.k + 'Pm']), olho, ordens: d.ordens.filter(o => o.a === s).map(o => ({t: o.t === 'venda' ? 'venda' : 'compra', p: num(o.p)})).filter(o => o.p > 0)}; };
   // rótulos de uma faixa em até 2 linhas, sem se sobrepor: [{x, t, k (classe), a: 'm'|'s'|'e', f (fonte)}] → [{x0, linha}]
   const poeRot = (R, W) => { const L = [[], []];
     R.map(r => { const w = largP(r.t, r.f); let x0 = r.a === 's' ? r.x : r.a === 'e' ? r.x - w : r.x - w / 2; x0 = Math.max(0, Math.min(W - w, x0)); return Object.assign(r, {w, x0}); })
@@ -8090,7 +8116,7 @@ try { (() => {
     c.ords.filter(o => o.a === ativo).forEach(o => out.push({p: o.p, venda: o.venda, t: `${o.venda ? 'venda' : 'compra'}${o.val ? ' ' + us(o.val).replace('US$ ', '$') : ''}`}));
     return out; };
   const avisaGraf = () => { try { window.__posGraf && window.__posGraf(); } catch (e) {} };
-  const salva = () => { const ok = grava(); pinta(); avisaGraf(); try { window.__nvPinta && window.__nvPinta(); } catch (e) {} // v226: régua do Plano com a quantidade nova, na hora
+  const salva = () => { const ok = grava(); pinta(); avisaGraf(); try { window.__nvPinta && window.__nvPinta(); document.dispatchEvent(new Event('posicao-mudou')); } catch (e) {} // v226: régua do Plano com a quantidade nova, na hora
      if (!ok) msg('Este navegador não deixou salvar (talvez esteja em janela privada). Os números somem ao fechar.', 'erro'); };
   const msg = (t, k) => { const m = $('posMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); };
 
@@ -8911,12 +8937,42 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const visiveis = () => { let V = lista.map(tipo).filter(x => filtro === 't' || grupo(x) === filtro);
     if (ordAlta) V = V.slice().sort((a, b) => { const va = vDe(a.c), vb = vDe(b.c); return (vb == null ? -1e9 : vb) - (va == null ? -1e9 : va); }); // sem cotação no fim
     return V; };
+  // v227 (pedido do Diego 20/12): Projeção só em ativo com posição aberta (Minha posição). BTC → régua do Plano; ação → folha #pjF.
+  // "Você teria" = TODAS as ações (ou todo o BTC) de hoje × o preço, sem descontar nenhuma venda.
+  const simPos = x => x.t === 'cripto' ? (x.base === 'BTC' && /^USD[TC]$/.test(x.q) ? 'BTC' : null) : acao(x) ? String(x.c).toUpperCase() : null;
+  const posDe = x => { const s = simPos(x); return s && window.__posAtivo ? window.__posAtivo(s) : null; };
+  const pj = {x: null, pa: null, p: 0, ps: null, lo: 0, hi: 0};
+  const usI = (v, o) => o ? 'US$ ••••' : 'US$ ' + nf(v, v < 1000 ? 2 : 0);
+  const pjPinta = () => { const {x, pa, p} = pj; if (!x || !pa || !(p > 0)) return; const o = pa.olho, cs = v => nf(v, casas(x, v)), Q = pa.q;
+    const qTxt = o ? '••••' : nf(Q, Q % 1 ? 4 : 0).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '');
+    $('pjFT').textContent = 'Projeção · ' + (pa.nome || rot(x));
+    $('pjN').textContent = `Você tem ${qTxt} ${Q === 1 ? 'ação' : 'ações'} de ${rot(x)}. Hoje: ${usI(Q * p, o)}, com a ação a US$ ${cs(p)}.`;
+    const R = [{v: p, t: 'agora', k: 'ag'}];
+    (pa.ordens || []).forEach(od => R.push({v: od.p, t: od.t === 'venda' ? 'sua ordem de venda' : 'sua ordem de compra', k: od.t === 'venda' ? 'vd' : 'cp'}));
+    if (pa.pm > 0) R.push({v: pa.pm, t: 'preço médio: empata', k: ''});
+    [2, 1.5, 1.25, 0.75, 0.5].forEach(f => { const v = p * f; if (!R.some(r => Math.abs(r.v / v - 1) < 0.04)) R.push({v, t: (f > 1 ? '+' : '−') + nf(Math.abs(f - 1) * 100, 0) + '%', k: ''}); });
+    R.sort((a, b) => b.v - a.v);
+    $('pjL').innerHTML = R.map(r => `<div class="pjR${r.k === 'ag' ? ' ag' : ''}" aria-label="${esc(`US$ ${cs(r.v)}, ${r.t}: você teria ${o ? 'um valor escondido' : usI(Q * r.v)}`)}"><b aria-hidden="true">${esc(cs(r.v))}</b><span class="${r.k === 'vd' || r.k === 'cp' ? r.k : ''}" aria-hidden="true">${esc(r.t)}</span><i aria-hidden="true">${esc(usI(Q * r.v, o))}</i></div>`).join('');
+    pj.lo = Math.min(p / 3, ...R.map(r => r.v / 1.05)); pj.hi = Math.max(p * 3, ...R.map(r => r.v * 1.05));
+    pjSim(); $('pjNota').textContent = `Com todas as suas ações de ${rot(x)}, sem descontar nenhuma venda. A régua vai de US$ ${cs(pj.lo)} a US$ ${cs(pj.hi)}. Só simulação: nada é gravado.`; };
+  const pjSim = () => { const {pa, p} = pj, ps = pj.ps || p, o = pa.olho, Lg = Math.log, dv = (ps / p - 1) * 100, df = pa.q * (ps - p);
+    $('pjV').textContent = usI(pa.q * ps, o);
+    $('pjP').innerHTML = `com a ação a US$ ${esc(nf(ps, casas(pj.x, ps)))}` + (pj.ps ? ` · <span class="${df >= 0 ? 'up' : 'dn'}">${esc((df >= 0 ? '+' : '−') + usI(Math.abs(df), o))} (${esc((dv >= 0 ? '+' : '−') + nf(Math.abs(dv), 0) + '%')})</span> contra hoje` : ' (agora)');
+    const inp = $('pjIn'); inp.value = String(Math.round((Lg(ps) - Lg(pj.lo)) / (Lg(pj.hi) - Lg(pj.lo)) * 1000)); inp.setAttribute('aria-valuetext', `US$ ${nf(ps, 2)}, você teria ${o ? 'um valor escondido' : usI(pa.q * ps)}`);
+    $('pjVolta').hidden = !pj.ps; };
+  const pjAbre = x => { const pa = posDe(x), q = ult[x.c]; if (!pa) return;
+    if (pa.s === 'BTC') { const a = document.querySelector('#menuB a[data-ir="plano"]') || document.querySelector('a[data-ir="plano"]'); if (a) a.click(); return; }
+    if (!(q && q.p > 0)) return; Object.assign(pj, {x, pa, p: q.p, ps: null}); pjPinta(); if (window.__folha) window.__folha.abre($('pjF')); };
+  $('pjIn').addEventListener('input', () => { if (!(pj.hi > 0)) return; const v = +$('pjIn').value; pj.ps = Math.round(Math.exp(Math.log(pj.lo) + v / 1000 * (Math.log(pj.hi) - Math.log(pj.lo))) * 100) / 100; pjSim(); });
+  $('pjVolta').addEventListener('click', () => { pj.ps = null; pjSim(); try { $('pjIn').focus(); } catch (e) {} });
+  document.addEventListener('posicao-mudou', () => { try { painel(); if (!$('pjF').hidden && pj.x) { const pa = posDe(pj.x); if (pa) { pj.pa = pa; pjPinta(); } } } catch (e) {} });
   function painel() { const pn = $('cqPn'), c = marcado, V = visiveis(), x = c && V.find(y => y.c === c);
     if (vista !== 'm' || !x) { pn.hidden = true; return; }
     const q = ult[c], v = vDe(c), e = extDe(c);
     poeTx($('cqPnN'), nomeP(x, q)); poeTx($('cqPnP'), q ? nf(q.p, casas(x, q.p)) : 'sem cotação'); poeTx($('cqPnV'), v == null ? '' : pct(v)); $('cqPnV').className = kDe(v);
     poeH($('cqPnS'), [e ? extH(x, e) : '', q && q.atraso ? '<span>com atraso</span>' : '', q && q.tm ? `<span>cotação ${esc(hora(q.tm))}</span>` : ''].filter(Boolean).join(''));
-    $('cqPnG').hidden = !grafDe(c); $('cqPnF').hidden = !temFicha(x); $('cqPnG').parentElement.hidden = !grafDe(c) && !temFicha(x);
+    const pa = posDe(x); $('cqPnJ').hidden = !pa; $('cqPnJ').setAttribute('aria-label', pa ? `Projeção de ${rot(x)} com a sua posição` : 'Projeção');
+    $('cqPnG').hidden = !grafDe(c); $('cqPnF').hidden = !temFicha(x); $('cqPnG').parentElement.hidden = !grafDe(c) && !temFicha(x) && !pa;
     pn.hidden = false; }
   // v224: o Gráfico pode ficar pronto depois da lista; aqui cada linha ganha o toque do gráfico e o nome certo quando ele já existe
   const marcaGraf = () => NOS.forEach((n, c) => { const r = n && n.r; if (!r || r.dataset.graf) return; const g = grafDe(c); if (!g) return; const x = tipo(c);
@@ -8991,6 +9047,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   $('cqMapa').addEventListener('click', ev => { const b = ev.target.closest('.cqQ'); if (!b) return; marcado = marcado === b.dataset.c ? null : b.dataset.c;
     NOS.forEach((n, c) => n.q.setAttribute('aria-pressed', marcado === c ? 'true' : 'false')); painel(); });
   $('cqPnG').addEventListener('click', () => { if (marcado && grafDe(marcado)) abreGraf(grafDe(marcado)); });
+  $('cqPnJ').addEventListener('click', () => { const n = marcado && NOS.get(marcado); if (n) pjAbre(n.x); });
   $('cqPnF').addEventListener('click', () => { const n = marcado && NOS.get(marcado); if (!n || !temFicha(n.x)) return; n.x.t === 'cripto' ? abreFicha('BTC', 'BTC') : abreFicha(n.x.id, marcado); });
   document.querySelector('.cqVis').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b || b.dataset.v === vista) return; vista = b.dataset.v; por('btc-cot-vista-v1', vista); pinta(); });
   document.querySelector('.cqFil').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; pinta(); } else if (ev.target.closest('#cqOrd')) { ordAlta = !ordAlta; pinta(); } });
@@ -9741,7 +9798,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 226; let ult = 0;
+(() => { const VERSAO = 227; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

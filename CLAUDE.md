@@ -287,3 +287,10 @@ Commit para voltar: v225 = 65da45d.
 - Escala: de 20 mil a 250 mil (abre mais só se um nível passar disso); o controle "E se o preço mudar?" cobre a mesma faixa. Log por trechos: as duas pontas com 12% da altura cada; no meio, entre níveis vizinhos, pelo menos 32 px.
 - Posição, "Próxima venda do plano": "você teria" à direita (#psProxT, título #psProxVc); "vender X%" e "faltam" em cinza (--psMu). Sanfona fechada "E se eu seguir a escada?" (#psEscD, só na Posição): até o degrau não vendido mais alto, vendendo cada degrau que falta (pct do BTC de hoje) → "US$ Y, com US$ Z já em caixa. Sem vender: US$ X."
 - Mudar números: salva() e o olho chamam __nvPinta, então a régua e os valores mudam na hora.
+
+## Projeção nos ativos com posição (v227)
+Commit para voltar: v226 = 32dd58a.
+- Pedido do Diego 20/12: botão "Projeção" (#cqPnJ) no painel de baixo de Cotações (#cqPn), SÓ em ativo com posição aberta em Minha posição (window.__posAtivo(símbolo), exposto pela Posição: BTC = ledger + qf; ação = quantidade, preço médio e as ordens dela). Sem posição: o botão não aparece. A Posição dispara 'posicao-mudou' ao salvar; Cotações repinta o painel e a folha.
+- BTC: o botão leva para a régua do Plano (v226). Ação: folha #pjF "Projeção · Nome": linhas preço | rótulo apagado | "você teria" (agora, suas ordens de venda/compra, preço médio "empata", +100/+50/+25/−25/−50% quando não há nível a menos de 4%); quadro com "você teria", diferença contra hoje (azul/vermelho) e controle "E se o preço mudar?" de 1/3 a 3× o preço (abre mais para incluir ordens e preço médio). Olho fechado = ••••.
+- Mesma regra: "você teria" = todas as ações (ou todo o BTC) de hoje × preço, sem descontar vendas. Só simulação, nada gravado.
+- Ações da Posição são as de ACOES (MSTR, NVDA, CCJ, VST, MRVL): outra ação só ganha Projeção se entrar nessa lista.
