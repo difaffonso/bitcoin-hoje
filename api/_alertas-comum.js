@@ -93,11 +93,12 @@ function tocou(a, ex) {
   return null;
 }
 const fP = v => v >= 1000 ? Math.round(v).toLocaleString('pt-BR') : v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+// v225: rot "seu Nº nível de recompra" = recompra do Diego (pk c0..c2 no app): "Chegou no seu nível de recompra"
 // alertas do plano (v169): venda a 3% abaixo do degrau (o mesmo corte LIM.degrau do app), então o degrau é p / 0,97; recompra no alvo
 const DEG = 0.03;
 const textoAviso = (a, ult) => Object.assign(a.o === 'plano' && a.rot ? (a.dir === 'acima'
   ? {titulo: `Bitcoin a 3% do ${a.rot} (US$ ${fP(a.p / (1 - DEG))})`, corpo: `Veja se a Venda do plano ligou. Agora: ${fP(ult)}.`}
-  : {titulo: `Bitcoin no ${a.rot} (US$ ${fP(a.p)})`, corpo: `Pelo plano, recomprar o que vendeu nesse degrau. Agora: ${fP(ult)}.`})
+  : {titulo: `Bitcoin no ${a.rot} (US$ ${fP(a.p)})`, corpo: /nível de recompra/.test(a.rot) ? `Chegou no seu nível de recompra. Agora: ${fP(ult)}.` : `Pelo plano, recomprar o que vendeu nesse degrau. Agora: ${fP(ult)}.`})
   : {titulo: `${ATIVOS[a.ativo] || a.ativo} ${a.dir === 'acima' ? 'subiu até' : 'caiu até'} ${fP(a.p)}`, corpo: `Seu alerta de preço tocou. Agora: ${fP(ult)}.`},
   {tag: a.id, url: '/?alerta=' + encodeURIComponent(a.ativo)});
 // depois de tocar, o alerta do plano volta a armar quando o preço se afasta 5% do nível (para baixo na venda, para cima na recompra)

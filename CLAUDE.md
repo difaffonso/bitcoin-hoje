@@ -265,3 +265,17 @@ Commits para voltar: v221 = c74436e · v222 = 119c1c1 · v223 = 5ded961 (Minha p
 - Alertas desses ativos: só no app (cripto pelo ticker da OKX, o resto por /api/cotacoes.js); o servidor continua só com os 7 de A.ATIVOS. preBusca não busca os da lista antes (só ao abrir).
 - Commit: v224 = (ver git log, "v224: gráfico de todos os ativos de Cotações").
 
+
+## Pedido 10 (v225): plano editável na tela Plano
+Commit para voltar: v224 = e91e3de (git revert do commit "v225: …" ou checkout do index.html e do api/_alertas-comum.js do e91e3de).
+- Folha "Mudar plano" = a mesma #escEd (window.__folha, btc-escada-v1), agora FORA das telas (logo depois do </main> da Posição): abre no Plano e na Posição. O handler de data-alvo abre folha fora de tela ou dentro da Posição.
+- Abre por: botão "Mudar plano" (#plEd, cabeçalho da régua #plN), toque numa linha de degrau/recompra da régua (button.plL com aria-label, data-ek = k do degrau, data-ec = índice da recompra; área de toque 44 px por ::before; espaço entre rótulos continua 30 px), link "Ajustar níveis e %" do Plano em ação (button data-folha, não troca de tela), "Próxima venda" e botão da Posição. window.__escAbre({k}|{c}) abre rolado e marcado (.escSel). × e voltar do iPhone voltam para a tela de onde abriu. Editar chama __plano → __nvPinta (régua atualiza por trás).
+- Folha: cada degrau mostra preço, % a vender, vendi; "mais" tem recompra (% abaixo), recomprei e a explicação da resistência. Cada campo diz "automático"/"seu"; botão por degrau volta ao automático (limpa v, pct, q; vendi/recomprei ficam). "Todos os degraus no automático" continua.
+- Preço < 1.000 conta como milhares (precoU: 80 → 80.000; 87,4 → 87.400), também nas recompras; "entendido: US$ …" embaixo. Guardado como digitado.
+- Avisos sem bloquear (#escAv): degraus fora de ordem, venda abaixo do preço de agora, soma acima do total do giro ou de 30%.
+- escada() devolve em ordem de preço: a próxima venda é sempre o menor não vendido em todas as telas (D.find(x => !x.feito) e __escadaD). O rótulo (1º…4º) segue o k.
+- Minhas recompras: btc-escada-v1.comp = [{v, pct, feito, tc}] (até 3; entra na cópia de segurança junto da escada; sem comp = como antes). compE() → window.__escadaC [{i, v, pct, feito}], window.__escadaCx0 (caixa anotado = 0). Avisos (#escCAv): soma > 100% do caixa; caixa 0 = "sem caixa para recomprar". Nunca sugere dinheiro de fora.
+- Régua: linha tracejada "comprar N% do caixa" (comprada = apagada, "comprado"). Suporte e "se perder" seguem automáticos, sem toque. Rótulo na altura da etiqueta do preço termina antes dela (.plL.enc). Texto grande (acaoEm): vender primeiro; depois, preço (real ou simulado) num nível meu não comprado ou abaixo = "Comprar N% do caixa" do mais baixo atingido (caixa 0: "Sem caixa para recomprar"); sem níveis meus, a regra de antes.
+- Fechar o giro guarda comp no hist e limpa; "Desfazer" devolve.
+- Avisos do iPhone: cada recompra não comprada = alerta o:'plano', dir 'abaixo', pk c0..c2, rot "seu Nº nível de recompra"; rearma como a recompra dos degraus (5%). 4 + 3 = 7 ≤ MAX_PL (8) em api/alertas.js. Texto (app alCorpo e textoAviso em _alertas-comum): rot com "nível de recompra" → "Chegou no seu nível de recompra."
+- Não mexe em "Plano:", combinações, Simulador nem níveis automáticos.
