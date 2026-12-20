@@ -1,5 +1,117 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>try{window.__gW=new URLSearchParams(location.search).get("g");}catch(e){}try{var t=localStorage.getItem("btc-tema");if(t==="escuro")document.documentElement.dataset.theme="dark";else if(t==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script><meta name="theme-color" id="corTopo" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=93"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=93"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* v217 (pedido 7 do Diego): visual "preço na água" nas telas Hoje, Sinais, Plano e Explorar. Cores fixas (iguais no tema claro e no escuro),
+   fonte Gabarito só aqui, sem degradê nem sombra, texto de 14px para cima e toque de 44px para cima. */
+:root{--mbH:0px}
+#menuB{display:none}
+@media(max-width:900px){
+  :root{--mbH:calc(64px + env(safe-area-inset-bottom,0px))}
+  #lado{display:none!important}
+  .conteudo{padding-bottom:calc(var(--mbH) + 16px)}
+  html.nvHoje .conteudo{padding-bottom:var(--mbH)}
+  #menuB{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;height:var(--mbH);padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));box-sizing:border-box;background:#0B2A70;font-family:Gabarito,system-ui,sans-serif}
+  html.semRolar #menuB{display:none}
+}
+#menuB a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;text-decoration:none;font:500 14px/1.1 Gabarito,system-ui,sans-serif;color:rgba(255,255,255,.74);-webkit-tap-highlight-color:transparent}
+#menuB a[aria-current=page]{color:#FFFFFF;font-weight:700}
+#menuB svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#menuB a[aria-current=page] svg{stroke-width:2.4}
+html.nvOn .bar{display:none}
+@media(min-width:901px){html.nvOn .lado{top:0;height:100vh}}
+main.nvT{max-width:430px;margin:0 auto;width:100%}
+.nv{position:relative;overflow:hidden;box-sizing:border-box;font-family:Gabarito,system-ui,sans-serif;color:#FFFFFF;height:calc(100vh - var(--mbH));height:calc(100dvh - var(--mbH));min-height:560px}
+.nv p,.nv h2{margin:0;font-family:inherit;letter-spacing:normal}
+.nvTopo{position:absolute;left:20px;right:12px;top:calc(env(safe-area-inset-top,0px) + 6px);height:48px;display:flex;align-items:center;justify-content:space-between;color:#0B1B3F;z-index:4}
+main[data-tela] .nvTopo h1{font:700 22px/1.2 Gabarito,system-ui,sans-serif;max-width:none;margin:0;color:inherit;letter-spacing:normal}
+main[data-tela] .nvTopo h1::before{content:none;display:none}
+.nvIcs{display:flex}
+.nvIc{position:relative;width:44px;height:44px;padding:0;border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.nvIc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nvN{position:absolute;right:0;top:0;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#0B1B3F;color:#FFFFFF;font:700 14px/20px Gabarito,system-ui,sans-serif;text-align:center}
+.nv a:focus-visible,.nv button:focus-visible,.nv input:focus-visible,#menuB a:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+/* Hoje */
+.hj{display:flex;flex-direction:column;background:#0B2A70}
+.hjGr{position:relative;flex:1 1 auto;min-height:200px;background:#E9F0F4}
+.hjGr svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.hjP{position:absolute;left:20px;bottom:20px;z-index:2;font:700 46px/44px Gabarito,system-ui,sans-serif;color:#FFFFFF;font-variant-numeric:tabular-nums;pointer-events:none}
+.hjVelho{position:absolute;z-index:2;font:600 14px/18px Gabarito,system-ui,sans-serif;pointer-events:none}
+.hjPn{flex:none;box-sizing:border-box;padding:18px 20px 14px;display:flex;flex-direction:column;gap:10px}
+.hjPn.b{background:#0B2A70;color:#FFFFFF}.hjPn.c{background:#B3261E;color:#FFFFFF}.hjPn.n{background:#E9F0F4;color:#0B1B3F}
+.hjV{font:800 46px/48px Gabarito,system-ui,sans-serif;letter-spacing:-.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hjSet{display:flex;justify-content:space-between;gap:6px}
+.hjSet a{display:flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;font:600 16px/1.2 Gabarito,system-ui,sans-serif}
+.hjSet svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.hjBt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;box-sizing:border-box;padding:0 18px 0 22px;border-radius:28px;background:#FFFFFF;color:#0B2A70;text-decoration:none;font:700 19px/1.2 Gabarito,system-ui,sans-serif}
+.hjBt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.hjPn.c .hjBt{color:#B3261E}.hjPn.n .hjBt{color:#0B1B3F;border:2px solid #0B1B3F}
+.hjFed{font:600 14px/1.3 Gabarito,system-ui,sans-serif}
+.nvSino{position:fixed;inset:0;z-index:60;background:rgba(11,27,63,.55);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 12px 12px;box-sizing:border-box}
+.nvSinoC{width:100%;max-width:430px;max-height:100%;overflow:auto;box-sizing:border-box;background:#FFFFFF;color:#0B1B3F;border-radius:18px;padding:6px 14px 12px;font-family:Gabarito,system-ui,sans-serif;
+  --ink:#0B1B3F;--mut:#43506B;--dn:#B3261E;--up:#1B4FB3;--rule:#D5DEE6;--bg:#FFFFFF;--soft:#E9F0F4;--ui:Gabarito,system-ui,sans-serif;color-scheme:light}
+.nvSinoH{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.nvSinoH b{font:700 18px/1.2 Gabarito,system-ui,sans-serif}
+.nvSinoX{width:44px;height:44px;padding:0;border:0;background:transparent;color:#0B1B3F;font:400 28px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
+.nvSinoC .avTop{margin:0}
+.nvSinoC .avTop a,.nvSinoC .avTop button{min-height:44px}
+.nvVazio{font:400 16px/1.4 Gabarito,system-ui,sans-serif;margin:4px 0 8px}
+/* Sinais */
+.sg{background:#0B2A70}
+.sgA{position:absolute;left:0;right:0;top:0;background:#F6B3A6}
+.sgLin{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sgB{position:absolute;z-index:2;box-sizing:border-box;padding:0;border:0 solid transparent;border-radius:50%;color:#FFFFFF;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;-webkit-tap-highlight-color:transparent}
+.sgB.c{background:#B3261E}.sgB.f{background:#2F6FDE}
+.sgB span{font:500 14px/16px Gabarito,system-ui,sans-serif;white-space:nowrap}
+.sgB b{font:700 16px/18px Gabarito,system-ui,sans-serif;white-space:nowrap}
+.sgB.sel,.sgB.on{border:4px solid #FFFFFF}.sgB.falta{border:3px dashed #FFFFFF}
+.sgT{position:absolute;left:20px;z-index:2;font:800 34px/40px Gabarito,system-ui,sans-serif}
+.sgT.t1{color:#0B1B3F}
+.sgCb{position:absolute;left:20px;right:20px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sgCb button{height:52px;min-width:0;padding:0 6px;border:0;border-radius:26px;background:#1B4FB3;color:#FFFFFF;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.sgCb button[aria-pressed=true]{background:#FFFFFF;color:#0B2A70}
+.sgCb b{max-width:100%;font:700 16px/18px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgCb small{font:400 14px/16px Gabarito,system-ui,sans-serif}
+.sgFr{position:absolute;left:20px;right:20px;z-index:2;display:flex;gap:10px;justify-content:center;align-items:center;min-height:44px;font:400 16px/22px Gabarito,system-ui,sans-serif}
+.sgFr .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sgFr a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:#FFFFFF;font-weight:700;text-decoration:underline}
+details.nvVer{margin:8px 0 0}
+details.nvVer>summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;cursor:pointer;list-style:none;font:700 18px/1.2 Gabarito,system-ui,sans-serif;color:var(--ink)}
+details.nvVer>summary::-webkit-details-marker{display:none}
+details.nvVer>summary::after{content:"›";font-size:24px;transform:rotate(90deg);transition:transform .15s}
+details.nvVer[open]>summary::after{transform:rotate(-90deg)}
+/* Plano */
+.pl{background:#0B2A70}
+.plFx div{position:absolute;left:0;right:0}
+.plL{position:absolute;left:20px;right:20px;height:26px;box-sizing:border-box;border-bottom:2px solid currentColor;display:flex;align-items:baseline;gap:10px;z-index:2}
+.plL.tr{border-bottom-style:dashed}.plL.ap{opacity:.45}
+.plL b{width:84px;flex:none;font:700 18px/24px Gabarito,system-ui,sans-serif}
+.plL span{font:400 15px/24px Gabarito,system-ui,sans-serif}
+.plTag{position:absolute;right:20px;z-index:3;height:40px;box-sizing:border-box;padding:0 14px;border:3px solid #0B1B3F;border-radius:20px;background:#FFFFFF;color:#0B1B3F;font:800 22px/34px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.plCt{position:absolute;left:20px;right:20px;bottom:14px;z-index:3;display:flex;flex-direction:column;gap:4px;min-height:200px;justify-content:flex-end}
+.plCt p{margin:0}
+#plAc{font:800 32px/38px Gabarito,system-ui,sans-serif}
+.plSub{font:400 14px/18px Gabarito,system-ui,sans-serif;color:#FFFFFF}
+.plCt label{font:400 16px/22px Gabarito,system-ui,sans-serif;color:#FFFFFF;margin-top:6px}
+#plIn{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+#plIn::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#2F6FDE}
+#plIn::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:#FFFFFF;border:0}
+#plIn::-moz-range-track{height:8px;border-radius:4px;background:#2F6FDE}
+#plIn::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#FFFFFF}
+#plVolta{align-self:flex-start;min-height:44px;padding:0 18px;border:2px solid #FFFFFF;border-radius:22px;background:transparent;color:#FFFFFF;font:600 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
+/* Explorar */
+.ex{background:#E9F0F4;color:#0B1B3F;height:auto;min-height:calc(100vh - var(--mbH));min-height:calc(100dvh - var(--mbH));overflow:visible;padding:calc(env(safe-area-inset-top,0px) + 62px) 20px 24px}
+.exG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exT{box-sizing:border-box;min-height:128px;min-width:0;padding:14px 16px;border-radius:18px;background:#FFFFFF;color:#0B1B3F;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.exT span{font:400 15px/18px Gabarito,system-ui,sans-serif}
+.exT b{font:800 24px/26px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0B1B3F}
+.exT b.f{color:#1B4FB3}.exT b.c{color:#B3261E}
+.exT svg{display:block;width:100%;height:36px}
+.exH{font:700 18px/1.2 Gabarito,system-ui,sans-serif;margin:24px 0 10px}
+.exB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.exB a{min-height:48px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid #0B1B3F;border-radius:24px;color:#0B1B3F;text-decoration:none;font:600 15px/1.1 Gabarito,system-ui,sans-serif;text-align:center}
+.ex p.fresco,.ex #fresco{color:#0B1B3F;font:400 14px/1.45 Gabarito,system-ui,sans-serif;margin:22px 0 0}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: análise para uma pessoa decidir sozinha, tom de jornal financeiro
@@ -864,31 +976,58 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   pinta(); document.addEventListener('DOMContentLoaded', pinta); })();
 </script>
 <div class="zmPill" id="zmPill" hidden><span id="zmTxt"></span><button type="button" id="zmVolta">Voltar ao normal</button></div>
+<nav id="menuB" aria-label="Telas principais"><a href="#inicio" data-ir="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13c3.3-3 6.7-3 10 0s6.7 3 10 0"/><path d="M2 19c3.3-3 6.7-3 10 0s6.7 3 10 0"/><circle cx="12" cy="5.5" r="2.5"/></svg>Hoje</a><a href="#sinais" data-ir="sinais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="8" r="4.5"/><circle cx="17" cy="15" r="5"/><circle cx="16.5" cy="4.5" r="2"/></svg>Sinais</a><a href="#plano" data-ir="plano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 5h12M6 12h8M6 19h12"/></svg>Plano</a><a href="#explorar" data-ir="explorar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Explorar</a></nav>
 <div class="app">
 <nav class="lado" id="lado" aria-label="Telas"></nav>
 <div class="conteudo">
 <!-- ============================================================ INÍCIO -->
-<main class="tela" data-tela="inicio">
-<section class="band"><div class="wrap">
-  <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
+<!-- v217 (pedido 7): Hoje, no visual "preço na água". Cabe numa tela; detalhes em Sinais e Plano. -->
+<main class="tela nvT" data-tela="inicio">
+<section class="nv hj" id="hj" aria-label="Hoje">
+  <div class="hjGr" id="hjGr">
+    <svg id="hjSvg" role="img" aria-label="Preço do Bitcoin no último ano"></svg>
+    <header class="nvTopo" id="hjTopo"><h1>Bitcoin</h1><div class="nvIcs">
+      <a class="nvIc" href="#tecnica" data-ir="tecnica" aria-label="Abrir o gráfico completo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></a>
+      <button type="button" class="nvIc" id="hjSino" aria-label="Avisos" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="nvN" id="hjN" hidden></span></button>
+    </div></header>
+    <p class="hjP" id="hjP"></p><p class="hjVelho" id="hjVelho" hidden></p>
+  </div>
+  <div class="hjPn n" id="hjPn">
+    <h2 class="hjV" id="hjV">Carregando…</h2>
+    <div class="hjSet" id="hjSet"></div>
+    <a class="hjBt" href="#plano" data-ir="plano"><span id="hjBtT">Ver o plano</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <p class="hjFed" id="hjFed" hidden></p>
+  </div>
+</section>
+<div class="nvSino" id="hjAv" hidden role="dialog" aria-modal="true" aria-label="Avisos de hoje"><div class="nvSinoC">
+  <div class="nvSinoH"><b>Avisos de hoje</b><button type="button" class="nvSinoX" id="hjAvX" aria-label="Fechar">×</button></div>
   <div class="avTop" id="avTop" hidden></div>
+  <p class="nvVazio" id="hjAvV">Nenhum aviso agora.</p>
+</div></div>
+<!-- saíram do Início (título, abertura e notas); ficam guardados porque o código ainda escreve neles -->
+<div hidden>
+  <h1 id="iniTitulo">O que o histórico diz sobre o Bitcoin hoje</h1>
   <p class="mudou" id="mudou" hidden></p>
   <p class="lede" id="iniLede"></p>
   <a class="alrIni" id="alrIni" href="#tecnica" data-ir="tecnica" data-alvo="tvAlr" hidden><span class="seloN" id="alrIniN"></span><span id="alrIniT"></span><em>ver →</em></a>
-  <section class="lgC" id="lgC" hidden aria-label="O que está acontecendo"></section>
-  <div class="iniS" id="iniS">
-  <details class="sanf ini" data-k="plano" id="iniPlano" hidden><summary><b class="rot">Plano em ação</b><span class="res"></span></summary><div><section class="plano" id="plano" hidden></section></div></details>
-  </div>
-  <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
-  <a class="posAt iniVer" href="#sinais" data-ir="sinais"><b>Ver todos os sinais ›</b><span>cenário agora, indicadores, suporte e resistência</span></a>
   <p class="note" id="iniAviso"></p>
-  <p class="fresco" id="fresco"></p>
-</div></section>
+</div>
 </main>
 
 <!-- ============================================================ SINAIS (v159: o detalhe que saiu do Início) -->
-<main class="tela" data-tela="sinais" hidden>
+<main class="tela nvT" data-tela="sinais" hidden>
+<section class="nv sg" id="sgN" aria-label="Sinais: o que pesa e o que sustenta">
+  <div class="sgA" id="sgA"></div>
+  <header class="nvTopo"><h1>Sinais</h1></header>
+  <svg class="sgLin" id="sgLin" aria-hidden="true"></svg>
+  <div id="sgBol"></div>
+  <p class="sgT t1" id="sgT1"></p><p class="sgT" id="sgT2"></p>
+  <div class="sgCb" id="sgCb" role="group" aria-label="Combinações"></div>
+  <p class="sgFr" id="sgFr" aria-live="polite"></p>
+</section>
 <section class="band"><div class="wrap">
+<details class="nvVer" id="sgVer"><summary>Ver lista</summary>
+  <section class="lgC" id="lgC" hidden aria-label="O que está acontecendo"></section>
   <h1 class="h1s" id="sgTitulo">Todos os sinais</h1>
   <section class="lgC" id="sgC" hidden aria-label="Sinais"><p class="note">Carregando os sinais…</p></section>
   <details class="lgTp lgR" id="sgLth" data-id="lthG" hidden><summary><span>MVRV LTH: preço ÷ custo do longo prazo</span><b class="lgS" id="sgLthS"></b></summary>
@@ -910,7 +1049,41 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   </div>
   </div></details>
   </div>
+</details>
 </div></section>
+</main>
+
+<!-- ============================================================ PLANO (v217) -->
+<main class="tela nvT" data-tela="plano" hidden>
+<section class="nv pl" id="plN" aria-label="Plano: régua de vendas e recompra">
+  <div class="plFx" id="plFx" aria-hidden="true"></div>
+  <header class="nvTopo"><h1>Plano</h1></header>
+  <div id="plLs"></div>
+  <div class="plTag" id="plTag" aria-hidden="true"></div>
+  <div class="plCt" id="plCt">
+    <p id="plAc" aria-live="polite"></p><p class="plSub" id="plSub"></p>
+    <label for="plIn">E se o preço mudar?</label>
+    <input id="plIn" type="range" min="0" max="1000" step="1" value="500">
+    <button type="button" id="plVolta" style="visibility:hidden">Voltar ao preço de agora</button>
+  </div>
+</section>
+<section class="band"><div class="wrap">
+  <div class="iniS" id="iniS">
+  <details class="sanf ini" data-k="plano" id="iniPlano" hidden><summary><b class="rot">Plano em ação</b><span class="res"></span></summary><div><section class="plano" id="plano" hidden></section></div></details>
+  </div>
+  <a class="posAt" id="posAt" href="#posicao" data-ir="posicao"><b>Minha posição</b><span id="posAtTxt">anote seus BTC, preço médio e ordens</span><em>abrir →</em></a>
+</div></section>
+</main>
+
+<!-- ============================================================ EXPLORAR (v217) -->
+<main class="tela nvT" data-tela="explorar" hidden>
+<section class="nv ex" aria-label="Explorar">
+  <header class="nvTopo"><h1>Explorar</h1></header>
+  <div class="exG" id="exG"></div>
+  <p class="exH">Todas as telas</p>
+  <nav class="exB" aria-label="Todas as telas"><a href="#tecnica" data-ir="tecnica">Gráfico</a><a href="#cotacoes" data-ir="cotacoes">Cotações</a><a href="#posicao" data-ir="posicao">Posição</a><a href="#simulador" data-ir="simulador">Simulador</a><a href="#parecidos" data-ir="parecidos">Parecidos</a><a href="#indice" data-ir="indice">Índice</a><a href="#cenario" data-ir="cenario">Cenário</a><a href="#ciclos" data-ir="ciclos">Ciclos</a><a href="#capitulacao" data-ir="capitulacao">Capitulação</a><a href="#sentimento" data-ir="sentimento">Medo</a><a href="#liquidacoes" data-ir="liquidacoes">Liquidações</a><a href="#alavancagem" data-ir="alavancagem">Alavancagem</a><a href="#fluxos" data-ir="fluxos">Baleias</a><a href="#longo" data-ir="longo">Longo prazo</a><a href="#sobre" data-ir="sobre">Fontes</a></nav>
+  <p class="fresco" id="fresco"></p>
+</section>
 </main>
 
 <!-- ============================================================ ÍNDICE (v176) -->
@@ -3164,7 +3337,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 216. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 217. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -3690,11 +3863,15 @@ const IC = { // v183: ícones modernos (traço arredondado + preenchimento suave
   fluxos: '<circle class="d" cx="12" cy="12" r="9"/><path d="M5 9h12.5M14 5.5 17.5 9 14 12.5"/><path d="M19 15H6.5M10 11.5 6.5 15l3.5 3.5"/>',
   ciclos: '<circle class="d" cx="12" cy="12" r="4.5"/><path d="M19.8 12a7.8 7.8 0 0 1-14 4.7M4.2 12a7.8 7.8 0 0 1 14-4.7"/><path d="M18.5 3.5v4h-4M5.5 20.5v-4h4"/><circle cx="12" cy="12" r="1.4"/>',
   longo: '<rect class="d" x="3.5" y="5" width="17" height="15.5" rx="4"/><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" stroke-width="2.4"/>',
+  plano: '<rect class="d" x="4" y="3" width="16" height="18" rx="3"/><path d="M7 3v18M7 6h10M7 12h7M7 18h10"/>',
+  explorar: '<rect class="d" x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/><circle cx="16" cy="16" r="2.5"/>',
   sobre: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.7h.01" stroke-width="2.6"/>'
 };
 const dist50 = (H.price / H.sma50 - 1) * 100;
 const tiles = [
   ['sinais', 'Sinais', '', 'cenário agora, indicadores e níveis'],
+  ['plano', 'Plano', '', 'régua de vendas e recompra'],
+  ['explorar', 'Explorar', '', 'números de hoje e todas as telas'],
   ['indice', 'Todos os indicadores', '', 'procure por tema e vá direto'],
   ['posicao', 'Minha posição', '', 'BTC, ordens e caixa'],
   ['simulador', 'Simulador de swing trade', '', 'treino com US$ 2.000 fictícios'],
@@ -3712,9 +3889,9 @@ const tiles = [
   ['sobre', 'Como ler e fontes', '', 'o que é cada número e o que ficou de fora']
 ];
 // v184: cor de cada aba, das mesmas cores dos temas do Índice (sem azul nem vermelho)
-const COR_IC = {inicio: 'esticado', sinais: 'curto', indice: 'ciclo', posicao: 'grande', simulador: 'hist', cotacoes: 'tend', cenario: 'niveis', tecnica: 'fora', parecidos: 'hist', capitulacao: 'fundo', sentimento: 'esticado', liquidacoes: 'curto', alavancagem: 'tudo', fluxos: 'grande', ciclos: 'ciclo', longo: 'tend', sobre: 'tudo'};
+const COR_IC = {inicio: 'esticado', sinais: 'curto', plano: 'niveis', explorar: 'tudo', indice: 'ciclo', posicao: 'grande', simulador: 'hist', cotacoes: 'tend', cenario: 'niveis', tecnica: 'fora', parecidos: 'hist', capitulacao: 'fundo', sentimento: 'esticado', liquidacoes: 'curto', alavancagem: 'tudo', fluxos: 'grande', ciclos: 'ciclo', longo: 'tend', sobre: 'tudo'};
 const NOMES = Object.fromEntries(tiles.map(t => [t[0], t[1]]));
-const CURTO = {inicio: 'Início', sinais: 'Sinais', indice: 'Índice', posicao: 'Posição', simulador: 'Simulador', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
+const CURTO = {inicio: 'Início', sinais: 'Sinais', plano: 'Plano', explorar: 'Explorar', indice: 'Índice', posicao: 'Posição', simulador: 'Simulador', cotacoes: 'Cotações', cenario: 'Cenário', tecnica: 'Gráfico', parecidos: 'Parecidos', capitulacao: 'Capitulação', sentimento: 'Medo', liquidacoes: 'Liquidações', alavancagem: 'Alavancagem', fluxos: 'Baleias', ciclos: 'Ciclos', longo: 'Longo prazo', sobre: 'Fontes'};
 NOMES.inicio = 'Início';
 $('lado').innerHTML = [['inicio', 'Início', '', 'conclusão de curto e longo prazo'], ...tiles].map(([id, t, v, s2]) =>
   `<a href="#${id}" data-ir="${id}" title="${esc(t)}" style="--ic:var(--tc-${COR_IC[id] || 'tudo'})"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg><b><span class="ln">${esc(t)}</span><span class="cu" hidden>${esc(CURTO[id])}</span></b><small>${esc(v ? v + ' · ' + s2 : s2)}</small></a>`).join('');
@@ -6675,7 +6852,7 @@ try { (() => {
           Object.keys(DSP).forEach(id => { const o = DSP[id]; if (!o || agoraT - o.v > 6 * 36e5 || agoraT - o.t > 7 * 864e5) delete DSP[id]; });
           try { localStorage.setItem('btc-aviso-ok-v1', JSON.stringify(DSP)); } catch (e) {}
           const VIS = AV.filter(x => !DSP[x.id]).map((x, i) => [x, i]).sort((a, b) => pri(a[0]) - pri(b[0]) || a[1] - b[1]).map(a => a[0]), nD = AV.length - VIS.length;
-          const avT = $('avTop'); AVH = '';
+          const avT = $('avTop'); AVH = ''; window.__avN = VIS.length; // v217: número do sino no Hoje
           if (avT) { avT.hidden = !VIS.length; avT.innerHTML = !VIS.length ? '' : `<p class="avT">Atenção agora · ${VIS.length} ${VIS.length > 1 ? 'pontos' : 'ponto'}</p>${VIS.slice(0, 5).map(x => `<div class="avL"><a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${x.alvo}"` : ''}${x.ativo ? ` data-ativo="${esc(x.ativo)}"` : ''}><i class="${x.k}"></i><span>${esc(x.t)}</span><em>›</em></a><button type="button" class="avX" data-av="${esc(x.id)}" aria-label="Dispensar este aviso">×</button></div>`).join('')}` +
             (VIS.length > 5 || nD ? `<p class="avM">${VIS.length > 5 ? `E mais ${VIS.length - 5} menos importantes. ` : ''}${nD ? `<button type="button" class="avR">Mostrar ${nD} ${nD > 1 ? 'dispensados' : 'dispensado'}</button>` : ''}</p>` : '');
             if (!avT.__ok) { avT.__ok = 1; avT.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.avX, .avR'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
@@ -6716,9 +6893,62 @@ try { (() => {
             : ({'Venda do plano': 'Vender o degrau', 'Alta frágil': 'Não correr atrás', 'Queda com venda real': 'Sem pressa para comprar', 'Alta com comprador de verdade': 'Segurar'})[P1.n] || 'Seguir o plano';
           else { const t = POx ? POx.tit : ''; c = /segurar, sem caixa/.test(t) ? 'Segurar, sem caixa' : /recompra/i.test(t) ? (ritmo === 'devagar' ? 'Recomprar devagar' : 'Recomprar em partes')
             : /^Muito esticado/.test(t) ? 'Venda parcial maior' : /^Esticado/.test(t) ? 'Venda parcial pequena' : /dois lados/.test(t) ? 'Esperar ficar claro' : 'Manter a posição'; }
-          iv('planoC', c, plK); window.__combOn = ON.map(x => x.n); }
+          iv('planoC', c, plK); window.__combOn = ON.map(x => x.n);
+        // v217 (pedido 7 do Diego): resumo para as telas novas (Hoje, Sinais e Plano). Só junta o que já foi calculado acima; não recalcula nada.
+        try { const IV2 = window.__idxF || {}, BLt = (window.__baleias && window.__baleias.tp) || [], iv0 = n => IV2[n] ? IV2[n].t : '';
+          const par = t => { const m = String(t).match(/\(([^)]*)\)/); return m ? m[1] : ''; }, semP = t => String(t).replace(/\s*\([^)]*\)/g, '').trim();
+          const milx = t => { const m = String(t).match(/([\d.,]+(?:\s*[–-]\s*[\d.,]+)?\s*mil)/); return m ? m[1].replace(/\s+/g, ' ') : ''; };
+          const curto = s => { s = String(s || '').replace(/US\$\s*/g, '').trim(); return s.length > 14 ? s.slice(0, 13) + '…' : s; };
+          const NM = {cruz: '24 horas', av: 'Alavancagem', cvd: 'À vista', vol: 'Volume', liq: 'Liquidação', etf: 'ETFs', 'b-cb': 'Coinbase', 'b-top': 'Traders', no: 'Zona de volume',
+            vazio: 'Vazio abaixo', medo: CX.medo >= 76 ? 'Ganância' : 'Medo', tend: 'Tendência', bolsa: 'Bolsa', sth: 'Quem entrou', lth: 'MVRV LTH', nrpl: 'Prejuízo real', stab: 'Stablecoins', cex: 'Corretoras', livro: 'Ordens'};
+          const VL = x => { const f = x.k === 'f', bt = (BLt.find(q => q.id === x.id) || {}).vt;
+            if (x.id === 'cruz') return f ? 'a favor' : 'contra';
+            if (x.id === 'av') return iv0('oi').replace(/\s*7d$/, '') || (f ? 'saindo' : 'entrando');
+            if (x.id === 'cvd') return /segurando/.test(x.t) ? 'segurando' : f ? 'comprando' : 'vendendo';
+            if (x.id === 'vol') return iv0('vol') || par(x.t);
+            if (x.id === 'liq') return (f ? 'de ' : 'até ') + milx(x.t);
+            if (x.id === 'etf') return iv0('etf') || par(x.t);
+            if (bt) return bt;
+            if (x.id === 'no') return milx(x.t);
+            if (x.id === 'vazio') return 'até ' + milx(x.t);
+            if (x.id === 'medo') return String(CX.medo);
+            if (x.id === 'tend') return f ? 'de alta' : 'de baixa';
+            if (x.id === 'bolsa') return 'junto';
+            if (x.id === 'sth') return STH ? mil(STH.v) : milx(x.t);
+            if (x.id === 'lth') return LTH ? nf(LTH.m, 2) : par(x.t);
+            if (x.id === 'nrpl') return iv0('nrpl') || par(x.t);
+            if (x.id === 'stab') return iv0('stab').replace(/\s*30d$/, '') || par(x.t);
+            if (x.id === 'cex') return par(x.t).replace(/\s*BTC$/, '');
+            if (x.id === 'livro') return milx(x.t) || (f ? 'compra perto' : 'venda perto');
+            return par(x.t) || (f ? 'a favor' : 'contra'); };
+          const SN = TP.filter(x => x.k === 'f' || x.k === 'c').map(x => ({id: x.id, nome: NM[x.id] || semP(x.t).split(' ').slice(0, 2).join(' '), val: curto(VL(x)), k: x.k,
+            peso: LIM.peso[x.id] || 1, frase: semP(x.t), ir: 'sinais', alvo: 'sgT-' + x.id}));
+          if (cK) SN.push({id: 'ciclo', nome: 'Ciclo', val: cK === 'f' ? `${I.nF} de ${I.F}` : `${I.nT} de ${I.T}`, k: cK, peso: 1, ir: 'sinais', alvo: 'sgCiclo',
+            frase: cK === 'f' ? `${cS}: ${I.nF} de ${I.F} sinais de fundo do ciclo` : `${cS}: ${I.nT} de ${I.T} sinais de topo do ciclo`});
+          if (RP && RP.v > 0 && p < RP.v) SN.push({id: 'rp', nome: 'Custo médio', val: pct((p / RP.v - 1) * 100), k: 'f', peso: 1, ir: 'sinais', alvo: 'sgReal',
+            frase: `Preço abaixo do custo médio de quem tem Bitcoin (${mil(RP.v)})`});
+          if (pr30) SN.push({id: 'cap', nome: 'Capitulação', val: 'pico ' + nf(PR.m21 != null ? PR.m21 : PR.pico), k: 'f', peso: 1, ir: 'capitulacao', alvo: '',
+            frase: `Pressão de capitulação ${nf(LIM.capit)}+ nas últimas 3 semanas`});
+          // o mesmo sinal uma vez só (ex.: ETFs): fica o de maior peso
+          const UN = []; SN.forEach(x => { const j = UN.findIndex(y => y.nome === x.nome); if (j < 0) UN.push(x); else if (x.peso > UN[j].peso) UN[j] = x; });
+          // combinações: ligadas primeiro, depois "falta 1"; cada condição aponta para as bolhas que a representam (sem bolha, não desenha)
+          const CBI = {'Venda do plano': [[], ['ciclo'], ['medo']], 'Recompra do plano': [[], ['cap'], ['rp', 'no', 'lth'], ['cvd', 'av', 'cruz']], 'Possível Spring': [[], ['cap'], ['cvd', 'cruz']],
+            'Fundo de ciclo se formando': [['ciclo'], ['medo'], ['cap', 'nrpl']], 'Limpeza com compra à vista': [[], ['av'], ['cvd', 'cruz']], 'Queda com venda real': [[], ['cvd', 'cruz'], ['etf', 'b-cb']],
+            'Alta frágil': [[], ['av'], ['cvd', 'cruz']], 'Alta com comprador de verdade': [[], ['cvd', 'cruz'], ['etf', 'b-cb', 'stab']]};
+          const CBC = {'Venda do plano': 'Venda', 'Recompra do plano': 'Recompra', 'Possível Spring': 'Spring', 'Fundo de ciclo se formando': 'Fundo', 'Limpeza com compra à vista': 'Limpeza',
+            'Queda com venda real': 'Venda real', 'Alta frágil': 'Alta frágil', 'Alta com comprador de verdade': 'Alta firme'};
+          const CM = ON.concat(QS).slice(0, 3).map(x => { const fa = x.c.find(c => !c[1]);
+            return {n: x.n, curto: CBC[x.n] || x.n, on: x.on, k: x.k, c: x.c.map((c, i) => ({ok: !!c[1], ids: (CBI[x.n] || [])[i] || []})),
+              frase: x.on ? (x.pl[0].toUpperCase() + x.pl.slice(1)) : `Falta: ${fa ? fa[0].replace(/\s*\([^)]*\)/g, '') : ''}.`}; });
+          const bar = [nFd != null && nFd <= 1 ? (nFd === 0 ? 'Fed hoje' : 'Fed amanhã') : '', nCp != null && nCp <= 1 ? (nCp === 0 ? 'CPI hoje' : 'CPI amanhã') : ''].filter(Boolean);
+          window.__resumo = {t: Date.now(), p, ciclo: {s: cS, k: cK}, tend: {s: tS, k: tK}, curto: {s: sS, k: sK}, planoC: c, sinais: UN, comb: CM,
+            sup: abaixo[0] ? abaixo[0].v : null, perder: abaixo[1] ? abaixo[1].v : null, res: acima[0] ? acima[0].v : null, rp: RP && RP.v > 0 ? RP.v : null,
+            fed: bar.length ? bar.join(' e ') + ': evite decidir agora' : ''};
+          try { window.__nvPinta && window.__nvPinta(); } catch (e) { console.error(e); } } catch (e) { console.error(e); }
+        }
         if (WYL) iv('wy', WYL.A ? `fase ${WYL.f} · dia ${WYL.N}` : 'sem faixa', WYL.k, WYL.W.velho ? WYL.W.hoje : null); // v182
-        iv('ciclo', cS, cK); if (window.__cicAnt !== cS) { window.__cicAnt = cS; try { document.dispatchEvent(new CustomEvent('ficha-mudou')); } catch (e) {} } // v210: cor do ⓘ do BTC iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
+        iv('ciclo', cS, cK); if (window.__cicAnt !== cS) { window.__cicAnt = cS; try { document.dispatchEvent(new CustomEvent('ficha-mudou')); } catch (e) {} } // v210: cor do ⓘ do BTC
+        iv('tend', tS, tK); if (sS !== 'Sem dado') iv('curto', sS, sK); if (cxP != null && isFinite(cxP)) iv('cx', nf(cxP) + '%', '');
         // v157: teste histórico de cada combinação (calculado no aparelho, cache de 24 h)
         const TST = (() => { try { return window.__combTeste ? window.__combTeste() : null; } catch (e) { console.error(e); return null; } })();
         const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}${x.ex ? `<li class="ok">✓ ${esc(x.ex)}</li>` : ''}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
@@ -6740,7 +6970,7 @@ try { (() => {
       try { mkCN(); } catch (e) { console.error(e); } try { window.__balRes && window.__balRes(); } catch (e) {}
       B.unshift({n: 'Cenário agora', d: `Junta CVD à vista (Binance), derivativos e open interest (OKX), ETFs, liquidação (Hyperliquid + OKX), perfil de volume, tendência semanal e medo. O tópico de alavancagem cruza o open interest da OKX com o CVD à vista e o preço em 7 dias, e o volume negociado recente (Binance à vista: as últimas 24h contra a média de 21 dias, a mesma linha do gráfico diário, com as velas de 4h de apoio; OKX no semanal): queda com open interest caindo e CVD segurando é limpeza de alavancagem; com o CVD caindo é venda real. Azul é a favor e vermelho contra o preço. Os níveis são leitura, não alvo, e mudam com os dados.`, so: 1}); } catch (e) { console.error(e); }
     // v159: o Início fica só com o "O que está acontecendo"; o resto vai para a aba Sinais (#sgC)
-    const SGID = {Ciclo: 'sgCiclo', 'Tendência': 'sgTend', 'Ordens esperando': 'sgLivro'}, sid = b => SGID[b.n] ? ` id="${SGID[b.n]}"` : '';
+    const SGID = {Ciclo: 'sgCiclo', 'Tendência': 'sgTend', 'Ordens esperando': 'sgLivro', 'Preço realizado': 'sgReal'}, sid = b => SGID[b.n] ? ` id="${SGID[b.n]}"` : '';
     el.hidden = false; el.innerHTML = `<p class="lgK">Leitura geral</p>` + AVH + CAM;
     const el2 = $('sgC'); if (el2) { el2.hidden = false; el2.innerHTML = CN +
       B.filter(b => !b.so).map(b => b.sanf ? `<details class="lgTp lgR" data-id="${b.id}"${sid(b)}${(window.__lgAb || new Set()).has(b.id) ? ' open' : ''}><summary><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></summary><p>${esc(b.sanf)}</p></details>` : b.fbtc ? `<a class="lgL"${sid(b)} href="#sinais" data-fbtc="livro"><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b><small class="lgSub">Toque para ver na Ficha do Bitcoin ›</small></a>` : `<a class="lgL"${sid(b)} href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
@@ -7041,6 +7271,7 @@ try { (() => {
     if ($('escR')) $('escR').textContent = D.length ? escRes : 'sem nível acima do preço';
     window.__escadaD = D.map(d => ({k: d.k, v: d.v, alvo: d.alvo, q: d.q, pct: d.pct, feito: d.feito, rec: d.rec}));
     if (window.__alPlano) window.__alPlano();
+    try { window.__nvPinta && window.__nvPinta(); } catch (e) {} // v217: régua do Plano e faixas do Hoje
     if (window.__cenEscada) try { window.__cenEscada(); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
@@ -8371,8 +8602,289 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 })();
 </script>
 <script>
+// v217 (pedido 7 do Diego): visual "preço na água". Telas Hoje (inicio), Sinais, Plano e Explorar com cores fixas (iguais nos dois temas)
+// e barra de baixo #menuB (só ≤900px). Só lê o que o app já calcula: window.__resumo (faz), __PRESS, __planoIn, __escadaD, __fbD, __idxF,
+// __liqJunto, __livro e __baleias. Nada vai para o localStorage; o "E se o preço mudar?" do Plano é só simulação.
+(() => {
+  const $ = id => document.getElementById(id), R = document.documentElement, NOVAS = ['inicio', 'sinais', 'plano', 'explorar'];
+  const C = {tinta: '#0B1B3F', ceu: '#E9F0F4', v1: '#F6B3A6', v2: '#EE8F80', a1: '#2F6FDE', a2: '#1B4FB3', a3: '#0B2A70', fav: '#A9CBFF', con: '#FF9C8C', caro: '#B3261E'};
+  const AGUA = new Set([C.a1, C.a2, C.a3]);
+  const nfm = (v, d = 0) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const milS = v => { const k = v / 1000; return nfm(k, k >= 100 ? 0 : 1).replace(/,0$/, '') + ' mil'; };
+  const pcS = v => nfm(v, 1).replace(/,0$/, '') + '%';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+  const ddmm = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const L = Math.log, FONTE = 'Gabarito, system-ui, sans-serif';
+  const cv = document.createElement('canvas').getContext('2d'), larg = (t, f) => { cv.font = f; return cv.measureText(t).width; };
+  const atual = () => { const t = document.querySelector('.tela:not([hidden])'); return t ? t.dataset.tela : 'inicio'; };
+  const topoIns = el => { const h = el && el.querySelector('.nvTopo'); return h ? h.offsetTop + h.offsetHeight : 56; };
+  // faixas de preço (mesmas no Hoje e no Plano): abaixo do preço realizado = água (mais escura abaixo do suporte); dali ao 1º degrau
+  // não vendido = céu; dali para cima = venda (mais forte a partir do 2º degrau)
+  const niveis = () => { const Rs = window.__resumo || {}, fb = window.__fbD, D = (window.__escadaD || []).filter(d => d.v > 0);
+    const nv = D.filter(d => !d.feito).sort((a, b) => a.v - b.v), RP = fb && fb.RP && fb.RP.v > 0 ? fb.RP.v : (Rs.rp || null);
+    return {D, E1: nv[0] ? nv[0].v : null, E2: nv[1] ? nv[1].v : null, RP, SUP: Rs.sup > 0 && RP && Rs.sup < RP ? Rs.sup : null, Rs}; };
+  const faixas = (N, y, H) => { const cl = v => Math.max(0, Math.min(H, v)), F = [];
+    let topo = 0;
+    if (N.E2) { const b = cl(y(N.E2)); F.push([topo, b, C.v2]); topo = b; }
+    if (N.E1) { const b = cl(y(N.E1)); F.push([topo, b, C.v1]); topo = b; }
+    if (N.RP) { const b = cl(y(N.RP)); F.push([topo, b, C.ceu]); topo = b;
+      if (N.SUP) { const s = cl(y(N.SUP)); F.push([topo, s, C.a1]); topo = s; F.push([topo, H, C.a2]); } else F.push([topo, H, C.a1]); }
+    else F.push([topo, H, C.ceu]);
+    return F.filter(f => f[1] > f[0]); };
+  const corEm = (F, yy) => { const f = F.find(f => yy >= f[0] && yy < f[1]) || F[F.length - 1]; return f ? f[2] : C.ceu; };
+  const corTxt = c => AGUA.has(c) ? '#FFFFFF' : C.tinta;
+
+  // ---------- cor do alto da tela (meta corTopo)
+  let topoHoje = C.ceu, topoPlano = C.ceu;
+  const corTopo = () => { const m = $('corTopo'); if (!m) return; const t = atual();
+    if (t === 'inicio') m.content = topoHoje; else if (t === 'sinais') m.content = C.v1; else if (t === 'plano') m.content = topoPlano; else if (t === 'explorar') m.content = C.ceu;
+    else { const e = R.dataset.theme === 'dark' || (R.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); m.content = e ? '#15181f' : '#ffffff'; } };
+
+  // ---------- HOJE
+  const SETA = {f: '<path d="M12 20V5M5 12l7-7 7 7"/>', c: '<path d="M12 4v15M5 12l7 7 7-7"/>', '': '<path d="M5 12h14"/>'};
+  function pintaHoje() {
+    const box = $('hjGr'), svg = $('hjSvg'); if (!box || !svg) return;
+    const W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 80) return;
+    const N = niveis(), Rs = N.Rs, PR = window.__PRESS, I = window.__planoIn, p = I && I.p > 0 ? I.p : null;
+    // série de 1 ano (velas diárias da Binance) com a ponta no preço ao vivo
+    const S = [], t0 = Date.now() - 366 * 864e5, ms = t => t < 1e11 ? t * 1000 : t;
+    if (PR && PR.ser && PR.ser.t) PR.ser.t.forEach((t, i) => { const c = PR.ser.c[i]; if (ms(t) >= t0 && c > 0) S.push([ms(t), c]); });
+    else if (I && I.d1 && I.d1.length) I.d1.forEach(q => { if (ms(q[0]) >= t0 && q[4] > 0) S.push([ms(q[0]), q[4]]); }); // sem a série da Pressão: velas diárias do resumo
+    const ultT = S.length ? S[S.length - 1][0] : null;
+    if (p) { if (S.length && Date.now() - ultT < 864e5) S[S.length - 1] = [Date.now(), p]; else S.push([Date.now(), p]); }
+    const pAg = p || (S.length ? S[S.length - 1][1] : null);
+    $('hjP').textContent = pAg ? nfm(pAg) : '';
+    const velho = !ultT ? '' : Date.now() - ultT > 2 * 864e5 ? `gráfico até ${ddmm(ultT)}` : '';
+    if (S.length < 2) { svg.innerHTML = `<rect width="${W}" height="${H}" fill="${C.ceu}"/>`; $('hjP').style.color = C.tinta; topoHoje = C.ceu; corTopo(); return; }
+    let lo = Math.min(...S.map(x => x[1])), hi = Math.max(...S.map(x => x[1]));
+    // a escala segue os dados; o preço realizado e o 1º degrau entram se estiverem perto, para a água e a venda aparecerem
+    if (N.RP && N.RP < lo && N.RP > lo / 1.5) lo = N.RP; if (N.E1 && N.E1 > hi && N.E1 < hi * 1.5) hi = N.E1;
+    lo /= 1.06; hi *= 1.05;
+    const yT = topoIns($('hj')) + 8, yB = H - 14, y = v => yT + (L(hi) - L(v)) / (L(hi) - L(lo)) * (yB - yT);
+    const tA = S[0][0], tZ = S[S.length - 1][0], x1 = W - 34, x = t => 6 + (t - tA) / (tZ - tA) * (x1 - 6);
+    const F = faixas(N, y, H), P = S.map(([t, c]) => [x(t), y(c)]);
+    const d = P.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+    const yAg = N.RP ? Math.max(0, Math.min(H, y(N.RP))) : H;
+    // colisão de um retângulo com a linha (pontos e segmentos que cruzam a faixa de x)
+    const bate = (rx, ry, rw, rh) => { let n = 0; for (let i = 1; i < P.length; i++) { const [xa, ya] = P[i - 1], [xb, yb] = P[i];
+      if (Math.max(xa, xb) < rx - 6 || Math.min(xa, xb) > rx + rw + 6) continue; if (Math.max(ya, yb) >= ry - 6 && Math.min(ya, yb) <= ry + rh + 6) n++; } return n; };
+    // preço grande: o canto com menos linha embaixo
+    const fP = `700 46px ${FONTE}`, wP = larg($('hjP').textContent, fP), hP = 44;
+    const cand = [[20, yB - hP - 6], [20, yT + 4], [20, (yT + yB) / 2 - hP / 2], [W - wP - 46, yB - hP - 6], [W - wP - 46, yT + 4]];
+    let best = cand[0], bN = Infinity; cand.forEach(c => { const n = bate(c[0], c[1], wP, hP + (velho ? 20 : 0)); if (n < bN) { bN = n; best = c; } });
+    const cP = corEm(F, best[1] + hP / 2), elP = $('hjP'), elV = $('hjVelho');
+    elP.style.left = best[0] + 'px'; elP.style.top = best[1] + 'px'; elP.style.color = corTxt(cP);
+    elV.hidden = !velho; elV.textContent = velho; elV.style.left = best[0] + 'px'; elV.style.top = (best[1] + hP + 2) + 'px'; elV.style.color = corTxt(cP);
+    // rótulos: só "custo médio X mil" e "vender X mil", onde a linha e o preço não passam
+    const rot = [];
+    const livre = (t, yy) => { const f = `600 15px ${FONTE}`, w = larg(t, f), xs = [20, W / 2 - w / 2, W - w - 40];
+      let bx = xs[0], bn = Infinity; xs.forEach(xx => { let n = bate(xx, yy - 13, w, 17); if (xx < best[0] + wP + 8 && xx + w > best[0] - 8 && yy > best[1] - 8 && yy - 14 < best[1] + hP + 8) n += 1000; if (n < bn) { bn = n; bx = xx; } }); return bx; };
+    if (N.RP) { const yy = y(N.RP) + 20; if (yy > yT + 14 && yy < yB) { const t = 'custo médio ' + milS(N.RP); rot.push([livre(t, yy), yy, t, corTxt(corEm(F, yy - 6))]); } }
+    if (N.E1) { const yy = y(N.E1) - 8; if (yy > yT + 16 && yy < yB) { const t = 'vender ' + milS(N.E1); rot.push([livre(t, yy), yy, t, corTxt(corEm(F, yy - 6))]); } }
+    const ult = P[P.length - 1], cPt = ult[1] >= yAg ? '#FFFFFF' : C.tinta;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = `<defs><clipPath id="hjCeu"><rect x="0" y="0" width="${W}" height="${yAg}"/></clipPath><clipPath id="hjAgua"><rect x="0" y="${yAg}" width="${W}" height="${Math.max(0, H - yAg)}"/></clipPath></defs>` +
+      F.map(f => `<rect x="0" y="${f[0].toFixed(1)}" width="${W}" height="${(f[1] - f[0]).toFixed(1)}" fill="${f[2]}"/>`).join('') +
+      `<path d="${d}" fill="none" stroke="${C.tinta}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#hjCeu)"/>` +
+      `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#hjAgua)"/>` +
+      `<circle cx="${ult[0].toFixed(1)}" cy="${ult[1].toFixed(1)}" r="15" fill="${cPt}" opacity=".25"/><circle cx="${ult[0].toFixed(1)}" cy="${ult[1].toFixed(1)}" r="8" fill="${cPt}"/>` +
+      rot.map(r => `<text x="${r[0].toFixed(1)}" y="${r[1].toFixed(1)}" style="font:600 15px ${FONTE};fill:${r[3]}">${esc(r[2])}</text>`).join('');
+    svg.setAttribute('aria-label', `Preço do Bitcoin no último ano: ${pAg ? nfm(pAg) : ''}.` + (N.RP ? ` Custo médio do mercado em ${milS(N.RP)}.` : '') + (N.E1 ? ` Primeira venda do plano em ${milS(N.E1)}.` : ''));
+    topoHoje = corEm(F, 1); const tp = $('hjTopo'); if (tp) tp.style.color = corTxt(topoHoje);
+    corTopo();
+  }
+  function painelHoje() {
+    const Rs = window.__resumo, pn = $('hjPn'); if (!pn) return;
+    const cS = Rs ? Rs.ciclo.s : '', tS = Rs ? Rs.tend.s : '';
+    const cat = /^(Barato|Perto do barato|Esticado p\/ baixo)$/.test(cS) ? 'b' : /^(Caro|Esticado)$/.test(cS) ? 'c' : 'n', dir = tS === 'De alta' ? 'up' : tS === 'De baixa' ? 'dn' : 'eq';
+    const V = {b: {up: 'Barato e subindo', dn: 'Barato, mas caindo', eq: 'Barato e parado'}, c: {up: 'Caro e subindo', dn: 'Caro, mas caindo', eq: 'Caro e parado'}, n: {up: 'Normal, subindo', dn: 'Normal, caindo', eq: 'Normal e parado'}};
+    pn.className = 'hjPn ' + cat;
+    $('hjV').textContent = Rs ? V[cat][dir] : 'Carregando…';
+    const cor = k => cat === 'n' ? (k === 'f' ? C.a2 : k === 'c' ? C.caro : C.tinta) : (k === 'f' ? C.fav : k === 'c' ? (cat === 'c' ? C.v1 : C.con) : '#FFFFFF');
+    const lado = k => k === 'f' ? 'a favor' : k === 'c' ? 'contra' : 'neutro';
+    const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : '';
+      return `<a href="#sinais" data-ir="sinais" style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')} (${lado(k)})"><svg viewBox="0 0 24 24" aria-hidden="true">${SETA[k]}</svg>${esc(n)}</a>`; };
+    $('hjSet').innerHTML = Rs ? it('Ciclo', Rs.ciclo) + it('Tendência', Rs.tend) + it('Curto prazo', Rs.curto) : '';
+    const pc = window.__idxF && window.__idxF.planoC; $('hjBtT').textContent = pc ? pc.t : 'Ver o plano';
+    const fd = $('hjFed'); fd.hidden = !(Rs && Rs.fed); fd.textContent = Rs && Rs.fed ? Rs.fed : '';
+    const n = +window.__avN || 0, nb = $('hjN'), sino = $('hjSino'); nb.hidden = !n; nb.textContent = n > 9 ? '9+' : String(n);
+    sino.setAttribute('aria-label', n ? `${n} ${n > 1 ? 'avisos' : 'aviso'}` : 'Avisos');
+    const av = $('avTop'), vz = $('hjAvV'); if (vz) vz.hidden = !!(av && !av.hidden);
+  }
+  // sino: painel com o "Atenção agora" de hoje (#avTop: links, × e "Mostrar dispensados" seguem funcionando)
+  (() => { const pn = $('hjAv'), ab = $('hjSino'); if (!pn || !ab) return;
+    const fecha = () => { if (pn.hidden) return; pn.hidden = true; try { ab.focus(); } catch (e) {} };
+    ab.addEventListener('click', () => { painelHoje(); pn.hidden = false; try { $('hjAvX').focus(); } catch (e) {} });
+    $('hjAvX').addEventListener('click', fecha);
+    pn.addEventListener('click', ev => { if (ev.target === pn) return fecha(); if (ev.target.closest && ev.target.closest('a[href]')) pn.hidden = true; });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fecha(); });
+    document.addEventListener('tela', () => { pn.hidden = true; }); })();
+
+  // ---------- SINAIS: bolhas contra (em cima) e a favor (embaixo)
+  const sg = {s: null, c: 0, pos: {}};
+  function pintaSinais() {
+    const box = $('sgN'); if (!box) return; const W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 200) return;
+    const Rs = window.__resumo, SN = Rs ? Rs.sinais : [], CM = Rs ? Rs.comb : [];
+    const hTopo = Math.round(H * 0.46), yH = topoIns(box) + 6;
+    $('sgA').style.height = hTopo + 'px';
+    const temCb = CM.length > 0, baixo = temCb ? 128 : 64;
+    const t1 = $('sgT1'), t2 = $('sgT2'), cb = $('sgCb'), fr = $('sgFr');
+    t1.style.top = (hTopo - 52) + 'px'; t2.style.top = (H - baixo - 52) + 'px';
+    cb.style.top = (H - baixo + 4) + 'px'; cb.hidden = !temCb; fr.style.top = (H - (temCb ? 66 : 60)) + 'px';
+    const CO = SN.filter(x => x.k === 'c'), FA = SN.filter(x => x.k === 'f');
+    t1.textContent = CO.length ? `${CO.length} ${CO.length > 1 ? 'pesam' : 'pesa'}` : 'Nada pesa'; t2.textContent = FA.length ? `${FA.length} ${FA.length > 1 ? 'sustentam' : 'sustenta'}` : 'Nada sustenta';
+    sg.pos = {}; let html = '';
+    const fN = `500 14px ${FONTE}`, fV = `700 16px ${FONTE}`;
+    const arrumar = (A, k, ax0, ay0, ax1, ay1) => {
+      const ord = A.slice().sort((a, b) => b.peso - a.peso), area = Math.max(1, (ax1 - ax0) * (ay1 - ay0));
+      const base = x => 58 + 26 * Math.min(2, x.peso), soma = ord.slice(0, 8).reduce((s, x) => s + Math.PI * (base(x) / 2) ** 2, 0), esc0 = Math.min(1, Math.sqrt(area * 0.5 / Math.max(1, soma)));
+      const dTx = x => Math.max(larg(x.nome, fN), larg(x.val, fV)) + 20;
+      const diam = x => Math.ceil(Math.max(dTx(x), base(x) * esc0, 56));
+      // centros possíveis em grade, do meio para fora (mais espalhado na horizontal)
+      const cx = (ax0 + ax1) / 2, cy = (ay0 + ay1) / 2, G = [];
+      for (let gy = ay0; gy <= ay1; gy += 4) for (let gx = ax0; gx <= ax1; gx += 4) G.push([gx, gy, ((gx - cx) / (ax1 - ax0 + 1)) ** 2 * 0.7 + ((gy - cy) / (ay1 - ay0 + 1)) ** 2]);
+      G.sort((a, b) => a[2] - b[2]);
+      const pos = [], cabe = (dd) => { const r = dd / 2; for (const g of G) { if (g[0] - r < ax0 || g[0] + r > ax1 || g[1] - r < ay0 || g[1] + r > ay1) continue;
+        if (pos.every(q => Math.hypot(q.x - g[0], q.y - g[1]) >= q.r + r + 6)) return {x: g[0], y: g[1], r}; } return null; };
+      let vai = ord.slice(0, 8), resto = ord.slice(8);
+      const tenta = () => { pos.length = 0; const fora = []; vai.forEach(x => { const q = cabe(diam(x)); if (q) pos.push(Object.assign(q, {x0: x})); else fora.push(x); }); return fora; };
+      let fora = tenta();
+      for (let g = 0; g < 10; g++) { const rest = resto.concat(fora); if (!rest.length) break;
+        const q = cabe(56); if (q) { pos.push(Object.assign(q, {mais: rest})); break; }
+        if (!vai.length) break; resto = [vai.pop()].concat(resto); fora = tenta(); }
+      pos.forEach(q => { const d = q.r * 2, l = (q.x - q.r).toFixed(0), t = (q.y - q.r).toFixed(0);
+        if (q.mais) { html += `<button type="button" class="sgB ${k}" data-mais="1" style="left:${l}px;top:${t}px;width:${d}px;height:${d}px" aria-label="Mais ${q.mais.length}: abre a lista"><b>+${q.mais.length}</b></button>`; return; }
+        const x = q.x0; sg.pos[x.id] = q;
+        html += `<button type="button" class="sgB ${k}" data-id="${esc(x.id)}" style="left:${l}px;top:${t}px;width:${d}px;height:${d}px" aria-label="${esc(x.nome)}, ${esc(x.val)}"><span>${esc(x.nome)}</span><b>${esc(x.val)}</b></button>`; }); };
+    arrumar(CO, 'c', 12, yH, W - 12, hTopo - 60);
+    arrumar(FA, 'f', 12, hTopo + 12, W - 12, H - baixo - 60);
+    $('sgBol').innerHTML = html;
+    if (sg.c != null && sg.c >= CM.length) sg.c = CM.length ? 0 : null;
+    if (sg.s && !SN.some(x => x.id === sg.s)) sg.s = null;
+    if (sg.s == null && sg.c == null && CM.length) sg.c = 0;
+    cb.innerHTML = CM.map((x, i) => `<button type="button" data-cb="${i}" aria-pressed="${sg.c === i}"><b>${esc(x.curto)}</b><small>${x.on ? 'ligada' : 'falta 1'}</small></button>`).join('');
+    selSinais();
+  }
+  function selSinais() {
+    const Rs = window.__resumo, SN = Rs ? Rs.sinais : [], CM = Rs ? Rs.comb : [], fr = $('sgFr'), lin = $('sgLin'), box = $('sgN');
+    document.querySelectorAll('#sgBol .sgB').forEach(b => b.classList.remove('sel', 'on', 'falta'));
+    document.querySelectorAll('#sgCb button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cb === sg.c)));
+    let seg = '';
+    if (sg.c != null && CM[sg.c]) { const cmb = CM[sg.c], pts = [];
+      cmb.c.forEach(c => { const id = c.ids.find(i => sg.pos[i] && !pts.some(q => q.id === i)); if (!id) return; pts.push({id, falta: !c.ok, q: sg.pos[id]});
+        const b = document.querySelector(`#sgBol .sgB[data-id="${CSS.escape(id)}"]`); if (b) b.classList.add(c.ok ? 'on' : 'falta'); });
+      const n = pts.length; if (n >= 2) for (let i = 0; i < (n > 2 ? n : 1); i++) { const a = pts[i], b = pts[(i + 1) % n];
+        seg += `<line x1="${a.q.x.toFixed(0)}" y1="${a.q.y.toFixed(0)}" x2="${b.q.x.toFixed(0)}" y2="${b.q.y.toFixed(0)}" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"${a.falta || b.falta ? ' stroke-dasharray="2 10"' : ''}/>`; }
+      fr.innerHTML = `<span class="t">${esc(cmb.frase)}</span>`; }
+    else if (sg.s) { const x = SN.find(q => q.id === sg.s), b = document.querySelector(`#sgBol .sgB[data-id="${CSS.escape(sg.s)}"]`); if (b) b.classList.add('sel');
+      fr.innerHTML = x ? `<span class="t">${esc(x.frase)}</span><a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${esc(x.alvo)}"` : ''}>ver mais</a>` : ''; }
+    else fr.innerHTML = SN.length ? '<span class="t">Toque numa bolha para ver o que ela diz.</span>' : '<span class="t">Carregando os sinais…</span>';
+    lin.setAttribute('viewBox', `0 0 ${box.clientWidth} ${box.clientHeight}`); lin.innerHTML = seg;
+  }
+  (() => { const box = $('sgN'); if (!box) return;
+    box.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.sgB, #sgCb button'); if (!b) return;
+      if (b.dataset.mais) { const v = $('sgVer'); if (v) { v.open = true; setTimeout(() => { try { v.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {} }, 30); } return; }
+      if (b.dataset.cb != null) { sg.c = +b.dataset.cb; sg.s = null; } else { sg.s = b.dataset.id; sg.c = null; }
+      selSinais(); }); })();
+
+  // ---------- PLANO: régua vertical em escala log; "E se o preço mudar?" só simula
+  const pl = {ps: null, lo: 0, hi: 0};
+  const acaoEm = (ps, N) => { const vend = N.D.filter(d => !d.feito && ps >= d.v).sort((a, b) => b.v - a.v)[0];
+    if (vend) return `Vender ${pcS(vend.pct)}`;
+    const ab = N.D.filter(d => d.feito && !d.rec && d.alvo > 0).sort((a, b) => b.alvo - a.alvo)[0], rc = ab ? ab.alvo : N.RP;
+    return rc && ps <= rc ? 'Recomprar em partes' : 'Esperar'; };
+  function pintaPlano(soTag) {
+    const box = $('plN'); if (!box) return; const W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 300) return;
+    const N = niveis(), Rs = N.Rs, I = window.__planoIn, p = I && I.p > 0 ? I.p : (Rs.p || null);
+    if (!p) { $('plAc').textContent = 'Carregando…'; return; }
+    const ITS = [];
+    N.D.forEach(d => ITS.push({v: d.v, b: milS(d.v), t: d.feito ? `vendido ${pcS(d.pct)}` : `vender ${pcS(d.pct)}`, ap: d.feito, tr: false}));
+    N.D.filter(d => d.feito && !d.rec && d.alvo > 0).forEach(d => ITS.push({v: d.alvo, b: milS(d.alvo), t: 'recomprar', tr: true}));
+    if (Rs.sup > 0) ITS.push({v: Rs.sup, b: milS(Rs.sup), t: 'suporte', tr: true});
+    if (Rs.perder > 0) ITS.push({v: Rs.perder, b: milS(Rs.perder), t: 'se perder', tr: true});
+    const vs = ITS.map(x => x.v).concat([p]); let lo = Math.min(...vs) / 1.08, hi = Math.max(...vs) * 1.06; if (hi / lo < 1.3) { lo /= 1.1; hi *= 1.1; }
+    pl.lo = lo; pl.hi = hi;
+    const ps0 = pl.ps || p; $('plAc').textContent = acaoEm(ps0, N); $('plSub').textContent = pl.ps ? 'Só simulação: nada é gravado.' : 'Pelo preço de agora.';
+    const ctl = $('plCt'), cTopo = ctl.offsetTop, yT = topoIns(box) + 34, yB = cTopo - 30;
+    const y = v => yT + (L(hi) - L(v)) / (L(hi) - L(lo)) * (yB - yT);
+    const F = faixas(N, y, cTopo - 12);
+    if (!soTag) {
+      $('plFx').innerHTML = F.map(f => `<div style="top:${f[0].toFixed(0)}px;height:${(f[1] - f[0]).toFixed(0)}px;background:${f[2]}"></div>`).join('');
+      // rótulos sem sobrepor: empurra para baixo e, se passar do fim da régua, para cima
+      const O = ITS.map(x => Object.assign(x, {y: y(x.v)})).sort((a, b) => a.y - b.y), G = 30;
+      for (let i = 1; i < O.length; i++) if (O[i].y < O[i - 1].y + G) O[i].y = O[i - 1].y + G;
+      if (O.length && O[O.length - 1].y > yB) { O[O.length - 1].y = yB; for (let i = O.length - 2; i >= 0; i--) if (O[i].y > O[i + 1].y - G) O[i].y = O[i + 1].y - G; }
+      $('plLs').innerHTML = O.map(x => { const cor = corTxt(corEm(F, x.y - 13));
+        return `<div class="plL${x.tr ? ' tr' : ''}${x.ap ? ' ap' : ''}" style="top:${(x.y - 26).toFixed(0)}px;color:${cor}"><b>${esc(x.b)}</b><span>${esc(x.t)}</span></div>`; }).join('');
+      topoPlano = corEm(F, 1); const tp = box.querySelector('.nvTopo'); if (tp) tp.style.color = corTxt(topoPlano); corTopo(); }
+    const ps = pl.ps || p, tag = $('plTag'), inp = $('plIn');
+    tag.textContent = nfm(ps); tag.style.top = (Math.max(yT - 20, Math.min(yB - 20, y(ps) - 20))).toFixed(0) + 'px';
+    inp.value = String(Math.round((L(ps) - L(lo)) / (L(hi) - L(lo)) * 1000)); inp.setAttribute('aria-valuetext', 'US$ ' + nfm(ps));
+    $('plAc').textContent = acaoEm(ps, N);
+    $('plSub').textContent = pl.ps ? 'Só simulação: nada é gravado.' : 'Pelo preço de agora.';
+    $('plVolta').style.visibility = pl.ps ? 'visible' : 'hidden';
+  }
+  (() => { const inp = $('plIn'); if (!inp) return;
+    const muda = () => { const v = +inp.value; if (!(pl.hi > 0)) return; pl.ps = Math.round(Math.exp(L(pl.lo) + v / 1000 * (L(pl.hi) - L(pl.lo))) / 100) * 100; pintaPlano(true); };
+    inp.addEventListener('input', muda); inp.addEventListener('change', muda);
+    $('plVolta').addEventListener('click', () => { pl.ps = null; pintaPlano(true); try { inp.focus(); } catch (e) {} });
+    document.addEventListener('tela', ev => { if (ev.detail !== 'plano') pl.ps = null; }); })();
+
+  // ---------- EXPLORAR: números de hoje e todas as telas
+  const barra = (fr, cor, marca) => `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="18" x2="130" y2="18" stroke="${C.ceu}" stroke-width="10" stroke-linecap="round"/>` +
+    `<line x1="6" y1="18" x2="${(6 + 124 * Math.max(0, Math.min(1, fr))).toFixed(1)}" y2="18" stroke="${cor}" stroke-width="10" stroke-linecap="round"/>` +
+    (marca != null ? `<line x1="${(6 + 124 * marca).toFixed(1)}" y1="4" x2="${(6 + 124 * marca).toFixed(1)}" y2="32" stroke="${C.tinta}" stroke-width="3" stroke-linecap="round"/>` : '') + '</svg>';
+  const faixa = (a, b, p, ra, rb) => { const lo = Math.min(a, p) * 0.98, hi = Math.max(b, p) * 1.02, X = v => 10 + 116 * (v - lo) / (hi - lo);
+    return `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="${X(a).toFixed(1)}" y1="18" x2="${X(b).toFixed(1)}" y2="18" stroke="${C.ceu}" stroke-width="4" stroke-linecap="round"/>` +
+      `<circle cx="${X(a).toFixed(1)}" cy="18" r="${ra}" fill="${C.a2}"/><circle cx="${X(b).toFixed(1)}" cy="18" r="${rb}" fill="${C.caro}"/><line x1="${X(p).toFixed(1)}" y1="6" x2="${X(p).toFixed(1)}" y2="30" stroke="${C.tinta}" stroke-width="3" stroke-linecap="round"/></svg>`; };
+  function pintaExplorar() {
+    const g = $('exG'); if (!g) return; const IV = window.__idxF || {}, I = window.__planoIn, PR = window.__PRESS, p = I && I.p > 0 ? I.p : null, T = [];
+    const kc = k => k === 'f' ? 'f' : k === 'c' ? 'c' : '';
+    const tile = (ir, nome, val, k, vis, alvo) => T.push(`<a class="exT" href="#${ir}" data-ir="${ir}"${alvo ? ` data-alvo="${alvo}"` : ''}><span>${esc(nome)}</span><b class="${kc(k)}">${esc(val || '–')}</b>${vis || ''}</a>`);
+    { const m = IV.medo ? +IV.medo.t : null; tile('sentimento', 'Medo e ganância', IV.medo ? IV.medo.t : '', IV.medo && IV.medo.k, m != null && isFinite(m) ? barra(m / 100, m <= 44 ? C.a2 : m >= 56 ? C.caro : C.tinta) : ''); }
+    { const q = IV.queda ? parseFloat(IV.queda.t.replace(/[^\d,-]/g, '').replace(',', '.')) : null; tile('ciclos', 'Queda do topo', IV.queda ? IV.queda.t.replace('-', '−') : '', 'c', q != null && isFinite(q) ? barra(Math.abs(q) / 100, C.caro) : ''); }
+    { const v = PR && isFinite(PR.v) ? PR.v : null, lim = typeof LIM !== 'undefined' ? LIM.capit : 30;
+      tile('capitulacao', 'Capitulação', v != null ? nfm(v) : '', v != null && v >= lim ? 'f' : '', v != null ? barra(v / 50, v >= lim ? C.a2 : C.tinta, lim / 50) : ''); }
+    { const n = I && I.F ? I.nF : null; tile('cenario', 'Sinais de fundo', n != null ? `${I.nF} de ${I.F}` : '', n >= 2 ? 'f' : '', n != null ? `<svg viewBox="0 0 136 36" aria-hidden="true">${Array.from({length: I.F}, (_, i) => `<circle cx="${(7 + i * (122 / Math.max(1, I.F - 1))).toFixed(1)}" cy="18" r="5" fill="${i < I.nF ? C.a2 : C.ceu}"/>`).join('')}</svg>` : '', 'cenPlacar'); }
+    { const a = IV.arco, m = a && a.t.match(/faixa (\d+) de (\d+)/), n = m ? +m[2] : 8, f = m ? +m[1] : a && /roxa/.test(a.t) ? 0 : a && /teto/.test(a.t) ? n + 1 : null;
+      const CS = [C.a3, C.a2, C.a1, C.ceu, C.ceu, C.v1, C.v2, C.caro];
+      tile('tecnica', 'Arco-íris', a ? a.t : '', a && a.k, f != null ? `<svg viewBox="0 0 136 36" aria-hidden="true">${Array.from({length: n}, (_, i) => `<rect x="${(i * 17).toFixed(0)}" y="4" width="15" height="10" rx="3" fill="${CS[Math.min(7, Math.round(i * 7 / Math.max(1, n - 1)))]}"/>`).join('')}<circle cx="${Math.max(6, Math.min(130, f === 0 ? 4 : f > n ? 132 : (f - 1) * 17 + 7.5)).toFixed(1)}" cy="27" r="6" fill="${C.tinta}"/></svg>` : ''); }
+    { let J = null; try { J = p && window.__liqJunto ? window.__liqJunto(p) : null; } catch (e) {}
+      const a = J && J.ab ? J.ab.fim : null, b = J && J.ac ? J.ac.ini : null;
+      tile('liquidacoes', 'Liquidações', a && b ? `${milS(a).replace(' mil', '')} a ${milS(b)}` : a ? `até ${milS(a)}` : b ? `de ${milS(b)}` : '', '', a && b ? faixa(a, b, p, 7, 7) : ''); }
+    { const LV = window.__livro, pp = p || (LV && LV.p); let a = null, b = null;
+      if (LV && LV.compra && LV.venda && pp) { a = LV.compra.filter(f => f.lo < pp).sort((x, y) => y.hi - x.hi)[0] || null; b = LV.venda.filter(f => f.hi > pp).sort((x, y) => x.lo - y.lo)[0] || null; }
+      const ra = a && b ? Math.max(5, Math.min(13, 13 * Math.sqrt(a.usd / Math.max(a.usd, b.usd)))) : 7, rb = a && b ? Math.max(5, Math.min(13, 13 * Math.sqrt(b.usd / Math.max(a.usd, b.usd)))) : 7;
+      tile('sinais', 'Ordens esperando', a && b ? `${milS(a.hi).replace(' mil', '')} a ${milS(b.lo)}` : a ? `compra ${milS(a.hi)}` : b ? `venda ${milS(b.lo)}` : '', '', a && b ? faixa(a.hi, b.lo, pp, ra, rb) : '', 'sgLivro'); }
+    { const e = IV.etf, v = e ? parseFloat(e.t.replace(/[^\d,]/g, '').replace(',', '.')) * (/bi/.test(e.t) ? 1000 : 1) * (/[−-]/.test(e.t) ? -1 : 1) : null;
+      const fr = v != null && isFinite(v) ? Math.max(-1, Math.min(1, v / 2000)) : null;
+      tile('fluxos', 'ETFs em 5 pregões', e ? e.t.replace('US$ ', '') : '', e && e.k, fr != null ? `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="18" x2="130" y2="18" stroke="${C.ceu}" stroke-width="10" stroke-linecap="round"/><line x1="68" y1="18" x2="${(68 + 62 * fr).toFixed(1)}" y2="18" stroke="${fr < 0 ? C.caro : C.a2}" stroke-width="10" stroke-linecap="round"/><line x1="68" y1="4" x2="68" y2="32" stroke="${C.tinta}" stroke-width="3" stroke-linecap="round"/></svg>` : ''); }
+    g.innerHTML = T.join('');
+  }
+
+  // ---------- menu de baixo, cabeçalho e marcação da tela
+  const sync = () => { const t = atual(), nova = NOVAS.includes(t);
+    R.classList.toggle('nvOn', nova); R.classList.toggle('nvHoje', t === 'inicio');
+    document.querySelectorAll('#menuB a').forEach(a => { const m = a.dataset.ir === t || (a.dataset.ir === 'explorar' && !nova); if (m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    corTopo(); requestAnimationFrame(pinta); };
+  const pinta = () => { const t = atual();
+    try { painelHoje(); } catch (e) { console.error(e); }
+    if (t === 'inicio') try { pintaHoje(); } catch (e) { console.error(e); }
+    if (t === 'sinais') try { pintaSinais(); } catch (e) { console.error(e); }
+    if (t === 'plano') try { pintaPlano(); } catch (e) { console.error(e); }
+    if (t === 'explorar') try { pintaExplorar(); } catch (e) { console.error(e); } };
+  window.__nvPinta = () => requestAnimationFrame(pinta);
+  document.addEventListener('tela', sync);
+  window.addEventListener('tema-mudou', () => setTimeout(corTopo, 0));
+  let rz = null; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(pinta, 120); });
+  try { document.fonts && document.fonts.ready.then(() => pinta()); } catch (e) {}
+  setInterval(() => { if (document.visibilityState === 'visible') pinta(); }, 60000);
+  sync();
+})();
+</script>
+<script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 216; let ult = 0;
+(() => { const VERSAO = 217; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
