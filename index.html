@@ -196,6 +196,92 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 .nvFolha .cqAdd{display:flex;gap:8px}.nvFolha .cqAdd input{flex:1;min-width:0;padding:0 12px}
 .nvFolha .cqSt{margin:0;font-size:15px}
 .nvFolha .cqPassos{padding-left:20px;font-size:15px}
+/* v223 (pedido 9): Minha posição. Cores da barra e da legenda (as mesmas na régua de empate) */
+:root{--psL:light-dark(#0B1B3F,#EEF4FF);--psQ:light-dark(#1B4FB3,#73ABFF);--psA:light-dark(#6B3FC4,#B99CFF);--psC:light-dark(#A35200,#FFB35C);--psTr:light-dark(#D5DEE6,#1E2B49);--psMd:light-dark(#A9C4EA,#33507F);--psMu:light-dark(#43506B,#B4C2DB)}
+.ps{box-sizing:border-box;min-height:calc(100vh - var(--mbH));min-height:calc(100dvh - var(--mbH));padding:calc(env(safe-area-inset-top,0px) + 4px) 16px 16px;background:var(--nvEx);color:var(--nvTi);font-family:Gabarito,system-ui,sans-serif}
+.ps h2{margin:0 0 8px;font:700 18px/24px Gabarito,system-ui,sans-serif;color:inherit;letter-spacing:normal;max-width:none}
+.ps h2::before{content:none;display:none}
+#psOlho .risco{display:none}#psOlho[aria-pressed=true] .risco{display:inline}
+.psTot{margin:4px 0 0;font:800 44px/50px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.psTotS{margin:0;font-size:14px;line-height:19px;color:var(--psMu)}
+.psBar{display:flex;gap:2px;height:22px;margin-top:10px;border-radius:11px;overflow:hidden;background:var(--psTr)}
+.psBar i{display:block;min-width:3px}
+.psLeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;margin-top:6px}
+.psLeg button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:400 16px/1.2 Gabarito,system-ui,sans-serif;cursor:pointer;text-align:left;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.psLeg button i{width:12px;height:12px;border-radius:4px;flex:none}
+.psLeg button b{margin-left:auto;font-weight:700;white-space:nowrap}
+details.psSf{margin-top:8px;border-radius:18px;background:var(--nvCard);padding:0 14px;
+  --ink:var(--nvTi);--mut:var(--psMu);--dn:var(--nvConT);--up:var(--nvFavT);--rule:light-dark(#D5DEE6,#2A3A60);--bg:var(--nvCard);--soft:var(--nvCeu);--ui:Gabarito,system-ui,sans-serif}
+details.psSf>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:52px;cursor:pointer;list-style:none}
+details.psSf>summary::-webkit-details-marker{display:none}
+details.psSf>summary .psH{font:700 18px/24px Gabarito,system-ui,sans-serif}
+details.psSf>summary .res{font-size:14px;color:var(--psMu);font-variant-numeric:tabular-nums}
+details.psSf>summary .res.up{color:var(--nvFavT)}details.psSf>summary .res.dn{color:var(--nvConT)}
+details.psSf>div{padding-bottom:12px;font-size:15px}
+details.psCx>summary{padding:8px 0 4px}
+details.psCx>summary .psSvg{flex:1 0 100%}
+.ps #posCx .cxG,.ps #posCx .cxV{display:none}
+.ps #posCx p{margin:0 0 6px;font-size:15px}
+.ps .posL{font-size:15px}.ps .posL small{font-size:14px}
+.ps .posL.psPisca{background:light-dark(#DCE7F7,#24345A);border-radius:10px}
+.psSec{margin-top:16px}
+.psSvg{display:block;width:100%;overflow:visible;font-family:Gabarito,system-ui,sans-serif}
+.psSvg .tr{fill:var(--psTr)}.psSvg .md{fill:var(--psMd)}.psSvg .ag{fill:var(--nvTi)}
+.psSvg .cp{fill:var(--nvFavT)}.psSvg .vd{fill:var(--nvConT)}
+.psSvg text{font-family:Gabarito,system-ui,sans-serif;font-size:15px;font-weight:700;stroke:none}.psSvg text.m{font-size:14px;font-weight:600;fill:var(--psMu)}
+.psSvg .tTi{fill:var(--nvTi)}.psSvg .tF{fill:var(--nvFavT)}.psSvg .tC{fill:var(--nvConT)}
+.psSvg .kL{fill:var(--psL)}.psSvg .kQ{fill:var(--psQ)}.psSvg .kA{fill:var(--psA)}.psSvg .kC{fill:var(--psC)}
+.psSvg .sL{stroke:var(--psL)}.psSvg .sQ{stroke:var(--psQ)}
+.psSvg text.cxP{font-size:17px;font-weight:800;fill:var(--psC)}
+.psProx{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
+.psProx b{font:800 26px/1.2 Gabarito,system-ui,sans-serif}.psProx .psV{font:700 17px/1.2 Gabarito,system-ui,sans-serif;color:var(--nvConT)}.psProx span:last-child{font-size:16px;color:var(--psMu)}
+.psBts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+.psBts .nvBt,.psVz .nvBt{width:100%}
+.psGr{grid-column:1/-1;min-height:52px;font-size:18px}
+.psVz{margin-top:24px;display:grid;gap:10px}
+.psVzT{margin:0;font:700 24px/30px Gabarito,system-ui,sans-serif}.psVzS{margin:0 0 8px;font-size:16px;color:var(--psMu)}
+.psMsg{margin:10px 0 0;font-size:15px}.psMsg:empty{display:none}
+/* folhas da Posição */
+.nvFolha .psR{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.nvFolha .psR .res{font-size:15px}
+.psG{margin-top:14px}
+.psG h3{margin:0;font:700 18px/26px Gabarito,system-ui,sans-serif;color:var(--nvFavT)}
+.psC{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-bottom:1px solid var(--rule);font-size:17px!important}
+.psI{display:flex;align-items:center;gap:6px}
+.psI input{width:128px;height:44px;padding:0 12px;text-align:right;font:700 18px Gabarito,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+.psI input[type=date]{width:auto;text-align:left;font-size:17px!important}
+.psI em{width:34px;font-style:normal;font-size:14px;color:var(--mut)}
+.nvFolha .posAc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.nvFolha .posAc .nm{grid-column:1/-1;display:flex;align-items:baseline;gap:8px}
+.nvFolha .posAc .nm b{font-size:17px}.nvFolha .posAc .nm small{font-size:14px;color:var(--mut)}
+.nvFolha .posAc label,.nvFolha .posOr label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mut)}
+.nvFolha .posAc input,.nvFolha .posOr input,.nvFolha .posOr select{width:100%;padding:0 10px;font-weight:700;color:var(--nvTi)}
+.nvFolha .posOr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;align-items:end;padding:10px 0;border:0;border-bottom:1px solid var(--rule);border-radius:0;margin:0;background:transparent}
+.nvFolha .posOr>*{grid-column:auto!important;grid-row:auto!important;min-width:0}
+.nvFolha .posOr .x{min-height:44px;border:0;border-radius:12px;background:var(--nvCard);color:var(--nvConT);font:700 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
+.nvFolha .posOr .x::after{content:" Tirar"}
+.psB3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}.psB3 .nvBt{padding:0 6px}
+.psCola textarea,.nvFolha textarea{width:100%;min-height:96px;margin-top:6px;padding:12px;resize:vertical}
+.nvFolha .psGr{width:100%;margin-top:18px}
+.psPe{margin:8px 0 0;text-align:center;font-size:14px;color:var(--mut)}
+.psTipo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.psTipo button{height:64px;border:0;border-radius:20px;background:var(--nvCard);color:var(--nvTi);font:800 22px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
+.psTipo button[data-t=compra][aria-pressed=true]{background:var(--nvFavT);color:var(--nvEx)}
+.psTipo button[data-t=venda][aria-pressed=true]{background:var(--nvConT);color:var(--nvEx)}
+.psFoto{margin-top:14px;padding:14px 16px;border-radius:22px}
+.psFoto.b{background:var(--nvA2);color:#FFFFFF}.psFoto.c{background:#B3261E;color:#FFFFFF}.psFoto.n{background:var(--nvCard);color:var(--nvTi)}.psFoto.x{background:var(--nvCard);color:var(--nvTi)}
+.psFoto h3{margin:0;font:600 16px/22px Gabarito,system-ui,sans-serif;color:inherit}
+.psFoto p{margin:4px 0 0;font:800 28px/32px Gabarito,system-ui,sans-serif}
+.psFoto.x p{font:400 16px/22px Gabarito,system-ui,sans-serif}
+.psSet{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
+.psSet span{display:flex;align-items:center;gap:4px;font:600 16px/1.2 Gabarito,system-ui,sans-serif}
+.psSet svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.psFr{margin:14px 0 0;font:700 19px/25px Gabarito,system-ui,sans-serif}
+.psNt{display:block;margin-top:14px;font-size:16px!important;color:var(--nvTi)}
+.nvFolha summary{min-height:44px;display:flex;align-items:center}.nvFolha label.ck{min-height:44px;display:inline-flex;align-items:center}.nvFolha button.x{min-width:44px}
+#escEd label,#escEd .alv,#escEd small.au{font-size:14px}
+.nvFolha .escR input{font-weight:700}
+.nvFolha .posBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .nvTopo .temaBt.nvIc{margin:0;width:44px;height:44px;border:0;border-radius:22px;background:transparent}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
@@ -1665,43 +1751,64 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 </main>
 
 <!-- ============================================================ MINHA POSIÇÃO -->
-<main class="tela" data-tela="posicao" hidden>
-<section class="band"><div class="wrap">
-  <h1 class="h1s" id="posTitulo">Minha posição</h1>
-  <p class="lede" style="font-size:16px">Fica salvo só neste aparelho. Nada vai para o site, o GitHub ou outro servidor.</p>
-  <div class="iniS posS" id="posS">
-  <details class="sanf ini" data-k="posicoes"><summary><b class="rot">Posições</b><span class="res" id="posSR"></span></summary><div><div id="posRes"></div></div></details>
-  <details class="sanf ini" data-k="caixa" id="posCxD"><summary><b class="rot">Caixa contra o plano</b><span class="res" id="posCxR"></span></summary><div><div id="posCx"></div></div></details>
-  <details class="sanf ini" data-k="numeros"><summary><b class="rot">Seus números</b><span class="res">adicionar ou mudar BTC, ações, caixa e ordens</span></summary><div>
-    <p class="posGr">Bitcoin</p>
-    <div class="posF">
-      <label>BTC na Ledger<input id="pLedger" inputmode="decimal" autocomplete="off" placeholder="0,000"></label>
-      <label>Preço médio da Ledger (opcional)<input id="pLedgerPm" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
-      <label>BTC na Quantfury<input id="pQf" inputmode="decimal" autocomplete="off" placeholder="0,000"></label>
-      <label>Preço médio na Quantfury<input id="pQfPm" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
-    </div>
-    <p class="posGr">Ações</p>
-    <p class="note posAcN">A cotação vem sozinha, das barras públicas da CNBC, com até uns 15 minutos de atraso.</p>
-    <div id="posAcoes"></div>
-    <p class="posGr">Caixa</p>
-    <div class="posF">
-      <label>Caixa em dólar<input id="pCaixa" inputmode="decimal" autocomplete="off" placeholder="US$"></label>
-    </div>
-    <p class="posGr">Ordens limitadas</p>
-    <div id="posOrd"></div>
-    <div class="posBtns"><button type="button" class="posBtn sec" id="posAddO">Adicionar ordem</button></div>
-  </div></details>
-  <details class="sanf ini" data-k="escada" id="escEd"><summary><b class="rot">Escada de vendas</b><span class="res" id="escR"></span></summary><div>
-    <p class="note">Só com o Bitcoin que você já tem. Cada topo intermediário do ciclo é um giro: vende o total do giro em partes nas resistências, quando esticar, e recompra com esse caixa na queda. Nível em branco usa o automático (resistências e médias acima do preço, ao vivo). A % é do seu Bitcoin de hoje; em branco, o total do giro se divide pela força das resistências. Marque vendi e recomprei; a recompra vai até uns 30% abaixo do nível, ou o que você puser. Fica só neste aparelho.</p>
+<main class="tela nvT" data-tela="posicao" hidden>
+<!-- v223 (pedido 9): Minha posição no visual novo. Números e contas de conta(); Mudar números, Anotar, Escada, Diário e Cópia abrem por cima. -->
+<section class="ps" id="posS" aria-label="Minha posição">
+  <header class="nvCab"><h1 id="posTitulo">Posição</h1><button type="button" class="nvIc" id="psOlho" aria-pressed="false" aria-label="Esconder os valores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/><path class="risco" d="M4 4l16 16"/></svg></button></header>
+  <div class="psVz" id="psVz" hidden><p class="psVzT">Anote quanto Bitcoin você tem, o preço médio, as ações e o caixa.</p><p class="psVzS">Fica só neste aparelho. Nada vai para o site, o GitHub ou outro servidor.</p>
+    <button type="button" class="nvBt psGr" data-folha="psNumF">Mudar números</button><button type="button" class="nvBt cin psGr" data-folha="bkS">Restaurar cópia de segurança</button></div>
+  <div id="psCom" hidden>
+    <p class="psTot" id="psTot"></p><p class="psTotS" id="psTotS"></p>
+    <div class="psBar" id="psBar" aria-hidden="true"></div>
+    <div class="psLeg" id="psLeg" role="group" aria-label="Onde está o seu dinheiro: toque para ver o detalhe"></div>
+    <details class="psSf" id="psDetD"><summary><b class="psH">Detalhe de hoje</b><span class="res" id="posSR"></span></summary><div id="posRes"></div></details>
+    <section class="psSec" id="psEmp" hidden><h2>Quanto falta para empatar</h2><svg class="psSvg" id="psEmpG" role="img"></svg></section>
+    <details class="psSf psCx" id="posCxD"><summary><b class="psH">Caixa contra o plano</b><span class="res" id="posCxR" hidden></span><svg class="psSvg" id="psCxG" role="img"></svg></summary><div><div id="posCx"></div></div></details>
+    <section class="psSec" id="psProxS" hidden><h2>Próxima venda do plano</h2><button type="button" class="psProx" data-folha="escEd" aria-describedby="psProxS"><b id="psProxV"></b><span class="psV" id="psProxP"></span><span id="psProxF"></span></button></section>
+  </div>
+  <div class="psBts" id="psBts" hidden><button type="button" class="nvBt psGr" data-folha="psAnF">Anotar compra ou venda</button><button type="button" class="nvBt cin" data-folha="psNumF">Mudar números</button><button type="button" class="nvBt cin" data-folha="escEd">Escada de vendas</button><button type="button" class="nvBt cin" data-folha="diario">Diário</button><button type="button" class="nvBt cin" data-folha="bkS">Cópia de segurança</button></div>
+  <p class="posMsg psMsg" id="psMsg" role="status"></p>
+</section>
+<div class="nvFolha" id="psNumF" hidden role="dialog" aria-modal="true" aria-labelledby="psNumFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="psNumFT">Mudar números</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <section class="psG"><h3>Ledger</h3><label class="psC" for="pLedger"><span>Quantidade</span><span class="psI"><input id="pLedger" inputmode="decimal" autocomplete="off" placeholder="0,000"><em>BTC</em></span></label><label class="psC" for="pLedgerPm"><span>Preço médio</span><span class="psI"><input id="pLedgerPm" inputmode="decimal" autocomplete="off" placeholder="opcional"><em>US$</em></span></label></section>
+  <section class="psG"><h3>Quantfury</h3><label class="psC" for="pQf"><span>Quantidade</span><span class="psI"><input id="pQf" inputmode="decimal" autocomplete="off" placeholder="0,000"><em>BTC</em></span></label><label class="psC" for="pQfPm"><span>Preço médio</span><span class="psI"><input id="pQfPm" inputmode="decimal" autocomplete="off"><em>US$</em></span></label></section>
+  <section class="psG"><h3>Ações</h3><p class="note posAcN">A cotação vem sozinha, das barras públicas da CNBC, com até uns 15 minutos de atraso.</p><div id="posAcoes"></div></section>
+  <section class="psG"><h3>Caixa</h3><label class="psC" for="pCaixa"><span>Em dólar</span><span class="psI"><input id="pCaixa" inputmode="decimal" autocomplete="off"><em>US$</em></span></label></section>
+  <section class="psG"><h3>Ordens</h3><div id="posOrd"></div></section>
+  <div class="psB3"><button type="button" class="nvBt cin" id="posAddO">+ Ordem</button><button type="button" class="nvBt cin" id="psColaBt" aria-expanded="false" aria-controls="psCola">Colar</button><button type="button" class="nvBt per" id="posApaga">Apagar tudo</button></div>
+  <div class="psCola" id="psCola" hidden><p class="note">Cole aqui o bloco que eu te mandar e toque em Preencher. O que não vier no bloco fica como está.</p>
+    <textarea id="posTxt" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Bloco para colar" placeholder='{"ledger_btc": 0.3, ...}'></textarea>
+    <div class="nvBts"><button type="button" class="nvBt" id="posCola">Preencher</button></div></div>
+  <p class="posMsg" id="posMsg" role="status"></p>
+  <button type="button" class="nvBt psGr" data-fecha-folha>Salvar</button><p class="psPe">Salva enquanto você digita. Fica só neste aparelho.</p>
+</div></div>
+<div class="nvFolha" id="psAnF" hidden role="dialog" aria-modal="true" aria-labelledby="psAnFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="psAnFT">Anotar</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="psTipo" role="group" aria-label="Comprei ou vendi"><button type="button" data-t="compra" aria-pressed="true">Comprei</button><button type="button" data-t="venda" aria-pressed="false">Vendi</button></div>
+  <section class="psG"><label class="psC" for="anData"><span>Data</span><span class="psI"><input id="anData" type="date" autocomplete="off"><em></em></span></label><label class="psC" for="anP"><span>Preço</span><span class="psI"><input id="anP" inputmode="decimal" autocomplete="off"><em>US$</em></span></label><label class="psC" for="anV"><span>Valor</span><span class="psI"><input id="anV" inputmode="decimal" autocomplete="off"><em>US$</em></span></label><label class="psC" for="anQ"><span>Quantidade</span><span class="psI"><input id="anQ" inputmode="decimal" autocomplete="off"><em>BTC</em></span></label></section>
+  <section class="psFoto" id="anFoto" aria-live="polite"></section>
+  <p class="psFr" id="anFr" aria-live="polite"></p>
+  <label class="psNt" for="anNota">Por quê? (opcional)</label><textarea id="anNota" maxlength="300" autocomplete="off"></textarea>
+  <p class="posMsg" id="anMsg" role="status"></p>
+  <button type="button" class="nvBt psGr" id="anSalva">Salvar no diário</button>
+</div></div>
+<div class="nvFolha" id="escEd" hidden role="dialog" aria-modal="true" aria-labelledby="escEdT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="escEdT">Escada de vendas</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="psR"><span class="res" id="escR"></span></p>
+  <p class="note">Só com o Bitcoin que você já tem. Cada topo intermediário do ciclo é um giro: vende o total do giro em partes nas resistências, quando esticar, e recompra com esse caixa na queda. Nível em branco usa o automático (resistências e médias acima do preço, ao vivo). A % é do seu Bitcoin de hoje; em branco, o total do giro se divide pela força das resistências. Marque vendi e recomprei; a recompra vai até uns 30% abaixo do nível, ou o que você puser. Fica só neste aparelho.</p>
     <div class="escG"><label>Total por giro (% do seu Bitcoin)<input id="escTotG" inputmode="decimal" autocomplete="off" placeholder="20"></label></div>
     <p class="note" id="escGiro"></p>
     <div class="posOr escWrap" id="escL" style="display:block;border:0;padding:0"></div>
     <p class="note" id="escTot"></p>
     <div class="posBtns"><button type="button" class="posBtn sec" id="escAuto">Voltar ao automático</button><button type="button" class="posBtn" id="escFecha" hidden>Fechar o giro e começar o próximo</button><button type="button" class="posBtn sec" id="escVolta" hidden>Desfazer o último fechamento</button></div>
-  </div></details>
-  <details class="sanf ini diario" data-k="diario" id="diario"><summary><b class="rot">Diário de decisões</b><span class="res" id="diaR2"></span></summary><div>
-    <p class="diaR" id="diaRes"></p>
-    <details class="sanf" id="diaNovo"><summary><b class="rot">Anotar compra ou venda</b><span class="res" id="diaNovoRes">com a foto dos sinais de hoje</span></summary><div>
+</div></div>
+<div class="nvFolha" id="diario" hidden role="dialog" aria-modal="true" aria-labelledby="diarioT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="diarioT">Diário de decisões</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="psR"><span class="res" id="diaR2"></span></p>
+  <p class="diaR" id="diaRes"></p>
+    <div class="nvBts"><button type="button" class="nvBt" data-folha="psAnF">Anotar compra ou venda</button></div>
+    <details class="sanf" id="diaNovo" hidden><summary><b class="rot">Anotar compra ou venda</b><span class="res" id="diaNovoRes">com a foto dos sinais de hoje</span></summary><div>
       <div class="posF">
         <label>Data<input id="dData" type="date" autocomplete="off"></label>
         <label>Tipo<select id="dTipo"><option value="compra">Compra</option><option value="venda">Venda</option></select></label>
@@ -1715,20 +1822,13 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <div id="diaLista"></div>
     <div class="posBtns"><button type="button" class="posBtn sec" id="diaExp">Exportar arquivo</button><button type="button" class="posBtn sec" id="diaImp">Importar arquivo</button><input type="file" id="diaArq" accept=".json,application/json" hidden></div>
     <p class="posMsg" id="diaMsg" role="status"></p>
-  </div></details>
-  <details class="sanf ini" data-k="copia" id="bkS"><summary><b class="rot">Cópia de segurança</b><span class="res">tudo o que você guardou neste aparelho</span></summary><div>
-    <p class="note">Seus números, a escada, o diário, os alertas e os ajustes ficam só neste aparelho. Antes de apagar o atalho ou trocar de iPhone, toque em Salvar cópia e escolha Salvar em Arquivos. No atalho novo, toque em Restaurar cópia e escolha o arquivo.</p>
+</div></div>
+<div class="nvFolha" id="bkS" hidden role="dialog" aria-modal="true" aria-labelledby="bkST"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="bkST">Cópia de segurança</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="note">Seus números, a escada, o diário, os alertas e os ajustes ficam só neste aparelho. Antes de apagar o atalho ou trocar de iPhone, toque em Salvar cópia e escolha Salvar em Arquivos. No atalho novo, toque em Restaurar cópia e escolha o arquivo.</p>
     <div class="posBtns"><button type="button" class="posBtn" id="bkExp">Salvar cópia</button><button type="button" class="posBtn sec" id="bkImp">Restaurar cópia</button><input type="file" id="bkArq" accept=".json,application/json" hidden></div>
     <p class="posMsg" id="bkMsg" role="status"></p>
-  </div></details>
-  <details class="sanf ini posCola" data-k="colar"><summary><b class="rot">Colar números prontos</b><span class="res">do bloco que eu te mandar</span></summary><div>
-    <p class="note">Cole aqui o bloco que eu te mandar e toque em Preencher. O que não vier no bloco fica como está.</p>
-    <textarea id="posTxt" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"ledger_btc": 0.3, ...}'></textarea>
-    <div class="posBtns"><button type="button" class="posBtn" id="posCola">Preencher</button><button type="button" class="posBtn perigo" id="posApaga">Apagar tudo</button></div>
-    <p class="posMsg" id="posMsg" role="status"></p>
-  </div></details>
-  </div>
-</div></section>
+</div></div>
 </main>
 
 <!-- ============================================================ SIMULADOR (v185) -->
@@ -3530,7 +3630,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 222. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 223. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4198,7 +4298,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'esticado', nome: 'Sinais de esticado', serve: 'luzes de topo e o que veio depois', tela: 'cenario', alvo: 'cenAgTit', apelidos: 'topo luzes sobrecomprado'},
     {tema: 'esticado', nome: 'Placar de confluência', serve: 'quantos sinais apontam juntos', tela: 'cenario', alvo: 'cenPlacar|cenS', apelidos: 'confluencia placar sinais de fundo', val: () => (() => { const I = window.__planoIn; return I && I.F ? {t: `${I.nF} fundo · ${I.nT} topo`, c: I.nT >= 2 ? 'vm' : I.nF >= 2 ? 'az' : 'ci'} : null; })()},
     {tema: 'esticado', nome: 'Divergência no RSI', serve: 'preço e força andando para lados opostos', tela: 'cenario', alvo: 'cenDiv|cenS', apelidos: 'divergencia rsi semanal'},
-    {tema: 'esticado', nome: 'Escada de vendas', serve: 'degraus de venda do plano', tela: 'inicio', alvo: 'iniPlano', apelidos: 'plano em acao degraus vender'},
+    {tema: 'esticado', nome: 'Escada de vendas', serve: 'degraus de venda do plano', tela: 'posicao', alvo: 'escEd', apelidos: 'plano em acao degraus vender'},
     {tema: 'esticado', nome: 'Medo e ganância', serve: 'humor do mercado, de 0 a 100', tela: 'sentimento', alvo: 'fgTitulo', apelidos: 'fear greed sentimento ganancia', val: () => vf('medo', 2)},
     // 3) Fundo e capitulação
     {tema: 'fundo', nome: 'Pressão de capitulação', serve: 'força das quedas recentes, de 0 a 100', tela: 'capitulacao', alvo: 'prsTit', apelidos: 'capitulacao pressao', val: () => (() => { const P = window.__PRESS; return P && isFinite(P.v) ? {t: nf(P.v, 1), c: 'ci'} : null; })()},
@@ -4261,11 +4361,16 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'tudo', nome: 'O que está acontecendo', serve: 'ciclo, tendência e curto prazo juntos', tela: 'inicio', alvo: 'lgC', apelidos: 'leitura geral resumo'},
     {tema: 'tudo', nome: 'Combinações', serve: 'sinais que ligam juntos e o plano', tela: 'inicio', alvo: 'lgCam|lgC', apelidos: 'combinacao venda do plano recompra fundo de ciclo'},
     {tema: 'tudo', nome: 'Atenção agora', serve: 'o que importa hoje no Início', tela: 'inicio', alvo: 'avTop', apelidos: 'avisos alertas atencao'},
-    {tema: 'tudo', nome: 'Plano em ação', serve: 'escada de vendas e recompra', tela: 'inicio', alvo: 'iniPlano', apelidos: 'plano escada degraus'},
+    {tema: 'tudo', nome: 'Plano em ação', serve: 'escada de vendas e recompra', tela: 'plano', alvo: 'iniPlano', apelidos: 'plano escada degraus'},
     {tema: 'tudo', nome: 'Minha posição', serve: 'seus BTC, ações, caixa e ordens', tela: 'posicao', alvo: 'posS', apelidos: 'posicao carteira caixa ordens'},
     {tema: 'tudo', nome: 'Caixa contra o plano', serve: 'quanto do total está em caixa', tela: 'posicao', alvo: 'posCxD', apelidos: 'caixa limite 25 30', val: () => vf('cx')},
     {tema: ['tudo', 'hist'], nome: 'Simulador de swing trade', serve: 'treinar entradas com US$ 2.000 fictícios', tela: 'simulador', alvo: 'simSug', apelidos: 'swing trade simulador treino paper trading setup stop alvo vender a descoberto short', val: () => window.__simVal ? window.__simVal() : null},
     {tema: 'tudo', nome: 'Diário de decisões', serve: 'compras e vendas com a foto do dia', tela: 'posicao', alvo: 'diario', apelidos: 'diario anotacoes'},
+    {tema: 'tudo', nome: 'Anotar compra ou venda', serve: 'vai para o diário com a foto do dia', tela: 'posicao', alvo: 'psAnF', apelidos: 'comprei vendi anotar diario'},
+    {tema: 'tudo', nome: 'Quanto falta para empatar', serve: 'preço de agora contra os seus preços médios', tela: 'posicao', alvo: 'psEmp', apelidos: 'empate preco medio falta ganho prejuizo'},
+    {tema: 'tudo', nome: 'Próxima venda do plano', serve: '1º degrau ainda não vendido da escada', tela: 'posicao', alvo: 'psProxS', apelidos: 'degrau venda proxima escada'},
+    {tema: 'tudo', nome: 'Mudar números', serve: 'BTC, preço médio, ações, caixa e ordens', tela: 'posicao', alvo: 'psNumF', apelidos: 'numeros editar ordens colar apagar'},
+    {tema: 'tudo', nome: 'Cópia de segurança', serve: 'salvar ou restaurar tudo deste aparelho', tela: 'posicao', alvo: 'bkS', apelidos: 'backup copia restaurar'},
     {tema: 'tudo', nome: 'Alertas de preço', serve: 'avisos quando o preço chegar', tela: 'tecnica', alvo: 'tvAlr', apelidos: 'alerta aviso notificacao'}
   ];
   // v178 (pedido do Diego 11/12): conclusão de 2 a 4 palavras por tema, no lugar da descrição (que vira a 1ª linha do tema aberto).
@@ -4317,7 +4422,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
   q.addEventListener('input', filtra);
   let yIdx = 0;
   // alvo existe e não está num bloco escondido (fora a própria tela, que ainda está escondida)
-  const visivel = el => { for (let e = el; e && !(e.classList && e.classList.contains('tela')); e = e.parentElement) if (e.hidden) return false; return true; };
+  const visivel = el => { for (let e = el; e && !(e.classList && e.classList.contains('tela')); e = e.parentElement) if (e.hidden && !(e.classList && e.classList.contains('nvFolha'))) return false; return true; }; // v223: folha fechada abre sozinha
   // roda antes da navegação geral: escolhe o alvo que existe agora
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('a[data-idx]'); if (!a) return;
     const id = (a.dataset.alvos || '').split('|').find(i => { const e = document.getElementById(i); return e && visivel(e); });
@@ -7371,47 +7476,108 @@ try { (() => {
     return {L, Lpm, Q, Qpm, ac, cx, vBtc, vA, tot, ords, compras, tem: L + Q + cx > 0 || ac.some(a => a.q > 0) || ords.length > 0};
   };
 
+  // v223 (pedido 9): olho da Posição (btc-pos-olho-v1): troca valores e quantidades por •••• (as % continuam), também em #posAtTxt e no menu
+  let olho = (() => { try { return localStorage.getItem('btc-pos-olho-v1') === '1'; } catch (e) { return false; } })();
+  const OC = '••••', usV = (x, dd = 0) => olho ? 'US$ ' + OC : us(x, dd), qtV = (x, max) => olho ? OC : mostra(x, max);
+  const sinalV = (x, dd = 0) => olho ? (x > 0 ? '+' : x < 0 ? '−' : '') + 'US$ ' + OC : sinal(x, dd);
   const pinta = () => {
     if (window.__diario) try { window.__diario(); } catch (e) { console.error(e); }
     if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); }
     const c = conta(), res = $('posRes'), cxEl = $('posCx');
-    // atalho no Início e no menu
+    // atalho no Plano e no menu
     const at = $('posAtTxt'), sm = document.querySelector('#lado a[data-ir="posicao"] small');
     const pc = c.tot > 0 ? c.cx / c.tot * 100 : null;
-    if (at) at.textContent = c.tem ? `${us(c.tot)} no total · caixa ${pc == null ? '–' : nf(pc) + '%'} (plano: até 25 a 30%)` : 'anote seus BTC, preço médio e ordens';
-    if (sm) sm.textContent = c.tem ? `${us(c.tot)} · caixa ${pc == null ? '–' : nf(pc) + '%'}` : 'BTC, ordens e caixa';
-    if (!c.tem) { c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; }); res.innerHTML = '<p class="note">Ainda sem números. Abra Seus números para preencher, ou cole o bloco que eu te mandar.</p>'; if ($('posSR')) $('posSR').textContent = 'sem números ainda'; if ($('posCxR')) $('posCxR').textContent = ''; cxEl.innerHTML = '<p class="note">Aparece quando houver caixa ou posição anotados.</p>'; return; }
-    let h = `<div class="posTot"><b>${us(c.tot)}</b><span>no total, com o Bitcoin a ${us(preco)}${quando ? ' (ao vivo, ' + quando + ')' : ''}</span></div>`;
-    const lin = (nome, sub, v, vsub, k, at) => `<div class="posL${at ? ' at' : ''}"><span><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="v">${esc(v)}<small class="${k || ''}">${esc(vsub || '')}</small></span></div>`;
-    const pl = (q, pm, px) => { if (!(pm > 0) || !(q > 0)) return ['', '']; const r = q * (px - pm); return [`${sinal(r)} (${pct((px / pm - 1) * 100, 1)})`, cls(r)]; };
-    if (c.L > 0) { const [t, k] = pl(c.L, c.Lpm, preco); h += lin('Ledger', `${mostra(c.L, 8)} BTC${c.Lpm > 0 ? ' · preço médio ' + us(c.Lpm) : ''}`, us(c.L * preco), t, k, 1); }
-    if (c.Q > 0) { const [t, k] = pl(c.Q, c.Qpm, preco); h += lin('Quantfury · BTC', `${mostra(c.Q, 8)} BTC${c.Qpm > 0 ? ' · preço médio ' + us(c.Qpm) : ''}`, us(c.Q * preco), t, k, 1); }
+    if (at) at.textContent = c.tem ? `${usV(c.tot)} no total · caixa ${pc == null ? '–' : nf(pc) + '%'} (plano: até 25 a 30%)` : 'anote seus BTC, preço médio e ordens';
+    if (sm) sm.textContent = c.tem ? `${usV(c.tot)} · caixa ${pc == null ? '–' : nf(pc) + '%'}` : 'BTC, ordens e caixa';
+    try { pintaPs(c, pc); } catch (e) { console.error(e); }
+    if (!c.tem) { c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; }); res.innerHTML = '<p class="note">Ainda sem números. Toque em Mudar números para preencher, ou cole o bloco que eu te mandar.</p>'; if ($('posSR')) $('posSR').textContent = 'sem números ainda'; if ($('posCxR')) $('posCxR').textContent = ''; cxEl.innerHTML = '<p class="note">Aparece quando houver caixa ou posição anotados.</p>'; return; }
+    let h = `<div class="posTot"><b>${usV(c.tot)}</b><span>no total, com o Bitcoin a ${us(preco)}${quando ? ' (ao vivo, ' + quando + ')' : ''}</span></div>`;
+    const lin = (k, nome, sub, v, vsub, cl, at) => `<div class="posL${at ? ' at' : ''}" data-k="${k}"><span><b>${esc(nome)}</b><small>${esc(sub)}</small></span><span class="v">${esc(v)}<small class="${cl || ''}">${esc(vsub || '')}</small></span></div>`;
+    const pl = (q, pm, px) => { if (!(pm > 0) || !(q > 0)) return ['', '']; const r = q * (px - pm); return [`${sinalV(r)} (${pct((px / pm - 1) * 100, 1)})`, cls(r)]; };
+    if (c.L > 0) { const [t, k] = pl(c.L, c.Lpm, preco); h += lin('ledger', 'Ledger', `${qtV(c.L, 8)} BTC${c.Lpm > 0 ? ' · preço médio ' + us(c.Lpm) : ''}`, usV(c.L * preco), t, k, 1); }
+    if (c.Q > 0) { const [t, k] = pl(c.Q, c.Qpm, preco); h += lin('qf', 'Quantfury · BTC', `${qtV(c.Q, 8)} BTC${c.Qpm > 0 ? ' · preço médio ' + us(c.Qpm) : ''}`, usV(c.Q * preco), t, k, 1); }
     if (c.L > 0 && c.Q > 0) { const bt = c.L + c.Q, pt = c.Lpm > 0 && c.Qpm > 0 ? (c.L * c.Lpm + c.Q * c.Qpm) / bt : null, pc = c.tot > 0 ? nf(c.vBtc / c.tot * 100) + '% do total' : '';
       // preço médio do BTC todo: média dos dois preços médios, pesada pela quantidade de cada lugar
-      if (pt) { const [t, k] = pl(bt, pt, preco); h += lin('Bitcoin somado', `${mostra(bt, 8)} BTC · preço médio ${us(pt)}${pc ? ' · ' + pc : ''}`, us(c.vBtc), t, k); }
-      else h += lin('Bitcoin somado', `${mostra(bt, 8)} BTC`, us(c.vBtc), pc, ''); }
+      if (pt) { const [t, k] = pl(bt, pt, preco); h += lin('btc', 'Bitcoin somado', `${qtV(bt, 8)} BTC · preço médio ${us(pt)}${pc ? ' · ' + pc : ''}`, usV(c.vBtc), t, k); }
+      else h += lin('btc', 'Bitcoin somado', `${qtV(bt, 8)} BTC`, usV(c.vBtc), pc, ''); }
     const comQ = c.ac.filter(a => a.q > 0);
     comQ.forEach(a => { const [t, k] = a.c > 0 ? pl(a.q, a.pm, a.c) : ['', ''];
-      h += lin(`${a.s} · ${a.nome}`, `${mostra(a.q, 4)} ações${a.pm > 0 ? ' · preço médio ' + us(a.pm, 2) : ''}${a.c > 0 ? ' · cotação ' + us(a.c, 2) + ' (' + hhmm(a.t) + ')' : ' · sem cotação agora, contei pelo preço médio'}`, us(a.v), t, k, 1); });
+      h += lin('acoes', `${a.s} · ${a.nome}`, `${qtV(a.q, 4)} ações${a.pm > 0 ? ' · preço médio ' + us(a.pm, 2) : ''}${a.c > 0 ? ' · cotação ' + us(a.c, 2) + ' (' + hhmm(a.t) + ')' : ' · sem cotação agora, contei pelo preço médio'}`, usV(a.v), t, k, 1); });
     if (comQ.length > 1) { const cus = comQ.reduce((x, a) => x + a.q * (a.pm > 0 ? a.pm : a.c || 0), 0), r = comQ.every(a => a.c > 0 && a.pm > 0) ? c.vA - cus : null;
-      h += lin('Ações somadas', c.tot > 0 ? nf(c.vA / c.tot * 100) + '% do total' : '', us(c.vA), r == null ? '' : `${sinal(r)} (${pct((c.vA / cus - 1) * 100, 1)})`, r == null ? '' : cls(r)); }
-    if (c.cx > 0) h += lin('Caixa', 'em dólar', us(c.cx), '', '');
+      h += lin('acoes', 'Ações somadas', c.tot > 0 ? nf(c.vA / c.tot * 100) + '% do total' : '', usV(c.vA), r == null ? '' : `${sinalV(r)} (${pct((c.vA / cus - 1) * 100, 1)})`, r == null ? '' : cls(r)); }
+    if (c.cx > 0) h += lin('caixa', 'Caixa', 'em dólar', usV(c.cx), '', '');
     c.ords.forEach(o => { const ref = o.a === 'BTC' ? preco : (c.ac.find(a => a.s === o.a) || {}).c; const dist = ref > 0 ? (o.p / ref - 1) * 100 : null;
-      h += lin(`Ordem de ${o.venda ? 'venda' : 'compra'} · ${o.a}`, `a ${us(o.p, o.p < 1000 ? 2 : 0)}${o.q ? ' · ' + mostra(o.q, o.a === 'BTC' ? 6 : 4) + (o.a === 'BTC' ? ' BTC' : ' ações') : ''}`, o.val ? us(o.val) : '–', dist == null ? '' : `${pct(dist, 1)} do preço atual`, ''); });
+      h += lin('ordem', `Ordem de ${o.venda ? 'venda' : 'compra'} · ${o.a}`, `a ${us(o.p, o.p < 1000 ? 2 : 0)}${o.q ? ' · ' + qtV(o.q, o.a === 'BTC' ? 6 : 4) + (o.a === 'BTC' ? ' BTC' : ' ações') : ''}`, o.val ? usV(o.val) : '–', dist == null ? '' : `${pct(dist, 1)} do preço atual`, ''); });
     res.innerHTML = h;
     { const sr = $('posSR'), bt = c.L + c.Q, cu = c.L * (c.Lpm || 0) + c.Q * (c.Qpm || 0), okC = bt > 0 && (!(c.L > 0) || c.Lpm > 0) && (!(c.Q > 0) || c.Qpm > 0);
       if (sr) { const g = okC ? bt * preco - cu : null; sr.className = 'res' + (g == null ? '' : g >= 0 ? ' up' : ' dn');
-        sr.textContent = `${us(c.tot)}` + (g == null ? '' : ` · BTC ${pct((bt * preco / cu - 1) * 100, 1)}`); }
+        sr.textContent = `${usV(c.tot)}` + (g == null ? '' : ` · BTC ${pct((bt * preco / cu - 1) * 100, 1)}`); }
       const cr = $('posCxR'); if (cr) cr.textContent = c.tot > 0 ? `${nf(pc, 1)}% em caixa · máximo 25 a 30%` : ''; }
     c.ac.forEach(a => { const e = $('pCot' + a.s); if (e) e.textContent = a.c > 0 ? us(a.c, 2) + ' · ' + hhmm(a.t) : a.nome; });
     // medidor de caixa: régua de 0 a 50%, faixa do plano em 25 a 30%
     if (!(c.tot > 0)) { cxEl.innerHTML = ''; return; }
     const MAX = 50, x = v => Math.max(0, Math.min(100, v / MAX * 100)), pos2 = c.compras > 0 ? Math.max(0, c.cx - c.compras) / c.tot * 100 : null;
-    const st = pc > 30 ? ['posDn', 'Acima do máximo do plano.'] : pc >= 25 ? ['', 'Dentro da faixa máxima do plano.'] : ['posUp', `Abaixo do máximo: cabem mais ${us(c.tot * .25 - c.cx)} em caixa até chegar a 25%.`];
+    const st = pc > 30 ? ['posDn', 'Acima do máximo do plano.'] : pc >= 25 ? ['', 'Dentro da faixa máxima do plano.'] : ['posUp', `Abaixo do máximo: cabem mais ${usV(c.tot * .25 - c.cx)} em caixa até chegar a 25%.`];
     cxEl.innerHTML = `<p><span class="cxV ${st[0]}">${nf(pc, 1)}% em caixa</span></p><p>${esc(st[1])}${c.cx === 0 ? ' Você ainda não anotou o caixa.' : ''}</p>` +
       `<div class="cxG"><span class="cxT"><span class="ch" style="width:${x(pc).toFixed(1)}%"></span><span class="fx" style="left:${x(25)}%;width:${x(30) - x(25)}%"></span>${pos2 != null ? `<span class="m2" style="left:${x(pos2).toFixed(1)}%"></span>` : ''}<span class="m" style="left:${x(pc).toFixed(1)}%"></span></span>` +
       `<span class="cxE"><span style="left:0">0%</span><span style="left:${x(25)}%">25</span><span style="left:${x(30)}%">30%</span><span style="left:100%">50%</span></span></div>` +
-      `<p class="note">Caixa dividido pelo total (caixa + BTC + ações). A faixa vermelha é o seu máximo de 25 a 30%.${pos2 != null ? ` O círculo tracejado é o caixa se as ordens de compra forem executadas: ${nf(pos2, 1)}% (elas usam ${us(c.compras)}).` : ''}</p>`;
+      `<p class="note">Caixa dividido pelo total (caixa + BTC + ações). O máximo do plano é de 25 a 30%.${pos2 != null ? ` Se as ordens de compra forem executadas, o caixa fica em ${nf(pos2, 1)}% (elas usam ${usV(c.compras)}).` : ''}</p>`;
+  };
+
+  // ---------- v223: tela Posição nova (topo, barra, réguas, próxima venda). Só lê conta() e o que a tela já calcula (__escadaD, LIM.degrau).
+  const cvP = document.createElement('canvas').getContext('2d'), largP = (t, f) => { cvP.font = f + ' Gabarito, system-ui, sans-serif'; return cvP.measureText(t).width; };
+  const milP = v => nf(v / 1000, 1).replace(/,0$/, '');
+  // rótulos de uma faixa em até 2 linhas, sem se sobrepor: [{x, t, k (classe), a: 'm'|'s'|'e', f (fonte)}] → [{x0, linha}]
+  const poeRot = (R, W) => { const L = [[], []];
+    R.map(r => { const w = largP(r.t, r.f); let x0 = r.a === 's' ? r.x : r.a === 'e' ? r.x - w : r.x - w / 2; x0 = Math.max(0, Math.min(W - w, x0)); return Object.assign(r, {w, x0}); })
+      .sort((a, b) => a.x0 - b.x0).forEach(r => { const bate = (l, x0) => L[l].some(o => x0 < o.x0 + o.w + 8 && x0 + r.w + 8 > o.x0);
+        if (!bate(0, r.x0)) { r.l = 0; L[0].push(r); return; }
+        if (!bate(1, r.x0)) { r.l = 1; L[1].push(r); return; }
+        const ult = L[1].reduce((m, o) => Math.max(m, o.x0 + o.w + 8), 0); r.x0 = Math.min(W - r.w, ult); r.l = 1; L[1].push(r); });
+    return R; };
+  const txt = (r, y) => `<text x="${r.x0.toFixed(1)}" y="${y}" class="${r.k}">${esc(r.t)}</text>`;
+  const pintaPs = (c, pc) => { if (!$('psCom')) return;
+    const bO = $('psOlho'); if (bO) { bO.setAttribute('aria-pressed', olho ? 'true' : 'false'); bO.setAttribute('aria-label', olho ? 'Mostrar os valores' : 'Esconder os valores'); }
+    $('psVz').hidden = c.tem; $('psCom').hidden = !c.tem; $('psBts').hidden = !c.tem; if (bO) bO.hidden = !c.tem;
+    if (!c.tem) return;
+    $('psTot').textContent = usV(c.tot); $('psTotS').textContent = `no total, com o Bitcoin a ${us(preco)}`;
+    // barra dividida e legenda (tocar abre o detalhe de hoje)
+    const P = [['ledger', 'Ledger', c.L * preco, 'L'], ['qf', 'Quantfury', c.Q * preco, 'Q'], ['acoes', 'Ações', c.vA, 'A'], ['caixa', 'Caixa', c.cx, 'C']];
+    $('psBar').innerHTML = c.tot > 0 ? P.filter(p => p[2] > 0).map(p => `<i style="flex:${(p[2] / c.tot * 1000).toFixed(0)} 0 0;background:var(--ps${p[3]})"></i>`).join('') : '';
+    $('psLeg').innerHTML = P.map(p => `<button type="button" data-k="${p[0]}" aria-label="${p[1]}: ${olho ? 'escondido' : us(p[2])}${c.tot > 0 ? ', ' + nf(p[2] / c.tot * 100) + '% do total' : ''}. Ver o detalhe"><i style="background:var(--ps${p[3]})"></i><span>${p[1]}</span><b>${olho ? OC : nf(p[2])}</b></button>`).join('');
+    // quanto falta para empatar: preço de agora, preços médios e ordens de BTC (compra azul, venda vermelha); falta = preço médio ÷ preço de agora − 1
+    const E = $('psEmp'), G = $('psEmpG'), PM = [c.L > 0 && c.Lpm > 0 && ['Ledger', c.Lpm, 'L'], c.Q > 0 && c.Qpm > 0 && ['QF', c.Qpm, 'Q']].filter(Boolean);
+    E.hidden = !(PM.length && preco > 0);
+    if (!E.hidden) { const W = Math.max(240, E.clientWidth || 358), H = 120, pad = 12, OR = c.ords.filter(o => o.a === 'BTC');
+      const vs = [preco, ...PM.map(p => p[1]), ...OR.map(o => o.p)], lo = Math.min(...vs) * 0.97, hi = Math.max(...vs) * 1.03;
+      const X = v => pad + (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (W - 2 * pad);
+      const a0 = Math.min(preco, ...PM.map(p => p[1])), a1 = Math.max(preco, ...PM.map(p => p[1]));
+      let g = `<rect x="0" y="48" width="${W}" height="14" rx="7" class="tr"/><rect x="${X(a0).toFixed(1)}" y="48" width="${Math.max(0, X(a1) - X(a0)).toFixed(1)}" height="14" class="md"/>`;
+      OR.forEach(o => { g += `<circle cx="${X(o.p).toFixed(1)}" cy="55" r="6" class="${o.venda ? 'vd' : 'cp'}"/>`; });
+      PM.forEach(p => { g += `<line x1="${X(p[1]).toFixed(1)}" x2="${X(p[1]).toFixed(1)}" y1="38" y2="72" class="s${p[2]}" stroke-width="4" stroke-linecap="round"/>`; });
+      g += `<circle cx="${X(preco).toFixed(1)}" cy="55" r="11" class="ag"/>`;
+      const F = '700 15px', Fm = '600 14px', ar = [`Preço de agora ${milP(preco)} mil.`];
+      const topo = [{x: X(preco), t: 'agora', k: 'tTi', a: 'm', f: F}].concat(PM.map(p => { const fal = (p[1] / preco - 1) * 100;
+        ar.push(fal > 0 ? `${p[0] === 'QF' ? 'Quantfury' : p[0]} empata em ${milP(p[1])} mil, ${pct(fal, 0)} acima.` : `${p[0] === 'QF' ? 'Quantfury' : p[0]} já passou do preço médio de ${milP(p[1])} mil: ganho de ${pct((preco / p[1] - 1) * 100, 0)}.`);
+        return fal > 0 ? {x: X(p[1]), t: `${p[0]} ${pct(fal, 0)}`, k: 'k' + p[2], a: 'm', f: F} : {x: X(p[1]), t: `${p[0]} ganho ${pct((preco / p[1] - 1) * 100, 0)}`, k: 'tF', a: 'm', f: F}; }));
+      const cp = OR.filter(o => !o.venda).sort((a, b) => a.p - b.p), vd = OR.filter(o => o.venda).sort((a, b) => a.p - b.p);
+      const baixo = PM.map(p => ({x: X(p[1]), t: milP(p[1]), k: 'm', a: 'm', f: Fm}));
+      if (cp.length) { baixo.push({x: X(cp[0].p) - 6, t: `${cp.length > 1 ? 'compras' : 'compra'}: ${cp.map(o => milP(o.p)).join(' e ')}`, k: 'tF', a: 's', f: Fm}); ar.push(`Ordens de compra em ${cp.map(o => milP(o.p)).join(', ')} mil.`); }
+      if (vd.length) { baixo.push({x: X(vd[vd.length - 1].p) + 6, t: `${vd.length > 1 ? 'vendas' : 'venda'}: ${vd.map(o => milP(o.p)).join(' e ')}`, k: 'tC', a: 'e', f: Fm}); ar.push(`Ordens de venda em ${vd.map(o => milP(o.p)).join(', ')} mil.`); }
+      poeRot(topo, W).forEach(r => { g += txt(r, r.l ? 14 : 34); }); poeRot(baixo, W).forEach(r => { g += txt(r, r.l ? 112 : 90); });
+      // linha 2 de cima fica acima da 1: se ninguém usou a 2, sobe tudo
+      G.setAttribute('viewBox', `0 0 ${W} ${H}`); G.setAttribute('height', H); G.setAttribute('aria-label', ar.join(' ')); G.innerHTML = g; }
+    // caixa contra o plano: a mesma conta do #posCx (caixa ÷ total), régua de 0 a 50% com a faixa de 25 a 30%
+    { const Gc = $('psCxG'), W = Math.max(240, ($('posCxD').clientWidth || 358) - 28), H = 64, x = v => Math.max(0, Math.min(1, v / 50)) * W;
+      if (pc == null) Gc.innerHTML = ''; else {
+        let g = `<rect x="0" y="6" width="${W}" height="16" rx="8" class="tr"/><rect x="${x(25).toFixed(1)}" y="6" width="${(x(30) - x(25)).toFixed(1)}" height="16" class="vd"/>`;
+        if (pc > 0) g += `<rect x="0" y="6" width="${Math.max(16, x(pc)).toFixed(1)}" height="16" rx="8" class="kC"/>`;
+        poeRot([{x: x(pc), t: nf(pc, 0) + '%', k: 'cxP', a: 'm', f: '800 17px'}, {x: x(27.5), t: 'limite 25 a 30%', k: 'm', a: 'm', f: '600 14px'}], W).forEach(r => { g += txt(r, r.l ? 60 : 42); });
+        Gc.setAttribute('viewBox', `0 0 ${W} ${H}`); Gc.setAttribute('height', H); Gc.setAttribute('aria-label', `Caixa em ${nf(pc, 1)}% do total; limite do plano entre 25 e 30%. Toque para ler mais.`); Gc.innerHTML = g; } }
+    // próxima venda do plano: 1º degrau não vendido da escada
+    { const D = (window.__escadaD || []).filter(d => d.v > 0 && !d.feito).sort((a, b) => a.v - b.v)[0], S = $('psProxS');
+      S.hidden = !D; if (D) { const fal = (D.v / preco - 1) * 100; $('psProxV').textContent = milP(D.v) + ' mil'; $('psProxP').textContent = 'vender ' + pc1(D.pct);
+        $('psProxF').textContent = fal > 0 ? `faltam ${pct(fal, 0)}` : 'chegou ao degrau'; $('psProxF').parentElement.setAttribute('aria-label', `Próxima venda do plano: ${milP(D.v)} mil, vender ${pc1(D.pct)} do Bitcoin, ${fal > 0 ? 'faltam ' + pct(fal, 0) : 'o preço chegou ao degrau'}. Abrir a escada de vendas`); } }
   };
 
   // ---------- plano em ação (Início): o que o plano do Diego indica com os sinais de agora. O plano está escrito aqui; os números dele ficam no localStorage
@@ -7603,7 +7769,7 @@ try { (() => {
     if (window.__cenEscada) try { window.__cenEscada(); } catch (e) { console.error(e); }
     el.hidden = false;
     el.innerHTML = `<h2 class="${cls}">${esc(tit)}</h2><p class="plT">${esc(txt)}</p>` +
-      `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` + (dRes ? `<a class="plD" href="#posicao" data-ir="posicao"><b>Diário:</b> ${esc(dRes)} →</a>` : '') +
+      `<p class="plW"><b>Por quê:</b> ${esc(por.join(' · '))}.</p>` + (dRes ? `<a class="plD" href="#posicao" data-ir="posicao" data-alvo="diario"><b>Diário:</b> ${esc(dRes)} →</a>` : '') +
       grafPlano(I, NIV, D) + escBloco +
       `<details class="sanf" id="planoNiv"${planoAb ? ' open' : ''}><summary><b class="rot">Níveis do plano</b><span class="res">${prox ? esc(`próximo: ${prox[0]} a ${us(prox[1])}`) : 'preço abaixo de todos'}</span></summary><div>${nivH}` +
       `<p class="note">Conta como perto quando o preço está a menos de 5% do nível, acima ou abaixo. É uma leitura do seu plano com os sinais do app, não uma ordem de compra ou venda.</p></div></details>`;
@@ -7835,6 +8001,58 @@ try { (() => {
     clearTimeout(apagaT); apagaT = 0; b.textContent = 'Apagar tudo'; d = vazio(); try { localStorage.removeItem(K); } catch (e) {} encheCampos(); pinta(); avisaGraf(); msg('Apaguei os números deste aparelho.', 'ok'); });
 
   const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; quando = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); pinta(); } };
+  // ---------- v223: botões da tela Posição e folhas (Mudar números, Anotar, Escada, Diário, Cópia)
+  const abreF = id => { const f = $(id); if (f && window.__folha) window.__folha.abre(f); };
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-folha]'); if (!b) return; ev.preventDefault(); if (b.dataset.folha === 'psAnF') anAbre(); abreF(b.dataset.folha); });
+  // links antigos com data-alvo (Índice, Plano, avisos): se o alvo está numa folha, abre a folha (depois da navegação geral, que já trocou de tela)
+  document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir][data-alvo]'); if (!a) return; const el = $(a.dataset.alvo); if (!el) return;
+    const f = el.classList.contains('nvFolha') ? el : el.closest('.nvFolha'); if (f && f.closest('.tela[data-tela="posicao"]')) setTimeout(() => { if (f.id === 'psAnF') anAbre(); abreF(f.id); }, 90); });
+  $('psOlho').addEventListener('click', () => { olho = !olho; try { localStorage.setItem('btc-pos-olho-v1', olho ? '1' : '0'); } catch (e) {} pinta(); });
+  // legenda: abre o detalhe de hoje e mostra a linha daquele item
+  $('psLeg').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const D = $('psDetD'); D.open = true;
+    const l = $('posRes').querySelector(`.posL[data-k="${b.dataset.k}"]`) || (b.dataset.k === 'qf' || b.dataset.k === 'ledger' ? $('posRes').querySelector('.posL[data-k="btc"]') : null);
+    setTimeout(() => { const el = l || D; try { el.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (e) {} if (l) { l.classList.add('psPisca'); setTimeout(() => l.classList.remove('psPisca'), 1600); } }, 40); });
+  $('psColaBt').addEventListener('click', () => { const c = $('psCola'); c.hidden = !c.hidden; $('psColaBt').setAttribute('aria-expanded', c.hidden ? 'false' : 'true'); if (!c.hidden) try { $('posTxt').focus(); } catch (e) {} });
+  $('psNumF').addEventListener('fechou', () => { buscaCot(); pinta(); });
+  window.addEventListener('resize', () => { const t = document.querySelector('.tela[data-tela="posicao"]'); if (t && !t.hidden) pinta(); });
+  document.addEventListener('tela', ev => { if (ev.detail === 'posicao') setTimeout(pinta, 0); });
+
+  // ---------- v223: Anotar (Comprei/Vendi). Preenche os campos do diário de hoje (#dData, #dTipo, #dPreco, #dQtd, #dNota) e usa o mesmo salvar (#dSalva),
+  // que grava a mesma foto do dia em btc-diario-v1. A frase do plano só informa, não impede salvar.
+  let anT = 'compra', anUlt = 'v';
+  const anNum = id => num($(id).value);
+  const anFoto = () => { const el = $('anFoto'), h = hojeL(), dt = $('anData').value || h;
+    if (dt !== h) { el.className = 'psFoto x'; el.innerHTML = `<h3>Data passada</h3><p>Vai sem a foto dos sinais, que só dá para tirar no dia.</p>`; return; }
+    const V = window.__nvVer ? window.__nvVer() : null;
+    if (!V) { el.className = 'psFoto x'; el.innerHTML = '<h3>A foto de hoje vai junto</h3><p>Os sinais ainda estão carregando.</p>'; return; }
+    el.className = 'psFoto ' + V.cat; el.innerHTML = `<h3>A foto de hoje vai junto</h3><p>${esc(V.v)}</p><div class="psSet">${V.set}</div>`; };
+  const anFrase = () => { const p = anNum('anP'), el = $('anFr');
+    if (anT === 'compra') { const pc = window.__idxF && window.__idxF.planoC; el.textContent = pc && pc.t ? `Plano agora: ${pc.t.charAt(0).toLowerCase() + pc.t.slice(1)}.` : 'Plano agora: leitura ainda carregando.'; return; }
+    const D = (window.__escadaD || []).filter(d => d.v > 0 && !d.feito).sort((a, b) => a.v - b.v)[0];
+    if (!D) { el.textContent = 'Sem degrau de venda na escada agora.'; return; }
+    const lim = typeof LIM !== 'undefined' && LIM.degrau ? LIM.degrau : 0.03;
+    el.textContent = p > 0 && p >= D.v * (1 - lim) ? `No degrau do plano: ${ORD[D.k] || ''} degrau em ${mil(D.v)} (vender ${pc1(D.pct)}).`
+      : `Fora do degrau: a próxima venda do plano é em ${mil(D.v)}${p > 0 ? ` (${pct((D.v / p - 1) * 100, 0)} acima)` : ''}.`; };
+  // valor (US$) e quantidade (BTC): um calcula o outro pelo preço
+  const anCalc = () => { const p = anNum('anP'); if (!(p > 0)) return;
+    if (anUlt === 'v') { const v = anNum('anV'); $('anQ').value = v > 0 ? mostra(Math.round(v / p * 1e8) / 1e8, 8) : ''; }
+    else { const q = anNum('anQ'); $('anV').value = q > 0 ? mostra(Math.round(q * p * 100) / 100, 2) : ''; } };
+  const anTipo = t => { anT = t; document.querySelectorAll('.psTipo [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false')); anFrase(); };
+  const anAbre = () => { const h = hojeL(); $('anData').value = h; $('anData').max = h; $('anP').value = preco > 0 ? mostra(Math.round(preco), 0) : ''; $('anV').value = ''; $('anQ').value = ''; $('anNota').value = '';
+    $('anMsg').textContent = ''; $('anMsg').className = 'posMsg'; anUlt = 'v'; anTipo('compra'); anFoto(); };
+  document.querySelector('.psTipo').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) anTipo(b.dataset.t); });
+  $('anP').addEventListener('input', () => { anCalc(); anFrase(); });
+  $('anV').addEventListener('input', () => { anUlt = 'v'; anCalc(); });
+  $('anQ').addEventListener('input', () => { anUlt = 'q'; anCalc(); });
+  $('anData').addEventListener('input', anFoto);
+  $('anSalva').addEventListener('click', () => { const m = $('anMsg'), p = anNum('anP');
+    if (!(p > 0)) { m.textContent = 'Falta o preço.'; m.className = 'posMsg erro'; return; }
+    $('dData').value = $('anData').value || hojeL(); $('dTipo').value = anT; $('dPreco').value = $('anP').value; $('dQtd').value = $('anQ').value; $('dNota').value = $('anNota').value;
+    $('dSalva').click();
+    const dm = $('diaMsg'); if (/erro/.test(dm.className)) { m.textContent = dm.textContent; m.className = 'posMsg erro'; return; }
+    if (window.__folha) window.__folha.fecha();
+    const pm = $('psMsg'); pm.textContent = dm.textContent; pm.className = 'posMsg psMsg ok'; setTimeout(() => { if (pm.textContent === dm.textContent) pm.textContent = ''; }, 8000); });
+
   encheCampos(); pinta(); avisaGraf();
   // cotações: ao abrir o app, ao voltar para ele e a cada 5 minutos com a tela Minha posição aberta
   buscaCot(true);
@@ -9064,7 +9282,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 // e barra de baixo #menuB (só ≤900px). Só lê o que o app já calcula: window.__resumo (faz), __PRESS, __planoIn, __escadaD, __fbD, __idxF,
 // __liqJunto, __livro e __baleias. Nada vai para o localStorage; o "E se o preço mudar?" do Plano é só simulação.
 (() => {
-  const $ = id => document.getElementById(id), R = document.documentElement, NOVAS = ['inicio', 'sinais', 'plano', 'explorar'], NV2 = ['cotacoes']; // v222: Cotações no visual novo (menu de baixo marca Explorar)
+  const $ = id => document.getElementById(id), R = document.documentElement, NOVAS = ['inicio', 'sinais', 'plano', 'explorar'], NV2 = ['cotacoes', 'posicao']; // v222: Cotações no visual novo (menu de baixo marca Explorar)
   // v218: cores pelo tema do app (data-theme ou o do iPhone); o claro é o da v217
   const CL = {tinta: '#0B1B3F', ceu: '#E9F0F4', v1: '#F6B3A6', v2: '#EE8F80', a1: '#2F6FDE', a2: '#1B4FB3', a3: '#0B2A70', fav: '#A9CBFF', con: '#FF9C8C', caro: '#B3261E', ex: '#E9F0F4', favN: '#1B4FB3', conN: '#B3261E'};
   const CE = {tinta: '#EEF4FF', ceu: '#111A2E', v1: '#41202B', v2: '#5A2732', a1: '#2058BE', a2: '#153F92', a3: '#0A1A42', fav: '#73ABFF', con: '#FF8072', caro: '#B3261E', ex: '#0B1222', favN: '#73ABFF', conN: '#FF8072'};
@@ -9174,6 +9392,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     sino.setAttribute('aria-label', n ? `${n} ${n > 1 ? 'avisos' : 'aviso'}` : 'Avisos');
     const av = $('avTop'), vz = $('hjAvV'); if (vz) vz.hidden = !!(av && !av.hidden);
   }
+  // v223: a mesma leitura do Hoje (veredito e 3 setas) para a tela Anotar; cores do painel do Hoje (água / caro / normal)
+  window.__nvVer = () => { temaNv(); const Rs = window.__resumo; if (!Rs) return null; const cS = Rs.ciclo.s, tS = Rs.tend.s;
+    const cat = /^(Barato|Perto do barato|Esticado p\/ baixo)$/.test(cS) ? 'b' : /^(Caro|Esticado)$/.test(cS) ? 'c' : 'n', dir = tS === 'De alta' ? 'up' : tS === 'De baixa' ? 'dn' : 'eq';
+    const V = {b: {up: 'Barato e subindo', dn: 'Barato, mas caindo', eq: 'Barato e parado'}, c: {up: 'Caro e subindo', dn: 'Caro, mas caindo', eq: 'Caro e parado'}, n: {up: 'Normal, subindo', dn: 'Normal, caindo', eq: 'Normal e parado'}};
+    const cor = k => cat === 'n' ? (k === 'f' ? C.favN : k === 'c' ? C.conN : C.tinta) : cat === 'c' ? (k === 'f' ? CL.fav : k === 'c' ? CL.v1 : '#FFFFFF') : (k === 'f' ? C.fav : k === 'c' ? C.con : '#FFFFFF');
+    const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : ''; return `<span style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')}"><svg viewBox="0 0 24 24" aria-hidden="true">${SETA[k]}</svg>${esc(n)}</span>`; };
+    return {cat, v: V[cat][dir], set: it('Ciclo', Rs.ciclo) + it('Tendência', Rs.tend) + it('Curto prazo', Rs.curto)}; };
   // sino: painel com o "Atenção agora" de hoje (#avTop: links, × e "Mostrar dispensados" seguem funcionando)
   (() => { const pn = $('hjAv'), ab = $('hjSino'); if (!pn || !ab) return;
     const fecha = () => { if (pn.hidden) return; pn.hidden = true; try { ab.focus(); } catch (e) {} };
@@ -9349,7 +9574,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 222; let ult = 0;
+(() => { const VERSAO = 223; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
