@@ -221,14 +221,16 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 .moFr{margin:2px 4px 10px;font:700 17px/22px Gabarito,system-ui,sans-serif;color:var(--nvTi);min-height:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .moL{display:flex;flex-direction:column}
 .moG{margin:16px 4px 2px;font:700 14px/18px Gabarito,system-ui,sans-serif;color:var(--mut)}
-.moR{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:2px;width:100%;min-height:64px;box-sizing:border-box;padding:8px 4px;border:0;border-bottom:1px solid light-dark(#C9D4DE,#1E2B49);background:none;color:var(--nvTi);text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
-.moR .nt{grid-row:1/3;text-align:center;font:800 28px/32px Gabarito,system-ui,sans-serif}
+.moR{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;box-sizing:border-box;padding:8px 4px;border:0;border-bottom:1px solid light-dark(#C9D4DE,#1E2B49);background:none;color:var(--nvTi);text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.moR .nt{display:block;width:46px;flex:none;text-align:center;font:800 28px/32px Gabarito,system-ui,sans-serif}
 .moR .nt.sd{font-size:20px;color:var(--mut)}
-.moR .md{display:contents}.moR .md b{grid-column:2;grid-row:1;min-width:0}.moR .md>span{grid-column:2/4;grid-row:2}
-.moR .md b{display:block;font:700 17px/21px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.moR .md b small{font:400 14px/21px Gabarito,system-ui,sans-serif;color:var(--mut)}
-.moR .md span{display:block;font:400 14px/19px Gabarito,system-ui,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.moR>.moE{grid-column:3;grid-row:1;max-width:62vw}.moE{box-sizing:border-box;padding:4px 10px;border:2px solid transparent;border-radius:14px;font:700 14px/17px Gabarito,system-ui,sans-serif;text-align:center}
+.moR .md{display:block;flex:1;min-width:0}
+.moR .l1{display:flex;align-items:center;gap:8px;min-width:0}
+.moR .l1 b{display:block;flex:1;min-width:0;font:700 17px/21px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moR .l1 b small{font:400 14px/21px Gabarito,system-ui,sans-serif;color:var(--mut)}
+.moR .sb{display:block;margin-top:2px;font:400 14px/19px Gabarito,system-ui,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moR .moE{flex:none;align-self:center;white-space:nowrap}
+.moE{display:inline-block;height:auto;box-sizing:border-box;padding:4px 10px;border:2px solid transparent;border-radius:14px;font:700 14px/17px Gabarito,system-ui,sans-serif;text-align:center}
 .moE.fi{background:var(--nvA2);color:#fff}
 .moE.nv{border-color:var(--nvFavT);color:var(--nvFavT)}
 .moE.es,.moE.sq,.moE.sd{background:light-dark(#DDE4EB,#26365A);color:var(--nvTi)}
@@ -3760,7 +3762,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 232. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 233. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -9186,8 +9188,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const sub = a.sem ? a.sem : `${a.q > 0.0005 ? '−' + nf(a.q * 100, 0) + '% do topo' : 'no topo'} · ${a.d.preco.t}`;
       const nm = nomeP(a.x, ult[a.x.c]), cd = rot(a.x);
       h += `<button type="button" class="moR" data-i="${i}" aria-label="${esc(`${cd}${nm && nm !== cd ? ' (' + nm + ')' : ''}: ${a.sem ? 'sem dado' : 'nota ' + a.nota + ', ' + a.et}. ${sub}`)}">` +
-        `<span class="nt${a.sem ? ' sd' : ''}" aria-hidden="true">${a.sem ? '–' : a.nota}</span><span class="md" aria-hidden="true"><b>${esc(cd)}${nm && nm !== cd ? ` <small>${esc(nm)}</small>` : ''}</b><span>${esc(sub)}</span></span>` +
-        `<span class="moE ${a.sem ? 'sd' : a.e}" aria-hidden="true">${esc(a.sem ? 'sem dado' : a.et)}</span></button>`; });
+        `<span class="nt${a.sem ? ' sd' : ''}" aria-hidden="true">${a.sem ? '–' : a.nota}</span><span class="md" aria-hidden="true"><span class="l1"><b>${esc(cd)}${nm && nm !== cd ? ` <small>${esc(nm)}</small>` : ''}</b>` +
+        `<span class="moE ${a.sem ? 'sd' : a.e}">${esc(a.sem ? 'sem dado' : a.et)}</span></span><span class="sb">${esc(sub)}</span></span></button>`; });
     poeH(L, h);
     const us = ok.filter(a => !a.d.cri).map(a => a.d.ult), mn = us.length ? Math.min(...us) : 0, mx = us.length ? Math.max(...us) : 0;
     poeTx($('moDt'), ok.length ? `Dados: ${us.length ? `fechamentos das ações até ${mn === mx ? dCurta(mx) : dCurta(mn) + ' a ' + dCurta(mx)}, ` : ''}${ok.some(a => a.d.cri) ? 'velas diárias das cripto até hoje, ' : ''}mais o preço de agora de Cotações.` : '');
@@ -10201,7 +10203,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 232; let ult = 0;
+(() => { const VERSAO = 233; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
