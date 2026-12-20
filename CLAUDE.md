@@ -30,6 +30,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 ## Dados
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
 - Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1, btc-ficha-v2, btc-livro-v1.
+- v228: btc-ath-v1 (máxima histórica das ações da Projeção) também é cache ao vivo.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -294,3 +295,4 @@ Commit para voltar: v226 = 32dd58a.
 - BTC: o botão leva para a régua do Plano (v226). Ação: folha #pjF "Projeção · Nome": linhas preço | rótulo apagado | "você teria" (agora, suas ordens de venda/compra, preço médio "empata", +100/+50/+25/−25/−50% quando não há nível a menos de 4%); quadro com "você teria", diferença contra hoje (azul/vermelho) e controle "E se o preço mudar?" de 1/3 a 3× o preço (abre mais para incluir ordens e preço médio). Olho fechado = ••••.
 - Mesma regra: "você teria" = todas as ações (ou todo o BTC) de hoje × preço, sem descontar vendas. Só simulação, nada gravado.
 - Ações da Posição são as de ACOES (MSTR, NVDA, CCJ, VST, MRVL): outra ação só ganha Projeção se entrar nessa lista.
+- v228 (pedido do Diego 20/12): a régua da Projeção vai até 25% acima da máxima histórica da ação (maior máxima das velas da CNBC desde 2015, /api/velas.js?s=, a mesma fonte do Gráfico; cache btc-ath-v1 por 24 h, ao vivo, fora da cópia). Linha "máxima histórica (mês/ano)" e degraus +200%/+400% quando ficam abaixo dela. Campo "Ou digite um preço, mesmo fora da régua" (#pjDig): qualquer preço (ex.: 800) dá o "você teria" na hora; mexer no controle limpa o campo.

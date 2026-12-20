@@ -185,6 +185,7 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 .pjS small{display:block;font:600 13px/18px Gabarito,system-ui,sans-serif;color:var(--mut)}
 #pjV{font:800 30px/36px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}#pjP{margin:2px 0 6px;font-size:15px;font-variant-numeric:tabular-nums}
 #pjP .up{color:var(--nvFavT)}#pjP .dn{color:var(--nvConT)}
+.pjDl{display:block;margin-top:8px}.pjDg{display:flex;align-items:center;gap:8px;margin-top:4px}.pjDg em{font-style:normal;font-size:15px;color:var(--mut)}.pjDg input{flex:1;min-width:0;padding:0 12px;background:var(--nvEx);border:2px solid var(--rule);font-weight:700;font-variant-numeric:tabular-nums}
 #pjIn{width:100%;height:44px;margin:4px 0 0;accent-color:var(--nvA1);cursor:pointer}#pjVolta{margin-top:6px}
 .cqF{color:var(--nvFavT)}.cqC{color:var(--nvConT)}.cqZ{color:var(--mutN,light-dark(#43506B,#B4C2DB))}
 .cqX{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -1922,6 +1923,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div id="pjL"></div>
   <div class="pjS"><small>você teria</small><p id="pjV" aria-live="polite"></p><p id="pjP"></p>
     <label for="pjIn">E se o preço mudar?</label><input id="pjIn" type="range" min="0" max="1000" step="1" value="500">
+    <label class="pjDl" for="pjDig">Ou digite um preço, mesmo fora da régua</label><span class="pjDg"><em>US$</em><input id="pjDig" inputmode="decimal" autocomplete="off" placeholder="ex.: 800"></span>
     <button type="button" class="nvBt sec" id="pjVolta" hidden>Voltar ao preço de agora</button></div>
   <p class="note" id="pjNota"></p>
 </div></div>
@@ -3690,7 +3692,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 227. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 228. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -8087,7 +8089,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -8941,7 +8943,15 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // "Você teria" = TODAS as ações (ou todo o BTC) de hoje × o preço, sem descontar nenhuma venda.
   const simPos = x => x.t === 'cripto' ? (x.base === 'BTC' && /^USD[TC]$/.test(x.q) ? 'BTC' : null) : acao(x) ? String(x.c).toUpperCase() : null;
   const posDe = x => { const s = simPos(x); return s && window.__posAtivo ? window.__posAtivo(s) : null; };
-  const pj = {x: null, pa: null, p: 0, ps: null, lo: 0, hi: 0};
+  const pj = {x: null, pa: null, p: 0, ps: null, lo: 0, hi: 0, ath: null};
+  // v228 (pedido do Diego 20/12): a régua vai até 25% acima da máxima histórica da ação (maior máxima das velas da CNBC desde 2015, /api/velas.js, a mesma fonte do Gráfico).
+  // Cache btc-ath-v1 {SÍMBOLO: {v, d, t}} por 24 h (cache ao vivo, fora da cópia de segurança). Falhou: usa a cópia velha, senão só 3× o preço.
+  const VELA = /bitcoin-hoje/.test(location.hostname) ? '/api/velas.js' : 'https://bitcoin-hoje-inky.vercel.app/api/velas.js';
+  const athC = () => { try { return JSON.parse(localStorage.getItem('btc-ath-v1') || '{}') || {}; } catch (e) { return {}; } };
+  const athDe = async x => { const k = String(x.c).toUpperCase(), C = athC(), c = C[k]; if (c && Date.now() - c.t < 864e5) return c;
+    try { const r = await fetch(`${VELA}?s=${encodeURIComponent(x.id)}`, {cache: 'no-store'}); if (!r.ok) throw 0; const j = await r.json(), tf = (j && j.tf) || {};
+      let v = 0, d = 0; ['1M', '1W', '1D'].forEach(t => (tf[t] || []).forEach(b => { if (b[2] > v) { v = b[2]; d = b[0]; } })); if (!(v > 0)) throw 0;
+      const C2 = athC(); C2[k] = {v, d, t: Date.now()}; try { localStorage.setItem('btc-ath-v1', JSON.stringify(C2)); } catch (e) {} return C2[k]; } catch (e) { return c || null; } };
   const usI = (v, o) => o ? 'US$ ••••' : 'US$ ' + nf(v, v < 1000 ? 2 : 0);
   const pjPinta = () => { const {x, pa, p} = pj; if (!x || !pa || !(p > 0)) return; const o = pa.olho, cs = v => nf(v, casas(x, v)), Q = pa.q;
     const qTxt = o ? '••••' : nf(Q, Q % 1 ? 4 : 0).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '');
@@ -8950,11 +8960,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const R = [{v: p, t: 'agora', k: 'ag'}];
     (pa.ordens || []).forEach(od => R.push({v: od.p, t: od.t === 'venda' ? 'sua ordem de venda' : 'sua ordem de compra', k: od.t === 'venda' ? 'vd' : 'cp'}));
     if (pa.pm > 0) R.push({v: pa.pm, t: 'preço médio: empata', k: ''});
-    [2, 1.5, 1.25, 0.75, 0.5].forEach(f => { const v = p * f; if (!R.some(r => Math.abs(r.v / v - 1) < 0.04)) R.push({v, t: (f > 1 ? '+' : '−') + nf(Math.abs(f - 1) * 100, 0) + '%', k: ''}); });
+    const A = pj.ath && pj.ath.v > 0 ? pj.ath : null;
+    if (A) R.push({v: A.v, t: 'máxima histórica' + (A.d ? ' (' + new Date(A.d).toLocaleDateString('pt-BR', {month: '2-digit', year: 'numeric', timeZone: 'UTC'}) + ')' : ''), k: 'ath'});
+    [...(A ? [5, 3].filter(f => p * f < A.v * 0.95) : []), 2, 1.5, 1.25, 0.75, 0.5].forEach(f => { const v = p * f; if (!R.some(r => Math.abs(r.v / v - 1) < 0.04)) R.push({v, t: (f > 1 ? '+' : '−') + nf(Math.abs(f - 1) * 100, 0) + '%', k: ''}); });
     R.sort((a, b) => b.v - a.v);
     $('pjL').innerHTML = R.map(r => `<div class="pjR${r.k === 'ag' ? ' ag' : ''}" aria-label="${esc(`US$ ${cs(r.v)}, ${r.t}: você teria ${o ? 'um valor escondido' : usI(Q * r.v)}`)}"><b aria-hidden="true">${esc(cs(r.v))}</b><span class="${r.k === 'vd' || r.k === 'cp' ? r.k : ''}" aria-hidden="true">${esc(r.t)}</span><i aria-hidden="true">${esc(usI(Q * r.v, o))}</i></div>`).join('');
-    pj.lo = Math.min(p / 3, ...R.map(r => r.v / 1.05)); pj.hi = Math.max(p * 3, ...R.map(r => r.v * 1.05));
-    pjSim(); $('pjNota').textContent = `Com todas as suas ações de ${rot(x)}, sem descontar nenhuma venda. A régua vai de US$ ${cs(pj.lo)} a US$ ${cs(pj.hi)}. Só simulação: nada é gravado.`; };
+    pj.lo = Math.min(p / 3, ...R.map(r => r.v / 1.05)); pj.hi = Math.max(p * 3, A ? A.v * 1.25 : 0, ...R.map(r => r.v * 1.05));
+    pjSim(); $('pjNota').textContent = `Com todas as suas ações de ${rot(x)}, sem descontar nenhuma venda. A régua vai de US$ ${cs(pj.lo)} a US$ ${cs(pj.hi)}${A ? ', 25% acima da máxima histórica' : pj.athBusca ? ' (buscando a máxima histórica…)' : ''}. Só simulação: nada é gravado.`; };
   const pjSim = () => { const {pa, p} = pj, ps = pj.ps || p, o = pa.olho, Lg = Math.log, dv = (ps / p - 1) * 100, df = pa.q * (ps - p);
     $('pjV').textContent = usI(pa.q * ps, o);
     $('pjP').innerHTML = `com a ação a US$ ${esc(nf(ps, casas(pj.x, ps)))}` + (pj.ps ? ` · <span class="${df >= 0 ? 'up' : 'dn'}">${esc((df >= 0 ? '+' : '−') + usI(Math.abs(df), o))} (${esc((dv >= 0 ? '+' : '−') + nf(Math.abs(dv), 0) + '%')})</span> contra hoje` : ' (agora)');
@@ -8962,9 +8974,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('pjVolta').hidden = !pj.ps; };
   const pjAbre = x => { const pa = posDe(x), q = ult[x.c]; if (!pa) return;
     if (pa.s === 'BTC') { const a = document.querySelector('#menuB a[data-ir="plano"]') || document.querySelector('a[data-ir="plano"]'); if (a) a.click(); return; }
-    if (!(q && q.p > 0)) return; Object.assign(pj, {x, pa, p: q.p, ps: null}); pjPinta(); if (window.__folha) window.__folha.abre($('pjF')); };
-  $('pjIn').addEventListener('input', () => { if (!(pj.hi > 0)) return; const v = +$('pjIn').value; pj.ps = Math.round(Math.exp(Math.log(pj.lo) + v / 1000 * (Math.log(pj.hi) - Math.log(pj.lo))) * 100) / 100; pjSim(); });
-  $('pjVolta').addEventListener('click', () => { pj.ps = null; pjSim(); try { $('pjIn').focus(); } catch (e) {} });
+    if (!(q && q.p > 0)) return; const c0 = athC()[String(x.c).toUpperCase()]; Object.assign(pj, {x, pa, p: q.p, ps: null, ath: c0 || null, athBusca: true}); $('pjDig').value = ''; pjPinta(); if (window.__folha) window.__folha.abre($('pjF'));
+    athDe(x).then(a => { if (pj.x !== x) return; pj.athBusca = false; if (a) pj.ath = a; pjPinta(); }); };
+  $('pjIn').addEventListener('input', () => { if (!(pj.hi > 0)) return; const v = +$('pjIn').value; pj.ps = Math.round(Math.exp(Math.log(pj.lo) + v / 1000 * (Math.log(pj.hi) - Math.log(pj.lo))) * 100) / 100; $('pjDig').value = ''; pjSim(); });
+  $('pjVolta').addEventListener('click', () => { pj.ps = null; $('pjDig').value = ''; pjSim(); try { $('pjIn').focus(); } catch (e) {} });
+  $('pjDig').addEventListener('input', () => { if (!pj.pa) return; let t = $('pjDig').value.trim().replace(/[^\d.,]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    const v = parseFloat(t); pj.ps = isFinite(v) && v > 0 ? v : null; pjSim(); });
   document.addEventListener('posicao-mudou', () => { try { painel(); if (!$('pjF').hidden && pj.x) { const pa = posDe(pj.x); if (pa) { pj.pa = pa; pjPinta(); } } } catch (e) {} });
   function painel() { const pn = $('cqPn'), c = marcado, V = visiveis(), x = c && V.find(y => y.c === c);
     if (vista !== 'm' || !x) { pn.hidden = true; return; }
@@ -9798,7 +9813,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 227; let ult = 0;
+(() => { const VERSAO = 228; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
