@@ -96,7 +96,7 @@ module.exports = async (req, res) => {
     // na B3, as primeiras 4 horas do pregão e o resto
     const ini = new Map(); reg.forEach(x => { const d0 = x.et.slice(0, 8); if (!ini.has(d0)) ini.set(d0, x.ms); });
     const H4 = junta(reg.map(x => [Math.round(x.ms / 1000), x.o, x.h, x.l, x.c, x.v, x.et, x.ms]),
-      r => r[6].slice(0, 8) + (fx ? String(Math.floor(+r[6].slice(8, 10) / 4)) : (b3 ? r[7] - ini.get(r[6].slice(0, 8)) < 4 * 36e5 : +r[6].slice(8, 12) < 1330) ? 'a' : 'b'), (k, r) => r[0]); // câmbio: 6 velas de 4 h por dia (0h, 4h, 8h… de Nova York)
+      r => r[6].slice(0, 8) + (fx ? String(Math.floor(+r[6].slice(8, 10) / 4)) : (b3 ? r[7] - ini.get(r[6].slice(0, 8)) < 4 * 36e5 : +r[6].slice(8, 12) < 1330) ? 'a' : 'b'), (k, r) => fx ? r[0] - ((+r[6].slice(8, 10) % 4) * 60 + +r[6].slice(10, 12)) * 60 : r[0]); // câmbio: 6 velas de 4 h por dia (0h, 4h, 8h… de Nova York), começando no início do bloco
     const corpo = {
       s, nome: d.nome || s,
       aberto,
