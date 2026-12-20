@@ -62,25 +62,25 @@ main[data-tela] .nvTopo h1::before{content:none;display:none}
 .sgLin{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .sgB{position:absolute;z-index:2;box-sizing:border-box;padding:0;border:0 solid transparent;border-radius:50%;color:#FFFFFF;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;-webkit-tap-highlight-color:transparent}
 .sgB.c{background:#B3261E}.sgB.f{background:var(--nvA1)}
-.sgB span{font:500 14px/16px Gabarito,system-ui,sans-serif;white-space:nowrap}
-.sgB b{font:700 16px/18px Gabarito,system-ui,sans-serif;white-space:nowrap}
+.sgB span{font:500 13px/15px Gabarito,system-ui,sans-serif;white-space:nowrap}
+.sgB b{font:700 13px/15px Gabarito,system-ui,sans-serif;white-space:nowrap}
 .sgB.sel,.sgB.on{border:4px solid #FFFFFF}.sgB.falta{border:3px dashed #FFFFFF}
-.sgT{position:absolute;left:20px;z-index:2;font:800 34px/40px Gabarito,system-ui,sans-serif}
+.sgLeg{font:500 13px/16px Gabarito,system-ui,sans-serif;color:var(--nvTi);text-align:right}
+.sgT{position:absolute;left:20px;z-index:2;font:700 22px/28px Gabarito,system-ui,sans-serif}
 .sgT.t1{color:var(--nvTi)}
 .sgCb{position:absolute;left:20px;right:20px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sgCb button{height:52px;min-width:0;padding:0 6px;border:0;border-radius:26px;background:var(--nvA2);color:#FFFFFF;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-.sgCb button[aria-pressed=true]{background:#FFFFFF;color:#0B2A70}
+.sgCb button{height:52px;min-width:0;padding:0 6px;box-sizing:border-box;border:2px solid transparent;border-radius:26px;background:var(--nvA2);color:#FFFFFF;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.sgCb button.f{background:var(--nvA1)}.sgCb button.c{background:#B3261E}
+.sgCb button.q{background:transparent;border:2px dashed rgba(255,255,255,.75)}
+.sgCb button[aria-pressed=true]{background:#FFFFFF;color:#0B2A70;border:2px solid #FFFFFF}
 .sgCb b{max-width:100%;font:700 16px/18px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgCb small{font:400 14px/16px Gabarito,system-ui,sans-serif}
-.sgFr{position:absolute;left:20px;right:20px;z-index:2;display:flex;gap:10px;justify-content:center;align-items:center;min-height:44px;font:400 16px/22px Gabarito,system-ui,sans-serif}
-.sgFr .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.sgFr a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:#FFFFFF;font-weight:700;text-decoration:underline}
-details.nvVer{margin:8px 0 0}
-details.nvVer>summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;cursor:pointer;list-style:none;font:700 18px/1.2 Gabarito,system-ui,sans-serif;color:var(--ink)}
-details.nvVer>summary::-webkit-details-marker{display:none}
-details.nvVer>summary::after{content:"›";font-size:24px;transform:rotate(90deg);transition:transform .15s}
-details.nvVer[open]>summary::after{transform:rotate(-90deg)}
-/* Plano */
+.sgFr{position:absolute;left:20px;right:20px;z-index:2;box-sizing:border-box;text-align:left}
+.sgFr .h{display:block;font:800 24px/30px Gabarito,system-ui,sans-serif}
+.sgFr .t{display:block;font:400 15px/20px Gabarito,system-ui,sans-serif}
+.sgFr.p2 .t{font-size:14px;line-height:18px}.sgFr.p3 .h{font-size:20px;line-height:26px}.sgFr.p3 .t{font-size:13px;line-height:16px}
+.sgFr a{position:relative;color:#FFFFFF;font-weight:700;text-decoration:underline;white-space:nowrap}
+.sgFr a::before{content:'';position:absolute;left:-8px;right:-8px;top:-12px;bottom:-12px}
 .pl{background:var(--nvA3)}
 .plFx div{position:absolute;left:0;right:0}
 .plL{position:absolute;left:20px;right:20px;height:26px;box-sizing:border-box;border-bottom:2px solid currentColor;display:flex;align-items:baseline;gap:10px;z-index:2}
@@ -1315,12 +1315,12 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 <main class="tela nvT" data-tela="sinais" hidden>
 <section class="nv sg" id="sgN" aria-label="Sinais: o que pesa e o que sustenta">
   <div class="sgA" id="sgA"></div>
-  <header class="nvTopo"><h1>Sinais</h1></header>
+  <header class="nvTopo"><h1>Sinais</h1><span class="sgLeg" id="sgLeg" hidden>Bolha maior = liga um botão</span></header>
   <svg class="sgLin" id="sgLin" aria-hidden="true"></svg>
   <div id="sgBol"></div>
   <p class="sgT t1" id="sgT1"></p><p class="sgT" id="sgT2"></p>
   <div class="sgCb" id="sgCb" role="group" aria-label="Combinações"></div>
-  <p class="sgFr" id="sgFr" aria-live="polite"></p>
+  <div class="sgFr" id="sgFr" aria-live="polite"></div>
 </section>
 <section class="band"><div class="wrap">
 <details class="nvVer" id="sgVer"><summary>Ver lista</summary>
@@ -3692,7 +3692,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 228. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 229. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7464,9 +7464,10 @@ try { (() => {
             'Queda com venda real': 'Venda real', 'Alta frágil': 'Alta frágil', 'Alta com comprador de verdade': 'Alta firme'};
           const CM = ON.concat(QS).slice(0, 3).map(x => { const fa = x.c.find(c => !c[1]);
             return {n: x.n, curto: CBC[x.n] || x.n, on: x.on, k: x.k, c: x.c.map((c, i) => ({ok: !!c[1], ids: (CBI[x.n] || [])[i] || []})),
+              pl: x.pl[0].toUpperCase() + x.pl.slice(1), falta: fa ? fa[0].replace(/\s*\([^)]*\)/g, '') : '',
               frase: x.on ? (x.pl[0].toUpperCase() + x.pl.slice(1)) : `Falta: ${fa ? fa[0].replace(/\s*\([^)]*\)/g, '') : ''}.`}; });
           const bar = [nFd != null && nFd <= 1 ? (nFd === 0 ? 'Fed hoje' : 'Fed amanhã') : '', nCp != null && nCp <= 1 ? (nCp === 0 ? 'CPI hoje' : 'CPI amanhã') : ''].filter(Boolean);
-          window.__resumo = {t: Date.now(), p, ciclo: {s: cS, k: cK}, tend: {s: tS, k: tK}, curto: {s: sS, k: sK}, planoC: c, sinais: UN, comb: CM,
+          window.__resumo = {t: Date.now(), p, ciclo: {s: cS, k: cK}, tend: {s: tS, k: tK}, curto: {s: sS, k: sK}, planoC: c, plano: plT, sinais: UN, comb: CM,
             sup: abaixo[0] ? abaixo[0].v : null, perder: abaixo[1] ? abaixo[1].v : null, res: acima[0] ? acima[0].v : null, rp: RP && RP.v > 0 ? RP.v : null,
             fed: bar.length ? bar.join(' e ') + ': evite decidir agora' : ''};
           try { window.__nvPinta && window.__nvPinta(); } catch (e) { console.error(e); } } catch (e) { console.error(e); }
@@ -9615,71 +9616,136 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fecha(); });
     document.addEventListener('tela', () => { pn.hidden = true; }); })();
 
-  // ---------- SINAIS: bolhas contra (em cima) e a favor (embaixo)
-  const sg = {s: null, c: 0, pos: {}};
+  // ---------- SINAIS (v229, pedido 12): bolhas contra (em cima) e a favor (embaixo). Bolha grande = faz parte de uma combinação LIGADA.
+  // Começa em "tudo junto" (sg.c e sg.s nulos): título do botão do Hoje + linha do "Plano:"; anéis e linhas de todas as ligadas.
+  const sg = {s: null, c: null, pos: {}, maisQ: null};
+  const ROTC = {'Queda com venda real': 'é o freio', 'Venda do plano': 'vender parte', 'Alta frágil': 'cuidado'};
+  const rotCb = x => !x.on ? 'falta 1' : x.k === 'c' ? (ROTC[x.n] || 'contra') : 'a favor';
+  const DIN = {'Queda com venda real': 2, 'Alta com comprador de verdade': 2}; // condição do dinheiro grande: contam todos na cor
+  // quem representa a combinação: o 1º id com bolha de cada condição cumprida (de preferência na cor dela); falta = 1ª bolha da condição que falta
+  const membros = (cmb, SN) => { const tem = id => SN.find(x => x.id === id), cor = id => { const x = tem(id); return x && x.k === cmb.k; }, ids = []; let falta = null;
+    (cmb.c || []).forEach((c, i) => {
+      if (!c.ok) { if (!falta) falta = c.ids.find(tem) || null; return; }
+      let q = DIN[cmb.n] === i ? c.ids.filter(cor) : [];
+      if (!q.length) { const a = c.ids.find(cor) || c.ids.find(tem); q = a ? [a] : []; }
+      q.forEach(id => { if (!ids.includes(id)) ids.push(id); }); });
+    if (falta && ids.includes(falta)) falta = null;
+    return {ids, falta}; };
+  const segBate = (a, b, c, r) => { const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / L2));
+    return Math.hypot(a.x + t * dx - c.x, a.y + t * dy - c.y) < r; };
+  // texto dentro do círculo: nome e valor em 1 ou 2 linhas cada; se não couber, fonte um pouco menor
+  const cabeTxt = (x, d, big) => { const F0 = big ? 15 : 13, H0 = big ? 18 : 15, ri = d / 2 - 5;
+    const parte = s => { s = String(s || ''); const w = s.split(' '); if (w.length < 2) return null; let m = null;
+      for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), v = Math.max(a.length, b.length); if (!m || v < m.v) m = {v, l: [a, b]}; } return m.l; };
+    const nm = [[x.nome]], vl = [[x.val]], pn = parte(x.nome), pv = parte(x.val); if (pn) nm.push(pn); if (pv) vl.push(pv);
+    const OP = []; nm.forEach(a => vl.forEach(b => OP.push([a, b]))); OP.sort((p, q) => (p[0].length + p[1].length) - (q[0].length + q[1].length));
+    for (const s of [1, 0.95, 0.9, 0.85]) for (const [a, b] of OP) {
+      const f = F0 * s, lh = H0 * s, L = a.map(t => ({t, w: larg(t, `500 ${f}px ${FONTE}`)})).concat(b.map(t => ({t, w: larg(t, `700 ${f}px ${FONTE}`)}))), h = L.length * lh;
+      if (L.every((l, i) => { const yt = -h / 2 + i * lh, far = Math.max(Math.abs(yt), Math.abs(yt + lh)); return far < ri && l.w / 2 <= Math.sqrt(ri * ri - far * far); }))
+        return {a, b, f, lh}; }
+    const a = nm[nm.length - 1], b = vl[vl.length - 1]; return {a, b, f: F0 * 0.85, lh: H0 * 0.85}; };
+  // arruma uma metade. G = grupos (ids das combinações ligadas nesta metade). Grandes primeiro, grupo por grupo (o que está em dois fica entre eles);
+  // pequenas depois, fora das linhas; o que não couber vai para o "+N". Sem sorteio: mesmos sinais e combinações = mesmos lugares.
+  const arruma = (A, k, ax0, ay0, ax1, ay1, G, GR, DB, DS) => {
+    const P = []; for (let gy = Math.ceil(ay0); gy <= ay1; gy += 4) for (let gx = Math.ceil(ax0); gx <= ax1; gx += 4) P.push([gx, gy]);
+    const seq = []; G.forEach((g, gi) => { const dep = id => G.slice(gi + 1).filter(h => h.includes(id)).length;
+      g.slice().sort((a, b) => dep(a) - dep(b)).forEach(id => { if (!seq.includes(id)) seq.push(id); }); });
+    const bigs = seq.map(id => A.find(x => x.id === id)).filter(Boolean), smalls = A.filter(x => !GR.has(x.id)).map((x, i) => [x, i]).sort((a, b) => (b[0].peso - a[0].peso) || (a[1] - b[1])).map(a => a[0]);
+    const junto = (a, b) => G.some(g => g.includes(a) && g.includes(b));
+    const livre = (pos, x, y, r) => x - r >= ax0 && x + r <= ax1 && y - r >= ay0 && y + r <= ay1 && pos.every(q => Math.hypot(q.x - x, q.y - y) >= q.r + r + 7);
+    const pares = pos => { const S = []; pos.forEach((a, i) => pos.slice(i + 1).forEach(b => { if (a.x0 && b.x0 && junto(a.x0.id, b.x0.id)) S.push([a, b]); })); return S; };
+    const poe = (pos, x, d, nota) => { const r = d / 2; let m = null;
+      for (const [gx, gy] of P) { if (!livre(pos, gx, gy, r)) continue; const s = nota(gx, gy, r); if (!m || s < m.s) m = {s, x: gx, y: gy}; }
+      return m ? {x: m.x, y: m.y, r, x0: x, d} : null; };
+    const notaG = x => (gx, gy, r) => { let s = 0, n = 0, rep = 0;
+      P0.forEach(q => { const dd = Math.hypot(q.x - gx, q.y - gy); if (junto(q.x0.id, x.id)) { s += dd; n++; } else rep += Math.max(0, 2.4 * r - dd); });
+      return (n ? s / n + (gy - ay0) * 0.05 : (gy - ay0) + (gx - ax0) * 0.01) + rep * 0.8; };
+    const P0 = [], nv = DS;
+    for (const x of bigs) { const q = poe(P0, x, DB, notaG(x)); if (!q) break; q.big = true; P0.push(q); }
+    const okG = P0.length === bigs.length; if (!okG) bigs.slice(P0.length).forEach(x => smalls.unshift(x)); // último recurso (não deve acontecer)
+    const S = pares(P0);
+    const notaP = (gx, gy, r) => (gy - ay0) + (gx - ax0) * 0.01 + (S.some(([a, b]) => segBate(a, b, {x: gx, y: gy}, r + 4)) ? 5000 : 0);
+    const pos = P0.slice(), fora = [];
+    smalls.forEach(x => { const q = poe(pos, x, nv, notaP); if (q) pos.push(q); else fora.push(x); });
+    if (fora.length) { for (let g = 0; g < 12; g++) { const q = poe(pos, null, Math.max(48, Math.min(56, nv)), notaP) || poe(pos, null, 48, notaP);
+        if (q) { q.mais = fora.slice(); pos.push(q); break; }
+        let i = -1; for (let j = pos.length - 1; j >= 0; j--) if (!pos[j].big && pos[j].x0) { i = j; break; }
+        if (i < 0) break; fora.unshift(pos[i].x0); pos.splice(i, 1); } }
+    // centraliza o conjunto na sua metade (não muda as distâncias entre as bolhas)
+    if (pos.length) { const x0 = Math.min(...pos.map(q => q.x - q.r)), x1 = Math.max(...pos.map(q => q.x + q.r)), y0 = Math.min(...pos.map(q => q.y - q.r)), y1 = Math.max(...pos.map(q => q.y + q.r));
+      const dx = Math.round((ax0 + ax1 - x0 - x1) / 2), dy = Math.round((ay0 + ay1 - y0 - y1) / 2); pos.forEach(q => { q.x += dx; q.y += dy; }); }
+    pos.forEach(q => { q.k = k; }); pos.okG = okG; pos.n = pos.filter(q => q.x0).length; return pos; };
   function pintaSinais() {
     const box = $('sgN'); if (!box) return; const W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 200) return;
     const Rs = window.__resumo, SN = Rs ? Rs.sinais : [], CM = Rs ? Rs.comb : [];
-    const hTopo = Math.round(H * 0.46), yH = topoIns(box) + 6;
-    $('sgA').style.height = hTopo + 'px';
-    const temCb = CM.length > 0, baixo = temCb ? 128 : 64;
+    const temCb = CM.length > 0, yH = topoIns(box) + 6, LAB = 28, FH = 90, cbT = H - 12 - 52, frT = (temCb ? cbT - 8 : H - 12) - FH, t2T = frT - 4 - LAB;
     const t1 = $('sgT1'), t2 = $('sgT2'), cb = $('sgCb'), fr = $('sgFr');
-    t1.style.top = (hTopo - 52) + 'px'; t2.style.top = (H - baixo - 52) + 'px';
-    cb.style.top = (H - baixo + 4) + 'px'; cb.hidden = !temCb; fr.style.top = (H - (temCb ? 66 : 60)) + 'px';
     const CO = SN.filter(x => x.k === 'c'), FA = SN.filter(x => x.k === 'f');
+    // grandes = participantes das combinações ligadas (a mesma lista dos anéis e das linhas)
+    const MB = CM.map(x => membros(x, SN)), GR = new Set(); CM.forEach((x, i) => { if (x.on) MB[i].ids.forEach(id => GR.add(id)); });
+    const need = A => A.reduce((s, x) => s + (GR.has(x.id) ? 118 : 96) ** 2, 0), nT = need(CO), nB = need(FA);
+    const Z = (t2T - 4) - yH - (LAB + 6) - 10, fila = A => !A.length ? 0 : A.some(x => GR.has(x.id)) ? 112 : 92, mT = fila(CO), mB = fila(FA), sob = Math.max(0, Z - mT - mB);
+    const hTopo = Math.round(yH + (nT + nB > 0 ? mT + sob * nT / (nT + nB) : Z / 2) + LAB + 6);
+    $('sgA').style.height = hTopo + 'px';
+    t1.style.top = (hTopo - 4 - LAB) + 'px'; t2.style.top = t2T + 'px';
+    cb.style.top = cbT + 'px'; cb.hidden = !temCb; fr.style.top = frT + 'px'; fr.style.height = FH + 'px';
     t1.textContent = CO.length ? `${CO.length} ${CO.length > 1 ? 'pesam' : 'pesa'}` : 'Nada pesa'; t2.textContent = FA.length ? `${FA.length} ${FA.length > 1 ? 'sustentam' : 'sustenta'}` : 'Nada sustenta';
-    sg.pos = {}; let html = '';
-    const fN = `500 14px ${FONTE}`, fV = `700 16px ${FONTE}`;
-    const arrumar = (A, k, ax0, ay0, ax1, ay1) => {
-      const ord = A.slice().sort((a, b) => b.peso - a.peso), area = Math.max(1, (ax1 - ax0) * (ay1 - ay0));
-      const base = x => 58 + 26 * Math.min(2, x.peso), soma = ord.slice(0, 8).reduce((s, x) => s + Math.PI * (base(x) / 2) ** 2, 0), esc0 = Math.min(1, Math.sqrt(area * 0.5 / Math.max(1, soma)));
-      const dTx = x => Math.max(larg(x.nome, fN), larg(x.val, fV)) + 20;
-      const diam = x => Math.ceil(Math.max(dTx(x), base(x) * esc0, 56));
-      // centros possíveis em grade, do meio para fora (mais espalhado na horizontal)
-      const cx = (ax0 + ax1) / 2, cy = (ay0 + ay1) / 2, G = [];
-      for (let gy = ay0; gy <= ay1; gy += 4) for (let gx = ax0; gx <= ax1; gx += 4) G.push([gx, gy, ((gx - cx) / (ax1 - ax0 + 1)) ** 2 * 0.7 + ((gy - cy) / (ay1 - ay0 + 1)) ** 2]);
-      G.sort((a, b) => a[2] - b[2]);
-      const pos = [], cabe = (dd) => { const r = dd / 2; for (const g of G) { if (g[0] - r < ax0 || g[0] + r > ax1 || g[1] - r < ay0 || g[1] + r > ay1) continue;
-        if (pos.every(q => Math.hypot(q.x - g[0], q.y - g[1]) >= q.r + r + 6)) return {x: g[0], y: g[1], r}; } return null; };
-      let vai = ord.slice(0, 8), resto = ord.slice(8);
-      const tenta = () => { pos.length = 0; const fora = []; vai.forEach(x => { const q = cabe(diam(x)); if (q) pos.push(Object.assign(q, {x0: x})); else fora.push(x); }); return fora; };
-      let fora = tenta();
-      for (let g = 0; g < 10; g++) { const rest = resto.concat(fora); if (!rest.length) break;
-        const q = cabe(56); if (q) { pos.push(Object.assign(q, {mais: rest})); break; }
-        if (!vai.length) break; resto = [vai.pop()].concat(resto); fora = tenta(); }
-      pos.forEach(q => { const d = q.r * 2, l = (q.x - q.r).toFixed(0), t = (q.y - q.r).toFixed(0);
-        if (q.mais) { html += `<button type="button" class="sgB ${k}" data-mais="1" style="left:${l}px;top:${t}px;width:${d}px;height:${d}px" aria-label="Mais ${q.mais.length}: abre a lista"><b>+${q.mais.length}</b></button>`; return; }
-        const x = q.x0; sg.pos[x.id] = q;
-        html += `<button type="button" class="sgB ${k}" data-id="${esc(x.id)}" style="left:${l}px;top:${t}px;width:${d}px;height:${d}px" aria-label="${esc(x.nome)}, ${esc(x.val)}"><span>${esc(x.nome)}</span><b>${esc(x.val)}</b></button>`; }); };
-    arrumar(CO, 'c', 12, yH, W - 12, hTopo - 60);
-    arrumar(FA, 'f', 12, hTopo + 12, W - 12, H - baixo - 60);
+    const lg = $('sgLeg'); if (lg) lg.hidden = !GR.size;
+    const gru = k => CM.map((x, i) => x.on ? MB[i].ids.filter(id => SN.some(s => s.id === id && s.k === k)) : []).filter(g => g.length);
+    // tamanho (o mesmo nas duas metades): grande 110 / pequena 88; se faltar espaço, 96/80 (e 84/70 só em tela muito baixa). Fica o que mostra mais bolhas.
+    let pos = null;
+    for (const [DB, DS] of [[110, 88], [96, 80], [84, 70]]) { const c = arruma(CO, 'c', 12, yH, W - 12, hTopo - 4 - LAB - 2, gru('c'), GR, DB, DS), f = arruma(FA, 'f', 12, hTopo + 10, W - 12, t2T - 4, gru('f'), GR, DB, DS);
+      const ok = c.okG && f.okG, n = (ok ? 1000 : 0) + c.n + f.n; if (!pos || n > pos.n) pos = {n, L: c.concat(f)}; if (n >= 1000 + SN.length || (ok && DB === 96)) break; }
+    pos = pos.L;
+    sg.pos = {}; sg.maisQ = []; let html = '';
+    pos.forEach(q => { const d = q.d, l = (q.x - q.r).toFixed(0), t = (q.y - q.r).toFixed(0), st = `left:${l}px;top:${t}px;width:${d}px;height:${d}px`;
+      if (q.mais) { sg.maisQ.push(q); html += `<button type="button" class="sgB ${q.k}" data-mais="1" style="${st}" aria-label="Mais ${q.mais.length}: abre a lista"><b>+${q.mais.length}</b></button>`; return; }
+      const x = q.x0, big = GR.has(x.id), T = cabeTxt(x, d, big), fs = `font-size:${T.f.toFixed(1)}px;line-height:${T.lh.toFixed(1)}px`; sg.pos[x.id] = q;
+      html += `<button type="button" class="sgB ${q.k}${big ? ' g' : ''}" data-id="${esc(x.id)}" style="${st}" aria-label="${esc(x.nome)}, ${esc(x.val)}"><span style="${fs}">${T.a.map(esc).join('<br>')}</span><b style="${fs}">${T.b.map(esc).join('<br>')}</b></button>`; });
     $('sgBol').innerHTML = html;
-    if (sg.c != null && sg.c >= CM.length) sg.c = CM.length ? 0 : null;
-    if (sg.s && !SN.some(x => x.id === sg.s)) sg.s = null;
-    if (sg.s == null && sg.c == null && CM.length) sg.c = 0;
-    cb.innerHTML = CM.map((x, i) => `<button type="button" data-cb="${i}" aria-pressed="${sg.c === i}"><b>${esc(x.curto)}</b><small>${x.on ? 'ligada' : 'falta 1'}</small></button>`).join('');
+    // escolha guardada pelo nome (a ordem muda); se sumir, volta para "tudo junto"
+    if (sg.c != null && !CM.some(x => x.n === sg.c)) sg.c = null;
+    if (sg.s && !sg.pos[sg.s]) sg.s = null;
+    cb.style.gridTemplateColumns = `repeat(${Math.max(1, CM.length)},minmax(0,1fr))`;
+    cb.innerHTML = CM.map(x => `<button type="button" class="${x.on ? x.k : 'q'}" data-cb="${esc(x.n)}" aria-pressed="false"><b>${esc(x.curto)}</b><small>${rotCb(x)}</small></button>`).join('');
     selSinais();
   }
   function selSinais() {
     const Rs = window.__resumo, SN = Rs ? Rs.sinais : [], CM = Rs ? Rs.comb : [], fr = $('sgFr'), lin = $('sgLin'), box = $('sgN');
     document.querySelectorAll('#sgBol .sgB').forEach(b => b.classList.remove('sel', 'on', 'falta'));
-    document.querySelectorAll('#sgCb button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cb === sg.c)));
+    document.querySelectorAll('#sgCb button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cb === sg.c)));
+    const MB = CM.map(x => membros(x, SN)), marca = (id, c) => { const b = document.querySelector(`#sgBol .sgB[data-id="${CSS.escape(id)}"]`); if (b) b.classList.add(c); };
+    const todos = Object.values(sg.pos).concat(sg.maisQ || []);
     let seg = '';
-    if (sg.c != null && CM[sg.c]) { const cmb = CM[sg.c], pts = [];
-      cmb.c.forEach(c => { const id = c.ids.find(i => sg.pos[i] && !pts.some(q => q.id === i)); if (!id) return; pts.push({id, falta: !c.ok, q: sg.pos[id]});
-        const b = document.querySelector(`#sgBol .sgB[data-id="${CSS.escape(id)}"]`); if (b) b.classList.add(c.ok ? 'on' : 'falta'); });
-      const n = pts.length; if (n >= 2) for (let i = 0; i < (n > 2 ? n : 1); i++) { const a = pts[i], b = pts[(i + 1) % n];
-        seg += `<line x1="${a.q.x.toFixed(0)}" y1="${a.q.y.toFixed(0)}" x2="${b.q.x.toFixed(0)}" y2="${b.q.y.toFixed(0)}" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"${a.falta || b.falta ? ' stroke-dasharray="2 10"' : ''}/>`; }
-      fr.innerHTML = `<span class="t">${esc(cmb.frase)}</span>`; }
-    else if (sg.s) { const x = SN.find(q => q.id === sg.s), b = document.querySelector(`#sgBol .sgB[data-id="${CSS.escape(sg.s)}"]`); if (b) b.classList.add('sel');
-      fr.innerHTML = x ? `<span class="t">${esc(x.frase)}</span><a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${esc(x.alvo)}"` : ''}>ver mais</a>` : ''; }
-    else fr.innerHTML = SN.length ? '<span class="t">Toque numa bolha para ver o que ela diz.</span>' : '<span class="t">Carregando os sinais…</span>';
+    // linhas: só entre bolhas da mesma metade e da mesma combinação; lado que passa atrás de outra bolha não é desenhado
+    const linhas = ids => ['c', 'f'].forEach(k => { const Q = ids.map(id => sg.pos[id]).filter(q => q && q.k === k); if (Q.length < 2) return;
+      const ord = [Q[0]], rest = Q.slice(1); while (rest.length) { const u = ord[ord.length - 1]; let j = 0; rest.forEach((q, i) => { if (Math.hypot(q.x - u.x, q.y - u.y) < Math.hypot(rest[j].x - u.x, rest[j].y - u.y)) j = i; }); ord.push(rest.splice(j, 1)[0]); }
+      const E = []; for (let i = 0; i + 1 < ord.length; i++) E.push([ord[i], ord[i + 1]]); if (ord.length > 2) E.push([ord[ord.length - 1], ord[0]]);
+      E.forEach(([a, b]) => { if (todos.some(c => c !== a && c !== b && segBate(a, b, c, c.r + 2))) return;
+        seg += `<line x1="${a.x.toFixed(0)}" y1="${a.y.toFixed(0)}" x2="${b.x.toFixed(0)}" y2="${b.y.toFixed(0)}" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>`; }); });
+    let h = '', t = '', link = '';
+    const i = sg.c != null ? CM.findIndex(x => x.n === sg.c) : -1;
+    if (i >= 0) { const x = CM[i], m = MB[i]; m.ids.forEach(id => marca(id, 'on')); if (m.falta) marca(m.falta, 'falta'); linhas(m.ids);
+      h = `${x.curto}: ${rotCb(x)}`;
+      t = x.on ? x.frase : `Falta: ${x.falta || x.frase.replace(/^Falta:\s*/, '').replace(/\.$/, '')}.` + (x.pl ? ` Se completar: ${x.pl.charAt(0).toLowerCase() + x.pl.slice(1)}` : ''); }
+    else if (sg.s) { const x = SN.find(q => q.id === sg.s); marca(sg.s, 'sel');
+      if (x) { const em = CM.filter((c, j) => MB[j].ids.includes(x.id)).map(c => c.curto);
+        h = `${x.nome}: ${x.val}`; t = x.frase.replace(/\.?$/, '.') + (em.length ? ` Conta em ${em.length > 1 ? em.slice(0, -1).join(', ') + ' e ' + em[em.length - 1] : em[0]}.` : '');
+        link = ` <a href="#${x.ir}" data-ir="${x.ir}"${x.alvo ? ` data-alvo="${esc(x.alvo)}"` : ''}>ver mais</a>`; } }
+    else if (Rs) { CM.forEach((x, j) => { if (x.on) { MB[j].ids.forEach(id => marca(id, 'on')); linhas(MB[j].ids); } });
+      const pc = window.__idxF && window.__idxF.planoC; h = (pc && pc.t) || Rs.planoC || 'Seguir o plano'; t = Rs.plano || ''; }
+    else { h = 'Carregando os sinais…'; }
+    fr.classList.remove('p2', 'p3');
+    fr.innerHTML = `<b class="h">${esc(h)}</b>` + (t || link ? `<span class="t">${esc(t)}${link}</span>` : '');
+    // até 3 linhas sem cortar: se passar, fonte um pouco menor
+    if (fr.scrollHeight > fr.clientHeight + 1) { fr.classList.add('p2'); if (fr.scrollHeight > fr.clientHeight + 1) { fr.classList.remove('p2'); fr.classList.add('p3'); } }
     lin.setAttribute('viewBox', `0 0 ${box.clientWidth} ${box.clientHeight}`); lin.innerHTML = seg;
   }
   (() => { const box = $('sgN'); if (!box) return;
     box.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.sgB, #sgCb button'); if (!b) return;
       if (b.dataset.mais) { const v = $('sgVer'); if (v) { v.open = true; setTimeout(() => { try { v.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {} }, 30); } return; }
-      if (b.dataset.cb != null) { sg.c = +b.dataset.cb; sg.s = null; } else { sg.s = b.dataset.id; sg.c = null; }
+      // tocar de novo no mesmo botão ou na mesma bolha volta para "tudo junto"
+      if (b.dataset.cb != null) { sg.c = sg.c === b.dataset.cb ? null : b.dataset.cb; sg.s = null; } else { sg.s = sg.s === b.dataset.id ? null : b.dataset.id; sg.c = null; }
       selSinais(); }); })();
 
   // ---------- PLANO: régua vertical em escala log; "E se o preço mudar?" só simula
@@ -9801,6 +9867,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (t === 'plano') try { pintaPlano(); } catch (e) { console.error(e); }
     if (t === 'explorar') try { pintaExplorar(); } catch (e) { console.error(e); } };
   window.__nvPinta = () => requestAnimationFrame(pinta);
+  try { document.fonts.ready.then(() => window.__nvPinta()); } catch (e) {} // v229: medidas do texto das bolhas com a fonte já carregada
   document.addEventListener('tela', sync);
   const trocaTema = () => setTimeout(() => { temaNv(); corTopo(); pinta(); }, 0);
   window.addEventListener('tema-mudou', trocaTema);
@@ -9813,7 +9880,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 228; let ult = 0;
+(() => { const VERSAO = 229; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
