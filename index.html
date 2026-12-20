@@ -3692,7 +3692,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 229. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 230. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -9683,8 +9683,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const CO = SN.filter(x => x.k === 'c'), FA = SN.filter(x => x.k === 'f');
     // grandes = participantes das combinações ligadas (a mesma lista dos anéis e das linhas)
     const MB = CM.map(x => membros(x, SN)), GR = new Set(); CM.forEach((x, i) => { if (x.on) MB[i].ids.forEach(id => GR.add(id)); });
-    const need = A => A.reduce((s, x) => s + (GR.has(x.id) ? 118 : 96) ** 2, 0), nT = need(CO), nB = need(FA);
-    const Z = (t2T - 4) - yH - (LAB + 6) - 10, fila = A => !A.length ? 0 : A.some(x => GR.has(x.id)) ? 112 : 92, mT = fila(CO), mB = fila(FA), sob = Math.max(0, Z - mT - mB);
+    const need = A => A.reduce((s, x) => s + (GR.has(x.id) ? 104 : 80) ** 2, 0), nT = need(CO), nB = need(FA);
+    const Z = (t2T - 4) - yH - (LAB + 6) - 10, fila = A => !A.length ? 0 : A.some(x => GR.has(x.id)) ? 100 : 76, mT = fila(CO), mB = fila(FA), sob = Math.max(0, Z - mT - mB);
     const hTopo = Math.round(yH + (nT + nB > 0 ? mT + sob * nT / (nT + nB) : Z / 2) + LAB + 6);
     $('sgA').style.height = hTopo + 'px';
     t1.style.top = (hTopo - 4 - LAB) + 'px'; t2.style.top = t2T + 'px';
@@ -9692,9 +9692,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     t1.textContent = CO.length ? `${CO.length} ${CO.length > 1 ? 'pesam' : 'pesa'}` : 'Nada pesa'; t2.textContent = FA.length ? `${FA.length} ${FA.length > 1 ? 'sustentam' : 'sustenta'}` : 'Nada sustenta';
     const lg = $('sgLeg'); if (lg) lg.hidden = !GR.size;
     const gru = k => CM.map((x, i) => x.on ? MB[i].ids.filter(id => SN.some(s => s.id === id && s.k === k)) : []).filter(g => g.length);
-    // tamanho (o mesmo nas duas metades): grande 110 / pequena 88; se faltar espaço, 96/80 (e 84/70 só em tela muito baixa). Fica o que mostra mais bolhas.
+    // tamanho (o mesmo nas duas metades), v230: grande 96 / pequena 72 (pedido do Diego: diminuir as pequenas, não aumentar as grandes); grande 84 só se as grandes não couberem.
     let pos = null;
-    for (const [DB, DS] of [[110, 88], [96, 80], [84, 70]]) { const c = arruma(CO, 'c', 12, yH, W - 12, hTopo - 4 - LAB - 2, gru('c'), GR, DB, DS), f = arruma(FA, 'f', 12, hTopo + 10, W - 12, t2T - 4, gru('f'), GR, DB, DS);
+    for (const [DB, DS] of [[96, 72], [84, 72]]) { const c = arruma(CO, 'c', 12, yH, W - 12, hTopo - 4 - LAB - 2, gru('c'), GR, DB, DS), f = arruma(FA, 'f', 12, hTopo + 10, W - 12, t2T - 4, gru('f'), GR, DB, DS);
       const ok = c.okG && f.okG, n = (ok ? 1000 : 0) + c.n + f.n; if (!pos || n > pos.n) pos = {n, L: c.concat(f)}; if (n >= 1000 + SN.length || (ok && DB === 96)) break; }
     pos = pos.L;
     sg.pos = {}; sg.maisQ = []; let html = '';
@@ -9880,7 +9880,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 229; let ult = 0;
+(() => { const VERSAO = 230; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
