@@ -91,7 +91,12 @@ button.plL::before{content:"";position:absolute;left:-8px;right:-8px;top:-9px;bo
 .plEd{min-height:44px;padding:0 16px;border:2px solid currentColor;border-radius:22px;background:transparent;color:inherit;font:600 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
 .plTag{pointer-events:none}
 .plL b{width:84px;flex:none;font:700 18px/24px Gabarito,system-ui,sans-serif}
-.plL span{font:400 15px/24px Gabarito,system-ui,sans-serif}
+.plL span{font:400 14px/24px Gabarito,system-ui,sans-serif;opacity:.8}
+/* v226: à direita de cada linha, quanto valeria todo o BTC de hoje naquele preço */
+.plL i.plV{margin-left:auto;flex:none;padding-left:8px;font:700 18px/24px Gabarito,system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}.plL.enc i.plV{display:none}
+.plVc{position:absolute;right:20px;z-index:2;margin:0;font:600 13px/18px Gabarito,system-ui,sans-serif;pointer-events:none}
+.plTag small{margin-left:6px;font:600 16px/34px Gabarito,system-ui,sans-serif}
+.plTe{font:600 18px/24px Gabarito,system-ui,sans-serif;color:#FFFFFF}
 .plTag{position:absolute;right:20px;z-index:3;height:40px;box-sizing:border-box;padding:0 14px;border:3px solid #0B1B3F;border-radius:20px;background:#FFFFFF;color:#0B1B3F;font:800 22px/34px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .plCt{position:absolute;left:20px;right:20px;bottom:14px;z-index:3;display:flex;flex-direction:column;gap:4px;min-height:200px;justify-content:flex-end}
 .plCt p{margin:0}
@@ -239,7 +244,11 @@ details.psCx>summary .psSvg{flex:1 0 100%}
 .psSvg .sL{stroke:var(--psL)}.psSvg .sQ{stroke:var(--psQ)}
 .psSvg text.cxP{font-size:17px;font-weight:800;fill:var(--psC)}
 .psProx{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font-family:inherit;cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
-.psProx b{font:800 26px/1.2 Gabarito,system-ui,sans-serif}.psProx .psV{font:700 17px/1.2 Gabarito,system-ui,sans-serif;color:var(--nvConT)}.psProx span:last-child{font-size:16px;color:var(--psMu)}
+.psProx b{font:800 26px/1.2 Gabarito,system-ui,sans-serif}.psProx .psV{font:400 15px/1.2 Gabarito,system-ui,sans-serif;color:var(--psMu)}.psProx span:last-child{font-size:15px;color:var(--psMu)}
+/* v226: "você teria" = todo o BTC de hoje no preço do degrau; "vender X%" mais apagado */
+.psProxH{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.psProxH h2{margin-bottom:0}.psVc{font:600 13px/18px Gabarito,system-ui,sans-serif;color:var(--psMu)}
+.psProx{align-items:center}.psProxM{display:flex;flex-direction:column;gap:2px;min-width:0}.psProx b.psProxT{margin-left:auto;font:800 22px/1.2 Gabarito,system-ui,sans-serif}
+details.psEsc{margin-top:4px}details.psEsc>summary .psH{font-size:16px;font-weight:600}#psEscT{margin:0;font-size:16px;line-height:1.4}#psEscT small{display:block;font-size:14px;color:var(--psMu)}
 .psBts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
 .psBts .nvBt,.psVz .nvBt{width:100%}
 .psGr{grid-column:1/-1;min-height:52px;font-size:18px}
@@ -1336,8 +1345,9 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <header class="nvTopo"><h1>Plano</h1><button type="button" class="plEd" id="plEd" data-folha="escEd">Mudar plano</button></header>
   <div id="plLs"></div>
   <div class="plTag" id="plTag" aria-hidden="true"></div>
+  <p class="plVc" id="plVc" aria-hidden="true" hidden>você teria</p>
   <div class="plCt" id="plCt">
-    <p id="plAc" aria-live="polite"></p><p class="plSub" id="plSub"></p>
+    <p id="plAc" aria-live="polite"></p><p class="plTe" id="plTe" hidden></p><p class="plSub" id="plSub"></p>
     <label for="plIn">E se o preço mudar?</label>
     <input id="plIn" type="range" min="0" max="1000" step="1" value="500">
     <button type="button" id="plVolta" style="visibility:hidden">Voltar ao preço de agora</button>
@@ -1786,7 +1796,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <details class="psSf" id="psDetD"><summary><b class="psH">Detalhe de hoje</b><span class="res" id="posSR"></span></summary><div id="posRes"></div></details>
     <section class="psSec" id="psEmp" hidden><h2>Quanto falta para empatar</h2><svg class="psSvg" id="psEmpG" role="img"></svg></section>
     <details class="psSf psCx" id="posCxD"><summary><b class="psH">Caixa contra o plano</b><span class="res" id="posCxR" hidden></span><svg class="psSvg" id="psCxG" role="img"></svg></summary><div><div id="posCx"></div></div></details>
-    <section class="psSec" id="psProxS" hidden><h2>Próxima venda do plano</h2><button type="button" class="psProx" data-folha="escEd" aria-describedby="psProxS"><b id="psProxV"></b><span class="psV" id="psProxP"></span><span id="psProxF"></span></button></section>
+    <section class="psSec" id="psProxS" hidden><div class="psProxH"><h2>Próxima venda do plano</h2><span class="psVc" id="psProxVc" aria-hidden="true">você teria</span></div><button type="button" class="psProx" data-folha="escEd" aria-describedby="psProxS"><b id="psProxV"></b><span class="psProxM"><span class="psV" id="psProxP"></span><span id="psProxF"></span></span><b class="psProxT" id="psProxT"></b></button><details class="psSf psEsc" id="psEscD" hidden><summary><b class="psH">E se eu seguir a escada?</b></summary><div><p id="psEscT"></p></div></details></section>
   </div>
   <div class="psBts" id="psBts" hidden><button type="button" class="nvBt psGr" data-folha="psAnF">Anotar compra ou venda</button><button type="button" class="nvBt cin" data-folha="psNumF">Mudar números</button><button type="button" class="nvBt cin" data-folha="escEd">Mudar plano</button><button type="button" class="nvBt cin" data-folha="diario">Diário</button><button type="button" class="nvBt cin" data-folha="bkS">Cópia de segurança</button></div>
   <p class="posMsg psMsg" id="psMsg" role="status"></p>
@@ -3659,7 +3669,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 225. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 226. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7636,7 +7646,16 @@ try { (() => {
     // próxima venda do plano: 1º degrau não vendido da escada
     { const D = (window.__escadaD || []).filter(d => d.v > 0 && !d.feito).sort((a, b) => a.v - b.v)[0], S = $('psProxS');
       S.hidden = !D; if (D) { const fal = (D.v / preco - 1) * 100; $('psProxV').textContent = milP(D.v) + ' mil'; $('psProxP').textContent = 'vender ' + pc1(D.pct);
-        $('psProxF').textContent = fal > 0 ? `faltam ${pct(fal, 0)}` : 'chegou ao degrau'; $('psProxF').parentElement.setAttribute('aria-label', `Próxima venda do plano: ${milP(D.v)} mil, vender ${pc1(D.pct)} do Bitcoin, ${fal > 0 ? 'faltam ' + pct(fal, 0) : 'o preço chegou ao degrau'}. Abrir a escada de vendas`); } }
+        // v226: "você teria" é sempre com TODO o BTC de hoje (Ledger + Quantfury), sem descontar nenhuma venda da escada
+        const qT = (num(d.ledger) || 0) + (num(d.qf) || 0), usT = x => olho ? 'US$ ' + OC : 'US$ ' + milP(x) + ' mil';
+        $('psProxVc').hidden = !(qT > 0); $('psProxT').textContent = qT > 0 ? usT(qT * D.v) : '';
+        $('psProxF').textContent = fal > 0 ? `faltam ${pct(fal, 0)}` : 'chegou ao degrau'; $('psProxF').closest('button').setAttribute('aria-label', `Próxima venda do plano: ${milP(D.v)} mil, vender ${pc1(D.pct)} do Bitcoin, ${fal > 0 ? 'faltam ' + pct(fal, 0) : 'o preço chegou ao degrau'}${qT > 0 ? `; com todo o seu Bitcoin você teria ${olho ? 'um valor escondido' : usT(qT * D.v)}` : ''}. Abrir a escada de vendas`);
+        // v226: sanfona fechada "E se eu seguir a escada?": vendendo os degraus que faltam (% do BTC de hoje) até o mais alto
+        const DS = (window.__escadaD || []).filter(x => x.v > 0 && !x.feito && x.pct > 0), top = DS.length ? Math.max(...DS.map(x => x.v)) : 0, E = $('psEscD');
+        E.hidden = !(qT > 0 && top > 0);
+        if (!E.hidden) { const cxE = DS.reduce((a, x) => a + qT * x.pct / 100 * x.v, 0), resto = qT * Math.max(0, 1 - DS.reduce((a, x) => a + x.pct, 0) / 100);
+          $('psEscT').innerHTML = `<small>Se chegar a ${milP(top)} mil, vendendo ${DS.length > 1 ? `os ${DS.length} degraus` : 'o degrau'} no caminho:</small><b>${esc(usT(resto * top + cxE))}</b>, com ${esc(usT(cxE))} já em caixa. Sem vender: ${esc(usT(qT * top))}.`; } }
+      else $('psEscD').hidden = true; }
   };
 
   // ---------- plano em ação (Início): o que o plano do Diego indica com os sinais de agora. O plano está escrito aqui; os números dele ficam no localStorage
@@ -8071,7 +8090,8 @@ try { (() => {
     c.ords.filter(o => o.a === ativo).forEach(o => out.push({p: o.p, venda: o.venda, t: `${o.venda ? 'venda' : 'compra'}${o.val ? ' ' + us(o.val).replace('US$ ', '$') : ''}`}));
     return out; };
   const avisaGraf = () => { try { window.__posGraf && window.__posGraf(); } catch (e) {} };
-  const salva = () => { const ok = grava(); pinta(); avisaGraf(); if (!ok) msg('Este navegador não deixou salvar (talvez esteja em janela privada). Os números somem ao fechar.', 'erro'); };
+  const salva = () => { const ok = grava(); pinta(); avisaGraf(); try { window.__nvPinta && window.__nvPinta(); } catch (e) {} // v226: régua do Plano com a quantidade nova, na hora
+     if (!ok) msg('Este navegador não deixou salvar (talvez esteja em janela privada). Os números somem ao fechar.', 'erro'); };
   const msg = (t, k) => { const m = $('posMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); };
 
   CAMPOS.forEach(([id, k]) => { $(id).addEventListener('input', ev => { d[k] = ev.target.value; salva(); }); $(id).addEventListener('change', () => buscaCot()); });
@@ -8112,7 +8132,7 @@ try { (() => {
   // links antigos com data-alvo (Índice, Plano, avisos): se o alvo está numa folha, abre a folha (depois da navegação geral, que já trocou de tela)
   document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir][data-alvo]'); if (!a) return; const el = $(a.dataset.alvo); if (!el) return;
     const f = el.classList.contains('nvFolha') ? el : el.closest('.nvFolha'); if (f && (!f.closest('.tela') || f.closest('.tela[data-tela="posicao"]'))) setTimeout(() => { if (f.id === 'psAnF') anAbre(); abreF(f.id); }, 90); });
-  $('psOlho').addEventListener('click', () => { olho = !olho; try { localStorage.setItem('btc-pos-olho-v1', olho ? '1' : '0'); } catch (e) {} pinta(); });
+  $('psOlho').addEventListener('click', () => { olho = !olho; try { localStorage.setItem('btc-pos-olho-v1', olho ? '1' : '0'); } catch (e) {} pinta(); try { window.__nvPinta && window.__nvPinta(); } catch (e) {} });
   // legenda: abre o detalhe de hoje e mostra a linha daquele item
   $('psLeg').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const D = $('psDetD'); D.open = true;
     const l = $('posRes').querySelector(`.posL[data-k="${b.dataset.k}"]`) || (b.dataset.k === 'qf' || b.dataset.k === 'ledger' ? $('posRes').querySelector('.posL[data-k="btc"]') : null);
@@ -9403,6 +9423,11 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const nfm = (v, d = 0) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
   const milS = v => { const k = v / 1000; return nfm(k, k >= 100 ? 0 : 1).replace(/,0$/, '') + ' mil'; };
   const pcS = v => nfm(v, 1).replace(/,0$/, '') + '%';
+  // v226: todo o BTC de hoje (Ledger + Quantfury de btc-posicao-v1), sem descontar nenhuma venda da escada; olho fechado = ••••
+  const numBR = v => { let t = String(v == null ? '' : v).trim().replace(/[^\d.,-]/g, ''); if (!t) return 0; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const x = parseFloat(t); return isFinite(x) && x > 0 ? x : 0; };
+  const qBTC = () => { try { const d = JSON.parse(localStorage.getItem('btc-posicao-v1') || 'null'); return d ? numBR(d.ledger) + numBR(d.qf) : 0; } catch (e) { return 0; } };
+  const olhoF = () => { try { return localStorage.getItem('btc-pos-olho-v1') === '1'; } catch (e) { return false; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
   const ddmm = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
   const L = Math.log, FONTE = 'Gabarito, system-ui, sans-serif';
@@ -9609,11 +9634,21 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       al: `Minha ${['1ª', '2ª', '3ª'][c.i]} recompra: ${c.feito ? 'comprado' : 'comprar'} ${pcS(c.pct)} do caixa em ${milS(c.v)}. Toque para mudar o plano.`}));
     if (Rs.sup > 0) ITS.push({v: Rs.sup, b: milS(Rs.sup), t: 'suporte', tr: true});
     if (Rs.perder > 0) ITS.push({v: Rs.perder, b: milS(Rs.perder), t: 'se perder', tr: true});
-    const vs = ITS.map(x => x.v).concat([p]); let lo = Math.min(...vs) / 1.08, hi = Math.max(...vs) * 1.06; if (hi / lo < 1.3) { lo /= 1.1; hi *= 1.1; }
+    // v226 (pedido do Diego 20/12): régua de 20 mil a 250 mil (abre mais só se algum nível passar disso)
+    const vs = ITS.map(x => x.v).concat([p]); let lo = Math.min(20000, Math.min(...vs) / 1.08), hi = Math.max(250000, Math.max(...vs) * 1.06);
+    const qT = qBTC(), olh = olhoF(), usT = v => 'US$ ' + (olh ? '••••' : milS(qT * v));
     pl.lo = lo; pl.hi = hi;
     const ps0 = pl.ps || p; $('plAc').textContent = acaoEm(ps0, N); $('plSub').textContent = pl.ps ? 'Só simulação: nada é gravado.' : 'Pelo preço de agora.';
     const ctl = $('plCt'), cTopo = ctl.offsetTop, yT = topoIns(box) + 34, yB = cTopo - 30;
-    const y = v => yT + (L(hi) - L(v)) / (L(hi) - L(lo)) * (yB - yT);
+    // v226: escala log por trechos: entre dois níveis vizinhos pelo menos 32 px (com 20–250 mil os degraus não ficam espremidos); pontas mais apertadas
+    const AN = [hi, ...[...new Set(ITS.map(x => x.v))].filter(v => v > lo && v < hi).sort((a, b) => b - a), lo], dL = AN.slice(1).map((v, i) => L(AN[i]) - L(v)), Hh = yB - yT;
+    // as duas pontas (até 250 mil e até 20 mil) ficam com 12% da altura cada; o meio, onde estão os níveis, com o resto
+    const nM = dL.length - 2, PT = nM > 0 ? Hh * 0.12 : 0, HM = Hh - 2 * PT, dM = dL.slice(1, -1);
+    let g = 0; if (nM > 0 && nM * 32 < HM * 0.8) for (let k = 0; k < 40; k++) { const S0 = dM.reduce((a, d) => a + Math.max(d, g), 0), g2 = 32 * S0 / HM; if (Math.abs(g2 - g) < 1e-7) break; g = g2; }
+    const SL = dM.reduce((a, d) => a + Math.max(d, g), 0) || 1, CUM = [0];
+    dL.forEach((d, i) => CUM.push(CUM[CUM.length - 1] + (nM <= 0 ? (L(hi) - L(lo) > 0 ? d / (L(hi) - L(lo)) * Hh : Hh) : i === 0 || i === dL.length - 1 ? PT : Math.max(d, g) / SL * HM)));
+    const y = v => { if (v >= hi) return yT; if (v <= lo) return yB; let i = 0; while (i < dL.length - 1 && v < AN[i + 1]) i++;
+      return yT + CUM[i] + (dL[i] > 0 ? (L(AN[i]) - L(v)) / dL[i] : 0) * (CUM[i + 1] - CUM[i]); };
     const F = faixas(N, y, cTopo - 12);
     if (!soTag) {
       $('plFx').innerHTML = F.map(f => `<div style="top:${f[0].toFixed(0)}px;height:${(f[1] - f[0]).toFixed(0)}px;background:${f[2]}"></div>`).join('');
@@ -9622,16 +9657,21 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       for (let i = 1; i < O.length; i++) if (O[i].y < O[i - 1].y + G) O[i].y = O[i - 1].y + G;
       if (O.length && O[O.length - 1].y > yB) { O[O.length - 1].y = yB; for (let i = O.length - 2; i >= 0; i--) if (O[i].y > O[i + 1].y - G) O[i].y = O[i + 1].y - G; }
       $('plLs').innerHTML = O.map(x => { const cor = corTxt(corEm(F, x.y - 13)), bt = x.ek != null || x.ec != null, tg = bt ? 'button' : 'div';
-        const at = bt ? ` type="button" ${x.ec != null ? `data-ec="${x.ec}"` : `data-ek="${x.ek}"`} aria-label="${esc(x.al)}"` : '';
-        return `<${tg} class="plL${x.tr ? ' tr' : ''}${x.ap ? ' ap' : ''}"${at} style="top:${(x.y - 26).toFixed(0)}px;color:${cor}"><b${bt ? ' aria-hidden="true"' : ''}>${esc(x.b)}</b><span${bt ? ' aria-hidden="true"' : ''}>${esc(x.t)}</span></${tg}>`; }).join('');
+        const at = bt ? ` type="button" ${x.ec != null ? `data-ec="${x.ec}"` : `data-ek="${x.ek}"`} aria-label="${esc(x.al + (qT > 0 && !olh ? ` Com todo o seu Bitcoin você teria ${usT(x.v)}.` : ''))}"` : '';
+        return `<${tg} class="plL${x.tr ? ' tr' : ''}${x.ap ? ' ap' : ''}"${at} style="top:${(x.y - 26).toFixed(0)}px;color:${cor}"><b${bt ? ' aria-hidden="true"' : ''}>${esc(x.b)}</b><span${bt ? ' aria-hidden="true"' : ''}>${esc(x.t)}</span>${qT > 0 ? `<i class="plV" aria-hidden="true">${esc(usT(x.v))}</i>` : ''}</${tg}>`; }).join('');
+      // v226: título pequeno "você teria" em cima da coluna da direita
+      { const vc = $('plVc'); vc.hidden = !(qT > 0 && O.length); if (!vc.hidden) { const t = Math.max(topoIns(box) + 2, O[0].y - 48); vc.style.top = t.toFixed(0) + 'px'; vc.style.color = corTxt(corEm(F, t + 9)); } }
       topoPlano = corEm(F, 1); const tp = box.querySelector('.nvTopo'); if (tp) tp.style.color = corTxt(topoPlano); corTopo(); }
     const ps = pl.ps || p, tag = $('plTag'), inp = $('plIn');
-    tag.textContent = nfm(ps); tag.style.top = (Math.max(yT - 20, Math.min(yB - 20, y(ps) - 20))).toFixed(0) + 'px';
+    tag.innerHTML = esc(nfm(ps)) + (qT > 0 ? `<small>· ${esc(usT(ps))}</small>` : ''); tag.style.top = (Math.max(yT - 20, Math.min(yB - 20, y(ps) - 20))).toFixed(0) + 'px';
     // v225: rótulo na altura da etiqueta do preço termina antes dela (nenhum texto por baixo)
     { const t0 = tag.offsetTop, t1 = t0 + tag.offsetHeight, tw = tag.offsetWidth;
-      $('plLs').querySelectorAll('.plL').forEach(l => { const a = l.offsetTop, sob = a < t1 && a + l.offsetHeight > t0; l.classList.toggle('enc', sob); l.style.right = sob ? (20 + tw + 8) + 'px' : ''; }); }
+      $('plLs').querySelectorAll('.plL').forEach(l => { const a = l.offsetTop, sob = a < t1 && a + l.offsetHeight > t0; l.classList.toggle('enc', sob); l.style.right = sob ? (20 + tw + 8) + 'px' : ''; });
+      { const vc = $('plVc'), a = vc.offsetTop; vc.style.visibility = a < t1 && a + vc.offsetHeight > t0 ? 'hidden' : ''; } } // v226: etiqueta por cima do "você teria": some o título
     inp.value = String(Math.round((L(ps) - L(lo)) / (L(hi) - L(lo)) * 1000)); inp.setAttribute('aria-valuetext', 'US$ ' + nfm(ps));
     $('plAc').textContent = acaoEm(ps, N);
+    { const te = $('plTe'); te.hidden = !(qT > 0); te.textContent = qT > 0 ? 'você teria ' + usT(ps) : ''; }
+    inp.setAttribute('aria-valuetext', 'US$ ' + nfm(ps) + (qT > 0 && !olh ? ', você teria ' + usT(ps) : ''));
     $('plSub').textContent = pl.ps ? 'Só simulação: nada é gravado.' : 'Pelo preço de agora.';
     $('plVolta').style.visibility = pl.ps ? 'visible' : 'hidden';
   }
@@ -9701,7 +9741,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 225; let ult = 0;
+(() => { const VERSAO = 226; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

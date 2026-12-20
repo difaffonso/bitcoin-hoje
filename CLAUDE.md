@@ -279,3 +279,11 @@ Commit para voltar: v224 = e91e3de (git revert do commit "v225: …" ou checkout
 - Fechar o giro guarda comp no hist e limpa; "Desfazer" devolve.
 - Avisos do iPhone: cada recompra não comprada = alerta o:'plano', dir 'abaixo', pk c0..c2, rot "seu Nº nível de recompra"; rearma como a recompra dos degraus (5%). 4 + 3 = 7 ≤ MAX_PL (8) em api/alertas.js. Texto (app alCorpo e textoAviso em _alertas-comum): rot com "nível de recompra" → "Chegou no seu nível de recompra."
 - Não mexe em "Plano:", combinações, Simulador nem níveis automáticos.
+
+## Pedido 11 (v226): "você teria" e régua de 20 a 250 mil
+Commit para voltar: v225 = 65da45d.
+- Regra do Diego: "você teria" é SEMPRE com todo o BTC de hoje (ledger + qf de btc-posicao-v1), sem descontar nenhuma venda da escada. Olho da Posição fechado (btc-pos-olho-v1) = "US$ ••••" também no Plano.
+- Régua do Plano (#plN): valor à direita de cada linha (i.plV; some na linha que fica sob a etiqueta), título pequeno #plVc "você teria" em cima da coluna (some se a etiqueta passar por cima), etiqueta com preço + valor, linha #plTe "você teria US$ …" embaixo da ação. "vender X%" menor e mais apagado (opacity .8). Ajudantes qBTC/numBR/olhoF no script "telas".
+- Escala: de 20 mil a 250 mil (abre mais só se um nível passar disso); o controle "E se o preço mudar?" cobre a mesma faixa. Log por trechos: as duas pontas com 12% da altura cada; no meio, entre níveis vizinhos, pelo menos 32 px.
+- Posição, "Próxima venda do plano": "você teria" à direita (#psProxT, título #psProxVc); "vender X%" e "faltam" em cinza (--psMu). Sanfona fechada "E se eu seguir a escada?" (#psEscD, só na Posição): até o degrau não vendido mais alto, vendendo cada degrau que falta (pct do BTC de hoje) → "US$ Y, com US$ Z já em caixa. Sem vender: US$ X."
+- Mudar números: salva() e o olho chamam __nvPinta, então a régua e os valores mudam na hora.
