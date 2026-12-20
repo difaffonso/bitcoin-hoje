@@ -369,6 +369,57 @@ html.semRolar,html.semRolar body{overflow:hidden}
 #tvBloco.cheio .tvBox{flex:1 1 auto;min-width:0;margin:0}
 #tvBloco.cheio #tvChart{position:absolute;inset:0;height:auto}
 @media(max-height:500px){#tvBloco.cheio .ferrs button{min-height:44px;min-width:56px;padding:4px 3px}#tvBloco.cheio #tvDica{-webkit-line-clamp:1}}
+/* v219 (pedido 8 do Diego): Gráfico novo. Topo (Ativo, ⓘ, preço, do topo/cruz), faixa única de tempos, fundo da água (só BTC),
+   assuntos + frase, painel de baixo na tela cheia ("Preço D ⌃") e o resto em sanfona na tela normal */
+#tvFundo{position:absolute;left:0;top:0;pointer-events:none;z-index:0}#tvFundo i{position:absolute;left:0;right:0}
+#tvChart{position:relative;z-index:1}
+.tvCab{display:flex;align-items:center;gap:6px;margin:6px 0 0;min-width:0}
+.tvCab .tvAtv{width:auto;flex:none;display:inline-flex;align-items:center;min-height:40px;padding:4px 10px;background:var(--bg)}
+.tvCab .tvAtv span{display:none}.tvCab .tvAtv b{font-size:15px;overflow:visible}.tvCab .tvAtv b::after{content:" ▾";font-size:12px;color:var(--mut)}
+.tvCab .fiBt{flex:none}
+.tvCab .tvPreco{flex:1 1 auto;min-width:0;margin:0;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.tvCab .tvPreco b{font-size:21px}.tvCab .tvPreco small{display:none}
+#tvBloco:not(.cheio) #tvFechar{display:none}
+.tvLin2{margin:2px 0 0;font:14px/1.3 var(--ui,system-ui);color:var(--mut);min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tvLin2 b{color:var(--ink);font-weight:600}
+#tvBloco .tvLin2 .tvTopo{display:inline;font-size:14px;margin:0}
+.tvVar>button{font:inherit;border:1px solid var(--rule);border-radius:8px;padding:3px 2px;text-align:center;line-height:1.15;min-width:0;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tvVar>button span{display:block;font-size:12px;color:var(--mut);white-space:nowrap}
+.tvVar>button.at{box-shadow:inset 0 0 0 2px var(--ink);border-color:var(--ink)}.tvVar>button.at span{color:var(--ink);font-weight:700}
+.pn[data-p="tempo"]{display:none}
+.tvFrase{margin:8px 0 6px;font:15px/1.35 var(--ui,system-ui);color:var(--ink)}.tvFrase:empty{display:none}
+.tvAss{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tvAss::-webkit-scrollbar{display:none}
+.tvAss button{flex:none;font:600 14px/1 var(--ui,system-ui);min-height:44px;padding:4px 15px;border:1px solid var(--rule);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tvAss button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tvPnBt,.tvPnFer,.tvPnAc{display:none}
+.tvMaisBt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:10px 0 4px;min-height:48px;padding:6px 14px;font:600 14.5px/1.25 var(--ui,system-ui);text-align:left;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+#tvBloco.maisAb .tvMaisBt span:last-child{transform:rotate(180deg)}
+#tvBloco:not([hidden]):not(.cheio){display:flex;flex-direction:column}
+#tvBloco:not(.cheio)>.tvTopo{order:0}#tvBloco:not(.cheio)>.tvCab{order:1}#tvBloco:not(.cheio)>.tvLin2{order:2}#tvBloco:not(.cheio)>.tvVarL{order:3}
+#tvBloco:not(.cheio)>.tvArea{order:4}#tvBloco:not(.cheio)>.tvPn{order:5}#tvBloco:not(.cheio)>.tvMaisBt{order:6}#tvBloco:not(.cheio)>*{order:7}
+#tvBloco:not(.cheio):not(.maisAb)>:is(.ctrls,#tvEspB,.pn.ferr,#tvDica,#tvAcoes,#tvFonte,#tvDes,#tvSim,#tvAlr){display:none!important}
+#tvBloco.cheio>.tvTopo{display:none}
+#tvBloco.cheio .tvCab,#tvBloco.cheio .tvLin2,#tvBloco.cheio .tvVarL{flex:none;margin:0}
+#tvBloco.cheio .tvMaisBt{display:none}
+#tvBloco.cheio .tvPn{flex:none;display:flex;flex-direction:column;gap:6px}
+#tvBloco.cheio .tvPnBt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:4px 14px;font:700 16px/1 var(--ui,system-ui);border:1.5px solid var(--ink);border-radius:24px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+#tvBloco.cheio .tvPnBt svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tvBloco.cheio .tvPnBt.fer{background:var(--ink);color:var(--bg)}#tvBloco.cheio .tvPnBt .x{font-size:22px;margin-left:6px}
+#tvBloco.cheio .tvPn:not(.ab) .tvPnC{display:none}
+#tvBloco.cheio .tvPn.ab .tvPnC{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
+#tvBloco.cheio .tvFrase{margin:2px 0 0}
+#tvBloco.cheio .tvPnAc{display:flex;gap:6px;flex-wrap:wrap}
+.tvPnAc .tvPnB,#tvBloco.cheio .tvPnAc .fxBt,#tvBloco.cheio .tvPnAc .temaBt{min-height:44px;padding:4px 14px;font:600 14px/1 var(--ui,system-ui);border:1px solid var(--rule);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;margin:0}
+.tvPnAc .tvPnB[aria-pressed=true]{border-color:var(--ink)}
+#tvBloco.cheio .tvPnAc .fxBt>span:not(.ct){display:inline}
+#tvBloco.pnM .tvPnFer{display:block}
+#tvBloco.pnM .tvPnFer .tvLado{display:flex!important;flex-direction:row;flex-wrap:wrap;width:auto;gap:2px;overflow:visible}
+#tvBloco.pnM .tvPnFer .tvLado hr{border:0;border-left:1px solid var(--rule);margin:6px 3px;align-self:stretch}
+#tvBloco.pnM .tvLado [data-l=recolhe],#tvBloco.pnM .tvLadoBt{display:none!important}
+#tvBloco.pnM .tvFly:not([hidden]){top:auto!important;bottom:6px;left:6px;max-width:calc(100% - 12px)}
+#tvBloco.cheio:not(.simAb) #tvSim{display:none!important}
+@media(max-height:500px){#tvBloco.cheio .tvPn{position:relative}#tvBloco.cheio .tvPn.ab .tvPnC{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:8;max-height:calc(100vh - 150px);padding:8px 10px;background:var(--bg);border:1px solid var(--rule);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25)}#tvBloco.cheio .tvPnBt{min-height:44px}#tvBloco.pnM .tvFly:not([hidden]){bottom:auto;top:6px!important;z-index:9}} /* deitado: o painel abre por cima do gráfico, para nada ficar fora da tela */
+
 .tvAcoes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .tvAcoes button{font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer}
 .tvAcoes button:disabled{color:var(--mut);opacity:.55;cursor:default}
@@ -1106,12 +1157,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div id="tvBloco" hidden>
     <div class="tvTopo">
       <div class="seg tvTfC" id="tvTfC" role="group" aria-label="Tempo de cada vela"></div>
-      <button type="button" class="fxBt" id="tvFxBt" aria-expanded="false" aria-controls="tvFx" aria-haspopup="dialog"></button>
-      <button type="button" class="temaBt" id="temaBtG" aria-label="Mudar o tema"></button>
-      <button type="button" class="fechar" id="tvFechar" aria-label="Sair da tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Fechar</span></button>
     </div>
-    <div class="tvPreco" id="tvPreco" aria-live="off"></div>
-    <div class="tvVarL"><label class="tvAtv" title="Trocar o ativo do gráfico"><span>Ativo ▾</span><b id="tvAtvT">BTC</b><select id="tvAtv" aria-label="Ativo do gráfico"></select></label><button type="button" class="fiBt" id="tvFicha" hidden aria-label="Ficha da ação" title="Ficha da ação">ⓘ</button><div class="tvVar" id="tvVar" aria-label="Variação da vela atual em cada tempo"></div></div>
+    <!-- v219 (pedido 8): topo novo: Ativo, ⓘ, preço e variação do dia; 2ª linha = do topo (com a cruz: data e A/M/m/F); faixa única de tempos com a variação -->
+    <div class="tvCab" id="tvCab"><label class="tvAtv" title="Trocar o ativo do gráfico"><span>Ativo ▾</span><b id="tvAtvT">BTC</b><select id="tvAtv" aria-label="Ativo do gráfico"></select></label><button type="button" class="fiBt" id="tvFicha" hidden aria-label="Ficha da ação" title="Ficha da ação">ⓘ</button><div class="tvPreco" id="tvPreco" aria-live="off"></div><button type="button" class="fechar" id="tvFechar" aria-label="Sair da tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Fechar</span></button></div>
+    <p class="tvLin2" id="tvLin2"></p>
+    <div class="tvVarL"><div class="tvVar" id="tvVar" role="group" aria-label="Tempo de cada vela, com a variação da vela atual"></div></div>
     <div class="ctrls">
       <div class="pn" data-p="tempo"><div class="seg" id="tvTf" role="group" aria-label="Tempo de cada vela"></div></div>
       <div class="pn" data-p="medias"><div class="chips" id="tvMm" role="group" aria-label="Médias móveis exponenciais"></div></div>
@@ -1127,10 +1177,20 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <div class="tvAcoes" id="tvAcoes"></div>
     <div class="tvArea">
       <div class="tvLado" id="tvLado" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas de desenho"></div><button type="button" id="tvLadoBt" class="tvLadoBt" title="Ferramentas de desenho"></button>
-      <div class="tvBox"><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div><button type="button" id="alrMostra" hidden></button><div id="alrEd" hidden></div></div>
+      <div class="tvBox"><div id="tvFundo" aria-hidden="true"></div><div id="tvChart"></div><div id="tvLeg" aria-hidden="true"></div><div id="tvCarr" role="status" hidden></div><button type="button" id="alrMostra" hidden></button><div id="alrEd" hidden></div></div>
       <div class="tvFly" id="tvFly" hidden></div>
       <div class="tvFx" id="tvFx" hidden role="dialog" aria-label="Indicadores e médias"><details class="sanf"><summary><span class="rot">Indicadores</span><span class="res" id="tvResInd"></span></summary><div class="lst" id="tvIndC" role="group" aria-label="Indicadores"></div></details><details class="sanf"><summary><span class="rot">Médias móveis</span><span class="res" id="tvResMm"></span></summary><div class="chips" id="tvMmC" role="group" aria-label="Médias móveis exponenciais"></div></details><details class="sanf"><summary><span class="rot">Espessura das linhas</span><span class="res" id="tvResEsp"></span></summary><div id="tvEspC" role="group" aria-label="Espessura das linhas"></div></details><button type="button" class="ok" id="tvFxOk">Pronto</button></div>
     </div>
+    <div class="tvPn" id="tvPn">
+      <div class="tvPnC" id="tvPnC">
+        <p class="tvFrase" id="tvFrase" aria-live="polite"></p>
+        <div class="tvAss" id="tvAss" role="group" aria-label="Assunto do gráfico"></div>
+        <div class="tvPnFer" id="tvPnFer"></div>
+        <div class="tvPnAc"><button type="button" class="tvPnB" id="tvPnLin" aria-pressed="true">Linhas</button><button type="button" class="fxBt" id="tvFxBt" aria-expanded="false" aria-controls="tvFx" aria-haspopup="dialog"></button><button type="button" class="tvPnB" id="tvPnSim" aria-pressed="false">Simular</button><button type="button" class="temaBt" id="temaBtG" aria-label="Mudar o tema"></button></div>
+      </div>
+      <button type="button" class="tvPnBt" id="tvPnBt" aria-expanded="false"></button>
+    </div>
+    <button type="button" class="tvMaisBt" id="tvMaisBt" aria-expanded="false"><span>Mais do gráfico: médias, indicadores, ferramentas e alertas</span><span aria-hidden="true">▾</span></button>
     <p class="note" id="tvFonte"></p>
     <div id="tvDes"></div>
     <div class="tvSim" id="tvSim" hidden></div>
@@ -3338,7 +3398,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 218. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 219. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4324,7 +4384,9 @@ try { velasTV = (() => {
     || d.tipo === 'ret' && [d.t1, d.p1, d.t2, d.p2].every(nf) && d.t1 !== d.t2 && d.p1 !== d.p2));
   des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; }); return des; };
   let des = lerDes();
-  const salvaDes = () => guarda.por(chaveDes(), des), salvaSt = () => guarda.por('btc-grafico-v1', st);
+  // v219: com um assunto aberto (REAL guarda os meus), st.ind/st.ema mostram só a vista; o que é gravado são sempre os meus
+  const salvaDes = () => guarda.por(chaveDes(), des), salvaSt = () => guarda.por('btc-grafico-v1', REAL ? Object.assign({}, st, {ind: REAL.ind, ema: REAL.ema}) : st);
+  var REAL = null, ASS = 'meus', cruzOn = false;
   // espessura das linhas: 0 fina (como era), 1 média (padrão), 2 grossa; cada grupo pode ter a sua, senão segue a geral. Fica salva só neste aparelho
   const ESP_G = [['geral', 'Todas as linhas'], ['mm', 'Médias móveis'], ['bb', 'Bollinger e Gaussian'], ['ind', 'RSI, Estocástico e MACD'], ['des', 'Marcações e alertas']], ESP_N = ['Fina', 'Média', 'Grossa'];
   const espN = g => { const e = st.esp || {}, v = g !== 'geral' && e[g] != null ? e[g] : e.geral != null ? e.geral : 1; return Math.max(0, Math.min(2, +v || 0)); };
@@ -4480,7 +4542,7 @@ try { velasTV = (() => {
   const lin = (pane, extra) => chart.addSeries(LW.LineSeries, Object.assign({lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pf(f1)}, extra), pane);
   const velas = chart.addSeries(LW.CandlestickSeries, {borderVisible: false, priceFormat: pf(fP)}, 0);
   try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: 0.05}}); } catch (e) {}
-  const emaS = {}; EMAS.forEach(([n]) => { emaS[n] = lin(0, {priceFormat: pf(fP), lineWidth: per(n) >= 300 ? 2 : 1}); });
+  const emaS = {}; EMAS.forEach(([n]) => { emaS[n] = lin(0, {priceFormat: pf(fP), lineWidth: per(n) >= 300 ? 2 : 1, lastValueVisible: true, title: String(per(n))}); }); // v219: etiqueta na escala, nome curto (período)
   const bbAS = lin(0, {priceFormat: pf(fP)}), bbMS = lin(0, {priceFormat: pf(fP), lineStyle: LW.LineStyle.Dashed}), bbBS = lin(0, {priceFormat: pf(fP)});
   const volS = chart.addSeries(LW.HistogramSeries, {priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fV), visible: false}, 0);
   const volMaS = lin(0, {priceScaleId: 'vol', priceFormat: pf(fV), lineWidth: 2, visible: false});
@@ -4615,7 +4677,7 @@ try { velasTV = (() => {
     try { zAcao = ehBTC() ? [] : zonasAcao(DA()); } catch (e) { zAcao = []; }
     const pt = arr => arr.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v});
     velas.setData(rows.map((r, i) => ({time: vis[i], open: r[1], high: r[2], low: r[3], close: r[4]})));
-    EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n)}); });
+    EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n), title: String(per(n))}); });
     bbAS.setData(pt(A.bbA)); bbMS.setData(pt(A.bbM)); bbBS.setData(pt(A.bbB.map(v => v > 0 ? v : null))); // com o histórico de 2011 a banda de baixo pode ficar negativa e esticar o eixo
     const ptGc = (arr, k) => arr.map((v, i) => !(v > 0) ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.gc, k)});
     gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7)); rpPinta(); lthPinta(); nrplPinta();
@@ -4627,7 +4689,7 @@ try { velasTV = (() => {
     const pf_ = rows.length > 1 ? realT[realT.length - 1] - realT[realT.length - 2] : 86400;
     tF = realT.concat(Array.from({length: FUT}, (_, k) => realT[realT.length - 1] + (k + 1) * pf_)); visF = tF.map(t => t + off);
     futS.setData(visF.slice(realT.length).map(t => ({time: t})));
-    desenha(); divDesenha(); legenda(); fonte(); divAviso(); pintaVar();
+    desenha(); divDesenha(); legenda(); fonte(); divAviso(); pintaVar(); assRefaz();
     if (!manter) { autoEscala(); ajustaVista(); }
   };
 
@@ -4639,7 +4701,7 @@ try { velasTV = (() => {
     try { const m = new Map(B.rows), lim = B.rows.length ? 5 : 1000; let fim = null;
       for (let k = 0; k < (B.rows.length ? 1 : pags); k++) { const b = await busca(`https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=${iv}&limit=${lim}${fim ? '&endTime=' + fim : ''}`, 12000);
         if (!Array.isArray(b) || !b.length) break; b.forEach(a => { const d = 2 * +a[9] - +a[5]; if (isFinite(d)) m.set(+a[0], d); }); fim = +b[0][0] - 1; if (b.length < lim) break; }
-      if (m.size) { B.rows = [...m].sort((x, y) => x[0] - y[0]); B.em = Date.now(); if (CVD_TF[st.tf][0] === iv && ehBTC()) { cvdPoe(); legenda(); } } }
+      if (m.size) { B.rows = [...m].sort((x, y) => x[0] - y[0]); B.em = Date.now(); if (CVD_TF[st.tf][0] === iv && ehBTC()) { cvdPoe(); legenda(); } assRefaz(); } }
     finally { B.buscando = false; } }
   function cvdPoe() { if (!A) return; A.cvd = null; A.cvdD = null; const B = ehBTC() && cvdB[CVD_TF[st.tf][0]], n = realT.length;
     if (!B || !B.rows.length || !n) { cvdS.setData([]); return; }
@@ -5191,6 +5253,7 @@ try { velasTV = (() => {
   const cam = document.createElement('div'); cam.className = 'tvCam'; cam.setAttribute('aria-hidden', 'true'); box.parentNode.appendChild(cam);
   function camada() { mapaFixo = toque && toque.k === 'arraste' ? toque.mf : null; try { camada0(); } finally { mapaFixo = null; } }
   function camada0() {
+    fundoPinta(); // v219
     if (!realT.length) { cam.innerHTML = ''; return; }
     const W = larg(), H0 = alt0(); let Ht = box.clientHeight - 28; try { Ht = box.clientHeight - ts.height(); } catch (e) {}
     let h = '';
@@ -5295,7 +5358,7 @@ try { velasTV = (() => {
     const alrV = st.alrV || 'disc', alfaAl = (c, k) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return c; const v = m[1].split(',').slice(0, 3).join(','); return `rgba(${v},${k})`; };
     if (realT.length && !st.oculto && alrV !== 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || (alrV === 'nao' && a.id !== alrSel)) return;
       if (a.id === alrSel) { vivos.push({pl: velas.createPriceLine({price: a.p, color: cor('--s2'), lineWidth: 2, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: '🔔'})}); return; }
-      vivos.push({pl: velas.createPriceLine({price: a.p, color: alfaAl(a.disp ? C.mut : cor('--s2'), 0.55), lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: false, title: ''})}); });
+      vivos.push({pl: velas.createPriceLine({price: a.p, color: alfaAl(a.disp ? C.mut : cor('--s2'), 0.55), lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: ''})}); }); // v219: etiqueta na escala
     if (realT.length && !st.oculto && alrV === 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return;
       vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: Math.min(4, esW('des', 2) + (a.id === alrSel ? 1 : 0)), lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
         axisLabelVisible: true, title: a.disp ? '🔔 tocou' : a.dir === 'acima' ? '🔔 ↑' : '🔔 ↓'})}); });
@@ -5576,13 +5639,15 @@ try { velasTV = (() => {
   const VAR = {};
   // preço de agora em destaque no alto, como no TradingView: variação contra o fechamento da vela anterior do tempo aberto
   function pintaPreco() {
-    const el = $('tvPreco'); if (!el) return; const r = DA()[st.tf].rows, v = VAR[st.tf], tfN = (TFS.find(t => t[0] === st.tf) || [])[3] || '';
-    const c = r.length ? r[r.length - 1][4] : v && ehBTC() ? v.c : null, ant = r.length > 1 ? r[r.length - 2][4] : null;
-    if (!(c > 0)) { el.innerHTML = ''; return; }
+    const el = $('tvPreco'); if (!el) return; const r = DA()[st.tf].rows, v = VAR[st.tf], tfN = 'dia', r1 = DA()['1D'].rows, v1 = VAR['1D'];
+    // v219: variação do dia (fechamento de ontem até agora), seja qual for o tempo aberto
+    const c = r.length ? r[r.length - 1][4] : v && ehBTC() ? v.c : null, ant = r1.length > 1 ? r1[r1.length - 2][4] : v1 && ehBTC() ? v1.o : null;
+    if (!(c > 0)) { el.innerHTML = ''; if (!cruzOn && $('tvLin2')) $('tvLin2').innerHTML = ''; return; }
     const d = ant > 0 ? c - ant : null, pc = ant > 0 ? (c / ant - 1) * 100 : null, sg = x => x > 0 ? '+' : x < 0 ? '−' : '';
     const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
     const vr = pc == null ? '' : `<span class="vr ${cls}">${sg(d)}${fP(Math.abs(d))} (${sg(pc)}${Math.abs(pc).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}%)</span>`;
-    el.innerHTML = `<b>${fP(c)}</b>${vr}<small class="tvAgora">${esc(atv().curto)} agora · contra o fechamento da vela anterior de ${esc(tfN)}</small>` + topoTxt(c);
+    el.innerHTML = `<b>${fP(c)}</b>${vr}<small class="tvAgora">${esc(atv().curto)} agora · contra o fechamento de ontem</small>`;
+    const l2 = $('tvLin2'); if (l2 && !cruzOn) { l2.classList.remove('cz'); l2.innerHTML = topoTxt(c); }
   }
   // quanto o ativo já caiu do topo (pedido do Diego, 05/12): maior máxima de todo o histórico carregado, contra o preço de agora.
   // O Bitcoin tem histórico desde 2011, então é o topo histórico; as ações vêm desde 2015, então é o topo desde o primeiro ano carregado.
@@ -5603,7 +5668,7 @@ try { velasTV = (() => {
       const pc = o > 0 && c > 0 ? (c / o - 1) * 100 : null;
       const txt = pc == null ? '–' : (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '%';
       const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
-      return `<div class="${cls}${k === st.tf ? ' at' : ''}" title="${esc(atv().nome)}, vela atual de ${nome}: da abertura até agora"><span>${t}</span><b>${txt}</b></div>`;
+      return `<button type="button" data-tf="${k}" aria-pressed="${k === st.tf}" class="${cls}${k === st.tf ? ' at' : ''}" title="Velas de ${nome}; vela atual da abertura até agora: ${txt}" aria-label="Velas de ${nome}, vela atual ${txt}"><span>${t}</span><b>${txt}</b></button>`;
     }).join('');
   }
   async function varVivo() {
@@ -5878,16 +5943,16 @@ try { velasTV = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) aoVivo(st.tf, true); });
 
   // botões de tempo e de médias
-  const pintaTf = () => { if (typeof pintaVar === 'function') pintaVar(); $('tvTf').innerHTML = $('tvTfC').innerHTML = TFS.map(([k, t, , nome]) => `<button type="button" data-tf="${k}" aria-pressed="${st.tf === k}" title="Velas de ${nome}" aria-label="Velas de ${nome}">${t}</button>`).join(''); };
+  const pintaTf = () => { if (typeof pintaVar === 'function') pintaVar(); try { pintaPn(); } catch (e) {} $('tvTf').innerHTML = $('tvTfC').innerHTML = TFS.map(([k, t, , nome]) => `<button type="button" data-tf="${k}" aria-pressed="${st.tf === k}" title="Velas de ${nome}" aria-label="Velas de ${nome}">${t}</button>`).join(''); };
   const pintaMm = () => { $('tvMm').innerHTML = $('tvMmC').innerHTML = EMAS.map(([n, v]) => `<button type="button" data-n="${n}" aria-pressed="${st.ema.includes(n)}"><i style="background:var(${v})"></i>${nomeM(n)}</button>`).join('') +
       `<label class="mmPer">Período da EMA ${per('x')}<input class="mmPerI" inputmode="numeric" autocomplete="off" value="${per('x')}" aria-label="Período da média editável"></label>`;
     const lg = EMAS.filter(([n]) => st.ema.includes(n)).map(([n]) => nomeM(n)); $('tvResMm').textContent = lg.length ? lg.join(', ') : 'nenhuma ligada'; };
   const trocaTf = ev => { const b = ev.target.closest('button'); if (!b || b.dataset.tf === st.tf) return; st.tf = b.dataset.tf; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); };
-  const trocaMm = ev => { const b = ev.target.closest('button'); if (!b) return; const n = b.dataset.n === 'x' ? 'x' : +b.dataset.n;
+  const trocaMm = ev => { const b = ev.target.closest('button'); if (!b) return; voltaMeus(); const n = b.dataset.n === 'x' ? 'x' : +b.dataset.n;
     st.ema = st.ema.includes(n) ? st.ema.filter(x => x !== n) : [...st.ema, n]; salvaSt(); pintaMm(); EMAS.forEach(([k]) => emaS[k].applyOptions({visible: st.ema.includes(k)})); legenda(); };
-  ['tvTf', 'tvTfC'].forEach(id => $(id).addEventListener('click', trocaTf)); ['tvMm', 'tvMmC'].forEach(id => $(id).addEventListener('click', trocaMm));
+  ['tvTf', 'tvTfC', 'tvVar'].forEach(id => $(id).addEventListener('click', trocaTf)); ['tvMm', 'tvMmC'].forEach(id => $(id).addEventListener('click', trocaMm));
   // v200: trocar o período da média editável (2 a 3000 velas) liga a linha e recalcula
-  const trocaPer = ev => { const i = ev.target.closest('.mmPerI'); if (!i) return; const v = Math.round(+String(i.value).replace(/\D/g, ''));
+  const trocaPer = ev => { const i = ev.target.closest('.mmPerI'); if (!i) return; voltaMeus(); const v = Math.round(+String(i.value).replace(/\D/g, ''));
     if (!(v >= 2 && v <= 3000)) { i.value = per('x'); return; } if (v === st.mmP && st.ema.includes('x')) return;
     st.mmP = v; if (!st.ema.includes('x')) st.ema = [...st.ema, 'x']; salvaSt(); pintaMm(); monta(true); legenda(); };
   ['tvMm', 'tvMmC'].forEach(id => { $(id).addEventListener('change', trocaPer); $(id).addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.closest('.mmPerI')) ev.target.blur(); }); });
@@ -5909,13 +5974,13 @@ try { velasTV = (() => {
     $('tvIndC').innerHTML = ['zonas', 'pos', 'sim', 'gc', 'arco', 'rp', 'sth', 'lth', 'vol', 'vp', 'lvp', 'livro', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'wy', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
     const n = IND.filter(([k]) => k !== 'sim' && st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
-  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return;
+  const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; voltaMeus();
     if (b.dataset.vp) { st.vpPer = b.dataset.vp; salvaSt(); pintaInd(); try { agenda(); } catch (e) {} return; }
     const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
     if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos' || k === 'sim' || k === 'livro') agendaDes(); if ((k === 'livro' && st.ind.livro) || (k === 'lvp' && st.ind.lvp)) { try { window.__livroBusca && window.__livroBusca(true); } catch (e) {} } if (k === 'lvp') { try { agenda(); } catch (e) {} } if (k === 'sim') { try { window.__simBar && window.__simBar(); } catch (e) {} } if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } if (k === 'cvd' && st.ind.cvd) cvdBusca(st.tf, true); if (k === 'wy') divDesenha(); };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
   // v181: o Índice ("no Gráfico ›") liga um indicador só no gráfico do Bitcoin; em outro ativo, troca para o BTC antes
-  window.__grLiga = k => { if (!IND.some(x => x[0] === k)) return; if (!ehBTC()) { try { window.__alAbre('BTC'); } catch (e) {} }
+  window.__grLiga = k => { if (!IND.some(x => x[0] === k)) return; voltaMeus(); if (!ehBTC()) { try { window.__alAbre('BTC'); } catch (e) {} }
     st.ind[k] = true; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'wy') divDesenha(); };
 
   // espessura das linhas: as séries fixas mudam na hora; marcações, alertas e divergências são redesenhados
@@ -5959,11 +6024,12 @@ try { velasTV = (() => {
       + '<hr>' + bt('data-l="recolhe"', ICO.recolhe, 'Recolher a barra de ferramentas');
     const L = $('tvLado'); L.innerHTML = h;
     // v208 (pedido do Diego 16/12): barra recolhida (st.ladoF, padrão recolhida): some a barra e fica só a aba #tvLadoBt na borda esquerda do gráfico
-    const fec = st.ladoF !== false; bloco.classList.toggle('ladoF', fec);
+    const fec = st.ladoF !== false && !bloco.classList.contains('pnM'); bloco.classList.toggle('ladoF', fec); // v219: no painel de baixo (celular) a barra nunca recolhe
     const LB = $('tvLadoBt'); if (LB) { const f0 = modo && FERR.find(x => x[0] === modo);
       LB.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${f0 ? ICO[modo] : ICO.lapis}</svg>`; LB.classList.toggle('at', !!modo);
       LB.setAttribute('aria-label', f0 ? `Ferramentas (em uso: ${f0[1]}): abrir a barra` : 'Abrir a barra de ferramentas'); }
     if (fec) fly = null;
+    try { pintaPn(); } catch (e) {}
     const F = $('tvFly'); if (!fly || !cheio()) { F.hidden = true; F.innerHTML = ''; return; }
     if (fly === 'lixo') F.innerHTML = `<button type="button" class="perigo" data-a="tudo">Apagar todas (${des.length})</button><button type="button" class="sim" data-a="fecha">Cancelar</button>`;
     else { const g = GRUPOS.find(x => x[0] === fly);
@@ -6007,11 +6073,11 @@ try { velasTV = (() => {
     if (ev.submitter && ev.submitter.value === 'alerta') { if (alertaDoCampo(inp)) { fly = null; pintaAbas(); } return; }
     if (porPreco(inp)) { fly = null; pintaAbas(); } });
   $('tvFly').addEventListener('focusin', ev => { if (ev.target.tagName === 'INPUT') setTimeout(() => { try { ev.target.select(); } catch (e) {} }, 0); });
-  $('tvFxBt').addEventListener('click', () => { fxAberto = !fxAberto; fly = null; if (fxAberto) pintaInd(); pintaAbas(); });
+  $('tvFxBt').addEventListener('click', () => { voltaMeus(); fxAberto = !fxAberto; fly = null; if (fxAberto) pintaInd(); pintaAbas(); });
   $('tvFxOk').addEventListener('click', () => { fxAberto = false; pintaAbas(); });
   const ajeita = () => requestAnimationFrame(() => requestAnimationFrame(() => { legenda(); agenda(); }));
   // na tela cheia, o botão Ativo sobe para a barra de cima, ao lado dos tempos; na tela menor, volta para o lado das porcentagens
-  const atvL = document.querySelector('.tvAtv'), poeAtvL = () => { try { if (cheio()) $('tvTfC').before(atvL); else $('tvVar').before(atvL); const fb = $('tvFicha'); if (fb) atvL.after(fb); } catch (e) {} }; // v203: ⓘ vai junto
+  const atvL = document.querySelector('.tvAtv'), poeAtvL = () => { try { pnArruma(); } catch (e) {} }; // v219: Ativo e ⓘ ficam sempre no topo novo (#tvCab); arruma o painel de baixo
   function abreCheia() {
     bloco.classList.add('cheio'); poeAtvL(); document.documentElement.classList.add('semRolar'); fly = null; fxAberto = false; pintaAbas(); if (!modo && sel == null) dica(); ajeita();
     try { const r = bloco.requestFullscreen ? bloco.requestFullscreen({navigationUI: 'hide'}) : null; if (r && r.catch) r.catch(() => {}); } catch (e) {}
@@ -6043,13 +6109,125 @@ try { velasTV = (() => {
     const r = leR(), add = {}; TFS.forEach(([tf]) => { add[tf] = emenda(tf); });
     if (ehBTC() && add[st.tf]) { monta(true); if (r) poeR({from: r.from + add[st.tf], to: r.to + add[st.tf]}); }
     try { divAviso(); } catch (e) {} })();
+  // ===== v219 (pedido 8 do Diego): Gráfico novo — assuntos, frase ao vivo, painel de baixo na tela cheia, fundo da água e cruz no topo.
+  // Trocar de assunto só mostra e esconde séries: REAL guarda os meus st.ind/st.ema e salvaSt grava sempre REAL. Mexer em indicador,
+  // média ou abrir o painel de indicadores volta antes para "Meus" (voltaMeus), para a escolha valer nos meus.
+  const ASSN = {meus: 'Meus', preco: 'Preço', medias: 'Médias', forca: 'Força', compra: 'Compra', niveis: 'Níveis'};
+  const assLista = () => Object.keys(ASSN).filter(k => k !== 'compra' || ehBTC());
+  let nvPL = [];
+  const cmpS = chart.addSeries(LW.HistogramSeries, {priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fCvd), visible: false}, 4);
+  function vistaDe(k) { const base = REAL ? REAL.ind : st.ind, v = Object.assign({}, base); IND.forEach(([kk]) => { v[kk] = false; });
+    v.pos = base.pos; v.sim = base.sim; // minhas linhas e o Simulador aparecem em todos
+    if (k === 'forca') v.macd = true; if (k === 'compra') v.cvd = true; return v; }
+  function poeAss(k) { if (!ASSN[k] || (k === 'compra' && !ehBTC())) k = 'meus';
+    if (k === 'meus') { if (REAL) { st.ind = REAL.ind; st.ema = REAL.ema; REAL = null; } }
+    else { if (!REAL) REAL = {ind: st.ind, ema: st.ema}; st.ind = vistaDe(k); st.ema = k === 'medias' ? [9, 21, 50] : []; }
+    ASS = k;
+    EMAS.forEach(([n]) => { try { emaS[n].applyOptions({visible: st.ema.includes(n)}); } catch (e) {} });
+    try { aplicaInd(); } catch (e) {} try { agendaDes(); divDesenha(); } catch (e) {}
+    if (k === 'compra') { try { cvdBusca(st.tf, true); cvdBusca('1D'); } catch (e) {} }
+    assRefaz(); try { pintaAbas(); } catch (e) {} }
+  function voltaMeus() { if (REAL) poeAss('meus'); }
+  // níveis que o app já calcula: no BTC os do resumo (faz), nas ações as zonas do gráfico
+  function nivDados() { const p = ultimo(); if (!(p > 0)) return null;
+    if (ehBTC()) { const R = window.__resumo || {}; return {p, res: R.res > p ? R.res : null, sup: R.sup > 0 && R.sup < p ? R.sup : null, per: R.perder > 0 && R.perder < p && !(R.sup > 0 && R.perder >= R.sup) ? R.perder : null}; }
+    const ac = zAcao.filter(z => z.tipo === 'r' && z.lo > p).sort((a, b) => a.lo - b.lo)[0], ab = zAcao.filter(z => z.tipo === 's' && z.hi < p).sort((a, b) => b.hi - a.hi);
+    return {p, res: ac ? ac.lo : null, sup: ab[0] ? ab[0].hi : null, per: ab[1] ? ab[1].hi : null}; }
+  const pcN = (v, p) => { const x = (v / p - 1) * 100; return (x > 0 ? '+' : '−') + nf1.format(Math.abs(x)).replace(/,0$/, '') + '%'; };
+  function nivLinhas() { nvPL.forEach(l => { try { velas.removePriceLine(l); } catch (e) {} }); nvPL = []; if (ASS !== 'niveis' || !realT.length) return; const N = nivDados(); if (!N) return;
+    [[N.res, C.dn, 'resistência'], [N.sup, C.up, 'suporte'], [N.per, C.dn, 'se perder']].forEach(([v, c, t]) => { if (v > 0) nvPL.push(velas.createPriceLine({price: v, color: c, lineWidth: 2, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: t + ' ' + pcN(v, N.p)})); }); }
+  const pc1 = x => nf1.format(Math.abs(x)).replace(/,0$/, '') + '%';
+  const milF = v => ehBTC() ? (v / 1000).toLocaleString('pt-BR', {maximumFractionDigits: v >= 100000 ? 0 : 1}) + ' mil' : fP(v);
+  const listaE = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+  // frase de cada assunto, sempre calculada na hora
+  function fraseDe(k) { const n = A ? A.c.length - 1 : -1, p = ultimo(); if (n < 0 || !(p > 0)) return '';
+    if (k === 'meus') { const ni = IND.filter(([kk]) => kk !== 'sim' && kk !== 'pos' && st.ind[kk] !== false).length, nm = st.ema.length;
+      return `Seus ${ni} indicador${ni === 1 ? '' : 'es'} e ${nm} média${nm === 1 ? '' : 's'} ligados. Toque num assunto para ver um de cada vez.`; }
+    if (k === 'preco') { if (ehBTC()) { const fb = window.__fbD, R = window.__resumo || {}, rp = fb && fb.RP && fb.RP.v > 0 ? fb.RP.v : R.rp > 0 ? R.rp : null;
+        if (!rp) return 'Custo médio do mercado: sem dado.'; const d = (p / rp - 1) * 100;
+        return d < 0 ? `Barato: ${pc1(d)} abaixo do custo médio (${milF(rp)}).` : `Acima do custo médio: ${pc1(d)} mais caro que ele (${milF(rp)}).`; }
+      const r = DA()['1D'].rows.slice(-252); if (r.length < 20) return '52 semanas: sem dado.'; const hi = Math.max(...r.map(x => x[2])), lo = Math.min(...r.map(x => x[3]));
+      return `${pc1((p / hi - 1) * 100)} abaixo da máxima de 52 semanas e ${pc1((p / lo - 1) * 100)} acima da mínima.`; }
+    if (k === 'medias') { const M = [9, 21, 50].map(m => ({m, v: A.ema[m] && A.ema[m][n]})).filter(x => x.v > 0); if (!M.length) return 'Médias: sem dado.';
+      const ac = M.filter(x => p >= x.v).map(x => x.m), ab = M.filter(x => p < x.v).sort((a, b) => a.v - b.v);
+      if (!ab.length) return `Acima das médias de ${listaE(ac)}.`;
+      if (!ac.length) return `Abaixo das médias de ${listaE(M.map(x => x.m))}. A mais perto é a de ${ab[0].m}, em ${fP(ab[0].v)}.`;
+      return `Passou da média de ${listaE(ac)}. Falta a de ${ab[0].m}, em ${fP(ab[0].v)}.`; }
+    if (k === 'forca') { const m = A.macd[n], s0 = A.sinal[n]; if (m == null || s0 == null) return 'MACD: sem dado.'; const ac = m >= s0, z = m >= 0;
+      return ac ? (z ? 'MACD acima do sinal e acima de zero.' : 'MACD acima do sinal, ainda abaixo de zero.') : (z ? 'MACD abaixo do sinal, ainda acima de zero.' : 'MACD abaixo do sinal e abaixo de zero.'); }
+    if (k === 'compra') { const B = cvdB['1d'], R = B && B.rows || []; if (R.length < 30) return 'Compra à vista: carregando…';
+      const soma = q => R.slice(-q).reduce((a, x) => a + x[1], 0), s7 = soma(7), s30 = soma(30);
+      return (s7 >= 0 ? 'A semana comprou. ' : 'A semana vendeu. ') + (s30 >= 0 ? (s7 >= 0 ? 'O mês também é de compra.' : 'O mês ainda é de compra.') : (s7 >= 0 ? 'O mês ainda é de venda.' : 'O mês também é de venda.')); }
+    if (k === 'niveis') { const N = nivDados(); if (!N || (!N.res && !N.sup)) return 'Níveis: sem dado.';
+      const t = N.res && N.sup ? `Entre ${milF(N.sup)} e ${milF(N.res)}.` : N.res ? `Resistência em ${milF(N.res)} (${pcN(N.res, p)}); sem suporte perto.` : `Suporte em ${milF(N.sup)} (${pcN(N.sup, p)}); sem resistência perto.`;
+      return t + (N.per ? ` Se perder ${milF(N.per)}, abre espaço para baixo.` : ''); }
+    return ''; }
+  function pintaAss() { const el = $('tvAss'); if (!el) return; el.innerHTML = assLista().map(k => `<button type="button" data-a="${k}" aria-pressed="${ASS === k}">${ASSN[k]}</button>`).join(''); }
+  function assRefaz() { try {
+    const on = ASS === 'compra' && ehBTC() && A && A.cvdD;
+    cmpS.applyOptions({visible: !!on}); cmpS.setData(on ? A.cvdD.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(v >= 0 ? C.up : C.dn, .8)}) : []);
+    if (ASS === 'compra') cvdS.applyOptions({visible: false});
+    nivLinhas(); pintaAss(); const fr = $('tvFrase'); if (fr) fr.textContent = fraseDe(ASS); pintaPn(); } catch (e) {} }
+  $('tvAss').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !b.dataset.a) return; poeAss(b.dataset.a); });
+  window.addEventListener('resumo-pronto', () => assRefaz());
+  setInterval(() => { if (naTela()) { try { if ($('tvFrase')) $('tvFrase').textContent = fraseDe(ASS); if (ASS === 'niveis') nivLinhas(); } catch (e) {} } }, 60000);
+  // "Meus" é o padrão ao abrir o Gráfico
+  document.addEventListener('tela', ev => { if (ev.detail === 'tecnica' && ASS !== 'meus') poeAss('meus'); });
+  $('tvAtv').addEventListener('change', () => setTimeout(() => { if (ASS === 'compra' && !ehBTC()) poeAss('meus'); else assRefaz(); }, 0));
+
+  // painel de baixo da tela cheia: um botão ("Preço D ⌃") abre assuntos, ferramentas, Linhas, Indicadores, Simular e Tema.
+  // Só o aberto/recolhido vai para btc-grafico-v1 (st.pnAb). No celular a barra de ferramentas (#tvLado) mora dentro dele.
+  const movel = () => { try { return matchMedia('(max-width: 900px)').matches; } catch (e) { return false; } };
+  function pnArruma() { const L = $('tvLado'), F = $('tvPnFer'), area = bloco.querySelector('.tvArea'); if (!L || !F || !area) return; const m = cheio() && movel();
+    bloco.classList.toggle('pnM', m);
+    if (m && L.parentNode !== F) F.appendChild(L); else if (!m && L.parentNode !== area) area.insertBefore(L, area.firstChild); }
+  function pintaPn() { const P = $('tvPn'), B = $('tvPnBt'); if (!P || !B) return; const f0 = modo && FERR.find(x => x[0] === modo), tfC = (TFS.find(x => x[0] === st.tf) || [])[1] || '';
+    const ab = st.pnAb === true && !f0; P.classList.toggle('ab', ab); B.classList.toggle('fer', !!f0); B.setAttribute('aria-expanded', String(ab));
+    B.innerHTML = f0 ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[modo]}</svg><span>${esc(f0[2])}</span><span class="x" aria-hidden="true">×</span>`
+      : `<span>${esc(ASSN[ASS])} ${esc(tfC)}</span><span aria-hidden="true">${ab ? '⌄' : '⌃'}</span>`;
+    B.setAttribute('aria-label', f0 ? `Ferramenta em uso: ${f0[1]}. Toque para sair dela` : `${ASSN[ASS]}, velas de ${tfC}: ${ab ? 'recolher' : 'abrir'} o painel`);
+    $('tvPnSim').setAttribute('aria-pressed', String(bloco.classList.contains('simAb'))); $('tvPnSim').hidden = !ehBTC();
+    $('tvPnLin').setAttribute('aria-pressed', String(!st.oculto)); $('tvPnLin').textContent = st.oculto ? 'Linhas: escondidas' : 'Linhas: à mostra'; }
+  $('tvPnBt').addEventListener('click', () => { if (modo) { fim(); dica(); return; } st.pnAb = st.pnAb !== true; salvaSt(); pintaPn(); ajeita(); });
+  $('tvPnLin').addEventListener('click', () => { const o = $('tvLado').querySelector('[data-l="olho"]'); if (o) o.click(); pintaPn(); });
+  $('tvPnSim').addEventListener('click', () => { if (bloco.classList.toggle('simAb')) { st.pnAb = false; salvaSt(); } try { window.__simBar && window.__simBar(); } catch (e) {} pintaPn(); ajeita(); });
+  $('tvMaisBt').addEventListener('click', () => { const ab = !bloco.classList.contains('maisAb'); bloco.classList.toggle('maisAb', ab); $('tvMaisBt').setAttribute('aria-expanded', String(ab)); });
+  window.addEventListener('resize', () => { if (cheio()) { pnArruma(); pintaAbas(); } });
+  pnArruma(); pintaAss(); pintaPn();
+
+  // cruz: arrastando o dedo, a 2ª linha do topo mostra a data e A/M/m/F da vela; soltou, volta ao "do topo"
+  const cruzSai = () => { if (!cruzOn) return; cruzOn = false; try { pintaPreco(); } catch (e) {} };
+  chart.subscribeCrosshairMove(par => { try { const el = $('tvLin2'); if (!el || !A) return; const i = par.logical != null ? Math.round(par.logical) : null;
+    const r = par.point && i != null && i >= 0 && i < A.c.length ? DA()[st.tf].rows[i] : null;
+    if (r) { cruzOn = true; el.classList.add('cz'); el.innerHTML = `${esc(quando(realT[i] + (st.tf === '4h' ? OFF : 0), st.tf === '4h'))} · A <b>${fP(r[1])}</b> M <b>${fP(r[2])}</b> m <b>${fP(r[3])}</b> F <b>${fP(r[4])}</b>`; }
+    else cruzSai(); } catch (e) {} });
+  ['touchend', 'touchcancel', 'pointerleave'].forEach(ev => box.addEventListener(ev, () => setTimeout(cruzSai, 60), {passive: true}));
+
+  // fundo da água (só BTC): abaixo do preço realizado = água (mais funda abaixo do suporte e do "se perder"); acima do 1º degrau não vendido = venda
+  const escuroG = () => { const R = document.documentElement; return R.dataset.theme === 'dark' || (R.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+  function fundoPinta() { try { const el = $('tvFundo'); if (!el) return; const nada = () => { el.innerHTML = ''; el.style.background = ''; el.style.height = '0'; };
+    if (!ehBTC() || !realT.length) return nada();
+    const R = window.__resumo || {}, fb = window.__fbD, D = (window.__escadaD || []).filter(d => d.v > 0 && !d.feito).sort((a, b) => a.v - b.v);
+    const RP = fb && fb.RP && fb.RP.v > 0 ? fb.RP.v : (R.rp > 0 ? R.rp : null), E1 = D[0] ? D[0].v : null;
+    if (!RP && !E1) return nada();
+    const K = escuroG() ? {f: '#111A2E', a: ['#15294F', '#193363', '#1E3E78'], v: '#2E1C2A'} : {f: '#E9F0F4', a: ['#CBDDFB', '#B3CDF8', '#9DBDF4'], v: '#FBD9D1'};
+    const H = alt0(), y = v => { const q = yDe(v); return q == null || !isFinite(q) ? null : Math.max(0, Math.min(H, q)); };
+    let h = ''; const faixa = (a, b, c) => { if (a == null || b == null || b <= a) return; h += `<i style="top:${a.toFixed(1)}px;height:${(b - a).toFixed(1)}px;background:${c}"></i>`; };
+    if (E1) faixa(0, y(E1), K.v);
+    if (RP) { const SUP = R.sup > 0 && R.sup < RP ? R.sup : null, PER = SUP && R.perder > 0 && R.perder < SUP ? R.perder : null, yR = y(RP), yS = SUP ? y(SUP) : H, yP = PER ? y(PER) : H;
+      faixa(yR, yS, K.a[0]); if (SUP) faixa(yS, yP, K.a[1]); if (PER) faixa(yP, H, K.a[2]); }
+    el.style.width = larg() + 'px'; el.style.height = H + 'px'; el.style.background = K.f; el.innerHTML = h; } catch (e) {} }
+  ['wheel', 'pointermove', 'touchmove'].forEach(ev => box.addEventListener(ev, () => { if (ehBTC()) agenda(); }, {passive: true}));
+  window.addEventListener('tema-mudou', () => setTimeout(() => { try { fundoPinta(); } catch (e) {} }, 0));
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => fundoPinta()); } catch (e) {}
+  assRefaz();
   const d1 = calc(dados['1D'].rows, '1D'), c1 = d1.c[d1.c.length - 1];
   return {abaixo: EMAS.filter(([n, , tp]) => tp === 'ema' && d1.ema[n][d1.c.length - 1] != null && c1 < d1.ema[n][d1.c.length - 1]).length, fech: c1};
 })(); } catch (e) { velasTV = null; }
 if (velasTV) {
   const ab = velasTV.abaixo;
   $('tecTitulo').textContent = ab === 4 ? 'No gráfico diário, o preço está abaixo das quatro médias exponenciais' : ab === 0 ? 'No gráfico diário, o preço está acima das quatro médias exponenciais' : `No gráfico diário, o preço está abaixo de ${ab} das quatro médias exponenciais`;
-  $('tecLede').textContent = 'No botão Ativo (na tela cheia, no alto, ao lado dos tempos) dá para trocar o Bitcoin por ações americanas, a WEG, o S&P 500 e o índice Small caps da B3. Velas de 4 horas, 1 dia, 3 dias, 1 semana ou 1 mês, com as médias exponenciais (EMA) 9, 21, 50 e 200, as Bandas de Bollinger 20 2 e, logo abaixo, RSI 14 com sua média, Stoch RSI e MACD. Para marcar suporte, resistência, zonas ou linhas de tendência, escolha a ferramenta e toque no gráfico de preço.';
+  $('tecLede').textContent = 'No botão Ativo (no alto, ao lado do preço) dá para trocar o Bitcoin por ações americanas, a WEG, o S&P 500 e o índice Small caps da B3. Velas de 4 horas, 1 dia, 3 dias, 1 semana ou 1 mês, com as médias exponenciais (EMA) 9, 21, 50 e 200, as Bandas de Bollinger 20 2 e, logo abaixo, RSI 14 com sua média, Stoch RSI e MACD. Para marcar suporte, resistência, zonas ou linhas de tendência, escolha a ferramenta e toque no gráfico de preço.';
 } else {
   $('tvBloco').hidden = true; $('tecSvg').hidden = false;
   $('tecSvgAviso').textContent = 'O gráfico de velas não carregou neste aparelho, então aparece a versão simples, com o preço médio de cada dia.';
@@ -8892,7 +9070,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 218; let ult = 0;
+(() => { const VERSAO = 219; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
