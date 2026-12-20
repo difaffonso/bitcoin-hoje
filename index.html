@@ -476,6 +476,37 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .fiBt[hidden]{display:none}
 .fiBt.az{color:var(--up);font-weight:700}.fiBt.vm{color:var(--dn);font-weight:700}.fiBt.ci{color:var(--ink)}
 .tvVarL .fiBt,.tvTopo .fiBt{align-self:center;padding:4px 2px;min-width:26px}
+/* v220 (pedido 8): fichas do ⓘ com menos texto: selo grande, barras e réguas; o detalhe abre ao tocar (data-tg). Cores do tema do app. */
+#fichaOv .fiSelo.fiGrande{display:block;text-align:center;font-size:20px;padding:10px 14px;border-radius:14px;margin:10px 0 6px}
+#fichaOv .fiAv{font-size:15px;line-height:1.4}
+#fichaOv :is(.fiBars,.fiRg,.fiPj,.fiOb){display:block;width:100%;min-height:44px;margin:4px 0 2px;padding:8px 2px;border:0;border-top:1px solid var(--rule);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#fichaOv .fiBr,#fichaOv .fiObR{display:grid;grid-template-columns:7.2em 1fr 4.6em;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+#fichaOv .fiObR{grid-template-columns:10.6em 1fr auto}#fichaOv .fiObR b,#fichaOv .fiBr b{white-space:nowrap}#fichaOv .fiObT{white-space:nowrap;font-size:13.5px}
+#fichaOv .fiBr b,#fichaOv .fiObR b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#fichaOv .fiBrB,#fichaOv .fiObB{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--mut) 16%,transparent);overflow:hidden}
+#fichaOv .fiBrB i,#fichaOv .fiObB i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+#fichaOv .fiBrB i.b{background:var(--mut)}#fichaOv .fiBrB i.b.az{background:var(--up)}#fichaOv .fiBrB i.b.vm{background:var(--dn)}#fichaOv .fiBrB i.b.nm{background:var(--ink);opacity:.55}
+#fichaOv .fiBrB i.fx{background:color-mix(in srgb,var(--ink) 18%,transparent);border-radius:0}
+#fichaOv .fiObB i.c{--k:var(--up)}#fichaOv .fiObB i.v{--k:var(--dn)}
+#fichaOv .fiObB i.firme{background:var(--k)}
+#fichaOv .fiObB i.inst{background:transparent;border:2px dashed var(--k);box-sizing:border-box}
+#fichaOv .fiObB i.outro{background:var(--k);opacity:.4}
+#fichaOv .fiObLeg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12.5px;color:var(--mut)}
+#fichaOv .fiObLeg i{display:inline-block;width:18px;height:9px;border-radius:4px;margin-right:5px;vertical-align:middle;background:var(--mut)}
+#fichaOv .fiObLeg i.inst{background:transparent;border:2px dashed var(--mut);box-sizing:border-box}#fichaOv .fiObLeg i.outro{opacity:.4}
+#fichaOv .fiRgL,#fichaOv .fiPjL{position:relative;display:block;height:8px;margin:12px 8px 10px;border-radius:4px;background:linear-gradient(90deg,var(--up),color-mix(in srgb,var(--mut) 30%,transparent) 50%,var(--dn))}
+#fichaOv .fiPjL{background:color-mix(in srgb,var(--mut) 25%,transparent)}
+#fichaOv .fiRgL i,#fichaOv .fiPjL i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}
+#fichaOv .fiRgL i.az{background:var(--up)}#fichaOv .fiRgL i.vm{background:var(--dn)}
+#fichaOv .fiPjL i.l{background:var(--up)}#fichaOv .fiPjL i.r{background:var(--mut)}
+#fichaOv .fiRgN{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}#fichaOv .fiRgN b{color:var(--ink)}
+#fichaOv .fiPjN{display:flex;flex-direction:column;gap:3px;font-size:14px}
+#fichaOv .fiPjN span{display:flex;align-items:center;gap:6px}#fichaOv .fiPjN b{margin-left:auto;font-weight:600}
+#fichaOv .fiPjN span i{width:10px;height:10px;border-radius:50%;background:var(--ink);flex:none}#fichaOv .fiPjN .l i{background:var(--up)}#fichaOv .fiPjN .r i{background:var(--mut)}
+#fichaOv .fiDet{margin:2px 0 8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--mut) 10%,transparent);font-size:13.5px;color:var(--ink);line-height:1.4}
+#fichaOv .fiDet p{margin:4px 0}#fichaOv .fiDet[hidden]{display:none}
+#fichaOv .fiDetL ul{margin:4px 0;padding-left:18px}#fichaOv .fiDetL .note{font-size:12.5px;color:var(--mut)}
+#fichaOv .fiGr.fiGrB{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px 0 4px;border-radius:12px;border:1px solid var(--rule);background:var(--bg)}
 #abasEd .abC{background:var(--bg);color:var(--ink);width:min(520px,100%);max-height:86vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.35)}
 @media(min-width:600px){#abasEd{align-items:center}#abasEd .abC{border-radius:18px}}
 #abasEd h3{margin:0 0 4px;font-size:17px}
@@ -3398,7 +3429,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 219. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 220. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6418,14 +6449,31 @@ try { (() => {
   window.__fichaBTC = () => { const F = window.__idxF || {}, D = window.__fbD || {}, L = window.__livro, sd = '<span class="fiSd">sem dado</span>';
     const cic = F.ciclo ? F.ciclo.t : null, tnd = F.tend ? F.tend.t : null, pp = D.p || (L && L.p) || 0;
     const ln = (t, v, c) => `<div class="fiLn"><span>${esc(t)}</span><b class="${c || ''}">${v == null ? sd : esc(v)}</b></div>`;
+    // v220 (pedido 8): mesmos dados; menos texto. Selo grande + 1 frase, régua do preço justo, ordens em barras e 3 linhas de quem compra.
+    // O detalhe de antes (datas, distância, fontes, relevância) abre ao tocar na régua ou nas barras (data-tg).
     // 2. preço justo
     const rp = D.RP && D.RP.v > 0 ? D.RP : null, lth = D.LTH || null;
     const pj = ln('Preço realizado', rp && pp ? `${pct1((pp / rp.v - 1) * 100)} (US$ ${nm(rp.v)} mil${rp.d ? ', ' + dBR(rp.d) : ''})` : null, rp && pp < rp.v ? 'f' : '') +
       ln('Custo do longo prazo (MVRV LTH)', lth ? `${nf(lth.m, 2)} · ${lth.fx} (US$ ${nm(lth.v)} mil${lth.d ? ', ' + dBR(lth.d) : ''})` : null, lth && lth.k === 'f' ? 'f' : '') +
       ln('Queda do topo', D.dd != null ? `${pct1(D.dd)}${D.ath ? ` (topo US$ ${nm(D.ath)} mil)` : ''}` : null, 'c');
-    // 3. ordens esperando (o detalhe fica só aqui)
+    const PT = [['Agora', pp, 'p'], ['Custo do longo prazo', lth && lth.v > 0 ? lth.v : null, 'l'], ['Custo médio', rp ? rp.v : null, 'r']];
+    let regua = '';
+    { const vs = PT.map(x => x[1]).filter(v => v > 0);
+      if (vs.length >= 2) { const lo = Math.min(...vs) * 0.9, hi = Math.max(...vs) * 1.1, x = v => ((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * 100).toFixed(1);
+        regua = `<button type="button" class="fiPj" data-tg="fiPjD" aria-expanded="false" aria-label="Preço justo: toque para o detalhe"><span class="fiPjL">` +
+          PT.filter(t => t[1] > 0).map(t => `<i class="${t[2]}" style="left:${x(t[1])}%"></i>`).join('') + `</span><span class="fiPjN">` +
+          PT.map(t => `<span class="${t[2]}"><i></i>${esc(t[0])} <b>${t[1] > 0 ? 'US$ ' + esc(nm(t[1])) + ' mil' : 'sem dado'}</b></span>`).join('') + `</span></button>`; }
+      else regua = `<p class="fiDica">${rp || lth ? 'Só um nível com dado agora.' : 'sem dado'}</p>`; }
+    // 3. ordens esperando: barras pelo valor (cheia = firme, tracejada = vai e volta); o detalhe de antes abre ao tocar
     const LV = window.__livroLe ? window.__livroLe(pp) : null;
-    const ord = LV ? LV.html : `<p class="fiDica">${window.__livroErro ? 'O livro de ordens não respondeu: ' + esc(window.__livroErro) + '.' : 'Buscando o livro de ordens…'}</p>`;
+    let ord;
+    if (LV) { const F3 = [...LV.vnd.slice(0, 3).reverse(), ...LV.cpr.slice(0, 3)], mx = Math.max(1, ...F3.map(f => f.usd || 0));
+      ord = `<button type="button" class="fiOb" data-tg="fiOrdD" aria-expanded="false" aria-label="Ordens esperando: toque para o detalhe">` +
+        (F3.length ? F3.map(f => `<span class="fiObR"><span class="fiObT">${f.lado === 'c' ? 'Compra' : 'Venda'} ${esc(fx(f))}</span><span class="fiObB"><i class="${f.lado} ${f.est === 'firme' ? 'firme' : f.est === 'instavel' ? 'inst' : 'outro'}" style="width:${Math.max(4, f.usd / mx * 100).toFixed(1)}%"></i></span><b>${esc(mi(f.usd))}</b></span>`).join('')
+          : '<span class="fiDica">Nenhuma faixa forte agora.</span>') +
+        `<span class="fiObLeg"><span><i class="firme"></i>firme</span><span><i class="inst"></i>vai e volta</span><span><i class="outro"></i>nova ou medindo</span>${LV.velho ? `<span>leitura de ${esc(LV.hm)}</span>` : ''}</span></button>` +
+        `<div class="fiDet fiDetL" id="fiOrdD" hidden>${LV.html}</div>`; }
+    else ord = `<p class="fiDica">${window.__livroErro ? 'O livro de ordens não respondeu: ' + esc(window.__livroErro) + '.' : 'Buscando o livro de ordens…'}</p>`;
     // 4. quem está comprando
     const Z = window.__cz24, bal = window.__baleias && (window.__baleias.tp || []).find(x => x.id === 'b-cb');
     const qc = ln('À vista (CVD 24 h)', Z ? `${Z.c < 0 ? 'vendeu' : 'comprou'} ${nf(Math.abs(Z.c) / 1000, 1)} mil BTC a mais (${nf(Math.abs(Z.c) / Z.v * 100, 1)}% do volume)${Z.C === 0 ? ', equilibrado' : ''}` : null, Z ? (Z.C > 0 ? 'f' : Z.C < 0 ? 'c' : '') : '') +
@@ -6441,9 +6489,9 @@ try { (() => {
       if (vF) fr += `; venda firme logo acima em ${fx(vF)}`; }
     const k = seloK(cic);
     return `<div class="fiTopo"><h3>Ficha do Bitcoin <small>BTC${pp ? ' · US$ ' + nf(pp) : ''}</small></h3><button type="button" class="fiX" aria-label="Fechar">×</button></div>
-      <p class="fiAv">${esc(fr)}.</p><div class="fiSelo ${k}">${esc(cic ? 'Ciclo: ' + cic : 'Ciclo: sem dado')}</div>
-      <p class="fiH">Preço justo</p>${pj}
-      <p class="fiH" id="fiBtcLivro">Ordens esperando</p>${ord}<a class="fiGr" href="#tecnica" data-ir="tecnica" data-gr="livro">Ver no gráfico ›</a>
+      <div class="fiSelo fiGrande ${k}">${esc(cic || 'Ciclo: sem dado')}</div><p class="fiAv">${esc(fr)}.</p>
+      <p class="fiH">Preço justo</p>${regua}<div class="fiDet" id="fiPjD" hidden>${pj}</div>
+      <p class="fiH" id="fiBtcLivro">Ordens esperando</p>${ord}<a class="fiGr fiGrB" href="#tecnica" data-ir="tecnica" data-gr="livro">Ver no gráfico</a>
       <p class="fiH">Quem está comprando</p>${qc}
       <p class="fiFonte">Fonte: o que o app já calcula (Ciclo, preço realizado, custo do longo prazo, CVD da Binance, ETFs, prêmio da Coinbase) e o livro de ordens de Coinbase + Bitstamp.</p><p class="fiPe">Leitura, não recomendação de compra.</p>`;
   };
@@ -8671,22 +8719,22 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const plHoje = plS || (pe > 0 ? pe : null);
     const L = []; let pts = 0, selo;
     // P/L hoje × normal
-    if (prejuizo) L.push({t: 'P/L: dando prejuízo', c: 'vm', x: 'Nos últimos 12 meses a empresa teve prejuízo. Sem lucro, o P/L (preço ÷ lucro) não diz se está cara ou barata.'});
+    if (prejuizo) L.push({k: 'pl', t: 'P/L: dando prejuízo', c: 'vm', x: 'Nos últimos 12 meses a empresa teve prejuízo. Sem lucro, o P/L (preço ÷ lucro) não diz se está cara ou barata.'});
     else if (h.med > 0 && plHoje) { const r = plHoje / h.med, c = r <= FL.plBarata ? 'az' : r >= FL.plCara ? 'vm' : 'ci';
       if (r <= FL.plBarata) pts += FL.ptPl; else if (r >= FL.plCara) pts -= FL.ptPl;
       const mo = c === 'az' ? 'bom' : c === 'vm' ? 'ruim' : 'neutro'; // v204: momento pelo P/L normal da própria empresa (mesmos cortes do selo)
-      L.push({t: `P/L hoje ${nf(plHoje)} × normal dela ${nf(h.med)} · momento ${mo}`, c, x: `P/L é quantos anos de lucro o preço paga, e cada empresa tem o seu normal. O dela nos últimos 5 anos ficou no meio em ${nf(h.med)} (metade do tempo entre ${nf(h.p25)} e ${nf(h.p75)}, ${h.n} meses). Hoje está ${r < 1 ? nf((1 - r) * 100, 0) + '% abaixo' : nf((r - 1) * 100, 0) + '% acima'} do normal dela: ` + (mo === 'bom' ? `momento bom (${nf((1 - FL.plBarata) * 100, 0)}% ou mais abaixo do normal).` : mo === 'ruim' ? `momento ruim (${nf((FL.plCara - 1) * 100, 0)}% ou mais acima do normal).` : `momento neutro (perto do normal).`)}); }
-    else L.push({t: `P/L hoje ${plHoje ? nf(plHoje) : '—'} · sem histórico`, c: 'ci', x: 'Não deu para montar o P/L normal dela: ' + (h.sem || (h.erro ? 'a fonte dos balanços (SEC) não respondeu agora' : 'sem dados')) + '.'});
+      L.push({k: 'pl', t: `P/L hoje ${nf(plHoje)} × normal dela ${nf(h.med)} · momento ${mo}`, c, x: `P/L é quantos anos de lucro o preço paga, e cada empresa tem o seu normal. O dela nos últimos 5 anos ficou no meio em ${nf(h.med)} (metade do tempo entre ${nf(h.p25)} e ${nf(h.p75)}, ${h.n} meses). Hoje está ${r < 1 ? nf((1 - r) * 100, 0) + '% abaixo' : nf((r - 1) * 100, 0) + '% acima'} do normal dela: ` + (mo === 'bom' ? `momento bom (${nf((1 - FL.plBarata) * 100, 0)}% ou mais abaixo do normal).` : mo === 'ruim' ? `momento ruim (${nf((FL.plCara - 1) * 100, 0)}% ou mais acima do normal).` : `momento neutro (perto do normal).`)}); }
+    else L.push({k: 'pl', t: `P/L hoje ${plHoje ? nf(plHoje) : '—'} · sem histórico`, c: 'ci', x: 'Não deu para montar o P/L normal dela: ' + (h.sem || (h.erro ? 'a fonte dos balanços (SEC) não respondeu agora' : 'sem dados')) + '.'});
     // P/L esperado × atual
     if (fpe > 0 && pe > 0) { const r = fpe / pe, c = r <= FL.fpeCresce ? 'az' : r >= FL.fpeCai ? 'vm' : 'ci';
       if (r <= FL.fpeCresce) pts += FL.ptFpe; else if (r >= FL.fpeCai) pts -= FL.ptFpe;
-      L.push({t: `P/L esperado ${nf(fpe)} × atual pela CNBC ${nf(pe)}: lucro deve ${r < 0.97 ? 'crescer' : r > 1.03 ? 'cair' : 'ficar parecido'}`, c,
+      L.push({k: 'fpe', t: `P/L esperado ${nf(fpe)} × atual pela CNBC ${nf(pe)}: lucro deve ${r < 0.97 ? 'crescer' : r > 1.03 ? 'cair' : 'ficar parecido'}`, c,
         x: `O P/L esperado usa o lucro que os analistas preveem para os próximos 12 meses. Menor que o atual quer dizer que esperam lucro maior; maior quer dizer lucro menor. Os dois são da CNBC, que costuma tirar do lucro ganhos e perdas de uma vez só` + (plS && Math.abs(plS / pe - 1) > 0.03 ? `; por isso o atual dela (${nf(pe)}) difere do P/L hoje de cima (${nf(plS)}), que usa o lucro oficial do balanço (SEC), na mesma base do normal dela.` : '.')}); }
-    else if (fpe > 0 && !(pe > 0)) L.push({t: `P/L esperado ${nf(fpe)}: lucro deve voltar`, c: 'ci', x: 'Hoje dá prejuízo, mas os analistas esperam lucro nos próximos 12 meses. É previsão, pode não acontecer.'});
+    else if (fpe > 0 && !(pe > 0)) L.push({k: 'fpe', t: `P/L esperado ${nf(fpe)}: lucro deve voltar`, c: 'ci', x: 'Hoje dá prejuízo, mas os analistas esperam lucro nos próximos 12 meses. É previsão, pode não acontecer.'});
     // 52 semanas
     if (hi > 0 && lo > 0 && hi > lo) { const pos = Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)), c = pos <= FL.faixaBaixa ? 'az' : pos >= FL.faixaAlta ? 'vm' : 'ci';
       if (pos <= FL.faixaBaixa) pts += FL.ptFaixa; else if (pos >= FL.faixaAlta) pts -= FL.ptFaixa;
-      L.push({t: `52 semanas: ${nf((1 - p / hi) * 100, 0)}% abaixo da máxima, ${nf((p / lo - 1) * 100, 0)}% acima da mínima`, c,
+      L.push({k: '52', t: `52 semanas: ${nf((1 - p / hi) * 100, 0)}% abaixo da máxima, ${nf((p / lo - 1) * 100, 0)}% acima da mínima`, c,
         x: `No último ano foi de ${nf(lo, 2)} a ${nf(hi, 2)}. Hoje está a ${nf(pos, 0)}% do caminho entre a mínima e a máxima. Perto da mínima pode ser oportunidade ou problema na empresa.`}); }
     // Gráfico (v206, fora do selo): preço contra a média de 200 pregões e a direção da média de 50
     const g = o.g; let gc = null;
@@ -8700,15 +8748,15 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       x += ' É o momento do gráfico, separado do selo (que olha o preço contra o lucro).';
       L.push({t, c: gc, x, k: 'graf'}); }
     // dividendo e valor de mercado
-    L.push(dy > 0 ? {t: `Dividendo: ${nf(dy, 2)}% ao ano`, c: 'ci', x: `Quanto ela paga por ano em dividendos, em % do preço de hoje${f.dividend ? ` (${moeda === 'BRL' ? 'R$' : 'US$'} ${nf(num(f.dividend), 2)} por ação)` : ''}.`}
-      : {t: 'Dividendo: não paga', c: 'ci', x: 'A empresa não paga dividendo hoje (ou a fonte não informou). Prefere usar o lucro no próprio negócio.'});
-    const cap = capView(f.mktcapView, moeda); if (cap) L.push({t: `Valor de mercado: ${cap}`, c: 'ci', x: 'Preço da ação × número de ações: quanto o mercado diz que a empresa inteira vale hoje.'});
+    L.push(dy > 0 ? {k: 'div', t: `Dividendo: ${nf(dy, 2)}% ao ano`, c: 'ci', x: `Quanto ela paga por ano em dividendos, em % do preço de hoje${f.dividend ? ` (${moeda === 'BRL' ? 'R$' : 'US$'} ${nf(num(f.dividend), 2)} por ação)` : ''}.`}
+      : {k: 'div', t: 'Dividendo: não paga', c: 'ci', x: 'A empresa não paga dividendo hoje (ou a fonte não informou). Prefere usar o lucro no próprio negócio.'});
+    const cap = capView(f.mktcapView, moeda); if (cap) L.push({k: 'cap', t: `Valor de mercado: ${cap}`, c: 'ci', x: 'Preço da ação × número de ações: quanto o mercado diz que a empresa inteira vale hoje.'});
     // Empresa (fora do selo)
     const mg = num(f.NETPROFTTM), roe = num(f.ROETTM), de = num(f.DEBTEQTYQ);
-    if (mg == null || roe == null || de == null) L.push({t: 'Empresa: faltou dado', c: 'ci', x: 'A fonte não trouxe margem, retorno ou dívida desta ação; sem os três, não classifico.'});
+    if (mg == null || roe == null || de == null) L.push({k: 'emp', t: 'Empresa: faltou dado', c: 'ci', x: 'A fonte não trouxe margem, retorno ou dívida desta ação; sem os três, não classifico.'});
     else { const fal = []; if (!(mg >= FL.margem)) fal.push(`margem ${nf(mg, 1)}% (< ${FL.margem}%)`); if (!(roe >= FL.roe)) fal.push(`retorno ${nf(roe, 1)}% (< ${FL.roe}%)`); if (!(de / 100 <= FL.divida)) fal.push(`dívida ${nf(de / 100, 1)}× o patrimônio (> ${FL.divida})`);
       const ok = 3 - fal.length, r = ok === 3 ? 'boa' : ok === 2 ? 'razoável' : 'atenção';
-      L.push({t: `Empresa: ${r}${fal.length ? ' · ' + fal.join(', ') : ''}`, c: ok === 3 ? 'az' : ok === 2 ? 'ci' : 'vm',
+      L.push({k: 'emp', t: `Empresa: ${r}${fal.length ? ' · ' + fal.join(', ') : ''}`, c: ok === 3 ? 'az' : ok === 2 ? 'ci' : 'vm',
         x: `Margem líquida ${nf(mg, 1)}% (lucro ÷ vendas; ≥${FL.margem}%), retorno sobre o patrimônio ${nf(roe, 1)}% (≥${FL.roe}%) e dívida ${nf(de / 100, 2)}× o patrimônio (≤${FL.divida}). Diz se o negócio é bom, não se o preço está bom.` +
           (ENERGIA.includes(cod) ? ' Em energia, dívida alta é comum: usinas custam caro e o caixa é previsível.' : '')}); }
     // selo
@@ -8723,35 +8771,69 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (selo.k === 'barata' && gc === 'az') av.push('Barata e com o gráfico em alta: os dois concordam.');
     else if (selo.k === 'barata' && gc === 'vm') av.push('Barata, mas o gráfico ainda está caindo: preço bom, momento de entrada ainda não.');
     else if (selo.k === 'cara' && gc === 'vm') av.push('Cara e com o gráfico caindo: os dois contra.');
-    return {selo, L, av, moeda};
+    return {selo, L, av, moeda, v: {p, plHoje, fpe, pe, med: h.med, p25: h.p25, p75: h.p75, hi, lo, prejuizo}};
   }
 
-  let ov = null;
-  function fecha() { if (ov) { ov.remove(); ov = null; } document.removeEventListener('keydown', tecla); }
+  let ov = null, abertos = new Set();
+  // v219/v220: volta para onde estava: o quadro fica por cima e, ao fechar, devolve o foco a quem abriu
+  let deOnde = null;
+  function fecha() { if (ov) { ov.remove(); ov = null; abertos = new Set(); try { deOnde && deOnde.isConnected && deOnde.focus({preventScroll: true}); } catch (e) {} } document.removeEventListener('keydown', tecla); }
+  // v220: toque numa linha, barra ou régua (data-tg) abre o detalhe de hoje (distância, fontes, relevância, datas)
+  const tg = ev => { const t = ev.target.closest && ev.target.closest('[data-tg]'); if (!t || !ov) return false; const el = ov.querySelector('#' + t.dataset.tg); if (!el) return true;
+    el.hidden = !el.hidden; t.setAttribute('aria-expanded', String(!el.hidden)); if (el.hidden) abertos.delete(t.dataset.tg); else abertos.add(t.dataset.tg); return true; };
+  const reabre = () => { if (!ov) return; abertos.forEach(id => { const el = ov.querySelector('#' + id), t = ov.querySelector(`[data-tg="${id}"]`); if (el) el.hidden = false; if (t) t.setAttribute('aria-expanded', 'true'); }); };
   const tecla = e => { if (e.key === 'Escape') fecha(); };
   function pinta(cod, nome, o, msg) {
     const C = ov.querySelector('.fiC');
     if (!o) { C.innerHTML = `<div class="fiTopo"><h3>${esc(nome || cod)}</h3><button type="button" class="fiX" aria-label="Fechar">×</button></div><p class="fiDica">${esc(msg || 'Buscando…')}</p>`; return; }
-    const r = le(cod, o), h = o.plh || {};
+    const r = le(cod, o), h = o.plh || {}, V = r.v, sd = '<span class="fiSd">sem dado</span>';
     const fonte = ['CNBC (números de hoje' + (o.q.tm ? ', ' + new Date(o.q.tm).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'}) : '') + ')',
       h.ult ? `SEC (último balanço: trimestre até ${dataBR(h.ult.fim)}, entregue em ${dataBR(h.ult.entregue)})` : null].filter(Boolean).join(' · ');
+    // v220 (pedido 8): mesmos dados e contas de le(); menos texto. Selo + 1 frase, P/L em barras, régua de 52 semanas e linhas curtas.
+    // O detalhe (o texto de antes) abre ao tocar na barra, na régua ou na linha.
+    const it = k => r.L.find(l => l.k === k), pl = it('pl'), fp = it('fpe'), s52 = it('52');
+    const cruz = r.av.find(a => /^(Barata|Cara)/.test(a));
+    const frase = cruz || (r.selo.k === 'barata' ? 'Preço abaixo do normal dela, pelo lucro.' : r.selo.k === 'cara' ? 'Preço acima do normal dela, pelo lucro.' : r.selo.k === 'normal' ? 'Preço perto do normal dela, pelo lucro.'
+      : r.selo.n || (V.prejuizo ? 'Sem lucro, o P/L não diz se está cara ou barata.' : 'Sem histórico de P/L para comparar.'));
+    const avisos = r.av.filter(a => a !== cruz && a !== r.selo.n);
+    const det = (id, ...xs) => `<div class="fiDet" id="${id}" hidden>${xs.filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
+    // barras do P/L: hoje, esperado e o normal dela (com a faixa de metade do tempo)
+    let plB = '';
+    { const R0 = [['Hoje', V.prejuizo ? null : V.plHoje, pl ? pl.c : 'ci'], ['Esperado', V.fpe > 0 ? V.fpe : null, 'ci'], ['Normal dela', V.med > 0 ? V.med : null, 'nm']];
+      const mx = Math.max(...R0.map(x => x[1] || 0), V.p75 || 0) * 1.12;
+      if (mx > 0) plB = `<button type="button" class="fiBars" data-tg="fiPlD" aria-expanded="false" aria-label="P/L em barras: toque para o detalhe">` + R0.map(([t, v, c]) => `<span class="fiBr"><span class="fiBrT">${t}</span><span class="fiBrB">` +
+          (c === 'nm' && V.p25 > 0 && V.p75 > 0 ? `<i class="fx" style="left:${(V.p25 / mx * 100).toFixed(1)}%;width:${((V.p75 - V.p25) / mx * 100).toFixed(1)}%"></i>` : '') +
+          (v ? `<i class="b ${c}" style="width:${(v / mx * 100).toFixed(1)}%"></i>` : '') + `</span><b>${v ? nf(v) : 'sem dado'}</b></span>`).join('') + `</button>`;
+      else plB = `<p class="fiDica">${pl ? esc(pl.t) : 'sem dado'}</p>`; }
+    // régua de 52 semanas: mínima, máxima e o preço de hoje
+    let rg = sd;
+    if (V.hi > 0 && V.lo > 0 && V.hi > V.lo) { const pos = Math.max(0, Math.min(100, (V.p - V.lo) / (V.hi - V.lo) * 100));
+      rg = `<button type="button" class="fiRg" data-tg="fi52D" aria-expanded="false" aria-label="52 semanas: hoje a ${nf(pos, 0)}% do caminho entre a mínima e a máxima. Toque para o detalhe">` +
+        `<span class="fiRgL"><i class="t ${s52 ? s52.c : ''}" style="left:${pos.toFixed(1)}%"></i></span><span class="fiRgN"><span>${nf(V.lo, 2)}</span><b>hoje ${nf(V.p, 2)}</b><span>${nf(V.hi, 2)}</span></span></button>`; }
+    // linhas: gráfico, empresa, lucro, dividendo e valor de mercado
+    const lucro = V.prejuizo ? {t: 'Lucro: prejuízo nos últimos 12 meses', c: 'vm', x: pl ? pl.x : ''}
+      : fp ? {t: V.fpe > 0 && V.pe > 0 ? `Lucro: deve ${V.fpe / V.pe < 0.97 ? 'crescer' : V.fpe / V.pe > 1.03 ? 'cair' : 'ficar parecido'}` : 'Lucro: deve voltar', c: fp.c, x: fp.x} : {t: 'Lucro: sem dado', c: 'ci', x: 'A fonte não trouxe o P/L esperado.'};
+    const LS = [it('graf') || {t: 'Gráfico: sem dado', c: 'ci', x: 'Sem as velas de 260 pregões agora.'}, it('emp'), lucro, it('div'), it('cap') || {t: 'Valor de mercado: sem dado', c: 'ci', x: ''}].filter(Boolean);
     C.innerHTML = `<div class="fiTopo"><h3>${esc(o.q.nome || nome || cod)} <small>${esc(cod)}</small></h3><button type="button" class="fiX" aria-label="Fechar">×</button></div>
-      <div class="fiSelo ${r.selo.c}">${esc(r.selo.t)}</div>${r.selo.n ? `<p class="fiDica">${esc(r.selo.n)}</p>` : ''}
-      ${r.av.filter(a => a !== r.selo.n).map(a => `<p class="fiAv">⚠ ${esc(a)}</p>`).join('')}
-      <ul class="fiL">${r.L.map(l => `<li><button type="button" class="${l.c}" aria-expanded="false"><span>${esc(l.t)}</span><i>›</i></button><p hidden>${esc(l.x)}</p></li>`).join('')}</ul>
+      <div class="fiSelo fiGrande ${r.selo.c}">${esc(r.selo.t)}</div><p class="fiAv">${esc(frase)}</p>
+      ${avisos.map(a => `<p class="fiDica">⚠ ${esc(a)}</p>`).join('')}
+      <p class="fiH">P/L: hoje, esperado e o normal dela</p>${plB}${det('fiPlD', pl && pl.t, pl && pl.x, fp && fp.t, fp && fp.x)}
+      <p class="fiH">52 semanas</p>${rg}${det('fi52D', s52 && s52.t, s52 && s52.x)}
+      <ul class="fiL">${LS.map(l => `<li><button type="button" class="${l.c}" aria-expanded="false"><span>${esc(l.t)}</span><i>›</i></button><p hidden>${esc(l.x || 'sem dado')}</p></li>`).join('')}</ul>
       <p class="fiFonte">Fonte: ${esc(fonte)}.${msg ? ' ' + esc(msg) : ''}</p><p class="fiPe">Leitura, não recomendação de compra.</p>`;
+    reabre();
   }
   // v210 (complemento): Ficha do Bitcoin. Mesmo quadro; não passa pela CNBC nem pela SEC. parte 'livro' rola até as ordens.
   let btcT = 0;
   function abreBTC(parte) {
-    fecha();
+    const de0 = document.activeElement; fecha(); deOnde = de0;
     ov = document.createElement('div'); ov.id = 'fichaOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Ficha do Bitcoin');
     ov.innerHTML = '<div class="fiC"></div>'; ov.dataset.btc = '1';
     (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(ov);
     ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('.fiX')) { fecha(); return; }
-      if (ev.target.closest('[data-gr]')) { try { window.__grLiga && window.__grLiga('livro'); } catch (e) {} fecha(); } });
+      if (ev.target.closest('[data-gr]')) { try { window.__grLiga && window.__grLiga('livro'); } catch (e) {} fecha(); return; } tg(ev); });
     document.addEventListener('keydown', tecla);
-    const pinta = () => { if (!ov || !ov.dataset.btc) return; const C = ov.querySelector('.fiC'), y = C.scrollTop; try { C.innerHTML = window.__fichaBTC ? window.__fichaBTC() : '<p class="fiDica">sem dado</p>'; } catch (e) { console.error(e); } C.scrollTop = y; };
+    const pinta = () => { if (!ov || !ov.dataset.btc) return; const C = ov.querySelector('.fiC'), y = C.scrollTop; try { C.innerHTML = window.__fichaBTC ? window.__fichaBTC() : '<p class="fiDica">sem dado</p>'; } catch (e) { console.error(e); } reabre(); C.scrollTop = y; };
     window.__fichaBTCPinta = pinta; pinta();
     if (parte === 'livro') { const a = ov.querySelector('#fiBtcLivro'); if (a) a.scrollIntoView({block: 'start'}); }
     try { window.__livroBusca && window.__livroBusca(true); } catch (e) {}
@@ -8759,11 +8841,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   }
   async function abre(sym, cod, nome, parte) {
     if (sym === 'BTC') return abreBTC(parte);
-    fecha();
+    const de0 = document.activeElement; fecha(); deOnde = de0;
     ov = document.createElement('div'); ov.id = 'fichaOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Ficha de ' + (cod || sym));
     ov.innerHTML = '<div class="fiC"></div>';
     (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(ov); // em tela cheia, só o que está dentro dela aparece
     ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('.fiX')) { fecha(); return; }
+      if (tg(ev)) return;
       const b = ev.target.closest('.fiL button'); if (b) { const p = b.nextElementSibling, ab = p.hidden; p.hidden = !ab; b.setAttribute('aria-expanded', String(ab)); b.classList.toggle('ab', ab); } });
     document.addEventListener('keydown', tecla);
     const C0 = ler()[sym]; pinta(cod, nome, C0 && C0.q ? C0 : null);
@@ -9070,7 +9153,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 219; let ult = 0;
+(() => { const VERSAO = 220; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
