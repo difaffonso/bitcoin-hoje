@@ -231,11 +231,11 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 .moR .sb{display:block;margin-top:2px;font:400 14px/19px Gabarito,system-ui,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moR .moE{flex:none;align-self:center;white-space:nowrap}
 .moE{display:inline-block;height:auto;box-sizing:border-box;padding:4px 10px;border:2px solid transparent;border-radius:14px;font:700 14px/17px Gabarito,system-ui,sans-serif;text-align:center}
-.moE.fi{background:var(--nvA2);color:#fff}
-.moE.nv{border-color:var(--nvFavT);color:var(--nvFavT)}
-.moE.es,.moE.sq,.moE.sd{background:light-dark(#DDE4EB,#26365A);color:var(--nvTi)}
-.moE.sq,.moE.sd{color:var(--mut)}
-.moE.ca{background:light-dark(#FBE1DC,#3A1C26);color:var(--nvConT)}
+.moE.mefi{background:var(--nvA2);color:#fff}
+.moE.menv{border-color:var(--nvFavT);color:var(--nvFavT)}
+.moE.mees,.moE.mesq,.moE.mesd{background:light-dark(#DDE4EB,#26365A);color:var(--nvTi)}
+.moE.mesq,.moE.mesd{color:var(--mut)}
+.moE.meca{background:light-dark(#FBE1DC,#3A1C26);color:var(--nvConT)}
 .moVz{margin:12px 4px;font:400 16px/22px Gabarito,system-ui,sans-serif}
 .moT{margin-top:18px;border:0;border-radius:18px;background:var(--nvCard);padding:0 14px}
 .moT>summary{min-height:52px}.moT>summary .rot{font:700 17px/1.2 Gabarito,system-ui,sans-serif}.moT>summary .res{font-size:14px}
@@ -3762,7 +3762,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 233. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 234. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -9189,7 +9189,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const nm = nomeP(a.x, ult[a.x.c]), cd = rot(a.x);
       h += `<button type="button" class="moR" data-i="${i}" aria-label="${esc(`${cd}${nm && nm !== cd ? ' (' + nm + ')' : ''}: ${a.sem ? 'sem dado' : 'nota ' + a.nota + ', ' + a.et}. ${sub}`)}">` +
         `<span class="nt${a.sem ? ' sd' : ''}" aria-hidden="true">${a.sem ? '–' : a.nota}</span><span class="md" aria-hidden="true"><span class="l1"><b>${esc(cd)}${nm && nm !== cd ? ` <small>${esc(nm)}</small>` : ''}</b>` +
-        `<span class="moE ${a.sem ? 'sd' : a.e}">${esc(a.sem ? 'sem dado' : a.et)}</span></span><span class="sb">${esc(sub)}</span></span></button>`; });
+        `<span class="moE me${a.sem ? 'sd' : a.e}">${esc(a.sem ? 'sem dado' : a.et)}</span></span><span class="sb">${esc(sub)}</span></span></button>`; });
     poeH(L, h);
     const us = ok.filter(a => !a.d.cri).map(a => a.d.ult), mn = us.length ? Math.min(...us) : 0, mx = us.length ? Math.max(...us) : 0;
     poeTx($('moDt'), ok.length ? `Dados: ${us.length ? `fechamentos das ações até ${mn === mx ? dCurta(mx) : dCurta(mn) + ' a ' + dCurta(mx)}, ` : ''}${ok.some(a => a.d.cri) ? 'velas diárias das cripto até hoje, ' : ''}mais o preço de agora de Cotações.` : '');
@@ -9209,7 +9209,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     let h = '';
     if (a.sem) h = `<p>${esc(nm)}: sem dado (${esc(a.sem)}). Sem os dados, o ativo fica no fim da lista.</p>`;
     else { const d = a.d, bar = (v, m) => `<s><u style="width:${Math.max(0, Math.min(100, v / m * 100)).toFixed(0)}%"></u></s>`;
-      h = `<div class="moNt"><b>${a.nota}</b><span class="moE ${a.e}">${esc(a.et)}</span></div><p class="moFa">${esc(nm)}</p>` +
+      h = `<div class="moNt"><b>${a.nota}</b><span class="moE me${a.e}">${esc(a.et)}</span></div><p class="moFa">${esc(nm)}</p>` +
         a.av.map(t => `<p class="moAv">⚠ ${esc(t)}</p>`).join('') +
         `<h3>As 4 partes</h3>` +
         `<div class="moPt"><b>Queda</b><i>${nf(a.qp, 0)} de ${MOM.qPts}</i>${bar(a.qp, MOM.qPts)}<small>${a.q > 0.0005 ? nf(a.q * 100, 0) + '% abaixo da ' : 'na '}${esc(d.hiTxt)} (${esc(nf(d.hi, d.hi < 20 ? 4 : 2))}). Conta a partir de ${MOM.qMin}% e enche em ${MOM.qMin + MOM.qFaixa}%; acima de ${MOM.qFora}% vale ${MOM.qForaPts}.</small></div>` +
@@ -10203,7 +10203,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 233; let ult = 0;
+(() => { const VERSAO = 234; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
