@@ -238,7 +238,7 @@ Commits para voltar (git revert ou checkout do index.html deste commit): v217 = 
 - v220 — fichas do ⓘ (mesmos dados e contas, menos texto, cores do tema do app; abrem do Gráfico e de Cotações e o × / Esc volta para onde estava). Bitcoin: selo do Ciclo grande + 1 frase; régua "Preço justo" (agora, custo do longo prazo, custo médio); "Ordens esperando" em barras pelo US$ (cheia = firme, tracejada = vai e volta, clara = nova/medindo); "Quem está comprando" 3 linhas; botão "Ver no gráfico". Ações: selo + 1 frase; P/L hoje, esperado e normal dela em barras (faixa p25–p75); régua de 52 semanas; linhas Gráfico, Empresa, Lucro, Dividendo, Valor de mercado. O detalhe de antes abre ao tocar (data-tg → .fiDet; continua aberto quando a ficha se repinta). Sem dado: "sem dado". Pé "Leitura, não recomendação de compra." mantido.
 
 ## Pedido 9 (v222): Cotações no visual novo
-Commit para voltar: v221 = c74436e · v222 = 119c1c1. Minha posição (2ª parte do pedido 9) ainda não foi feita.
+Commits para voltar: v221 = c74436e · v222 = 119c1c1 · v223 = 5ded961 (Minha posição, abaixo).
 - Tela data-tela="cotacoes" agora é main.nvT (NV2 no script "telas": esconde a .bar, menu de baixo marca Explorar, corTopo = C.ex). Fonte Gabarito, cores --nv* (claro e escuro).
 - No alto: "N sobem" (azul) / "N caem" (vermelho), contando só o que tem cotação, dentro do filtro. Botões Mapa/Lista; a vista fica em btc-cot-vista-v1 (padrão Mapa; entra na cópia de segurança).
 - Filtros Tudo/Ações/Índices/Cripto (câmbio em Índices; grupo()) e ordem pela maior alta (#cqOrd; sem cotação no fim). Filtro e ordem só na tela: NUNCA mexem em cotacoes-lista-v1 (o widget usa a ordem salva).
@@ -247,3 +247,13 @@ Commit para voltar: v221 = c74436e · v222 = 119c1c1. Minha posição (2ª parte
 - Sem piscar: cada ativo tem um quadrado e uma linha criados uma vez (NOS); a atualização troca só textos/cores e reordena movendo os nós (rolagem e marcado ficam).
 - Lápis abre a folha #cqEdF "Editar lista" (tudo de antes) e, no fim, sanfonas Status (#cqSt), Como ler (#cqNota) e Widget na tela de início (#cqWid).
 - Folhas por cima (script "v222 folhas", antes do de Cotações): window.__folha.abre(el) / .fecha(); × (.nvFolhaX ou [data-fecha-folha]), Esc e o voltar do iPhone fecham (cada folha põe um passo no histórico); trocar de tela fecha. CSS .nvFolha troca --ink/--bg/--rule etc. pelas cores novas, para o conteúdo antigo ficar no visual novo. Pronto para a Posição usar.
+
+## Pedido 9 (v223): Minha posição no visual novo
+- Tela data-tela="posicao" virou main.nvT (NV2 = cotacoes e posicao). Só lê conta() e o que a tela já calcula; valores conferidos iguais aos de antes.
+- Topo: total + olho #psOlho (btc-pos-olho-v1, '1' fechado; entra na cópia). Fechado: valores e quantidades viram "••••" (as % ficam), também em #posAtTxt, no menu e no detalhe.
+- Barra #psBar e legenda #psLeg (Ledger, Quantfury, Ações, Caixa); tocar abre "Detalhe de hoje" (#psDetD com o #posRes antigo) na linha certa.
+- "Quanto falta para empatar" (#psEmp, SVG em log): preço de agora, preços médios (falta = médio ÷ agora − 1; já passou = ganho em azul), ordens de BTC (compra azul, venda vermelha). Rótulos em até 2 linhas sem sobrepor (poeRot). Sem preço médio ou sem preço: some.
+- "Caixa contra o plano" (#posCxD): régua 0–50% com faixa 25–30%, mesma conta do #posCx; o texto de antes abre ao tocar.
+- "Próxima venda do plano" (#psProxS): 1º degrau não vendido de __escadaD; toque abre a Escada.
+- Folhas (window.__folha, data-folha="id"): Mudar números (#psNumF, mesmos ids e salvamento; Colar, + Ordem, Apagar tudo com confirmação), Anotar (#psAnF: Comprei/Vendi, data, preço, valor ↔ quantidade, foto do dia por window.__nvVer, frase do plano: compra = __idxF.planoC, venda = no degrau ou não por LIM.degrau; grava pelo formulário antigo do diário), Escada (#escEd), Diário (#diario), Cópia (#bkS).
+- data-alvo que aponta para uma folha dentro da Posição abre a folha (Plano "Ajustar níveis" → escEd, link do Diário → diario, Índice). CAT: Escada, Anotar, Quanto falta para empatar, Próxima venda, Mudar números, Cópia de segurança.
