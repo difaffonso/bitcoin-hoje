@@ -111,6 +111,91 @@ details.nvVer[open]>summary::after{transform:rotate(-90deg)}
 .exB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .exB a{min-height:48px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid var(--nvTi);border-radius:24px;color:var(--nvTi);text-decoration:none;font:600 15px/1.1 Gabarito,system-ui,sans-serif;text-align:center}
 .ex p.fresco,.ex #fresco{color:var(--nvTi);font:400 14px/1.45 Gabarito,system-ui,sans-serif;margin:22px 0 0}
+/* v222 (pedido 9): peças comuns das telas novas Cotações e Posição: cabeçalho, pílulas, botões e folhas que abrem por cima (× e voltar do iPhone) */
+.nvCab{display:flex;align-items:center;justify-content:space-between;height:48px;margin-right:-8px}
+main[data-tela] .nvCab h1{font:700 22px/1.2 Gabarito,system-ui,sans-serif;max-width:none;margin:0;color:inherit;letter-spacing:normal}
+main[data-tela] .nvCab h1::before{content:none;display:none}
+.nvPl{min-height:44px;padding:0 12px;border:0;border-radius:22px;background:var(--nvCard);color:var(--nvTi);font:700 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nvPl[aria-pressed=true]{background:var(--nvTi);color:var(--nvEx)}
+.nvPl svg{display:block;margin:auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.nvBt{min-height:48px;padding:0 16px;box-sizing:border-box;border:2px solid var(--nvTi);border-radius:24px;background:var(--nvTi);color:var(--nvEx);font:700 16px/1.1 Gabarito,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.nvBt.sec{background:transparent;color:var(--nvTi)}
+.nvBt.cin{background:var(--nvCard);border-color:var(--nvCard);color:var(--nvTi)}
+.nvBt.per{background:transparent;border-color:var(--nvConT);color:var(--nvConT)}
+.nvBts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.nvBts .nvBt{flex:1 1 auto}
+.cq a:focus-visible,.cq button:focus-visible,.ps a:focus-visible,.ps button:focus-visible,.ps summary:focus-visible,.nvFolha :focus-visible{outline:3px solid var(--nvTi);outline-offset:2px}
+html.folhaOn,html.folhaOn body{overflow:hidden}
+.nvFolha{position:fixed;inset:0;z-index:70;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--nvEx);color:var(--nvTi);font-family:Gabarito,system-ui,sans-serif;
+  --ink:var(--nvTi);--mut:light-dark(#43506B,#A9B6D0);--dn:var(--nvConT);--up:var(--nvFavT);--rule:light-dark(#C9D4DE,#2A3A60);--bg:var(--nvCard);--soft:var(--nvCeu);--ui:Gabarito,system-ui,sans-serif;--sh:none;--page:var(--nvEx)}
+.nvFolhaC{max-width:430px;margin:0 auto;box-sizing:border-box;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 28px);font-size:16px;line-height:1.4}
+.nvFolhaH{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-top:calc(env(safe-area-inset-top,0px) + 4px);margin-right:-8px;background:var(--nvEx)}
+.nvFolhaH h2{margin:0;font:700 22px/1.2 Gabarito,system-ui,sans-serif;color:var(--nvTi);letter-spacing:normal}
+.nvFolhaX{width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--nvTi);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nvFolhaX svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.nvFolha p,.nvFolha li,.nvFolha label,.nvFolha input,.nvFolha select,.nvFolha textarea,.nvFolha button,.nvFolha small,.nvFolha .note{font-family:Gabarito,system-ui,sans-serif}
+.nvFolha .note,.nvFolha small,.nvFolha .posMsg,.nvFolha label{font-size:14px}
+.nvFolhaN{margin:2px 0 12px;font-size:15px;color:var(--mut)}
+.nvFolha input,.nvFolha select,.nvFolha textarea{min-height:44px;box-sizing:border-box;border:0;border-radius:12px;background:var(--nvCard);color:var(--nvTi);font-size:16px}
+.nvFolha input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--nvA1)}
+.nvFolha .posBtn{min-height:44px;font:700 16px/1.1 Gabarito,system-ui,sans-serif;border:2px solid var(--nvTi);background:var(--nvTi);color:var(--nvEx);border-radius:22px}
+.nvFolha .posBtn.sec{background:transparent;color:var(--nvTi)}.nvFolha .posBtn.perigo{background:transparent;color:var(--nvConT);border-color:var(--nvConT)}
+.nvFolha details.sanf.nvSf{margin-top:12px;border:0;border-radius:18px;background:var(--nvCard);padding:0 14px}
+.nvFolha details.nvSf>summary{min-height:52px}
+.nvFolha details.nvSf>summary .rot{font:700 17px/1.2 Gabarito,system-ui,sans-serif}
+.nvFolha details.nvSf>summary .res{font-size:14px}
+.nvFolha details.nvSf>div{padding-bottom:12px}
+/* v222: Cotações */
+.cq{box-sizing:border-box;min-height:calc(100vh - var(--mbH));min-height:calc(100dvh - var(--mbH));padding:calc(env(safe-area-inset-top,0px) + 4px) 12px 12px;background:var(--nvEx);color:var(--nvTi);font-family:Gabarito,system-ui,sans-serif}
+.cq .nvCab{padding-left:4px}
+.cqCab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 4px 0}
+.cqConta{margin:0;font:800 28px/36px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.cqConta span{display:block}.cqConta .f{color:var(--nvFavT)}.cqConta .c{color:var(--nvConT)}
+.cqVis{display:flex;gap:6px}.cqVis .nvPl{width:82px}
+.cqFil{display:flex;gap:6px;margin:12px 0}.cqFil .nvPl{flex:1;min-width:0;padding:0 6px}.cqFil .cqOrd{flex:none;width:44px;padding:0}
+.cqMapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:359px){.cqMapa{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cqQ{height:84px;min-width:0;box-sizing:border-box;padding:0 2px;border:3px solid transparent;border-radius:14px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.cqQ[aria-pressed=true]{border-color:var(--nvTi)}
+.cqQ span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cqQ .t{font:600 15px/18px Gabarito,system-ui,sans-serif}.cqQ .v{font:800 17px/21px Gabarito,system-ui,sans-serif}.cqQ .p{font:400 14px/17px Gabarito,system-ui,sans-serif}
+.cqPn{position:sticky;bottom:calc(var(--mbH) + 8px);z-index:5;margin-top:12px;box-sizing:border-box;padding:10px 14px 12px;border-radius:20px;background:var(--nvCard);color:var(--nvTi);border:2px solid light-dark(#C9D4DE,#2A3A60)}
+.cqPnL{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;font-variant-numeric:tabular-nums}
+.cqPn h2{margin:0;font:700 19px/24px Gabarito,system-ui,sans-serif;color:inherit;letter-spacing:normal;max-width:100%}
+.cqPnL b{font:800 19px/24px Gabarito,system-ui,sans-serif}.cqPnL span{font:700 16px/24px Gabarito,system-ui,sans-serif}
+.cqPnS{margin:4px 0 0;min-height:19px;font:400 14px/19px Gabarito,system-ui,sans-serif;color:var(--nvTi);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.cqPnS:empty{display:none}
+.cqPnB{display:flex;gap:8px;margin-top:10px}.cqPnB .nvBt{flex:1;min-height:46px}
+.cqF{color:var(--nvFavT)}.cqC{color:var(--nvConT)}.cqZ{color:var(--mutN,light-dark(#43506B,#B4C2DB))}
+.cqX{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cqX svg{width:14px;height:14px;flex:none}
+.cqX svg.lua{fill:light-dark(#A35200,#FFB35C)}.cqX svg.sol{fill:none;stroke:light-dark(#A35200,#FFB35C);stroke-width:2;stroke-linecap:round}
+.cqLs{margin:0 -8px 0 0}
+.cqR{display:flex;align-items:center;gap:8px;min-height:60px;border-bottom:1px solid light-dark(#C9D4DE,#1E2B49);-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.cqR.gr{cursor:pointer}
+.cqR .n{width:118px;flex:none;min-width:0}
+.cqR .n b{display:block;font:700 18px/22px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqR .n small{display:flex;align-items:center;gap:4px;height:19px;font:400 14px/19px Gabarito,system-ui,sans-serif;color:light-dark(#43506B,#B4C2DB);white-space:nowrap}
+.cqR .br{position:relative;width:94px;height:22px;flex:none}
+.cqR .br i{position:absolute;left:calc(50% - 1px);top:0;width:2px;height:22px;background:light-dark(#9AA9BD,#47577A)}
+.cqR .br s{position:absolute;top:4px;height:14px;border-radius:3px;text-decoration:none}
+.cqR .pp{flex:1;min-width:0;text-align:right}
+.cqR .pp b{display:block;font:700 18px/22px Gabarito,system-ui,sans-serif;white-space:nowrap}
+.cqR .pp span{display:block;font:700 15px/19px Gabarito,system-ui,sans-serif}
+.cqR .fi{width:44px;flex:none}
+.cqFi{width:44px;height:44px;padding:0;border:0;background:transparent;color:light-dark(#43506B,#B4C2DB);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cqFi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cqFi.az{color:var(--nvFavT)}.cqFi.vm{color:var(--nvConT)}.cqFi.ci{color:light-dark(#43506B,#B4C2DB)}
+@media(max-width:374px){.cqR .n{width:100px}.cqR .br{width:72px}}
+.cqVz{margin:16px 4px;font-size:16px}
+.nvFolha .cqEd{margin:0;border:0;padding:0}
+.nvFolha .cqEd ul{list-style:none;margin:0 0 10px;padding:0}
+.nvFolha .cqEd li{display:flex;align-items:center;gap:6px;min-height:52px;padding:0;border-bottom:1px solid var(--rule)}
+.nvFolha .cqEd li b{flex:1;font:700 17px/1.2 Gabarito,system-ui,sans-serif}
+.nvFolha .cqEd li button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--nvCard);color:var(--nvTi);font:700 18px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
+.nvFolha .cqEd li button:disabled{opacity:.35}
+.nvFolha .cqAdd{display:flex;gap:8px}.nvFolha .cqAdd input{flex:1;min-width:0;padding:0 12px}
+.nvFolha .cqSt{margin:0;font-size:15px}
+.nvFolha .cqPassos{padding-left:20px;font-size:15px}
 .nvTopo .temaBt.nvIc{margin:0;width:44px;height:44px;border:0;border-radius:22px;background:transparent}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
@@ -1663,32 +1748,48 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 </main>
 
 <!-- ============================================================ COTAÇÕES -->
-<main class="tela" data-tela="cotacoes" hidden>
-<section class="band"><div class="wrap">
-  <h1 class="h1s">Cotações</h1>
-  <div class="cqTopo"><span class="cqSt" id="cqSt" role="status">Buscando cotações…</span><button type="button" class="posBtn sec" id="cqEdita">Editar lista</button></div>
-  <div class="cqL" id="cqL"></div>
-  <div class="cqEd" id="cqEd" hidden>
+<!-- v222 (pedido 9): Cotações no visual novo. Mapa (quadrados) ou Lista; filtro e ordem só na tela (a ordem salva é a do widget). -->
+<main class="tela nvT" data-tela="cotacoes" hidden>
+<section class="cq" id="cqN" aria-label="Cotações">
+  <header class="nvCab"><h1>Cotações</h1><button type="button" class="nvIc" id="cqEdita" aria-label="Editar lista" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/></svg></button></header>
+  <div class="cqCab"><p class="cqConta" aria-live="polite"><span class="f" id="cqSobe"></span><span class="c" id="cqCai"></span></p>
+    <div class="cqVis" role="group" aria-label="Ver como"><button type="button" class="nvPl" data-v="m" aria-pressed="true">Mapa</button><button type="button" class="nvPl" data-v="l" aria-pressed="false">Lista</button></div></div>
+  <div class="cqFil" role="group" aria-label="Mostrar"><button type="button" class="nvPl" data-f="t" aria-pressed="true">Tudo</button><button type="button" class="nvPl" data-f="a" aria-pressed="false">Ações</button><button type="button" class="nvPl" data-f="i" aria-pressed="false">Índices</button><button type="button" class="nvPl" data-f="c" aria-pressed="false">Cripto</button>
+    <button type="button" class="nvPl cqOrd" id="cqOrd" aria-pressed="false" aria-label="Ordenar pela maior alta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h4"/></svg></button></div>
+  <div class="cqMapa" id="cqMapa"></div>
+  <div class="cqLs" id="cqL" hidden></div>
+  <p class="cqVz" id="cqVz" hidden>Nenhum ativo neste filtro.</p>
+  <section class="cqPn" id="cqPn" hidden aria-live="polite" aria-label="Ativo marcado">
+    <div class="cqPnL"><h2 id="cqPnN"></h2><b id="cqPnP"></b><span id="cqPnV"></span></div>
+    <p class="cqPnS" id="cqPnS"></p>
+    <div class="cqPnB"><button type="button" class="nvBt" id="cqPnG">Gráfico</button><button type="button" class="nvBt sec" id="cqPnF">Ver ficha</button></div>
+  </section>
+</section>
+<div class="nvFolha" id="cqEdF" hidden role="dialog" aria-modal="true" aria-labelledby="cqEdT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="cqEdT">Editar lista</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="nvFolhaN">A ordem daqui é a do widget. O filtro e a ordem pela maior alta só mudam a tela.</p>
+  <div class="cqEd" id="cqEd">
     <ul id="cqEdL"></ul>
-    <div class="cqAdd"><input id="cqNovo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: AAPL, PETR4, SOLUSDT, USDBRL"><button type="button" class="posBtn" id="cqPoe">Adicionar</button></div>
+    <div class="cqAdd"><input id="cqNovo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: AAPL, PETR4, SOLUSDT, USDBRL" aria-label="Código para adicionar"><button type="button" class="nvBt" id="cqPoe">Adicionar</button></div>
     <p class="posMsg" id="cqMsg" role="status"></p>
-    <div class="posBtns"><button type="button" class="posBtn sec" id="cqPadrao">Voltar à lista padrão</button><button type="button" class="posBtn sec" id="cqFim">Pronto</button></div>
+    <div class="nvBts"><button type="button" class="nvBt sec" id="cqPadrao">Voltar à lista padrão</button><button type="button" class="nvBt" id="cqFim">Pronto</button></div>
   </div>
-  <p class="note" id="cqNota">Variação do dia contra o fechamento anterior; nas cripto, contra o preço das 21h de Brasília (meia-noite UTC), como no TradingView. O horário é o da última cotação. D = com atraso (bolsas que a fonte grátis só mostra 15 minutos depois). Toque num ativo com <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-1px"><path d="M4 18l5-6 4 3 7-8"/></svg> para abrir o gráfico dele.</p>
-  <details class="sanf" id="cqWid"><summary><b class="rot">Widget na tela de início</b><span class="res">estas cotações num widget grande do iPhone</span></summary><div>
+  <details class="sanf nvSf"><summary><b class="rot">Status</b><span class="res" id="cqStR"></span></summary><div><p class="cqSt" id="cqSt" role="status">Buscando cotações…</p></div></details>
+  <details class="sanf nvSf"><summary><b class="rot">Como ler</b><span class="res">variação, horário e atraso</span></summary><div><p class="note" id="cqNota">Variação do dia contra o fechamento anterior; nas cripto, contra o preço das 21h de Brasília (meia-noite UTC), como no TradingView. O horário é o da última cotação. "Com atraso" = bolsas que a fonte grátis só mostra 15 minutos depois. Sol: preço antes da abertura; lua: depois do fechamento. No Mapa, a cor fica mais forte quanto maior a variação (cheia perto de 3%); cinza = parado ou sem cotação. Na Lista, tocar na linha abre o gráfico, quando o gráfico tem o ativo.</p></div></details>
+  <details class="sanf nvSf" id="cqWid"><summary><b class="rot">Widget na tela de início</b><span class="res">estas cotações num widget grande do iPhone</span></summary><div>
     <ol class="cqPassos">
       <li>Instale o app grátis <b>Scriptable</b> na App Store.</li>
-      <li>Toque em <b>Copiar script do widget</b> aqui embaixo. Ele leva a sua lista: o widget grande mostra os 16 primeiros, em duas colunas, na ordem desta tela.</li>
+      <li>Toque em <b>Copiar script do widget</b> aqui embaixo. Ele leva a sua lista: o widget grande mostra os 16 primeiros, em duas colunas, na ordem desta lista.</li>
       <li>No Scriptable, toque em <b>+</b>, cole e dê o nome <b>Bitcoin hoje</b>.</li>
       <li>Na tela de início, segure num espaço vazio, toque em <b>Editar</b> e depois <b>Adicionar widget</b>. Escolha Scriptable, o tamanho grande, e adicione.</li>
       <li>Toque no widget ainda tremendo e, em <b>Script</b>, escolha Bitcoin hoje.</li>
     </ol>
-    <div class="posBtns"><button type="button" class="posBtn" id="cqWidCp">Copiar script do widget</button></div>
-    <textarea id="cqWidTx" readonly hidden rows="6" aria-label="Script do widget" style="width:100%;font:12px ui-monospace,monospace;margin-top:8px"></textarea>
+    <div class="nvBts"><button type="button" class="nvBt" id="cqWidCp">Copiar script do widget</button></div>
+    <textarea id="cqWidTx" readonly hidden rows="6" aria-label="Script do widget" style="width:100%;font:14px ui-monospace,monospace;margin-top:8px"></textarea>
     <p class="posMsg" id="cqWidMsg" role="status"></p>
-    <p class="note">O widget busca as cotações sozinho, das mesmas fontes do app, e o iPhone o atualiza a cada poucos minutos. Tocar num ativo abre o gráfico dele no Safari. Para trocar quais aparecem, mude a ordem em Editar lista e copie e cole o script de novo.</p>
+    <p class="note">O widget busca as cotações sozinho, das mesmas fontes do app, e o iPhone o atualiza a cada poucos minutos. Tocar num ativo abre o gráfico dele no Safari. Para trocar quais aparecem, mude a ordem aqui e copie e cole o script de novo.</p>
   </div></details>
-</div></section>
+</div></div>
 </main>
 
 <!-- ============================================================ SOBRE -->
@@ -3429,7 +3530,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 221. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 222. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4149,7 +4250,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'fora', nome: 'Bolsa (Nasdaq e DXY)', serve: 'BTC junto ou descolado da bolsa', tela: 'sinais', alvo: 'sgT-bolsa|sgCn', apelidos: 'nasdaq ndx dxy dolar acoes correlacao', val: () => vf('bolsa', 4)},
     {tema: 'fora', nome: 'Agenda do Fed e da inflação', serve: 'datas que mexem com o preço', tela: 'inicio', alvo: 'lgC', apelidos: 'fed fomc juros cpi inflacao calendario'},
     {tema: 'fora', nome: 'Opções da Deribit', serve: 'vencimento grande e dor máxima', tela: 'sinais', alvo: 'sgT-opc|sgCn', apelidos: 'opcoes deribit put call max pain vencimento', val: () => vf('opc', 0.25)},
-    {tema: 'fora', nome: 'Cotações', serve: 'ações, cripto, índices e câmbio', tela: 'cotacoes', apelidos: 'acoes dolar cambio ibovespa widget'},
+    {tema: 'fora', nome: 'Cotações', serve: 'ações, cripto, índices e câmbio, em mapa ou lista', tela: 'cotacoes', apelidos: 'acoes dolar cambio ibovespa widget mapa lista sobem caem maior alta'},
     // 9) Histórico e testes
     {tema: 'hist', nome: 'Dias parecidos', serve: 'chance de alta em dias como hoje', tela: 'parecidos', alvo: 'titulo', apelidos: 'parecidos probabilidade'},
     {tema: 'hist', nome: 'Onde estavam os dias parecidos', serve: 'os dias parecidos no gráfico', tela: 'parecidos', alvo: 'parTit', apelidos: 'parecidos mapa'},
@@ -8322,6 +8423,29 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   document.body.prepend(pre); }
 </script>
 <script>
+// v222 (pedido 9): folhas que abrem por cima (Editar lista, Mudar números, Anotar, Escada, Diário, Cópia).
+// × fecha; o voltar do iPhone também (cada folha aberta põe um passo no histórico, com o mesmo endereço da tela).
+// Trocar de tela fecha a folha. window.__folha.abre(el) / .fecha() / .aberta().
+(() => { const R = document.documentElement; let ab = null, empurrou = false, de = null;
+  const fecha = (doHist) => { if (!ab) return; const f = ab; ab = null; f.hidden = true; R.classList.remove('folhaOn');
+    if (empurrou && !doHist) { empurrou = false; try { history.back(); } catch (e) {} } empurrou = false;
+    try { f.dispatchEvent(new Event('fechou')); } catch (e) {}
+    try { if (de && document.contains(de)) de.focus({preventScroll: true}); } catch (e) {} de = null; };
+  const abre = (f, hist = true) => { if (!f) return; if (ab === f) return; if (ab) fecha(true);
+    de = document.activeElement; f.hidden = false; f.scrollTop = 0; ab = f; R.classList.add('folhaOn');
+    if (hist) { try { history.pushState({folha: f.id}, '', location.hash || '#inicio'); empurrou = true; } catch (e) {} }
+    try { f.dispatchEvent(new Event('abriu')); } catch (e) {}
+    setTimeout(() => { try { const x = f.querySelector('.nvFolhaX'); x && x.focus({preventScroll: true}); } catch (e) {} }, 30); };
+  // × (ou o botão de fechar de cada folha): volta um passo no histórico, se a folha pôs um; senão só fecha
+  const xis = () => { if (!ab) return; if (empurrou) { try { history.back(); return; } catch (e) {} } fecha(true); };
+  window.addEventListener('popstate', () => { if (ab) { empurrou = false; fecha(true); } });
+  document.addEventListener('tela', () => { if (ab) { empurrou = false; fecha(true); } });
+  document.addEventListener('click', ev => { const x = ev.target.closest && ev.target.closest('.nvFolhaX,[data-fecha-folha]'); if (x && ab && ab.contains(x)) { ev.preventDefault(); xis(); } });
+  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !ab) return; const fo = document.getElementById('fichaOv'); if (fo && !fo.hidden) return; xis(); });
+  window.__folha = {abre, fecha: xis, aberta: () => ab};
+})();
+</script>
+<script>
 // ---------- aba Cotações: lista de ativos ao vivo, no estilo do widget do TradingView
 (() => {
   const $ = id => document.getElementById(id), tela = document.querySelector('.tela[data-tela="cotacoes"]');
@@ -8390,23 +8514,84 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const EXT = {pre: 'antes da abertura', pos: 'depois do fechamento'};
 
   const acao = x => x.t === 'cnbc' && !x.fx && !IND[x.c]; // v203: ficha só em ação
+  const temFicha = x => acao(x) || (x.t === 'cripto' && x.base === 'BTC' && x.q !== 'BTC'); // v211: e o Bitcoin
+  // v222 (pedido 9): Mapa ou Lista (btc-cot-vista-v1); filtro e ordem pela maior alta só na tela, nunca mexem na lista salva (o widget usa ela)
+  const grupo = x => x.t === 'cripto' ? 'c' : x.fx || IND[x.c] ? 'i' : 'a'; // câmbio entra em Índices
+  const rot = x => x.t === 'cripto' ? (/^USD[TC]$/.test(x.q) ? x.base : x.base + '/' + x.q) : x.c === 'SPX' ? 'S&P 500' : x.c;
+  const nomeP = (x, q) => x.t === 'cripto' && /^USD[TC]$/.test(x.q) ? (NOMEC[x.base] || x.base) : nomeDe(x, q) || rot(x);
+  let vista = ler('btc-cot-vista-v1', 'm') === 'l' ? 'l' : 'm', filtro = 't', ordAlta = false, marcado = null;
   let buscou = 0, falhou = false;
+  const R0 = document.documentElement, escuroQ = () => R0.dataset.theme === 'dark' || (R0.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  // cor do quadrado: cinza misturado com azul (sobe) ou vermelho (cai), mais forte quanto maior a variação, cheia perto de 3%; texto escuro ou claro, o que contrastar mais
+  const hx = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+  const mix = (a, b, t) => '#' + hx(a).map((v, i) => Math.round(v * (1 - t) + hx(b)[i] * t).toString(16).padStart(2, '0')).join('');
+  const lum = h => { const c = hx(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ctr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const corQ = v => { const E = escuroQ(), base = E ? '#1E2B49' : '#FFFFFF', az = E ? '#2058BE' : '#1B4FB3', vm = '#B3261E';
+    const bg = v == null || !isFinite(v) || Math.abs(v) < 0.005 ? base : mix(base, v > 0 ? az : vm, Math.min(1, 0.22 + 0.78 * Math.abs(v) / 3));
+    const t1 = E ? '#FFFFFF' : '#0B1B3F', t2 = E ? '#0B1222' : '#FFFFFF'; return [bg, ctr(bg, t1) >= ctr(bg, t2) ? t1 : t2]; };
+  const vDe = c => { const q = ult[c]; return q && q.ch != null && isFinite(q.ch) ? q.ch : null; };
+  const kDe = v => v == null ? 'cqZ' : v > 0 ? 'cqF' : v < 0 ? 'cqC' : 'cqZ';
+  const pCurto = (x, p) => p >= 1000 ? nf(p, 0) : nf(p, casas(x, p));
+  const icSolN = '<svg class="sol" viewBox="0 0 24 24" role="img" aria-label="antes da abertura"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
+  const icLuaN = '<svg class="lua" viewBox="0 0 24 24" role="img" aria-label="depois do fechamento"><path d="M20 14.4A8 8 0 1 1 9.6 4a6.4 6.4 0 0 0 10.4 10.4z"/></svg>';
+  const extDe = c => { const q = ult[c]; return q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? q.ext : null; };
+  const extH = (x, e) => `<span class="cqX">${tipoExt(e) === 'pos' ? icLuaN : icSolN}${nf(e.p, casas(x, e.p))} <span class="${kDe(e.ch)}">${pct(e.ch)}</span></span>`;
+  const icFi = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/></svg>';
+  const seloFi = x => x.t === 'cripto' ? (window.__fichaBTCSelo && window.__fichaBTCSelo() || '') : (k => k === 'barata' ? 'az' : k === 'cara' ? 'vm' : k === 'normal' ? 'ci' : '')(window.__fichaSelo && window.__fichaSelo(x.id, x.c));
+  const poeTx = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const poeH = (el, h) => { if (el.__h !== h) { el.__h = h; el.innerHTML = h; } };
+  // cada ativo tem um quadrado e uma linha feitos uma vez só; atualizar troca só os valores (sem piscar, sem perder a rolagem nem o marcado)
+  const NOS = new Map();
+  const no = c => { let n = NOS.get(c); if (n) return n; const x = tipo(c), g = GRAF[c];
+    const q = document.createElement('button'); q.type = 'button'; q.className = 'cqQ'; q.dataset.c = c; q.innerHTML = '<span class="t"></span><span class="v"></span><span class="p"></span>';
+    const r = document.createElement('div'); r.className = 'cqR' + (g ? ' gr' : ''); r.dataset.c = c;
+    if (g) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.dataset.graf = g; r.setAttribute('aria-label', 'Abrir o gráfico de ' + rot(x)); }
+    r.innerHTML = '<span class="n"><b></b><small></small></span><span class="br" aria-hidden="true"><i></i><s></s></span><span class="pp"><b></b><span></span></span><span class="fi">' +
+      (temFicha(x) ? `<button type="button" class="cqFi" data-ficha="${esc(x.t === 'cripto' ? 'BTC' : x.id)}" data-c="${esc(x.t === 'cripto' ? 'BTC' : c)}" aria-label="Ficha de ${esc(rot(x))}">${icFi}</button>` : '') + '</span>';
+    n = {x, q, r}; NOS.set(c, n); return n; };
+  const atu = c => { const n = NOS.get(c); if (!n) return; const x = n.x, q = ult[c], v = vDe(c), [bg, tx] = corQ(v), e = extDe(c);
+    const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
+    // quadrado do Mapa
+    n.q.style.background = bg; n.q.style.color = tx; n.q.setAttribute('aria-pressed', marcado === c ? 'true' : 'false');
+    poeTx(n.q.children[0], rot(x)); poeTx(n.q.children[1], v == null ? '–' : pct(v)); poeTx(n.q.children[2], q ? pCurto(x, q.p) : 'sem dado');
+    n.q.setAttribute('aria-label', `${nomeP(x, q)}, ${v == null ? 'sem variação' : pct(v)}${q ? ', ' + nf(q.p, casas(x, q.p)) : ', sem cotação'}`);
+    // linha da Lista
+    const b = n.r.querySelector('.n b'), sm = n.r.querySelector('.n small'), s = n.r.querySelector('.br s'), pb = n.r.querySelector('.pp b'), ps = n.r.querySelector('.pp span');
+    poeTx(b, rot(x)); poeH(sm, e ? extH(x, e) : '');
+    const fr = v == null ? 0 : Math.min(1, Math.abs(v) / 3.4), w = v ? Math.max(2, 48 * fr) : 0;
+    s.style.width = w + '%'; s.style.left = (v > 0 ? 51 : 49 - w) + '%'; s.style.background = v > 0 ? 'var(--nvFavT)' : 'var(--nvConT)';
+    poeTx(pb, q ? nf(q.p, casas(x, q.p)) : 'sem cotação'); pb.style.color = velho ? 'light-dark(#43506B,#B4C2DB)' : '';
+    poeTx(ps, v == null ? '' : pct(v)); ps.className = kDe(v);
+    const fb = n.r.querySelector('.cqFi'); if (fb) { const k = 'cqFi' + (seloFi(x) ? ' ' + seloFi(x) : ''); if (fb.className !== k) fb.className = k; } };
+  const visiveis = () => { let V = lista.map(tipo).filter(x => filtro === 't' || grupo(x) === filtro);
+    if (ordAlta) V = V.slice().sort((a, b) => { const va = vDe(a.c), vb = vDe(b.c); return (vb == null ? -1e9 : vb) - (va == null ? -1e9 : va); }); // sem cotação no fim
+    return V; };
+  function painel() { const pn = $('cqPn'), c = marcado, V = visiveis(), x = c && V.find(y => y.c === c);
+    if (vista !== 'm' || !x) { pn.hidden = true; return; }
+    const q = ult[c], v = vDe(c), e = extDe(c);
+    poeTx($('cqPnN'), nomeP(x, q)); poeTx($('cqPnP'), q ? nf(q.p, casas(x, q.p)) : 'sem cotação'); poeTx($('cqPnV'), v == null ? '' : pct(v)); $('cqPnV').className = kDe(v);
+    poeH($('cqPnS'), [e ? extH(x, e) : '', q && q.atraso ? '<span>com atraso</span>' : '', q && q.tm ? `<span>cotação ${esc(hora(q.tm))}</span>` : ''].filter(Boolean).join(''));
+    $('cqPnG').hidden = !GRAF[c]; $('cqPnF').hidden = !temFicha(x); $('cqPnG').parentElement.hidden = !GRAF[c] && !temFicha(x);
+    pn.hidden = false; }
   function pinta() {
-    $('cqL').innerHTML = lista.map(c => {
-      const x = tipo(c), q = ult[c], [cor, mk] = icone(x), g = GRAF[c];
-      const velho = q && Date.now() - (q.lido || 0) > 10 * 60000;
-      const e = q && q.ext && q.mkt !== 'aberto' && q.ext.p > 0 ? q.ext : null, nm = nomeDe(x, q), te = e && tipoExt(e);
-      const ext = e ? `<span class="cqP cqE" title="${EXT[te]}${e.tm ? ' · ' + hora(e.tm) : ''}"><b>${te === 'pos' ? icLua : icSol}${nf(e.p, casas(x, e.p))}</b><span class="${cls(e.ch)}">${pct(e.ch)}</span></span>` : '';
-      return `<div class="cqI${g ? ' gr' : ''}${velho ? ' velho' : ''}"${g ? ` role="button" tabindex="0" data-graf="${g}" aria-label="Abrir o gráfico de ${esc(c)}"` : ''}>
-        <span class="cqIc" style="background:${cor};font-size:${[...mk].length <= 2 ? 16 : [...mk].length === 3 ? 12 : 10}px">${esc(mk)}</span>
-        <span class="cqN"><span class="cqTk">${esc(c)}${q && q.atraso ? '<i title="com atraso">D</i>' : ''}${g ? icGraf : ''}${x.t === 'cripto' && x.base === 'BTC' && x.q !== 'BTC' ? `<button type="button" class="fiBt ${window.__fichaBTCSelo && window.__fichaBTCSelo() || ''}" data-ficha="BTC" data-c="BTC" aria-label="Ficha do Bitcoin">ⓘ</button>` : ''}${acao(x) ? `<button type="button" class="fiBt${(k => k === 'barata' ? ' az' : k === 'cara' ? ' vm' : k === 'normal' ? ' ci' : '')(window.__fichaSelo && window.__fichaSelo(x.id, c))}" data-ficha="${esc(x.id)}" data-c="${esc(c)}" aria-label="Ficha de ${esc(c)}">ⓘ</button>` : ''}</span>
-        <span class="cqSub">${esc([nm, q ? hora(q.tm) : ''].filter(Boolean).join(' · '))}</span></span>${ext}
-        <span class="cqP">${q ? `<b>${nf(q.p, casas(x, q.p))}</b><span class="${cls(q.ch)}">${pct(q.ch)}</span>` : '<span class="z">sem cotação</span>'}</span></div>`;
-    }).join('');
+    const V = visiveis(), up = V.filter(x => vDe(x.c) > 0).length, dn = V.filter(x => vDe(x.c) < 0).length;
+    poeTx($('cqSobe'), up + (up === 1 ? ' sobe' : ' sobem')); poeTx($('cqCai'), dn + (dn === 1 ? ' cai' : ' caem'));
+    document.querySelectorAll('.cqVis [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vista ? 'true' : 'false'));
+    document.querySelectorAll('.cqFil [data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filtro ? 'true' : 'false'));
+    $('cqOrd').setAttribute('aria-pressed', ordAlta ? 'true' : 'false');
+    [...NOS.keys()].forEach(c => { if (!lista.includes(c)) { const n = NOS.get(c); n.q.remove(); n.r.remove(); NOS.delete(c); } });
+    if (marcado && !lista.includes(marcado)) marcado = null;
+    const box = vista === 'm' ? $('cqMapa') : $('cqL'); $('cqMapa').hidden = vista !== 'm'; $('cqL').hidden = vista !== 'l';
+    const quer = V.map(x => no(x.c)[vista === 'm' ? 'q' : 'r']);
+    [...box.children].forEach(el => { if (!quer.includes(el)) el.remove(); });
+    quer.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
+    V.forEach(x => atu(x.c)); $('cqVz').hidden = V.length > 0; painel();
     const lidos = lista.map(c => ult[c] && ult[c].lido).filter(Boolean), t = lidos.length ? Math.max(...lidos) : 0;
     const faltam = lista.filter(c => !ult[c] || Date.now() - (ult[c].lido || 0) > 10 * 60000);
-    $('cqSt').textContent = !t ? (falhou ? 'Não consegui buscar as cotações agora. Tento de novo em 30 segundos.' : 'Buscando cotações…')
-      : `Atualizado às ${new Date(t).toLocaleTimeString('pt-BR')}, a cada 30 segundos.` + (faltam.length ? ` Sem cotação nova: ${faltam.join(', ')}.` : '');
+    poeTx($('cqSt'), !t ? (falhou ? 'Não consegui buscar as cotações agora. Tento de novo em 30 segundos.' : 'Buscando cotações…')
+      : `Atualizado às ${new Date(t).toLocaleTimeString('pt-BR')}, a cada 30 segundos.` + (faltam.length ? ` Sem cotação nova: ${faltam.join(', ')}.` : ''));
+    poeTx($('cqStR'), !t ? (falhou ? 'sem resposta agora' : 'buscando…') : `às ${new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}${faltam.length ? ` · ${faltam.length} sem cotação nova` : ''}`);
   }
 
   async function okx(x) {
@@ -8451,8 +8636,18 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     window.__gIni = GRAF[g] || null;
     try { history.replaceState(null, '', location.pathname + (GRAF[g] ? '#tecnica' : '#cotacoes')); } catch (e) {}
     if (GRAF[g]) abreGraf(GRAF[g]); else { const a = document.querySelector('#lado a[data-ir="cotacoes"]'); if (a) a.click(); } })();
-  $('cqL').addEventListener('click', ev => { const fb = ev.target.closest('[data-ficha]'); if (fb) { ev.stopPropagation(); if (window.__ficha) window.__ficha(fb.dataset.ficha, fb.dataset.c, NOMEA[fb.dataset.c] || ''); return; } const i = ev.target.closest('[data-graf]'); if (i) abreGraf(i.dataset.graf); });
+  // v222: ⓘ abre a ficha; na Lista, tocar na linha abre o gráfico (como antes); no Mapa, tocar marca o quadrado e mostra o painel de baixo
+  const abreFicha = (sym, c) => { if (window.__ficha) window.__ficha(sym, c, sym === 'BTC' ? 'Bitcoin' : NOMEA[c] || ''); };
+  $('cqL').addEventListener('click', ev => { const fb = ev.target.closest('[data-ficha]'); if (fb) { ev.stopPropagation(); abreFicha(fb.dataset.ficha, fb.dataset.c); return; } const i = ev.target.closest('[data-graf]'); if (i) abreGraf(i.dataset.graf); });
   $('cqL').addEventListener('keydown', ev => { if (ev.target.closest('[data-ficha]')) return; const i = ev.target.closest('[data-graf]'); if (i && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); abreGraf(i.dataset.graf); } });
+  $('cqMapa').addEventListener('click', ev => { const b = ev.target.closest('.cqQ'); if (!b) return; marcado = marcado === b.dataset.c ? null : b.dataset.c;
+    NOS.forEach((n, c) => n.q.setAttribute('aria-pressed', marcado === c ? 'true' : 'false')); painel(); });
+  $('cqPnG').addEventListener('click', () => { if (marcado && GRAF[marcado]) abreGraf(GRAF[marcado]); });
+  $('cqPnF').addEventListener('click', () => { const n = marcado && NOS.get(marcado); if (!n || !temFicha(n.x)) return; n.x.t === 'cripto' ? abreFicha('BTC', 'BTC') : abreFicha(n.x.id, marcado); });
+  document.querySelector('.cqVis').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b || b.dataset.v === vista) return; vista = b.dataset.v; por('btc-cot-vista-v1', vista); pinta(); });
+  document.querySelector('.cqFil').addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; pinta(); } else if (ev.target.closest('#cqOrd')) { ordAlta = !ordAlta; pinta(); } });
+  const repinta = () => { if (!tela.hidden) pinta(); };
+  window.addEventListener('tema-mudou', () => setTimeout(repinta, 0)); try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repinta); } catch (e) {}
 
   // editar a lista (fica só neste aparelho)
   const msg = (t, ok) => { $('cqMsg').textContent = t; $('cqMsg').className = 'posMsg' + (t ? (ok ? ' ok' : ' erro') : ''); };
@@ -8470,8 +8665,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const x = $('cqWidTx'); x.value = t; x.hidden = false; x.focus(); x.select(); try { x.setSelectionRange(0, t.length); } catch (e) {}
       m('O iPhone não deixou copiar direto. O script está selecionado acima: toque em Copiar.', 'erro'); });
   })();
-  $('cqEdita').addEventListener('click', () => { const ed = $('cqEd'); ed.hidden = !ed.hidden; msg(''); pintaEd(); if (!ed.hidden) try { ed.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } catch (e) {} });
-  $('cqFim').addEventListener('click', () => { $('cqEd').hidden = true; busca(true); });
+  $('cqEdita').addEventListener('click', () => { msg(''); pintaEd(); if (window.__folha) window.__folha.abre($('cqEdF')); });
+  $('cqFim').addEventListener('click', () => { if (window.__folha) window.__folha.fecha(); busca(true); });
+  $('cqEdF').addEventListener('fechou', () => busca(true));
   $('cqEdL').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.x != null) lista.splice(+b.dataset.x, 1);
     else { const i = +b.dataset.i, j = i + +b.dataset.m; if (j < 0 || j >= lista.length) return; [lista[i], lista[j]] = [lista[j], lista[i]]; }
@@ -8868,7 +9064,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 // e barra de baixo #menuB (só ≤900px). Só lê o que o app já calcula: window.__resumo (faz), __PRESS, __planoIn, __escadaD, __fbD, __idxF,
 // __liqJunto, __livro e __baleias. Nada vai para o localStorage; o "E se o preço mudar?" do Plano é só simulação.
 (() => {
-  const $ = id => document.getElementById(id), R = document.documentElement, NOVAS = ['inicio', 'sinais', 'plano', 'explorar'];
+  const $ = id => document.getElementById(id), R = document.documentElement, NOVAS = ['inicio', 'sinais', 'plano', 'explorar'], NV2 = ['cotacoes']; // v222: Cotações no visual novo (menu de baixo marca Explorar)
   // v218: cores pelo tema do app (data-theme ou o do iPhone); o claro é o da v217
   const CL = {tinta: '#0B1B3F', ceu: '#E9F0F4', v1: '#F6B3A6', v2: '#EE8F80', a1: '#2F6FDE', a2: '#1B4FB3', a3: '#0B2A70', fav: '#A9CBFF', con: '#FF9C8C', caro: '#B3261E', ex: '#E9F0F4', favN: '#1B4FB3', conN: '#B3261E'};
   const CE = {tinta: '#EEF4FF', ceu: '#111A2E', v1: '#41202B', v2: '#5A2732', a1: '#2058BE', a2: '#153F92', a3: '#0A1A42', fav: '#73ABFF', con: '#FF8072', caro: '#B3261E', ex: '#0B1222', favN: '#73ABFF', conN: '#FF8072'};
@@ -8904,7 +9100,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // ---------- cor do alto da tela (meta corTopo)
   let topoHoje = C.ceu, topoPlano = C.ceu;
   const corTopo = () => { const m = $('corTopo'); if (!m) return; const t = atual();
-    if (t === 'inicio') m.content = topoHoje; else if (t === 'sinais') m.content = C.v1; else if (t === 'plano') m.content = topoPlano; else if (t === 'explorar') m.content = C.ex;
+    if (t === 'inicio') m.content = topoHoje; else if (t === 'sinais') m.content = C.v1; else if (t === 'plano') m.content = topoPlano; else if (t === 'explorar' || NV2.includes(t)) m.content = C.ex;
     else m.content = escuro() ? '#15181f' : '#ffffff'; };
 
   // ---------- HOJE
@@ -9131,7 +9327,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 
   // ---------- menu de baixo, cabeçalho e marcação da tela
   const sync = () => { const t = atual(), nova = NOVAS.includes(t);
-    R.classList.toggle('nvOn', nova); R.classList.toggle('nvHoje', t === 'inicio');
+    R.classList.toggle('nvOn', nova || NV2.includes(t)); R.classList.toggle('nvHoje', t === 'inicio');
     document.querySelectorAll('#menuB a').forEach(a => { const m = a.dataset.ir === t || (a.dataset.ir === 'explorar' && !nova); if (m) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     corTopo(); requestAnimationFrame(pinta); };
   const pinta = () => { const t = atual(); temaNv();
@@ -9153,7 +9349,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 221; let ult = 0;
+(() => { const VERSAO = 222; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
