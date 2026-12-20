@@ -215,6 +215,44 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 .cqR .pp b{display:block;font:700 18px/22px Gabarito,system-ui,sans-serif;white-space:nowrap}
 .cqR .pp span{display:block;font:700 15px/19px Gabarito,system-ui,sans-serif}
 .cqR .fi{width:44px;flex:none}
+/* v232 (pedido 14): Momento em Cotações */
+.cqVis .nvPl{width:auto;min-width:62px;padding:0 11px}
+@media(max-width:400px){.cqConta{font-size:24px;line-height:32px}.cqVis{gap:4px}.cqVis .nvPl{padding:0 9px;font-size:15px}}
+.moFr{margin:2px 4px 10px;font:700 17px/22px Gabarito,system-ui,sans-serif;color:var(--nvTi);min-height:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.moL{display:flex;flex-direction:column}
+.moG{margin:16px 4px 2px;font:700 14px/18px Gabarito,system-ui,sans-serif;color:var(--mut)}
+.moR{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:2px;width:100%;min-height:64px;box-sizing:border-box;padding:8px 4px;border:0;border-bottom:1px solid light-dark(#C9D4DE,#1E2B49);background:none;color:var(--nvTi);text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.moR .nt{grid-row:1/3;text-align:center;font:800 28px/32px Gabarito,system-ui,sans-serif}
+.moR .nt.sd{font-size:20px;color:var(--mut)}
+.moR .md{display:contents}.moR .md b{grid-column:2;grid-row:1;min-width:0}.moR .md>span{grid-column:2/4;grid-row:2}
+.moR .md b{display:block;font:700 17px/21px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moR .md b small{font:400 14px/21px Gabarito,system-ui,sans-serif;color:var(--mut)}
+.moR .md span{display:block;font:400 14px/19px Gabarito,system-ui,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moR>.moE{grid-column:3;grid-row:1;max-width:62vw}.moE{box-sizing:border-box;padding:4px 10px;border:2px solid transparent;border-radius:14px;font:700 14px/17px Gabarito,system-ui,sans-serif;text-align:center}
+.moE.fi{background:var(--nvA2);color:#fff}
+.moE.nv{border-color:var(--nvFavT);color:var(--nvFavT)}
+.moE.es,.moE.sq,.moE.sd{background:light-dark(#DDE4EB,#26365A);color:var(--nvTi)}
+.moE.sq,.moE.sd{color:var(--mut)}
+.moE.ca{background:light-dark(#FBE1DC,#3A1C26);color:var(--nvConT)}
+.moVz{margin:12px 4px;font:400 16px/22px Gabarito,system-ui,sans-serif}
+.moT{margin-top:18px;border:0;border-radius:18px;background:var(--nvCard);padding:0 14px}
+.moT>summary{min-height:52px}.moT>summary .rot{font:700 17px/1.2 Gabarito,system-ui,sans-serif}.moT>summary .res{font-size:14px}
+.moT>div{padding-bottom:12px;font:400 15px/21px Gabarito,system-ui,sans-serif}
+.moT p{margin:8px 0}.moT .av{color:var(--nvConT);font-weight:700}
+.moTb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.moTb th,.moTb td{padding:6px 4px;border-bottom:1px solid var(--rule);text-align:right}.moTb th:first-child,.moTb td:first-child{text-align:left}
+.moTb th{font:700 12px/15px Gabarito,system-ui,sans-serif;text-transform:none;letter-spacing:normal;color:var(--mut);vertical-align:bottom}.moTb td:first-child{font-weight:700}.moTb th:not(:first-child){width:15%}
+.moPe{margin:16px 4px 8px;font:400 14px/19px Gabarito,system-ui,sans-serif;color:var(--mut)}.moPe span{display:block}
+#moFC .moNt{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}#moFC .moNt b{font:800 40px/44px Gabarito,system-ui,sans-serif}#moFC .moNt span{font-size:15px}
+#moFC .moAv{margin:6px 0;padding:8px 12px;border-radius:12px;background:light-dark(#FBE1DC,#3A1C26);color:var(--nvConT);font-weight:700;font-size:15px}
+#moFC h3{margin:16px 0 6px;font:700 16px/20px Gabarito,system-ui,sans-serif}
+.moPt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.moPt b{font:700 16px/20px Gabarito,system-ui,sans-serif}.moPt i{font:700 16px/20px Gabarito,system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.moPt small{grid-column:1/3;font-size:14px;line-height:19px;color:var(--mut)}
+.moPt s{grid-column:1/3;display:block;height:6px;border-radius:3px;background:light-dark(#DDE4EB,#26365A);text-decoration:none;overflow:hidden}.moPt s u{display:block;height:6px;background:var(--nvA1)}
+.moSg{list-style:none;margin:0;padding:0}.moSg li{display:flex;gap:10px;padding:6px 0;font-size:15px;line-height:20px}
+.moSg li b{width:20px;flex:none;text-align:center}.moSg li.ok b{color:var(--nvFavT)}.moSg li.no b{color:var(--nvConT)}
+.moFa{margin:8px 0 0;font-size:15px}.moSg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#moFC h3 small{font-weight:400;color:var(--mut)}.moFP{margin-top:14px}
 .cqFi{width:44px;height:44px;padding:0;border:0;background:transparent;color:light-dark(#43506B,#B4C2DB);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cqFi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .cqFi.az{color:var(--nvFavT)}.cqFi.vm{color:var(--nvConT)}.cqFi.ci{color:light-dark(#43506B,#B4C2DB)}
@@ -1920,11 +1958,19 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 <section class="cq" id="cqN" aria-label="Cotações">
   <header class="nvCab"><h1>Cotações</h1><button type="button" class="nvIc" id="cqEdita" aria-label="Editar lista" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/></svg></button></header>
   <div class="cqCab"><p class="cqConta" aria-live="polite"><span class="f" id="cqSobe"></span><span class="c" id="cqCai"></span></p>
-    <div class="cqVis" role="group" aria-label="Ver como"><button type="button" class="nvPl" data-v="m" aria-pressed="true">Mapa</button><button type="button" class="nvPl" data-v="l" aria-pressed="false">Lista</button></div></div>
+    <div class="cqVis" role="group" aria-label="Ver como"><button type="button" class="nvPl" data-v="m" aria-pressed="true">Mapa</button><button type="button" class="nvPl" data-v="l" aria-pressed="false">Lista</button><button type="button" class="nvPl" data-v="r" aria-pressed="false">Momento</button></div></div>
   <div class="cqFil" role="group" aria-label="Mostrar"><button type="button" class="nvPl" data-f="t" aria-pressed="true">Tudo</button><button type="button" class="nvPl" data-f="a" aria-pressed="false">Ações</button><button type="button" class="nvPl" data-f="i" aria-pressed="false">Índices</button><button type="button" class="nvPl" data-f="c" aria-pressed="false">Cripto</button>
     <button type="button" class="nvPl cqOrd" id="cqOrd" aria-pressed="false" aria-label="Ordenar pela maior alta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h4"/></svg></button></div>
   <div class="cqMapa" id="cqMapa"></div>
   <div class="cqLs" id="cqL" hidden></div>
+  <!-- v232 (pedido 14): Momento. Nota de 0 a 100 (queda, preço, virada, empresa) para comparar os ativos da lista. Só leitura. -->
+  <div class="mo" id="cqMo" hidden>
+    <p class="moFr" id="moFr" aria-live="polite"></p>
+    <div class="moL" id="moL"></div>
+    <p class="moVz" id="moVz" hidden></p>
+    <details class="sanf nvSf moT" id="moT"><summary><b class="rot">Já funcionou antes?</b><span class="res" id="moTR">teste no passado, calcula ao abrir</span></summary><div id="moTC"></div></details>
+    <p class="moPe">Compara os ativos entre si. Leitura, não recomendação de compra.<span id="moDt"></span></p>
+  </div>
   <p class="cqVz" id="cqVz" hidden>Nenhum ativo neste filtro.</p>
   <section class="cqPn" id="cqPn" hidden aria-live="polite" aria-label="Ativo marcado">
     <div class="cqPnL"><h2 id="cqPnN"></h2><b id="cqPnP"></b><span id="cqPnV"></span></div>
@@ -1942,6 +1988,12 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <label class="pjDl" for="pjDig">Ou digite um preço, mesmo fora da régua</label><span class="pjDg"><em>US$</em><input id="pjDig" inputmode="decimal" autocomplete="off" placeholder="ex.: 800"></span>
     <button type="button" class="nvBt sec" id="pjVolta" hidden>Voltar ao preço de agora</button></div>
   <p class="note" id="pjNota"></p>
+</div></div>
+<div class="nvFolha" id="moF" hidden role="dialog" aria-modal="true" aria-labelledby="moFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="moFT">Momento</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="moFC"></div>
+  <div class="cqPnB"><button type="button" class="nvBt" id="moFG">Gráfico</button><button type="button" class="nvBt sec" id="moFF">Ver ficha</button></div>
+  <p class="note moFP">Compara os ativos entre si. Leitura, não recomendação de compra.</p>
 </div></div>
 <div class="nvFolha" id="cqEdF" hidden role="dialog" aria-modal="true" aria-labelledby="cqEdT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="cqEdT">Editar lista</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3708,7 +3760,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 231. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 232. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -8106,7 +8158,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1', 'btc-mom-v1', 'btc-mom-teste-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -8908,7 +8960,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const grupo = x => x.t === 'cripto' ? 'c' : x.fx || IND[x.c] ? 'i' : 'a'; // câmbio entra em Índices
   const rot = x => x.t === 'cripto' ? (/^USD[TC]$/.test(x.q) ? x.base : x.base + '/' + x.q) : x.c === 'SPX' ? 'S&P 500' : x.c;
   const nomeP = (x, q) => x.t === 'cripto' && /^USD[TC]$/.test(x.q) ? (NOMEC[x.base] || x.base) : nomeDe(x, q) || rot(x);
-  let vista = ler('btc-cot-vista-v1', 'm') === 'l' ? 'l' : 'm', filtro = 't', ordAlta = false, marcado = null;
+  let vista = (v => v === 'l' || v === 'r' ? v : 'm')(ler('btc-cot-vista-v1', 'm')), filtro = 't', ordAlta = false, marcado = null;
   let buscou = 0, falhou = false;
   const R0 = document.documentElement, escuroQ = () => R0.dataset.theme === 'dark' || (R0.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   // cor do quadrado: cinza misturado com azul (sobe) ou vermelho (cai), mais forte quanto maior a variação, cheia perto de 3%; texto escuro ou claro, o que contrastar mais
@@ -9015,20 +9067,219 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     poeTx($('cqSobe'), up + (up === 1 ? ' sobe' : ' sobem')); poeTx($('cqCai'), dn + (dn === 1 ? ' cai' : ' caem'));
     document.querySelectorAll('.cqVis [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vista ? 'true' : 'false'));
     document.querySelectorAll('.cqFil [data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filtro ? 'true' : 'false'));
-    $('cqOrd').setAttribute('aria-pressed', ordAlta ? 'true' : 'false');
+    $('cqOrd').setAttribute('aria-pressed', ordAlta ? 'true' : 'false'); $('cqOrd').hidden = vista === 'r'; $('cqMo').hidden = vista !== 'r'; // v232: Momento tem a ordem própria
     [...NOS.keys()].forEach(c => { if (!lista.includes(c)) { const n = NOS.get(c); n.q.remove(); n.r.remove(); NOS.delete(c); } });
     if (marcado && !lista.includes(marcado)) marcado = null;
-    const box = vista === 'm' ? $('cqMapa') : $('cqL'); $('cqMapa').hidden = vista !== 'm'; $('cqL').hidden = vista !== 'l';
-    const quer = V.map(x => no(x.c)[vista === 'm' ? 'q' : 'r']);
-    [...box.children].forEach(el => { if (!quer.includes(el)) el.remove(); });
-    quer.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
-    V.forEach(x => atu(x.c)); $('cqVz').hidden = V.length > 0; painel();
+    $('cqMapa').hidden = vista !== 'm'; $('cqL').hidden = vista !== 'l';
+    if (vista === 'r') { $('cqVz').hidden = true; try { moPinta(V); } catch (e) { console.error(e); } }
+    else { const box = vista === 'm' ? $('cqMapa') : $('cqL'), quer = V.map(x => no(x.c)[vista === 'm' ? 'q' : 'r']);
+      [...box.children].forEach(el => { if (!quer.includes(el)) el.remove(); });
+      quer.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
+      V.forEach(x => atu(x.c)); $('cqVz').hidden = V.length > 0; }
+    painel();
     const lidos = lista.map(c => ult[c] && ult[c].lido).filter(Boolean), t = lidos.length ? Math.max(...lidos) : 0;
     const faltam = lista.filter(c => !ult[c] || Date.now() - (ult[c].lido || 0) > 10 * 60000);
     poeTx($('cqSt'), !t ? (falhou ? 'Não consegui buscar as cotações agora. Tento de novo em 30 segundos.' : 'Buscando cotações…')
       : `Atualizado às ${new Date(t).toLocaleTimeString('pt-BR')}, a cada 30 segundos.` + (faltam.length ? ` Sem cotação nova: ${faltam.join(', ')}.` : ''));
     poeTx($('cqStR'), !t ? (falhou ? 'sem resposta agora' : 'buscando…') : `às ${new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}${faltam.length ? ` · ${faltam.length} sem cotação nova` : ''}`);
   }
+
+  // ---------- v232 (pedido 14): Momento. Nota de 0 a 100 = Queda (25) + Preço (25) + Virada (40) + Empresa (10), para comparar os ativos da lista.
+  // Só leitura: fora do "Plano:", das combinações, do Curto prazo e do Simulador. Entram ações e cripto em USDT/USDC (BTC incluído); fora índices, câmbio e pares como ETHBTC.
+  // Dados: ação = ficha guardada (btc-ficha-v2: selo, linha Empresa, máxima de 52 semanas e os 70 fechamentos c70); BTC = __PRESS.ser + rótulo do Ciclo;
+  // outras cripto = velas diárias da OKX (1Dutc, 300) em btc-mom-v1 (1 h, cache ao vivo). Faltou dado: "sem dado", nunca inventa.
+  const MOM = {qMin: 10, qFaixa: 30, qPts: 25, qFora: 60, qForaPts: 15, semQueda: 15,
+    selo: {barata: 25, normal: 12, cara: 0}, seloOutro: 8, ciclo: {'Barato': 25, 'Perto do barato': 18, 'Esticado p/ baixo': 18, 'Neutro': 12, 'Caro': 0, 'Esticado': 0}, cripto: 8,
+    sinal: 8, emp: {boa: 10, 'razoável': 5, 'atenção': 0}, empSem: 5, empCripto: 5, trava: 50,
+    fundoJan: 60, fundoAcima: 5, fundoDias: 3, mC: 9, mL: 21, recentes: 10, antes: 20, rsiN: 14, rsiBaixo: 35, rsiAlto: 45, rsiJan: 30,
+    firme: 3, empate: 3, okxH: 1, refazMin: 10, testeDias: 7, tQueda: 15, tEspaco: 30, poucos: 20, h1: 30, h2: 90, jAcao: 252, jCripto: 365};
+  const moEleg = x => acao(x) || (x.t === 'cripto' && /^USD[TC]?$/.test(x.q));
+  const moBTC = x => x.t === 'cripto' && x.base === 'BTC';
+  // RSI 14 de Wilder e os 5 sinais em cada pregão (null enquanto não há pregões suficientes)
+  function moRsi(C) { const N = MOM.rsiN, n = C.length, R = new Array(n).fill(null); if (n <= N) return R; let g = 0, l = 0;
+    for (let i = 1; i <= N; i++) { const d = C[i] - C[i - 1]; if (d > 0) g += d; else l -= d; } g /= N; l /= N; R[N] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+    for (let i = N + 1; i < n; i++) { const d = C[i] - C[i - 1]; g = (g * (N - 1) + Math.max(d, 0)) / N; l = (l * (N - 1) + Math.max(-d, 0)) / N; R[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    return R; }
+  const moIni = () => Math.max(MOM.fundoJan - 1, MOM.recentes + MOM.antes - 1, MOM.rsiN + MOM.rsiJan - 1, MOM.mL - 1);
+  function moSinais(C, so) { const n = C.length, R = moRsi(C), S = new Array(n).fill(null), D = new Array(n).fill(null), med = (i, p) => { let s = 0; for (let k = i - p + 1; k <= i; k++) s += C[k]; return s / p; };
+    for (let i = Math.max(moIni(), so == null ? 0 : so); i < n; i++) {
+      let lo = Infinity, il = i; for (let k = i - MOM.fundoJan + 1; k <= i; k++) if (C[k] < lo) { lo = C[k]; il = k; }
+      const m9 = med(i, MOM.mC), m21 = med(i, MOM.mL);
+      let r = Infinity, q = Infinity; for (let k = i - MOM.recentes + 1; k <= i; k++) r = Math.min(r, C[k]); for (let k = i - MOM.recentes - MOM.antes + 1; k <= i - MOM.recentes; k++) q = Math.min(q, C[k]);
+      let rm = Infinity; for (let k = i - MOM.rsiJan + 1; k <= i; k++) if (R[k] != null) rm = Math.min(rm, R[k]);
+      S[i] = [C[i] >= lo * (1 + MOM.fundoAcima / 100) && i - il >= MOM.fundoDias, C[i] > m9, C[i] > m21, r > q, rm <= MOM.rsiBaixo && R[i] >= MOM.rsiAlto];
+      D[i] = {lo, dias: i - il, m9, m21, r, q, rsi: R[i], rm}; }
+    return {S, D}; }
+  const nS = s => s ? s.filter(Boolean).length : 0;
+  // pregões seguidos (até hoje) com 3+ sinais; mais = chegou ao começo dos dados
+  const moSeguidos = (S, i) => { let k = i, n = 0; while (k >= 0 && S[k] && nS(S[k]) >= 3) { n++; k--; } return {n, mais: k >= 0 && !S[k] && n > 0}; };
+  const moQuedaPts = q => q > MOM.qFora / 100 ? MOM.qForaPts : MOM.qPts * Math.max(0, Math.min(1, (q * 100 - MOM.qMin) / MOM.qFaixa));
+  const diaNY = t => { const o = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date(t)).forEach(p => { o[p.type] = p.value; }); return Date.UTC(+o.year, +o.month - 1, +o.day); };
+  const diaUTC = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+  // preço ao vivo: atualiza o último fechamento (mesmo pregão) ou entra como pregão novo
+  const comVivo = (T, C, p, dia) => { T = T.slice(); C = C.slice(); if (p > 0 && dia) { const u = T[T.length - 1]; if (dia === u) C[C.length - 1] = p; else if (dia > u) { T.push(dia); C.push(p); } } return {T, C}; };
+  // cache da OKX (outras cripto): {INST: {t, d: [[dia, fechamento, máxima]]}}
+  const MOK = 'btc-mom-v1', moOkC = () => ler(MOK, {}) || {};
+  const moFalhou = new Map(); let moFila = [], moRodando = false;
+  const moPede = (k, f) => { if (moFila.some(x => x[0] === k) || Date.now() - (moFalhou.get(k) || 0) < MOM.refazMin * 60e3) return; moFila.push([k, f]); moRoda(); };
+  async function moRoda() { if (moRodando) return; moRodando = true;
+    try { while (moFila.length) { const [k, f] = moFila.shift(); let ok = false; try { ok = !!(await f()); } catch (e) {} moFalhou.set(k, Date.now()); if (ok) moFalhou.delete(k); if (vista === 'r' && naTela()) pinta(); } }
+    finally { moRodando = false; } }
+  async function moOkx(inst) { const r = await fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(inst)}&bar=1Dutc&limit=300`, {cache: 'no-store'}); if (!r.ok) return false;
+    const j = await r.json(); if (!j || j.code !== '0' || !Array.isArray(j.data) || j.data.length < 70) return false;
+    const d = j.data.map(x => [+x[0], +x[4], +x[2]]).filter(x => x.every(v => isFinite(v) && v > 0)).sort((a, b) => a[0] - b[0]);
+    const C = moOkC(); C[inst] = {t: Date.now(), d}; Object.keys(C).forEach(k => { if (Date.now() - (C[k].t || 0) > 7 * 864e5) delete C[k]; }); por(MOK, C); return true; }
+  // dados de cada ativo: {T, C (com o preço de agora), hi, hiTxt, preco {p, t}, emp {p, t}, av, ult (data do último fechamento guardado)} ou {sem: motivo}
+  function moDados(x) { const q = ult[x.c], pv = q && q.p > 0 ? q.p : 0;
+    if (acao(x)) { const F = window.__fichaLe && window.__fichaLe(x.id, x.c);
+      if (!F) { moPede('f:' + x.id, () => window.__fichaBusca && window.__fichaBusca(x.id)); return {sem: moFalhou.has('f:' + x.id) ? 'sem ficha agora' : 'buscando a ficha…'}; }
+      const {o, r} = F, g = o.g;
+      if (!g || !Array.isArray(g.c70)) { moPede('v:' + x.id, () => window.__fichaVelas && window.__fichaVelas(x.id)); return {sem: moFalhou.has('v:' + x.id) ? 'sem velas agora' : 'buscando as velas…'}; }
+      const hi = r.v.hi; if (!(hi > 0)) return {sem: 'sem máxima de 52 semanas'};
+      const {T, C} = comVivo(g.c70.map(v => v[0]), g.c70.map(v => v[1]), pv || r.v.p, pv && q.tm ? diaNY(q.tm) : null);
+      const k = r.selo.k, preco = k ? {p: MOM.selo[k], t: k === 'barata' ? 'barata pelo lucro' : k === 'cara' ? 'cara pelo lucro' : 'preço normal pelo lucro'}
+        : {p: MOM.seloOutro, t: r.v.prejuizo ? 'dando prejuízo' : /Sem selo/.test(r.selo.t) ? 'sem selo de preço' : 'sem base de lucro'};
+      const e = r.L.find(l => l.k === 'emp'), em = e && /^Empresa: (boa|razoável|atenção)/.exec(e.t);
+      const emp = em ? {p: MOM.emp[em[1]], t: 'empresa ' + em[1]} : {p: MOM.empSem, t: 'empresa: faltou dado'};
+      const av = r.av.filter(a => /^Empresa de ciclo/.test(a));
+      if (r.v.fpe > 0 && r.v.pe > 0 && r.v.fpe / r.v.pe > 1.03) av.push(`Lucro esperado caindo (P/L esperado ${nf(r.v.fpe, 1)} × atual ${nf(r.v.pe, 1)}): preço que parece bom pode enganar.`);
+      return {T, C, hi, hiTxt: 'máxima de 52 semanas', preco, emp, av, ult: g.c70[g.c70.length - 1][0], nota: r.selo.t}; }
+    if (moBTC(x)) { const s = window.__PRESS && window.__PRESS.ser; if (!s || !s.c || s.c.length < 100) return {sem: 'buscando as velas do Bitcoin…'};
+      const p = pv || (window.__planoIn && window.__planoIn.p) || 0, {T, C} = comVivo(s.t.map(diaUTC), s.c, p, diaUTC(Date.now()));
+      const t0 = diaUTC(Date.now()) - 365 * 864e5; let hi = 0; s.t.forEach((t, i) => { if (t >= t0 && s.h[i] > hi) hi = s.h[i]; }); hi = Math.max(hi, p);
+      const cl = window.__idxF && window.__idxF.ciclo && window.__idxF.ciclo.t, cp = cl && MOM.ciclo[cl] != null ? MOM.ciclo[cl] : null;
+      return {T, C, hi, hiTxt: 'maior máxima de 365 dias', preco: cp == null ? {p: MOM.seloOutro, t: 'ciclo sem dado'} : {p: cp, t: 'ciclo: ' + cl.toLowerCase()}, emp: {p: MOM.empCripto, t: 'cripto: sem empresa'}, av: [], ult: diaUTC(s.t[s.t.length - 1]), cri: true}; }
+    const inst = x.base + '-' + (x.q === 'USDC' ? 'USDC' : 'USDT'), o = moOkC()[inst];
+    if (!o || Date.now() - o.t > MOM.okxH * 36e5) moPede('o:' + inst, () => moOkx(inst));
+    if (!o) return {sem: moFalhou.has('o:' + inst) ? 'sem velas agora' : 'buscando as velas…'};
+    const {T, C} = comVivo(o.d.map(v => v[0]), o.d.map(v => v[1]), pv, diaUTC(Date.now())), hi = Math.max(...o.d.map(v => v[2]), pv);
+    return {T, C, hi, hiTxt: 'maior máxima de 300 dias', preco: {p: MOM.cripto, t: 'cripto: sem leitura de preço'}, emp: {p: MOM.empCripto, t: 'cripto: sem empresa'}, av: [], ult: o.d[o.d.length - 1][0], cri: true}; }
+  // nota e etiqueta de um ativo
+  function moAvalia(x) { const d = moDados(x); if (d.sem) return {x, sem: d.sem};
+    const n = d.C.length, {S, D} = moSinais(d.C, n - 120), s = S[n - 1]; if (!s) return {x, sem: 'poucos pregões'};
+    const p = d.C[n - 1]; if (!(p > 0) || !(d.hi > 0)) return {x, sem: 'sem preço'};
+    const q = Math.max(0, 1 - p / d.hi), qp = moQuedaPts(q), ns = nS(s), vp = ns * MOM.sinal;
+    let nota = Math.round(qp + d.preco.p + vp + d.emp.p); const trava = ns <= 1 && nota > MOM.trava; if (trava) nota = MOM.trava;
+    const sg = moSeguidos(S, n - 1), av = d.av.slice(); if (q > MOM.qFora / 100) av.unshift('Queda fora do normal: conferir o motivo.');
+    const e = q * 100 < MOM.semQueda ? 'sq' : ns >= 3 ? (sg.n >= MOM.firme ? 'fi' : 'nv') : ns === 2 ? 'es' : 'ca';
+    const et = {fi: `virada firme · ${sg.n}${sg.mais ? '+' : ''} d`, nv: `virada nova · ${sg.n}${sg.mais ? '+' : ''} d`, es: 'esperando virar', ca: 'ainda caindo', sq: 'sem queda grande'}[e];
+    return {x, d, nota, q, qp, vp, ns, s, det: D[n - 1], sg, e, et, trava, av, p}; }
+  const ORDG = ['top', 'es', 'ca', 'sq', 'sd'], TITG = {es: 'Esperando virar', ca: 'Ainda caindo', sq: 'Sem queda grande', sd: 'Sem dado'};
+  const grDe = a => a.sem ? 'sd' : a.e === 'fi' || a.e === 'nv' ? 'top' : a.e;
+  let moA = [];
+  const dCurta = t => new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
+  function moPinta(V) {
+    const L = $('moL'), fr = $('moFr'), vz = $('moVz');
+    if (filtro === 'i') { L.innerHTML = ''; fr.textContent = ''; vz.hidden = false; vz.textContent = 'Índices não entram nesta conta.'; $('moDt').textContent = ''; moA = []; return; }
+    const E = V.filter(moEleg); vz.hidden = E.length > 0; vz.textContent = 'Nenhum ativo desta lista entra na conta (só ações e cripto em dólar).';
+    const A = E.map(x => { try { return moAvalia(x); } catch (e) { console.error(e); return {x, sem: 'erro na conta'}; } });
+    A.sort((a, b) => ORDG.indexOf(grDe(a)) - ORDG.indexOf(grDe(b)) || (b.nota || 0) - (a.nota || 0)); moA = A;
+    const ok = A.filter(a => !a.sem), top = ok[0], fir = ok.filter(a => a.e === 'fi').sort((a, b) => b.nota - a.nota)[0];
+    let f = '';
+    if (!top) f = A.length ? 'Buscando os dados…' : '';
+    else { const z = ok[1] && grDe(ok[1]) === grDe(top) && top.nota - ok[1].nota <= MOM.empate ? ok[1] : null;
+      f = grDe(top) === 'top' ? `Maior nota: ${rot(top.x)}${z ? ' e ' + rot(z.x) + ' empatadas' : ''}. ` : `Nenhum ativo virando agora. Maior nota: ${rot(top.x)}${z ? ' e ' + rot(z.x) + ' empatadas' : ''}. `;
+      f += fir ? (fir === top && !z ? 'É também a virada mais firme.' : `Virada mais firme: ${rot(fir.x)}.`) : 'Nenhuma virada firme agora.'; }
+    poeTx(fr, f);
+    let g0 = null, h = '';
+    A.forEach((a, i) => { const g = grDe(a); if (g !== g0) { if (g !== 'top') h += `<h3 class="moG">${TITG[g]}</h3>`; g0 = g; }
+      const sub = a.sem ? a.sem : `${a.q > 0.0005 ? '−' + nf(a.q * 100, 0) + '% do topo' : 'no topo'} · ${a.d.preco.t}`;
+      const nm = nomeP(a.x, ult[a.x.c]), cd = rot(a.x);
+      h += `<button type="button" class="moR" data-i="${i}" aria-label="${esc(`${cd}${nm && nm !== cd ? ' (' + nm + ')' : ''}: ${a.sem ? 'sem dado' : 'nota ' + a.nota + ', ' + a.et}. ${sub}`)}">` +
+        `<span class="nt${a.sem ? ' sd' : ''}" aria-hidden="true">${a.sem ? '–' : a.nota}</span><span class="md" aria-hidden="true"><b>${esc(cd)}${nm && nm !== cd ? ` <small>${esc(nm)}</small>` : ''}</b><span>${esc(sub)}</span></span>` +
+        `<span class="moE ${a.sem ? 'sd' : a.e}" aria-hidden="true">${esc(a.sem ? 'sem dado' : a.et)}</span></button>`; });
+    poeH(L, h);
+    const us = ok.filter(a => !a.d.cri).map(a => a.d.ult), mn = us.length ? Math.min(...us) : 0, mx = us.length ? Math.max(...us) : 0;
+    poeTx($('moDt'), ok.length ? `Dados: ${us.length ? `fechamentos das ações até ${mn === mx ? dCurta(mx) : dCurta(mn) + ' a ' + dCurta(mx)}, ` : ''}${ok.some(a => a.d.cri) ? 'velas diárias das cripto até hoje, ' : ''}mais o preço de agora de Cotações.` : '');
+    if (!$('moF').hidden && moF.c) moFolha(moF.c, true);
+  }
+  // folha do ativo: as 4 partes, os 5 sinais, "Falta:" e os botões
+  const moF = {c: null};
+  const SIGT = D => [
+    `${MOM.fundoAcima}% ou mais acima do menor fechamento de ${MOM.fundoJan} pregões (${nf(D.lo, D.lo < 20 ? 4 : 2)}, há ${D.dias} ${D.dias === 1 ? 'pregão' : 'pregões'}), com ${MOM.fundoDias}+ pregões desde ele`,
+    `Acima da média de ${MOM.mC} (${nf(D.m9, D.m9 < 20 ? 4 : 2)})`,
+    `Acima da média de ${MOM.mL} (${nf(D.m21, D.m21 < 20 ? 4 : 2)})`,
+    `Fundo mais alto: menor dos últimos ${MOM.recentes} (${nf(D.r, D.r < 20 ? 4 : 2)}) acima do menor dos ${MOM.antes} anteriores (${nf(D.q, D.q < 20 ? 4 : 2)})`,
+    `RSI 14 esteve em ${MOM.rsiBaixo} ou menos nos últimos ${MOM.rsiJan} pregões (menor ${nf(D.rm, 0)}) e agora está em ${MOM.rsiAlto} ou mais (${nf(D.rsi, 0)})`];
+  const FALTA = ['5% acima do fundo de 60 pregões', 'acima da média de 9', 'acima da média de 21', 'fundo mais alto', 'RSI voltando de 35 para 45'];
+  function moFolha(c, so) { const a = moA.find(y => y.x.c === c); if (!a) return; moF.c = c; const x = a.x, nm = nomeP(x, ult[c]);
+    $('moFT').textContent = 'Momento · ' + rot(x);
+    let h = '';
+    if (a.sem) h = `<p>${esc(nm)}: sem dado (${esc(a.sem)}). Sem os dados, o ativo fica no fim da lista.</p>`;
+    else { const d = a.d, bar = (v, m) => `<s><u style="width:${Math.max(0, Math.min(100, v / m * 100)).toFixed(0)}%"></u></s>`;
+      h = `<div class="moNt"><b>${a.nota}</b><span class="moE ${a.e}">${esc(a.et)}</span></div><p class="moFa">${esc(nm)}</p>` +
+        a.av.map(t => `<p class="moAv">⚠ ${esc(t)}</p>`).join('') +
+        `<h3>As 4 partes</h3>` +
+        `<div class="moPt"><b>Queda</b><i>${nf(a.qp, 0)} de ${MOM.qPts}</i>${bar(a.qp, MOM.qPts)}<small>${a.q > 0.0005 ? nf(a.q * 100, 0) + '% abaixo da ' : 'na '}${esc(d.hiTxt)} (${esc(nf(d.hi, d.hi < 20 ? 4 : 2))}). Conta a partir de ${MOM.qMin}% e enche em ${MOM.qMin + MOM.qFaixa}%; acima de ${MOM.qFora}% vale ${MOM.qForaPts}.</small></div>` +
+        `<div class="moPt"><b>Preço</b><i>${d.preco.p} de 25</i>${bar(d.preco.p, 25)}<small>${esc(d.preco.t[0].toUpperCase() + d.preco.t.slice(1))}${acao(x) ? ' (selo da ficha)' : moBTC(x) ? ' (rótulo do Ciclo)' : ''}.</small></div>` +
+        `<div class="moPt"><b>Virada</b><i>${a.vp} de 40</i>${bar(a.vp, 40)}<small>${a.ns} de 5 sinais, ${MOM.sinal} pontos cada.</small></div>` +
+        `<div class="moPt"><b>Empresa</b><i>${d.emp.p} de 10</i>${bar(d.emp.p, 10)}<small>${esc(d.emp.t[0].toUpperCase() + d.emp.t.slice(1))}${acao(x) ? ' (linha Empresa da ficha)' : ''}.</small></div>` +
+        (a.trava ? `<p class="moFa">Com 0 ou 1 sinal de virada a nota fica em no máximo ${MOM.trava}.</p>` : '') +
+        `<h3>Os 5 sinais de virada <small>(fechamentos diários)</small></h3><ul class="moSg">` +
+        SIGT(a.det).map((t, i) => `<li class="${a.s[i] ? 'ok' : 'no'}"><b aria-hidden="true">${a.s[i] ? '✓' : '✗'}</b><span><span class="sr">${a.s[i] ? 'sim: ' : 'não: '}</span>${esc(t)}</span></li>`).join('') + `</ul>` +
+        `<p class="moFa"><b>Falta:</b> ${esc(a.s.every(Boolean) ? 'nada' : FALTA.filter((t, i) => !a.s[i]).join(', '))}.` +
+        (a.sg.n ? ` ${a.sg.n}${a.sg.mais ? '+' : ''} ${a.sg.n === 1 ? 'pregão' : 'pregões'} seguidos com 3 ou mais sinais.` : '') + `</p>`; }
+    poeH($('moFC'), h);
+    $('moFG').hidden = !grafDe(c); $('moFF').hidden = !temFicha(x); $('moFG').parentElement.hidden = !grafDe(c) && !temFicha(x);
+    if (!so && window.__folha) window.__folha.abre($('moF')); }
+  $('moL').addEventListener('click', ev => { const b = ev.target.closest('.moR'); if (!b) return; const a = moA[+b.dataset.i]; if (a) moFolha(a.x.c); });
+  $('moFG').addEventListener('click', () => { const c = moF.c; if (c && grafDe(c)) abreGraf(grafDe(c)); });
+  $('moFF').addEventListener('click', () => { const n = moF.c && tipo(moF.c); if (!n || !temFicha(n)) return; n.t === 'cripto' ? abreFicha('BTC', 'BTC') : abreFicha(n.id, moF.c); });
+
+  // teste no passado: só Queda + Virada (não há histórico do selo). Calcula só ao abrir a sanfona; resultado em btc-mom-teste-v1 por 7 dias (cache ao vivo).
+  const MTK = 'btc-mom-teste-v1';
+  async function moVelasTeste(x) {
+    if (acao(x)) { const r = await fetch(`${VELA}?s=${encodeURIComponent(x.id)}`, {cache: 'no-store'}); if (!r.ok) return null; const j = await r.json(), D = j && j.tf && j.tf['1D'];
+      return Array.isArray(D) && D.length > 200 ? {C: D.map(v => v[4]), H: D.map(v => v[2]), J: MOM.jAcao} : null; }
+    if (moBTC(x)) { const s = window.__PRESS && window.__PRESS.ser; return s && s.c && s.c.length > 400 ? {C: s.c.slice(0, -1), H: s.h.slice(0, -1), J: MOM.jCripto} : null; }
+    const inst = x.base + '-' + (x.q === 'USDC' ? 'USDC' : 'USDT'), M = new Map(); let after = '';
+    for (let k = 0; k < 15; k++) { const r = await fetch(`https://www.okx.com/api/v5/market/history-candles?instId=${encodeURIComponent(inst)}&bar=1Dutc&limit=100${after ? '&after=' + after : ''}`, {cache: 'no-store'});
+      if (!r.ok) break; const j = await r.json(); if (!j || j.code !== '0' || !Array.isArray(j.data) || !j.data.length) break;
+      j.data.forEach(v => M.set(+v[0], [+v[4], +v[2]])); after = j.data[j.data.length - 1][0]; if (j.data.length < 100) break; }
+    const D = [...M.entries()].sort((a, b) => a[0] - b[0]); if (D.length < 400) return null; D.pop(); // tira o dia de hoje (ainda aberto)
+    return {C: D.map(v => v[1][0]), H: D.map(v => v[1][1]), J: MOM.jCripto}; }
+  // cada pregão usa só o que veio antes dele (máxima da janela, médias, RSI)
+  function moTesteAtivo(v) { const {C, H, J} = v, n = C.length, {S} = moSinais(C), R = {fi: [], nv: [], tudo: []}, ult = {fi: -1e9, nv: -1e9}, cond = {fi: [], nv: []};
+    let run = 0; const hi = new Array(n).fill(null), dq = [];
+    for (let i = 0; i < n; i++) { while (dq.length && dq[0] <= i - J) dq.shift(); while (dq.length && H[dq[dq.length - 1]] <= H[i]) dq.pop(); dq.push(i); if (i >= J - 1) hi[i] = H[dq[0]]; }
+    const saida = i => ({r30: i + MOM.h1 < n ? C[i + MOM.h1] / C[i] - 1 : null, r90: i + MOM.h2 < n ? C[i + MOM.h2] / C[i] - 1 : null,
+      dd: i + MOM.h2 < n ? Math.min(...C.slice(i, i + MOM.h2 + 1)) / C[i] - 1 : null});
+    for (let i = 0; i < n; i++) { const s = S[i]; run = s && nS(s) >= 3 ? run + 1 : 0; if (!s || !hi[i]) { cond.fi[i] = cond.nv[i] = false; continue; }
+      const q = 1 - C[i] / hi[i], qd = q * 100 >= MOM.tQueda; cond.fi[i] = qd && run >= MOM.firme; cond.nv[i] = qd && run >= 1 && run < MOM.firme;
+      R.tudo.push(saida(i));
+      ['fi', 'nv'].forEach(k => { if (cond[k][i] && !cond[k][i - 1] && i - ult[k] >= MOM.tEspaco) { ult[k] = i; R[k].push(saida(i)); } }); }
+    return R; }
+  const medi = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  const resumo = L => { const a30 = L.filter(c => c.r30 != null), a90 = L.filter(c => c.r90 != null);
+    return {n: L.length, n30: a30.length, n90: a90.length, s30: a30.length ? a30.filter(c => c.r30 > 0).length / a30.length : null, s90: a90.length ? a90.filter(c => c.r90 > 0).length / a90.length : null,
+      m30: medi(a30.map(c => c.r30)), m90: medi(a90.map(c => c.r90)), dd: medi(a90.map(c => c.dd)), pior: a90.length ? Math.min(...a90.map(c => c.dd)) : null}; };
+  let moTRod = false;
+  async function moTeste() { const box = $('moTC'), E = lista.map(tipo).filter(moEleg), chave = E.map(x => x.c).join(','), c0 = ler(MTK, null);
+    if (c0 && c0.chave === chave && Date.now() - c0.t < MOM.testeDias * 864e5) { moTPinta(c0); return; }
+    if (moTRod) return; moTRod = true;
+    try { const G = {fi: [], nv: [], tudo: []}, ok = [], sem = [];
+      for (let i = 0; i < E.length; i++) { const x = E[i]; box.innerHTML = `<p>Calculando ${i + 1} de ${E.length}: ${esc(rot(x))}…</p>`;
+        let v = null; try { v = await moVelasTeste(x); } catch (e) {} if (!v) { sem.push(rot(x)); continue; }
+        const R = moTesteAtivo(v); ['fi', 'nv', 'tudo'].forEach(k => G[k].push(...R[k])); ok.push(rot(x)); }
+      if (!ok.length) { box.innerHTML = '<p>Não consegui buscar as velas agora. Feche e abra de novo em instantes.</p>'; return; }
+      const o = {t: Date.now(), chave, ok, sem, fi: resumo(G.fi), nv: resumo(G.nv), tudo: resumo(G.tudo)}; por(MTK, o); moTPinta(o); }
+    finally { moTRod = false; } }
+  function moTPinta(o) { const pc = v => v == null ? '–' : nf(v * 100, 0) + '%', sp = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v) * 100, 0) + '%';
+    const L = [['Virada firme', o.fi], ['Virada nova', o.nv], ['Qualquer dia', o.tudo]];
+    const melhor = r => r.s90 != null && o.tudo.s90 != null && r.s90 > o.tudo.s90 && r.m90 > o.tudo.m90;
+    const fr = k => { const r = o[k], nm = k === 'fi' ? 'Virada firme' : 'Virada nova'; if (!r.n) return `${nm}: nenhum caso.`;
+      const cmp = `subiu em ${pc(r.s90)} das vezes em 90 pregões, contra ${pc(o.tudo.s90)} de qualquer dia; mediana ${sp(r.m90)} contra ${sp(o.tudo.m90)}`;
+      return `${nm}${r.n < MOM.poucos ? ' (poucos casos)' : ''}: ` + (melhor(r) ? `foi melhor que comprar em qualquer dia (${cmp}).` : `<span class="av">não foi melhor que comprar em qualquer dia</span> (${cmp}).`); };
+    $('moTC').innerHTML = `<p>Mesma conta de hoje, só com Queda (${MOM.tQueda}%+) e Virada, porque não há histórico do selo de preço. Velas diárias de cada ativo, sem olhar o futuro; novo caso só ${MOM.tEspaco} pregões depois do anterior. Em "qualquer dia", cada dia conta como um caso.</p>` +
+      `<table class="moTb"><thead><tr><th></th><th>casos</th><th>subiu em 30</th><th>subiu em 90</th><th>mediana em 90</th><th>pior queda no meio</th></tr></thead><tbody>` +
+      L.map(([t, r]) => `<tr><td>${t}${r !== o.tudo && r.n < MOM.poucos ? '<br><small>poucos casos</small>' : ''}</td><td>${nf(r.n, 0)}</td><td>${pc(r.s30)}</td><td>${pc(r.s90)}</td><td>${sp(r.m90)}</td><td>${sp(r.dd)}</td></tr>`).join('') + `</tbody></table>` +
+      `<p>${fr('fi')}</p><p>${fr('nv')}</p>` +
+      `<p>"Pior queda no meio" = a mediana da maior queda nos 90 pregões depois da entrada (a pior de todas: ${sp(o.fi.pior)} na firme, ${sp(o.nv.pior)} na nova).</p>` +
+      `<p class="av">Cuidado: a lista só tem empresas que você escolheu hoje, muitas porque deram certo. Isso melhora o resultado do teste; não garante o futuro.</p>` +
+      `<p><small>Ativos: ${esc(o.ok.join(', '))}${o.sem.length ? `. Sem velas agora: ${esc(o.sem.join(', '))}` : ''}. Calculado em ${new Date(o.t).toLocaleDateString('pt-BR')}; refaz depois de ${MOM.testeDias} dias.</small></p>`;
+    poeTx($('moTR'), o.fi.n ? `virada firme: subiu em ${pc(o.fi.s90)} em 90 pregões (qualquer dia: ${pc(o.tudo.s90)})` : 'sem casos'); }
+  $('moT').addEventListener('toggle', () => { if ($('moT').open) moTeste(); });
+  window.__moTesteAtivo = moTesteAtivo; window.__moSinais = moSinais; window.__moQuedaPts = moQuedaPts; // para conferir a conta (?debug)
 
   async function okx(x) {
     const r = await fetch('https://www.okx.com/api/v5/market/ticker?instId=' + x.id, {cache: 'no-store'}); if (!r.ok) throw 0;
@@ -9327,7 +9578,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const VEL = API.replace('cotacoes.js', 'velas.js');
   const media = (a, n, fim) => { if (fim < n) return null; let s = 0; for (let i = fim - n; i < fim; i++) s += a[i]; return s / n; };
   function grafDe(j) { const c = (j && Array.isArray(j.d) ? j.d : []).map(x => x[1]).filter(v => v > 0); if (c.length < 210) return null;
-    const N = c.length; return {m200: media(c, 200, N), m50: media(c, 50, N), m50a: media(c, 50, N - FL.incl), u: c[N - 1], d: j.d[N - 1][0]}; }
+    const N = c.length; return {m200: media(c, 200, N), m50: media(c, 50, N), m50a: media(c, 50, N - FL.incl), u: c[N - 1], d: j.d[N - 1][0],
+      c70: j.d.filter(x => x[1] > 0).slice(-70).map(x => [x[0], x[1]])}; } // v232: últimos 70 fechamentos com a data, para o Momento de Cotações
   async function busca(sym, forca) {
     const C = ler(), o = C[sym], ag = Date.now();
     const plhOk = o && o.plh && (o.plh.erro ? ag - o.plh.t < FL.erroH * 36e5 : true);
@@ -9490,6 +9742,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   window.__ficha = abre;
   // v206: cor do ⓘ = selo guardado (azul barata, cinza normal, vermelho cara; sem selo = cor normal)
   window.__fichaSelo = (sym, cod) => { const o = ler()[sym]; if (!o || !o.q) return null; try { return le(cod, o).selo.k || null; } catch (e) { return null; } };
+  // v232 (pedido 14): Momento de Cotações só lê a ficha guardada (selo, linha Empresa, avisos, máxima de 52 semanas, 70 fechamentos).
+  // __fichaLe(sym, cod) = {o, r} ou null; __fichaBusca(sym) = busca de sempre (12 h); __fichaVelas(sym) = só as velas (ficha antiga sem c70).
+  window.__fichaLe = (sym, cod) => { const o = ler()[sym]; if (!o || !o.q) return null; try { return {o, r: le(cod, o)}; } catch (e) { return null; } };
+  window.__fichaBusca = sym => busca(sym).catch(() => null);
+  window.__fichaVelas = async sym => { const g = await fetch(`${VEL}?s=${encodeURIComponent(sym)}&n=260`).then(r => r.json()).then(grafDe).catch(() => null); if (!g) return null;
+    const C = ler(); if (C[sym]) { C[sym].g = g; grava(C); } return g; };
   // busca as fichas das ações da lista, uma de cada vez, só as sem cópia de menos de 12 h (no máximo 1 rodada a cada FL.preMin minutos)
   let preT = 0, preRodando = false;
   window.__fichaPre = async itens => { if (preRodando || Date.now() - preT < FL.preMin * 60e3) return; preRodando = true; preT = Date.now();
@@ -9943,7 +10201,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 231; let ult = 0;
+(() => { const VERSAO = 232; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
