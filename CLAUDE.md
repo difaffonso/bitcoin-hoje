@@ -358,3 +358,13 @@ Commit para voltar: v237 = 221d0fc.
 - Só leitura: não muda a escada, os degraus nem o "Plano:". Palavras: forte / média(médio) / fraca(fraco), nunca "bom"; papel por extenso ("resistência forte", "suporte médio").
 - Onde aparece: Plano (linha menor t2 com a força nos degraus não vendidos, "se perder" e "compra esperando"; até 3 resistências média/forte entre o preço e o 1º degrau; #plTeto "Teto mais perto… Teto forte…"); folha #nfF (window.__nivAbre, abre por qualquer [data-nz]) com motivos ✓/✓✓/✗ e "Se chegar aqui, você teria" (respeita o olho); Sinais "Todos os níveis" (details.nzL, até 14 zonas a ±60%); Hoje #hjNv (zona média/forte mais forte a até 4%, LIM_NIV); Atenção agora (força no nome e "Perdeu suporte forte": fechou ontem acima e agora < 0,5% abaixo).
 - Globais: window.__nivF {t, p, Z}, __nivDe(v) (zona a até 1,5%), __nivRot(z, p). Classes novas com prefixo nz/nf/fz/plTeto/hjNv.
+
+## Pedido 18 (v239): sinais brigando
+Commit para voltar: v238 = 3438d41.
+- Calculado em faz, logo antes do Atenção agora (usa TP, cK/cS, tK, __nivF). Briga = dois sinais do MESMO assunto, um 'f' e o outro 'c', ao mesmo tempo. Assuntos (BA): Dinheiro grande (etf × cvd), EUA (b-cb × etf), Alavancagem (av × b-top), Ciclo × custo (ciclo × sth), Medo × fluxo (medo × cex/stab, vale o 1º com lado) e Suporte/Resistência × tendência (nível médio/forte a até 4% contra a tendência semanal). Sinal "sem dado" = assunto fora (nem briga nem "sem briga").
+- Só leitura: não entra no "Plano:", combinações, Curto prazo nem Simulador.
+- window.__brigas {t, L (brigas: nome, fa/co {n, s}, quer, res, dias), sem, fim}; window.__brigaH = bloco #sgBr (details.lgTp, data-id briga) logo depois do Cenário agora em "Todos os sinais".
+- btc-briga-v1 (estado do app, não dado do Diego): {on: começo de cada briga por chave id+lado, fim: resolvidas dos últimos 3 dias}. Só resolve se os dois lados têm dado agora; briga de menos de 1 dia some sem aviso.
+- Atenção agora: "Briga nova: A × B" com 1 a 3 dias de briga; "Briga resolvida (assunto): …" por 2 dias, cor do lado que venceu.
+- Hoje #hjBr (entre as camadas e #hjNv): "N sinais brigando" + até 2 assuntos e "e mais N"; bolinha meio cor('f') meio cor('c') do painel. Some sem briga.
+- Folha #brF (window.__brigaAbre, abre por qualquer [data-br]): cada briga com lado azul, lado vermelho, "Costuma querer dizer", "Resolve quando" e há quantos dias; "Sem briga: N assuntos" fechado. Classes novas com prefixo br/hjBr.

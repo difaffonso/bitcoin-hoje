@@ -125,6 +125,20 @@ button.plL::before{content:"";position:absolute;left:-8px;right:-8px;top:-9px;bo
 .nfL li.ok i{border-color:var(--nvTi);background:var(--nvTi);color:var(--nvCard);font-size:13px}.nfL b{display:block;font-size:16px}.nfL span{display:block;font-size:14px;color:var(--mut)}.nfL li:not(.ok) b{color:var(--mut)}
 .nfVt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 6px}.nfVt span{font-size:15px;color:var(--mut)}.nfVt b{font-size:20px}
 .nfLeg{margin:8px 0 0;font-size:13px !important;color:var(--mut)}
+/* v239: sinais brigando (Hoje #hjBr, Sinais #sgBr, folha #brF) */
+.hjBr{gap:10px;width:100%}.hjBr>i{width:14px;height:14px;flex:none;border-radius:50%}.hjBr>span{display:flex;flex-direction:column;flex:1;min-width:0}.hjBr>span b{font:700 17px/1.2 Gabarito,system-ui,sans-serif}
+.hjBr>span small{font:400 14px/1.3 Gabarito,system-ui,sans-serif}.hjBr>svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.brR{display:flex;flex-direction:column;gap:2px;width:100%;min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:transparent;color:var(--ink);text-align:left;font:400 15px/1.3 var(--ui);cursor:pointer}
+.brR b{font-weight:700;font-size:16px}.brR em,.brK em{font-style:normal}.brF{color:var(--nvFavT)}.brC{color:var(--nvConT)}
+.brH{margin:10px 0 0;font:600 13px/1.2 var(--ui);letter-spacing:.4px;color:var(--mut);text-transform:uppercase}
+.brSem{list-style:none;margin:0;padding:0;font-family:var(--ui)}.brSem li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--rule)}.brSem li:last-child{border-bottom:0}
+.brSem i,.brLd i{width:10px;height:10px;flex:none;border-radius:50%;background:var(--mut);margin-top:5px}.brSem i.f,.brLd.f i{background:var(--nvFavT)}.brSem i.c,.brLd.c i{background:var(--nvConT)}
+.brSem b{display:block;font-size:15px}.brSem span{display:block;font-size:14px;color:var(--mut)}.brLeg{margin:8px 0;font:400 13px/1.35 var(--ui);color:var(--mut)}
+.brI{margin:0 0 10px;font-size:15px;color:var(--mut)}.brK{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;padding:14px;border-radius:16px;background:var(--nvCard)}.brK.sel{outline:2px solid var(--nvTi)}
+.brKh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.brKh b{font-size:18px}.brKh span{font-size:14px;color:var(--mut)}
+.brLd{display:flex;gap:10px;align-items:flex-start}.brLd b{display:block;font-size:16px}.brLd.f b{color:var(--nvFavT)}.brLd.c b{color:var(--nvConT)}.brLd span{display:block;font-size:14px;color:var(--mut)}
+.brQ{margin:0;padding-top:10px;border-top:1px solid var(--rule);font-size:15px}.brRs{margin:0;font-size:14px;color:var(--mut)}.brRs b{color:var(--nvTi)}
+.brSd summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;border-top:1px solid var(--rule)}
 details.nzL{margin-top:6px}details.nzL summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 button.nzB{width:100%;min-height:44px;border:0;border-top:1px solid var(--rule);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 0}
 .lgSR small.nzforte{font-weight:700;color:var(--ink)}
@@ -1376,6 +1390,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="hjPn n" id="hjPn">
     <h2 class="hjV" id="hjV">Carregando…</h2>
     <div class="hjSet" id="hjSet"></div>
+    <button type="button" class="hjNv hjBr" id="hjBr" data-br="" hidden><i aria-hidden="true"></i><span><b id="hjBrT"></b><small id="hjBrS"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" class="hjNv" id="hjNv" hidden></button>
     <a class="hjBt" href="#plano" data-ir="plano"><span id="hjBtT">Ver o plano</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <p class="hjFed" id="hjFed" hidden></p>
@@ -1954,6 +1969,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 </div></div>
 </main>
 <!-- v225 (pedido 10): folha "Mudar plano" fora das telas, abre no Plano e na Posição -->
+<!-- v239: folha "Sinais brigando" (abre por [data-br] no Hoje e em Sinais) -->
+<div class="nvFolha" id="brF" hidden role="dialog" aria-modal="true" aria-labelledby="brFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="brFT">Sinais brigando</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="brB"></div>
+</div></div>
 <!-- v238: folha "Força do nível" (motivos de um suporte/resistência; abre por [data-nz] no Plano, Sinais e Hoje) -->
 <div class="nvFolha" id="nfF" hidden role="dialog" aria-modal="true" aria-labelledby="nfFT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="nfFT">Força do nível</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3801,7 +3821,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 238. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 239. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7521,6 +7541,54 @@ try { (() => {
         // v162 (pedido do Diego 09/12): "Atenção agora" no Início. Tudo o que mudou desde ontem ou está fora do normal agora aparece aqui,
         // com link para a tela do detalhe; o item some sozinho quando a situação acaba. Mudanças: comparadas com o último estado do dia anterior
         // aberto (btc-aviso-v1, cache ao vivo). Estados: calculados ao vivo a cada minuto.
+        // v239 (pedido 18): SINAIS BRIGANDO = dois sinais do mesmo assunto, um a favor (azul) e o outro contra (vermelho), ao mesmo tempo.
+        // Só leitura: não entra no "Plano:", combinações nem Curto prazo. btc-briga-v1 guarda o começo de cada briga e as resolvidas (estado do app, não dado do Diego).
+        try { const brC = t => t ? t[0].toUpperCase() + t.slice(1) : t, agB = Date.now(), DIA = 864e5;
+          const brX = id => id === 'ciclo' ? {id, k: cK || '', t: `Ciclo ${String(cS).toLowerCase()}` + (cK === 'f' ? ` (${I.nF} de ${I.F} sinais de fundo)` : cK === 'c' ? ` (${I.nT} de ${I.T} sinais de topo)` : '')} : TP.find(y => y.id === id) || null;
+          const brOk = x => !!x && !/sem dado/i.test(x.t), brPeg = ids => { let tem = false; for (const id of ids) { const x = brX(id); if (brOk(x)) { tem = true; if (x.k === 'f' || x.k === 'c') return {x, tem}; } } return {x: null, tem}; };
+          const brL = x => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(x.t) || /^(.*?):\s+(.*)$/.exec(x.t); return m ? {n: brC(m[1]), s: /^\d+$/.test(m[2]) ? 'índice ' + m[2] : m[2]} : {n: brC(x.t), s: ''}; };
+          const pl = t => /^(os|as) /.test(t), vb = (t, v) => t + ' ' + (pl(t) ? v + 'em' : v); // "os ETFs mudarem" / "o ciclo mudar"
+          // [id, nome, sinais do lado 1, sinais do lado 2 (vale o 1º com lado), nomes curtos, o que costuma querer dizer]
+          const BA = [['din', 'Dinheiro grande', ['etf'], ['cvd'], ['os ETFs', 'o mercado à vista'], 'Os fundos (ETFs) e o mercado à vista andam para lados opostos. O preço costuma andar de lado até um dos dois ceder.'],
+            ['eua', 'EUA', ['b-cb'], ['etf'], ['a Coinbase', 'os ETFs'], 'A compra na Coinbase e os ETFs discordam. Costuma ser troca de mãos dentro dos EUA; o sinal fica mais claro quando os dois se alinham.'],
+            ['alv', 'Alavancagem', ['av'], ['b-top'], ['os futuros', 'os grandes traders'], 'Os futuros (open interest com o preço) e os grandes traders da OKX apontam para lados opostos. Movimento puxado por futuros costuma ser instável.'],
+            ['cic', 'Ciclo × custo', ['ciclo'], ['sth'], ['o ciclo', 'o custo de curto prazo'], 'O ciclo e o custo de quem comprou recente discordam. Altas costumam travar perto do custo de quem comprou recente.'],
+            ['mf', 'Medo × fluxo', ['medo'], ['cex', 'stab'], ['o humor', 'o fluxo'], 'O humor do mercado e o dinheiro andam separados. Vale ver qual dos dois muda primeiro.']];
+          const BR = [], SEM = [], vivo = {}, cur = {}, ldW = k => k === 'f' ? 'a favor' : 'contra';
+          BA.forEach(([id, nome, ga, gb, cu, quer]) => { const a = brPeg(ga), b = brPeg(gb); if (!a.tem || !b.tem) return; vivo[id] = 1; cur[id] = [a.x ? a.x.k : '', b.x ? b.x.k : ''];
+            if (a.x && b.x && a.x.k !== b.x.k) { const af = a.x.k === 'f', cf = af ? cu[0] : cu[1], cc = af ? cu[1] : cu[0];
+              BR.push({id, ch: id + (af ? '+' : '-'), nome, fa: brL(af ? a.x : b.x), co: brL(af ? b.x : a.x), quer, res: `${brC(vb(cc, 'mudar'))} de lado (a favor) ou ${vb(cf, 'mudar')} de lado (contra).`}); }
+            else SEM.push({nome, k: a.x && b.x ? a.x.k : '', s: a.x && b.x ? `${brC(cu[0])} e ${cu[1]}: os dois ${ldW(a.x.k)}` : !a.x && !b.x ? `${brC(cu[0])} e ${cu[1]}: os dois sem lado` : `Só ${a.x ? cu[0] : cu[1]} ${pl(a.x ? cu[0] : cu[1]) ? 'têm' : 'tem'} lado (${ldW((a.x || b.x).k)})`}); });
+          // nível × tendência: nível médio/forte a até 4% contra a tendência semanal (suporte com tendência de baixa, resistência com tendência de alta)
+          const ZF = window.__nivF, ddZ = z => z.hi < p ? 1 - z.hi / p : z.lo > p ? z.lo / p - 1 : 0; let zNT = null;
+          if (ZF && ZF.Z) { vivo.nt = 1; const sup = tK === 'c', op = tK === 'c' ? z => z.hi < p : tK === 'f' ? z => z.lo > p : null;
+            zNT = op ? ZF.Z.filter(z => z.k !== 'fraca' && op(z) && ddZ(z) <= 0.04).sort((a, b) => b.n - a.n || ddZ(a) - ddZ(b))[0] || null : null;
+            if (zNT) { const z = zNT, dz = ddZ(z) * 100, N = {n: `${brC(window.__nivRot(z, p))} a ${nf(dz, dz < 10 ? 1 : 0)}%`, s: `${nivFx(z)} · ${z.n} motivos`, nz: Math.round(z.lo)},
+                T = {n: sup ? 'Tendência de baixa' : 'Tendência de alta', s: 'semanal: média de 50 semanas e RSI'};
+              BR.push({id: 'nt', ch: 'nt' + (sup ? '+' : '-'), nome: sup ? 'Suporte × tendência' : 'Resistência × tendência', fa: sup ? N : T, co: sup ? T : N, lo: z.lo, hi: z.hi, fx: nivFx(z),
+                quer: sup ? 'O suporte pode segurar um repique, mas a tendência ainda puxa para baixo.' : 'A tendência puxa para cima, mas a resistência perto costuma frear a subida.',
+                res: sup ? `perder ${nivFx(z)} (contra) ou a tendência virar (a favor).` : `passar de ${nivFx(z)} (a favor) ou a tendência virar (contra).`}); }
+            else SEM.push({nome: 'Nível × tendência', k: '', s: tK ? 'nenhum nível médio ou forte contra a tendência a até 4%' : 'tendência sem lado'}); }
+          // começo de cada briga e as resolvidas: resolve só se os dois lados têm dado agora; briga de menos de 1 dia some sem aviso
+          let BM = {}; try { BM = JSON.parse(localStorage.getItem('btc-briga-v1') || '{}') || {}; } catch (e) {}
+          const BON = BM.on || {}, BFIM = (BM.fim || []).filter(x => agB - x.t < 3 * DIA);
+          BR.forEach(b => { if (!BON[b.ch]) BON[b.ch] = {t: agB, nome: b.nome, lo: b.lo, hi: b.hi, fx: b.fx}; b.t0 = BON[b.ch].t; b.dias = Math.floor((agB - b.t0) / DIA); });
+          Object.keys(BON).forEach(ch => { if (BR.some(b => b.ch === ch)) return; const id = ch.slice(0, -1), um = ch.slice(-1) === '+', o = BON[ch]; if (!vivo[id]) return;
+            delete BON[ch]; if (agB - o.t < DIA) return;
+            let lado = '', txt = '';
+            if (id === 'nt') { lado = um ? (o.lo && p < o.lo ? 'c' : tK === 'f' ? 'f' : '') : (o.hi && p > o.hi ? 'f' : tK === 'c' ? 'c' : '');
+              txt = um && lado === 'c' && o.fx ? `perdeu o suporte de ${o.fx}` : !um && lado === 'f' && o.fx ? `passou da resistência de ${o.fx}` : lado ? `a tendência virou` : 'o nível ficou fraco ou longe'; }
+            else { const c = cur[id] || ['', ''], fav = um ? c[0] : c[1], con = um ? c[1] : c[0]; lado = fav === 'c' ? 'c' : con === 'f' ? 'f' : '';
+              txt = lado === 'f' ? 'o lado contra virou a favor' : lado === 'c' ? 'o lado a favor virou contra' : 'um lado ficou sem sinal'; }
+            BFIM.push({t: agB, nome: o.nome, lado, txt}); });
+          try { localStorage.setItem('btc-briga-v1', JSON.stringify({on: BON, fim: BFIM})); } catch (e) {}
+          window.__brigas = {t: agB, L: BR, sem: SEM, fim: BFIM};
+          const abB = (window.__lgAb || new Set()).has('briga');
+          window.__brigaH = !BR.length && !SEM.length ? '' : `<details class="lgTp lgR brS" data-id="briga" id="sgBr"${abB ? ' open' : ''}><summary><span>Sinais brigando</span><b class="lgS">${BR.length ? `${BR.length} de ${BR.length + SEM.length}` : 'nenhum'}</b></summary>` +
+            BR.map(b => `<button type="button" class="brR" data-br="${b.ch}"><b>${esc(b.nome)}</b><span><em class="brF">${esc(b.fa.n)}</em> × <em class="brC">${esc(b.co.n)}</em></span></button>`).join('') +
+            (SEM.length ? `<p class="brH">Sem briga</p><ul class="brSem">${SEM.map(x => `<li><i class="${x.k}" aria-hidden="true"></i><div><b>${esc(x.nome)}</b><span>${esc(x.s)}</span></div></li>`).join('')}</ul>` : '') +
+            '<p class="brLeg">Compara só sinais do mesmo assunto. Azul = a favor do preço · vermelho = contra. Leitura: não muda a escada nem o "Plano:".</p></details>';
+        } catch (e) { console.error(e); window.__brigas = null; window.__brigaH = ''; }
         try { const AV = [], av = (t, k, ir, alvo) => AV.push({t, k, ir, alvo}), perto = (v, x) => v > 0 && Math.abs(p / v - 1) <= x;
           const hjL = new Date().toLocaleDateString('sv'), dTP = TP.find(x => x.id === 'dolar'), SN = {c: cS, t: tS, s: sS, on: ON.map(x => x.n), w: WYL && !WYL.W.velho ? WYL.fase : '', d: dTP ? dTP.k : ''};
           let AM = {}; try { AM = JSON.parse(localStorage.getItem('btc-aviso-v1') || '{}') || {}; } catch (e) {}
@@ -7557,6 +7625,9 @@ try { (() => {
           try { const d1 = I.d1, ont = d1 && d1.length > 2 ? d1[d1.length - 2][4] : 0, ZF = window.__nivF;
             const zp = ZF && ont > 0 ? ZF.Z.filter(z => z.k === 'forte' && ont >= z.lo && p < z.lo * 0.995 && p > z.lo * 0.9).sort((a, b) => b.lo - a.lo)[0] : null;
             if (zp) av(`Perdeu suporte forte (${nivFx(zp)}): ${abaixo[0] ? 'próximo em ' + mil(abaixo[0].v) : 'sem suporte perto'}`, 'c', 'sinais', 'sgSR'); } catch (e) {}
+          // v239: briga que já dura 1 dia (até 3) e briga resolvida nos últimos 2 dias
+          try { const BG = window.__brigas; if (BG) { BG.L.filter(b => b.dias >= 1 && b.dias < 3).forEach(b => av(`Briga nova: ${b.fa.n} × ${b.co.n}`, '', 'sinais', 'sgBr'));
+            BG.fim.filter(x => Date.now() - x.t < 2 * 864e5).forEach(x => av(`Briga resolvida (${x.nome}): ${x.txt}${x.lado ? x.lado === 'f' ? ' (a favor)' : ' (contra)' : ''}`, x.lado, 'sinais', 'sgBr')); } } catch (e) {}
           if (WYL && WYL.spAnd) av(`Wyckoff: possível Spring em andamento (voltar acima de ${mil(WYL.A.sup)} até ${new Date(WYL.A.sp.prazo - 864e5).toISOString().slice(5, 10).split('-').reverse().join('/')})`, '', 'inicio', 'lgCam'); // v182
           if (PR && PR.v >= LIM.pressao) av(`Pressão de capitulação ${PR.nivel.toLowerCase()} (${nf(PR.v, 1)})`, '', 'capitulacao');
           if (I.luzes >= 2) av(`Sinais de capitulação: ${I.luzes} de 4 acesos`, '', 'capitulacao');
@@ -7712,7 +7783,7 @@ try { (() => {
     // v159: o Início fica só com o "O que está acontecendo"; o resto vai para a aba Sinais (#sgC)
     const SGID = {Ciclo: 'sgCiclo', 'Tendência': 'sgTend', 'Ordens esperando': 'sgLivro', 'Preço realizado': 'sgReal'}, sid = b => SGID[b.n] ? ` id="${SGID[b.n]}"` : '';
     el.hidden = false; el.innerHTML = `<p class="lgK">Leitura geral</p>` + AVH + CAM;
-    const el2 = $('sgC'); if (el2) { el2.hidden = false; el2.innerHTML = CN +
+    const el2 = $('sgC'); if (el2) { el2.hidden = false; el2.innerHTML = CN + (window.__brigaH || '') +
       B.filter(b => !b.so).map(b => b.sanf ? `<details class="lgTp lgR" data-id="${b.id}"${sid(b)}${(window.__lgAb || new Set()).has(b.id) ? ' open' : ''}><summary><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b></summary><p>${esc(b.sanf)}</p></details>` : b.fbtc ? `<a class="lgL"${sid(b)} href="#sinais" data-fbtc="livro"><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b><small class="lgSub">Toque para ver na Ficha do Bitcoin ›</small></a>` : `<a class="lgL"${sid(b)} href="#${b.ir}" data-ir="${b.ir}"${b.alvo ? ` data-alvo="${b.alvo}"` : ''}><span>${esc(b.n)}</span><b class="lgS ${b.k}">${esc(b.s)}</b>${b.sub ? `<small class="lgSub">${esc(b.sub)}</small>` : ''}${b.sub2 ? `<small class="lgSub">${esc(b.sub2)}</small>` : ''}</a>`).join('') +
       `<p class="lgX">${esc(sin)}</p>` + (mu ? `<div class="lgMs" id="sgSR"><span class="lgMt">Suporte e resistência · agora ${mil(pa)}</span>${mu}</div>` : '') +
       `<details class="lgD"${abre ? ' open' : ''}><summary>Ver os números</summary><ul>${B.map(b => `<li><b>${esc(b.n)}:</b> ${esc(b.d)}</li>`).join('')}</ul>` +
@@ -10182,6 +10253,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : '';
       return `<a href="#sinais" data-ir="sinais" style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')} (${lado(k)})">${camTx(n, o)}</a>`; };
     $('hjSet').innerHTML = Rs ? it('Ciclo', Rs.ciclo) + it('Tendência', Rs.tend) + it('Curto prazo', Rs.curto) : '';
+    // v239: "N sinais brigando" só quando há briga; a bolinha meio a favor, meio contra usa as cores do painel
+    { const el = $('hjBr'), BG = window.__brigas, L = BG && BG.L ? BG.L : []; el.hidden = !L.length;
+      if (L.length) { $('hjBrT').textContent = L.length > 1 ? `${L.length} sinais brigando` : '1 sinal brigando';
+        $('hjBrS').textContent = L.slice(0, 2).map(b => b.nome[0].toLowerCase() + b.nome.slice(1)).join(' · ') + (L.length > 2 ? ` e mais ${L.length - 2}` : '');
+        el.querySelector('i').style.background = `linear-gradient(90deg, ${cor('f')} 50%, ${cor('c')} 50%)`;
+        el.setAttribute('aria-label', `${$('hjBrT').textContent}: ${$('hjBrS').textContent}. Toque para ver.`); } }
     const pc = window.__idxF && window.__idxF.planoC; $('hjBtT').textContent = pc ? pc.t : 'Ver o plano';
     // v238: nível médio ou forte a até 4% do preço (o mais forte; empate, o mais perto). Toque abre a folha dos motivos
     { const el = $('hjNv'), ZF = window.__nivF, p = Rs && Rs.p > 0 ? Rs.p : 0, dd = z => z.hi < p ? 1 - z.hi / p : z.lo > p ? z.lo / p - 1 : 0;
@@ -10469,6 +10546,20 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (el.hidden && window.__folha) window.__folha.abre(el); };
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-nz]'); if (!b) return; ev.preventDefault(); window.__nivAbre(b.dataset.nz); });
 
+  // ---------- v239: SINAIS BRIGANDO: folha com cada briga (lado a favor, lado contra, o que costuma querer dizer e quando resolve)
+  window.__brigaAbre = ch => { const BG = window.__brigas, el = $('brF'); if (!BG || !el) return;
+    const ld = (k, o) => `<div class="brLd ${k}"><i aria-hidden="true"></i><div><b>${esc(o.n)}</b>${o.s ? `<span>${esc(o.s)}</span>` : ''}</div></div>`;
+    const ha = d => d < 1 ? 'desde hoje' : d === 1 ? 'há 1 dia' : `há ${d} dias`;
+    $('brB').innerHTML = '<p class="brI">Sinais do mesmo assunto apontando para lados opostos. É onde pede mais cuidado.</p>' +
+      (BG.L.length ? BG.L.map(b => `<div class="brK${b.ch === ch ? ' sel' : ''}" id="brK-${b.ch.replace(/\W/g, '')}"><div class="brKh"><b>${esc(b.nome)}</b><span>${ha(b.dias || 0)}</span></div>` +
+        ld('f', b.fa) + ld('c', b.co) + `<p class="brQ">Costuma querer dizer: ${esc(b.quer[0].toLowerCase() + b.quer.slice(1))}</p><p class="brRs"><b>Resolve quando:</b> ${esc(b.res)}</p></div>`).join('')
+        : '<p class="brQ">Nenhuma briga agora: os sinais de cada assunto apontam para o mesmo lado ou estão sem lado.</p>') +
+      (BG.sem.length ? `<details class="brSd"><summary>Sem briga: ${BG.sem.length} ${BG.sem.length > 1 ? 'assuntos' : 'assunto'}</summary><ul class="brSem">${BG.sem.map(x => `<li><i class="${x.k}" aria-hidden="true"></i><div><b>${esc(x.nome)}</b><span>${esc(x.s)}</span></div></li>`).join('')}</ul></details>` : '') +
+      '<p class="nfLeg">Azul = a favor do preço · vermelho = contra. Leitura, não alvo: não muda a escada nem o "Plano:".</p>';
+    if (el.hidden && window.__folha) window.__folha.abre(el);
+    const k = ch && document.getElementById('brK-' + ch.replace(/\W/g, '')); if (k && k.scrollIntoView) setTimeout(() => k.scrollIntoView({block: 'nearest'}), 60); };
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-br]'); if (!b) return; ev.preventDefault(); window.__brigaAbre(b.dataset.br); });
+
   // ---------- EXPLORAR: números de hoje e todas as telas
   const barra = (fr, cor, marca) => `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="18" x2="130" y2="18" stroke="${C.ceu}" stroke-width="10" stroke-linecap="round"/>` +
     `<line x1="6" y1="18" x2="${(6 + 124 * Math.max(0, Math.min(1, fr))).toFixed(1)}" y2="18" stroke="${cor}" stroke-width="10" stroke-linecap="round"/>` +
@@ -10527,7 +10618,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 238; let ult = 0;
+(() => { const VERSAO = 239; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
