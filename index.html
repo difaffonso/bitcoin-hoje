@@ -137,6 +137,12 @@ button.plL::before{content:"";position:absolute;left:-8px;right:-8px;top:-9px;bo
 .tpC>i{width:12px;height:12px;flex:none;border-radius:50%;background:var(--mut);margin-top:4px}.tpC.f>i{background:var(--nvFavT)}.tpC.c>i{background:var(--nvConT)}
 .tpC>div{flex:1;min-width:0}.tpC p{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:16px}.tpC.f p b:first-child{color:var(--nvFavT)}.tpC.c p b:first-child{color:var(--nvConT)}
 .tpC span{display:block;font-size:14px;color:var(--mut)}.tpC em{display:block;font-style:normal;font-size:14px}
+/* v241: leituras do Hoje em sanfona (#hjLe): fechada ao abrir o app; com 1 leitura mostra direto */
+.hjLe{display:flex;flex-direction:column;gap:10px}.hjLeC{display:flex;flex-direction:column;gap:10px}
+.hjLe.um>.hjLeB{display:none}.hjLe.dois:not(.ab)>.hjLeC{display:none}
+.hjLe.dois.ab{gap:0;border:2px solid currentColor;border-radius:14px}.hjLe.dois.ab>.hjLeB{border:0}.hjLe.dois.ab>.hjLeB>svg{transform:rotate(180deg)}
+.hjLe.dois.ab>.hjLeC{gap:0}.hjLe.dois.ab>.hjLeC>.hjNv{border:0;border-top:1px solid currentColor;border-radius:0;width:auto;margin:0 12px;padding:8px 2px}
+.hjLeB>i{width:14px;height:14px;flex:none;border-radius:50%}
 /* v239: sinais brigando (Hoje #hjBr, Sinais #sgBr, folha #brF) */
 .hjBr{gap:10px;width:100%}.hjBr>i{width:14px;height:14px;flex:none;border-radius:50%}.hjBr>span{display:flex;flex-direction:column;flex:1;min-width:0}.hjBr>span b{font:700 17px/1.2 Gabarito,system-ui,sans-serif}
 .hjBr>span small{font:400 14px/1.3 Gabarito,system-ui,sans-serif}.hjBr>svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1402,9 +1408,13 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="hjPn n" id="hjPn">
     <h2 class="hjV" id="hjV">Carregando…</h2>
     <div class="hjSet" id="hjSet"></div>
+    <div class="hjLe" id="hjLe" hidden>
+    <button type="button" class="hjNv hjBr hjLeB" id="hjLeB" aria-expanded="false" aria-controls="hjLeC"><i aria-hidden="true"></i><span><b id="hjLeT"></b><small id="hjLeS"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <div class="hjLeC" id="hjLeC">
     <button type="button" class="hjNv hjBr" id="hjBr" data-br="" hidden><i aria-hidden="true"></i><span><b id="hjBrT"></b><small id="hjBrS"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" class="hjNv" id="hjNv" hidden></button>
     <button type="button" class="hjNv hjBr hjTp" id="hjTp" data-tp="" hidden><svg class="hjTpI" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b id="hjTpT"></b><small id="hjTpS"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div></div>
     <a class="hjBt" href="#plano" data-ir="plano"><span id="hjBtT">Ver o plano</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <p class="hjFed" id="hjFed" hidden></p>
   </div>
@@ -3839,7 +3849,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 240. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 241. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -10319,8 +10329,16 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     // v238: nível médio ou forte a até 4% do preço (o mais forte; empate, o mais perto). Toque abre a folha dos motivos
     { const el = $('hjNv'), ZF = window.__nivF, p = Rs && Rs.p > 0 ? Rs.p : 0, dd = z => z.hi < p ? 1 - z.hi / p : z.lo > p ? z.lo / p - 1 : 0;
       const z = ZF && p ? ZF.Z.filter(z => z.k !== 'fraca' && !(z.lo <= p && z.hi >= p) && dd(z) <= LIM_NIV).sort((a, b) => b.n - a.n || dd(a) - dd(b))[0] : null;
-      el.hidden = !z; if (z) { const rt = window.__nivRot(z, p); el.dataset.nz = String(Math.round(z.lo));
+      el.hidden = !z; if (z) { const rt = window.__nivRot(z, p); el.dataset.nz = String(Math.round(z.lo)); el.dataset.cu = rt;
         el.textContent = `${rt[0].toUpperCase() + rt.slice(1)} a ${nfm(dd(z) * 100, dd(z) < 0.1 ? 1 : 0)}%: ${fxS(z)} (${z.n} motivos)`; el.setAttribute('aria-label', el.textContent + '. Toque para ver os motivos.'); } }
+    // v241: as leituras de baixo (brigas, nível, tempo) numa sanfona. 2 ou mais: fechada ao abrir o app, toque abre (só nesta sessão). 1: mostra direto. 0: nada
+    { const le = $('hjLe'), Ls = [['hjBr', () => $('hjBrT').textContent.toLowerCase()], ['hjNv', () => $('hjNv').dataset.cu || ''], ['hjTp', () => 'dia ' + nfm(window.__tempo.cic.d)]].filter(x => !$(x[0]).hidden), n = Ls.length;
+      le.hidden = !n; le.classList.toggle('um', n === 1); le.classList.toggle('dois', n > 1); le.classList.toggle('ab', n > 1 && !!window.__leAb);
+      if (n > 1) { $('hjLeT').textContent = `${n} leituras`; $('hjLeS').textContent = Ls.map(x => x[1]()).filter(Boolean).join(' · ');
+        $('hjLeB').querySelector('i').style.background = `linear-gradient(90deg, ${cor('f')} 50%, ${cor('c')} 50%)`;
+        $('hjLeB').setAttribute('aria-expanded', window.__leAb ? 'true' : 'false');
+        $('hjLeB').setAttribute('aria-label', `${n} leituras: ${$('hjLeS').textContent}. ${window.__leAb ? 'Toque para fechar' : 'Toque para abrir'}.`);
+        if (!le.dataset.on) { le.dataset.on = '1'; $('hjLeB').addEventListener('click', () => { window.__leAb = !window.__leAb; if (window.__nvPinta) window.__nvPinta(); else painelHoje(); }); } } }
     const fd = $('hjFed'); fd.hidden = !(Rs && Rs.fed); fd.textContent = Rs && Rs.fed ? Rs.fed : '';
     const n = +window.__avN || 0, nb = $('hjN'), sino = $('hjSino'); nb.hidden = !n; nb.textContent = n > 9 ? '9+' : String(n);
     sino.setAttribute('aria-label', n ? `${n} ${n > 1 ? 'avisos' : 'aviso'}` : 'Avisos');
@@ -10698,7 +10716,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 240; let ult = 0;
+(() => { const VERSAO = 241; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

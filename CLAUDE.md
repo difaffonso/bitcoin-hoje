@@ -378,3 +378,11 @@ Commit para voltar: v239 = 2d5a617.
 - Hoje: "há N dias" embaixo de cada camada (camTx, .camH); #hjTp "Dia N depois do topo · fundos passados: entre A e B dias" só de A−90 a B+180 dias; toque abre a folha #tpF (window.__tempoAbre, [data-tp]) com a régua e cada camada.
 - Sinais: os quadrinhos Ciclo/Tendência/Curto prazo do "O que está acontecendo" ganham "há N dias".
 - Atenção agora: "Passou do tempo típico do fundo" (até 120 dias depois de B); "Tendência … perto da mais longa" (≥ 85%) ou "mais longa que nos ciclos passados".
+
+## Pedido 20 (v241): leituras do Hoje em sanfona
+Commit para voltar: v240 = b4146b5.
+- #hjBr (brigas), #hjNv (nível) e #hjTp (tempo) ficam dentro de #hjLe/#hjLeC. Cada um continua decidindo sozinho se aparece; a sanfona só junta os visíveis.
+- 2 ou mais visíveis: cabeçalho #hjLeB "N leituras" + resumo curto (brigas em minúsculas · rótulo do nível em #hjNv.dataset.cu · "dia N"), bolinha meio a favor/meio contra, seta para baixo. Classe .dois; aberta = .ab (caixa com borda, linhas separadas por filete).
+- Sempre começa fechada ao abrir o app: window.__leAb só na memória da sessão, sem localStorage. Toque alterna e chama __nvPinta (o gráfico se reajusta ao novo tamanho do painel).
+- 1 visível: .um, mostra a linha direto, sem cabeçalho. 0: #hjLe escondido.
+- CSS prefixo hjLe.
