@@ -41,8 +41,10 @@ main[data-tela] .nvTopo h1::before{content:none;display:none}
 .hjPn.b{background:var(--nvA3);color:#FFFFFF}.hjPn.c{background:#B3261E;color:#FFFFFF}.hjPn.n{background:var(--nvCeu);color:var(--nvTi)}
 .hjV{font:800 46px/48px Gabarito,system-ui,sans-serif;letter-spacing:-.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hjSet{display:flex;justify-content:space-between;gap:6px}
-.hjSet a{display:flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;font:600 16px/1.2 Gabarito,system-ui,sans-serif}
-.hjSet svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.hjSet a{display:flex;align-items:flex-start;gap:6px;min-height:44px;min-width:0;flex:0 1 auto;text-decoration:none;font:600 16px/1.2 Gabarito,system-ui,sans-serif}
+.camDot{width:10px;height:10px;flex:none;border-radius:50%;background:currentColor;margin-top:5px}
+.camTx{display:flex;flex-direction:column;min-width:0}
+.camTx small{font:400 14px/1.25 Gabarito,system-ui,sans-serif;color:inherit}
 .hjBt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;box-sizing:border-box;padding:0 18px 0 22px;border-radius:28px;background:#FFFFFF;color:#0B2A70;text-decoration:none;font:700 19px/1.2 Gabarito,system-ui,sans-serif}
 .hjBt svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .hjPn.c .hjBt{color:#B3261E}.hjPn.n .hjBt{color:#0B1B3F;border:2px solid var(--nvTi)}
@@ -363,8 +365,7 @@ details.psEsc{margin-top:4px}details.psEsc>summary .psH{font-size:16px;font-weig
 .psFoto p{margin:4px 0 0;font:800 28px/32px Gabarito,system-ui,sans-serif}
 .psFoto.x p{font:400 16px/22px Gabarito,system-ui,sans-serif}
 .psSet{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
-.psSet span{display:flex;align-items:center;gap:4px;font:600 16px/1.2 Gabarito,system-ui,sans-serif}
-.psSet svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.psSet>span{display:flex;align-items:flex-start;gap:6px;min-width:0;flex:0 1 auto;font:600 16px/1.2 Gabarito,system-ui,sans-serif}
 .psFr{margin:14px 0 0;font:700 19px/25px Gabarito,system-ui,sans-serif}
 .psNt{display:block;margin-top:14px;font-size:16px!important;color:var(--nvTi)}
 .nvFolha summary{min-height:44px;display:flex;align-items:center}.nvFolha label.ck{min-height:44px;display:inline-flex;align-items:center}.nvFolha button.x{min-width:44px}
@@ -3776,7 +3777,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 236. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 237. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -10024,7 +10025,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // v236 (pedido 16): "DXY 98,4 ↑1,2% 7d" (window.__dolar, o mesmo do tópico dolar); a cor é a do tópico, não a do índice
   const dxyTxt = () => { const D = window.__dolar; if (!(D && D.v > 0)) return '';
     return 'DXY ' + D.v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + (D.v7 != null ? ` ${D.v7 > 0 ? '↑' : D.v7 < 0 ? '↓' : ''}${Math.abs(D.v7).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}% 7d` : ''); };
-  const SETA = {f: '<path d="M12 20V5M5 12l7-7 7 7"/>', c: '<path d="M12 4v15M5 12l7 7 7-7"/>', '': '<path d="M5 12h14"/>'};
+  // v237: camada do Hoje = ponto + nome + valor em minúsculas (sem seta: seta só para direção de preço)
+  const camTx = (n, o) => `<i class="camDot" aria-hidden="true"></i><span class="camTx" aria-hidden="true">${esc(n)}<small>${esc(o && o.s ? o.s.toLowerCase() : 'sem dado')}</small></span>`;
   function pintaHoje() {
     const box = $('hjGr'), svg = $('hjSvg'); if (!box || !svg) return;
     const W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 80) return;
@@ -10107,7 +10109,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const cor = k => cat === 'n' ? (k === 'f' ? C.favN : k === 'c' ? C.conN : C.tinta) : cat === 'c' ? (k === 'f' ? CL.fav : k === 'c' ? CL.v1 : '#FFFFFF') : (k === 'f' ? C.fav : k === 'c' ? C.con : '#FFFFFF');
     const lado = k => k === 'f' ? 'a favor' : k === 'c' ? 'contra' : 'neutro';
     const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : '';
-      return `<a href="#sinais" data-ir="sinais" style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')} (${lado(k)})"><svg viewBox="0 0 24 24" aria-hidden="true">${SETA[k]}</svg>${esc(n)}</a>`; };
+      return `<a href="#sinais" data-ir="sinais" style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')} (${lado(k)})">${camTx(n, o)}</a>`; };
     $('hjSet').innerHTML = Rs ? it('Ciclo', Rs.ciclo) + it('Tendência', Rs.tend) + it('Curto prazo', Rs.curto) : '';
     const pc = window.__idxF && window.__idxF.planoC; $('hjBtT').textContent = pc ? pc.t : 'Ver o plano';
     const fd = $('hjFed'); fd.hidden = !(Rs && Rs.fed); fd.textContent = Rs && Rs.fed ? Rs.fed : '';
@@ -10115,12 +10117,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     sino.setAttribute('aria-label', n ? `${n} ${n > 1 ? 'avisos' : 'aviso'}` : 'Avisos');
     const av = $('avTop'), vz = $('hjAvV'); if (vz) vz.hidden = !!(av && !av.hidden);
   }
-  // v223: a mesma leitura do Hoje (veredito e 3 setas) para a tela Anotar; cores do painel do Hoje (água / caro / normal)
+  // v223: a mesma leitura do Hoje (veredito e 3 camadas) para a tela Anotar; cores do painel do Hoje (água / caro / normal)
   window.__nvVer = () => { temaNv(); const Rs = window.__resumo; if (!Rs) return null; const cS = Rs.ciclo.s, tS = Rs.tend.s;
     const cat = /^(Barato|Perto do barato|Esticado p\/ baixo)$/.test(cS) ? 'b' : /^(Caro|Esticado)$/.test(cS) ? 'c' : 'n', dir = tS === 'De alta' ? 'up' : tS === 'De baixa' ? 'dn' : 'eq';
     const V = {b: {up: 'Barato e subindo', dn: 'Barato, mas caindo', eq: 'Barato e parado'}, c: {up: 'Caro e subindo', dn: 'Caro, mas caindo', eq: 'Caro e parado'}, n: {up: 'Normal, subindo', dn: 'Normal, caindo', eq: 'Normal e parado'}};
     const cor = k => cat === 'n' ? (k === 'f' ? C.favN : k === 'c' ? C.conN : C.tinta) : cat === 'c' ? (k === 'f' ? CL.fav : k === 'c' ? CL.v1 : '#FFFFFF') : (k === 'f' ? C.fav : k === 'c' ? C.con : '#FFFFFF');
-    const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : ''; return `<span style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')}"><svg viewBox="0 0 24 24" aria-hidden="true">${SETA[k]}</svg>${esc(n)}</span>`; };
+    const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : ''; return `<span style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')}">${camTx(n, o)}</span>`; };
     return {cat, v: V[cat][dir], set: it('Ciclo', Rs.ciclo) + it('Tendência', Rs.tend) + it('Curto prazo', Rs.curto)}; };
   // sino: painel com o "Atenção agora" de hoje (#avTop: links, × e "Mostrar dispensados" seguem funcionando)
   (() => { const pn = $('hjAv'), ab = $('hjSino'); if (!pn || !ab) return;
@@ -10409,7 +10411,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 236; let ult = 0;
+(() => { const VERSAO = 237; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
