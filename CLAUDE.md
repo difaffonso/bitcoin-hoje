@@ -31,6 +31,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - Números do Diego só no localStorage do iPhone, nunca no código. Credenciais de corretora nunca vão para o app.
 - Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1, btc-ficha-v2, btc-livro-v1, btc-mom-v1, btc-mom-teste-v1 (v232).
 - v228: btc-ath-v1 (máxima histórica das ações da Projeção) também é cache ao vivo.
+- v236: btc-dxy-v1 (velas do DXY para a linha do Gráfico) também é cache ao vivo.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
 ## Plano de ciclo (o app deve respeitar)
@@ -345,3 +346,7 @@ Commit para voltar: v234 = 3ef00f8 (git revert do commit "v235: …" ou checkout
 - ?g= do widget: o Gráfico é um <script type="module"> que espera a abertura rápida (await de até 11 s) antes de se montar, então window.__grTem não existia quando Cotações lia o ?g= e todo ativo só da lista caía em Cotações (e o nome não chegava ao seletor). Agora: ativo do GRAF ou da lista abre a aba Gráfico na hora, window.__gIni = código (o Gráfico troca ao se montar) e abreGraf espera até 18 s; o Gráfico dispara 'grafico-pronto' e Cotações dá os nomes/liga as linhas (posGraf). Regra: nada fora do módulo pode contar com window.__gr* na carga; usar o evento.
 - api/velas.js: aceita câmbio só no formato ^[A-Z]{3}=$ (o resto da regra igual). Câmbio = 24 h nos dias úteis (barras de 30 min do dia inteiro, não 9h30–16h); 4h = 6 velas por dia no relógio de Nova York, cada uma começando no início do bloco (0h, 4h…; a CNBC não tem barras de toda hora); conferido em 20/12: BRL= e EUR= com os 5 tempos; "aberto" = barra com menos de 45 min. No app: selo "mercado aberto/fechado" e texto da fonte próprios; tempo sem velas = "sem dado neste tempo" só nele.
 - Ficha: BANCO (MS, JPM, BAC, GS, WFC, C, ITUB4, BBDC4, BBAS3, BPAC11) = aviso "Banco: dívida alta é normal no setor" (+ frase na linha Empresa); conta igual. FUNDO (QQQ, SPY, VOO, IVV, DIA, IWM, SMH, XLE, URA, EWZ, ARKK, GLD, SLV, IBIT, TLT, BOVA11, IVVB11, HASH11): sem P/L (não chama ?q=plh), Empresa, Lucro nem aviso de prejuízo; selo "Fundo: sem selo de preço" e "Fundo que segue o Nasdaq 100: não tem lucro próprio."; 52 semanas, gráfico, dividendo e valor de mercado continuam. Momento: fundo = Preço 8 (seloOutro), Empresa 5 (empSem) com texto "fundo: …".
+
+## Pedido 16 (v236): dólar (DXY)
+Commit para voltar: v235 = 52f8494.
+- v236: tópico Dólar (DXY) próprio, correlação 30 pregões, cor só com correlação ≤ −0,3 (LIM.dxyInv); bolha Dólar ↑/↓ em Sinais; linha DXY no Gráfico do BTC (assunto Preço, desligada); chave dxy em btc-hoje-num-v1; item no Atenção agora; dólar vermelho tira o 'acelerar' do Plano; DXY saiu do tópico Bolsa.

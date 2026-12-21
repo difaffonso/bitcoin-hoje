@@ -532,6 +532,7 @@ footer{font-size:14px;color:var(--mut)}
 .ferrs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ferrs button.ima[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--ink);font-weight:600}
 .tvCam{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+.tvDxyE{position:absolute;left:0;top:0;bottom:0;width:44px;pointer-events:none;z-index:2}.tvDxyE span,.tvDxyE b{position:absolute;left:4px;transform:translateY(-50%);font:500 11px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;opacity:.9}.tvDxyE b{font-weight:700;transform:none}
 .tvCam .vl{position:absolute;top:0;width:0;border-left:var(--vlw,2px) solid var(--s1);transform:translateX(calc(var(--vlw,2px) / -2))}
 .tvCam .vl.marc{border-left-width:var(--vlwM,4px);transform:translateX(calc(var(--vlwM,4px) / -2))}
 .espB{margin:2px 0 8px}.espB summary{font-size:14px;color:var(--mut);cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}
@@ -2838,8 +2839,8 @@ $('etfNota').textContent = EF.vivo ? `Valores diários em US$ milhões, da Farsi
 const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // LIM = cortes das camadas e combinações do "O que está acontecendo" (Leitura geral)
 const LIM = {esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
-  p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1}, caixaMax: 25, caixaMin: 2,
-  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
+  p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1, dolar: 1}, caixaMax: 25, caixaMin: 2,
+  bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, dxyInv: -0.3, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
 // v185: cortes do Simulador de swing trade (US$, frações e dias). risco = parte do saldo arriscada até o stop (contra a tendência: metade).
 const LIMS = {saldo0: 2000, risco: 0.02, custo: 0.0005, liq2x: 0.45, perto21: 0.015, rsiA: [40, 55], rsiD: [45, 60], stLo: 20, stHi: 80, volRomp: 1.5, reteste: 0.01,
   rsiC: 30, rsiF: 70, pressC: 20, supC: 0.03, resF: 0.02, liqPerto: 0.03, grMin: 2, folgaAtr: 0.5, stopMaxAtr: 2, alvo2R: 3, beR: 1, maxDias: 21, casos: 5, pertoEnt: 0.03};
@@ -3775,7 +3776,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 235. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 236. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4492,7 +4493,8 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'grande', nome: 'Stablecoins', serve: 'dinheiro novo entrando no mercado', tela: 'sinais', alvo: 'sgT-stab|sgCn', apelidos: 'usdt usdc tether stable', val: () => vf('stab', 2)},
     {tema: 'grande', nome: 'Carteiras on-chain', serve: 'saldo das carteiras grandes, só informação', tela: 'fluxos', alvo: 'balLista|balTitulo', apelidos: 'on chain carteiras baleias'},
     // 8) Lá fora e calendário
-    {tema: 'fora', nome: 'Bolsa (Nasdaq e DXY)', serve: 'BTC junto ou descolado da bolsa', tela: 'sinais', alvo: 'sgT-bolsa|sgCn', apelidos: 'nasdaq ndx dxy dolar acoes correlacao', val: () => vf('bolsa', 4)},
+    {tema: 'fora', nome: 'Bolsa (Nasdaq)', serve: 'BTC junto ou descolado da bolsa', tela: 'sinais', alvo: 'sgT-bolsa|sgCn', apelidos: 'nasdaq ndx acoes bolsa correlacao', val: () => vf('bolsa', 4)},
+    {tema: 'fora', nome: 'Dólar (DXY)', serve: 'dólar forte ou fraco e se pesa no BTC', tela: 'sinais', alvo: 'sgB-dolar|sgT-dolar|sgCn', gr: 'dxy', apelidos: 'dxy dolar moeda indice do dolar cambio correlacao', val: () => vf('dolar', 4)},
     {tema: 'fora', nome: 'Agenda do Fed e da inflação', serve: 'datas que mexem com o preço', tela: 'inicio', alvo: 'lgC', apelidos: 'fed fomc juros cpi inflacao calendario'},
     {tema: 'fora', nome: 'Opções da Deribit', serve: 'vencimento grande e dor máxima', tela: 'sinais', alvo: 'sgT-opc|sgCn', apelidos: 'opcoes deribit put call max pain vencimento', val: () => vf('opc', 0.25)},
     {tema: 'fora', nome: 'Cotações', serve: 'ações, cripto, índices e câmbio, em mapa ou lista', tela: 'cotacoes', apelidos: 'acoes dolar cambio ibovespa widget mapa lista sobem caem maior alta'},
@@ -4756,6 +4758,7 @@ try { velasTV = (() => {
   if (typeof st.ind.rp !== 'boolean') st.ind.rp = true;
   if (typeof st.ind.sth !== 'boolean') st.ind.sth = false; // v159: custo de curto prazo, desligado por padrão
   if (typeof st.ind.lth !== 'boolean') st.ind.lth = false; // v171: custo de longo prazo, desligado por padrão
+  if (typeof st.ind.dxy !== 'boolean') st.ind.dxy = false; // v236: linha do dólar (DXY), desligada por padrão
   if (typeof st.ind.nrpl !== 'boolean') st.ind.nrpl = false; // v179: lucro/prejuízo realizado, desligado por padrão
   if (typeof st.ind.wy !== 'boolean') st.ind.wy = false; // v182: Wyckoff, desligado por padrão
   if (typeof st.ind.livro !== 'boolean') st.ind.livro = false; // v210: ordens esperando, desligado por padrão
@@ -4958,6 +4961,34 @@ try { velasTV = (() => {
   const lthPS = lin(0, {priceFormat: pf(fP), lineWidth: 1, lineStyle: LW.LineStyle.Dashed, lastValueVisible: true, title: 'LP ×0,77', autoscaleInfoProvider: () => null, visible: false});
   const lthPinta = () => { lthPinta0(); try { lthPS.setData(ehBTC() && window.__lth ? realT.map((t, i) => { const v = lthVal(i); return v > 0 ? {time: vis[i], value: v * LIM.lthProf} : {time: vis[i]}; }) : []); } catch (e) {} };
   window.__lthGraf = () => { lthPinta(); try { legenda(); } catch (e) {} };
+  // v236 (pedido 16): linha fina do dólar (DXY, velas da CNBC por /api/velas.js?s=.DXY, a mesma fonte do gráfico próprio do DXY) por cima das velas do BTC,
+  // escala própria à esquerda (escala sobreposta 'dxy' + números desenhados na borda esquerda por dxyEixo; a escala esquerda da biblioteca deslocaria as marcações). Só no BTC e nos tempos D, 3D, S e M (a CNBC é diária: no 4h some). Busca só com a linha ligada; cache ao vivo btc-dxy-v1 (1 h).
+  // Cada vela do BTC usa o último fechamento do DXY que começou antes do fim dela (D e 3D pelas velas diárias, S pelas semanais, M pelas mensais).
+  const DXY_K = 'btc-dxy-v1'; let dxyD = null, dxyBusy = false; try { dxyD = JSON.parse(localStorage.getItem(DXY_K) || 'null'); } catch (e) {}
+  const dxyS = lin(0, {priceScaleId: 'dxy', priceFormat: pf(v => nf1.format(v)), lineWidth: 1, lastValueVisible: false, visible: false});
+  try { dxyS.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: 0.05}}); } catch (e) {}
+  const dxyOn = () => st.ind.dxy === true && ehBTC() && st.tf !== '4h';
+  const dxyFonte = () => { const d = dxyD && dxyD.d; return d ? d[st.tf === '1W' ? '1W' : st.tf === '1M' ? '1M' : '1D'] : null; };
+  const dxyVal = i => { const S = dxyFonte(); if (!S || !S.length || !realT.length || i < 0 || i >= realT.length) return null;
+    const fim = (i < realT.length - 1 ? realT[i + 1] : realT[i] + (i > 0 ? realT[i] - realT[i - 1] : 86400)) * 1000; if (S[0][0] >= fim) return null;
+    let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m][0] < fim) lo = m; else hi = m - 1; } return S[lo][1]; };
+  const dxyPinta = () => { const on = dxyOn() && !!dxyFonte();
+    try { dxyS.setData(on ? realT.map((t, i) => { const v = dxyVal(i); return v > 0 ? {time: vis[i], value: v} : {time: vis[i]}; }) : []); dxyS.applyOptions({visible: on}); } catch (e) {}
+    dxyEixo(); };
+  let dxyE = null;
+  function dxyEixo() { try { const on = dxyOn() && !!dxyFonte() && realT.length;
+    if (!dxyE) { dxyE = document.createElement('div'); dxyE.className = 'tvDxyE'; dxyE.setAttribute('aria-hidden', 'true'); box.parentNode.appendChild(dxyE); }
+    if (!on) { dxyE.hidden = true; dxyE.innerHTML = ''; return; } const H0 = chart.paneSize(0).height, yMin = Math.max(30, (legs[0] ? legs[0].offsetTop + legs[0].offsetHeight : 0) + 8), a = dxyS.coordinateToPrice(H0 - 10), b = dxyS.coordinateToPrice(yMin);
+    if (!(a > 0 && b > a)) { dxyE.hidden = true; return; } const pa = [0.1, 0.2, 0.5, 1, 2, 5, 10].find(x => (b - a) / x <= 5) || 10, T = [];
+    for (let v = Math.ceil(a / pa) * pa; v <= b + 1e-9; v += pa) { const y = dxyS.priceToCoordinate(v); if (y != null && y > yMin && y < H0 - 8) T.push([y, v]); }
+    dxyE.hidden = false; dxyE.style.color = cor('--s7');
+    dxyE.innerHTML = T.map(([y, v]) => `<span style="top:${y.toFixed(0)}px">${nf1.format(v)}</span>`).join('') + (T.length ? `<b style="top:${Math.max(4, T[T.length - 1][0] - 18).toFixed(0)}px">DXY</b>` : ''); } catch (e) {} }
+  const dxyBusca = async () => { if (!dxyOn() || dxyBusy || (dxyD && Date.now() - (dxyD.t || 0) < 36e5)) return; dxyBusy = true;
+    try { const j = await busca(API + '?s=.DXY', 15000), T = j && j.tf; if (!T || !Array.isArray(T['1D']) || T['1D'].length < 20) return;
+      const cl = a => (Array.isArray(a) ? a : []).filter(r => r && r[0] > 0 && r[4] > 0).map(r => [r[0], r[4]]);
+      dxyD = {t: Date.now(), d: {'1D': cl(T['1D']), '1W': cl(T['1W']), '1M': cl(T['1M'])}}; try { localStorage.setItem(DXY_K, JSON.stringify(dxyD)); } catch (e) {}
+      dxyPinta(); try { legenda(); assRefaz(); } catch (e) {} } finally { dxyBusy = false; } };
+  const dxyLinha = () => { dxyPinta(); if (dxyOn()) dxyBusca(); };
   // v159: custo de quem comprou nos últimos 155 dias (BGeometrics), linha tracejada no valor de hoje; só no Bitcoin
   let sthPL = null;
   const sthLinha = () => { try { if (sthPL) { velas.removePriceLine(sthPL); sthPL = null; } const H = window.__sth;
@@ -5018,7 +5049,7 @@ try { velasTV = (() => {
     velas.applyOptions({upColor: up, downColor: dn, wickUpColor: up, wickDownColor: dn});
     EMAS.forEach(([n, v]) => emaS[n].applyOptions({color: cor(v)}));
     rsiS.applyOptions({color: ink}); rsiMaS.applyOptions({color: cor('--s2')}); kS.applyOptions({color: ink}); dS.applyOptions({color: cor('--s2')});
-    macdS.applyOptions({color: ink}); sinS.applyOptions({color: cor('--s2')}); cvdS.applyOptions({color: ink}); rpS.applyOptions({color: alfa(ink, .85)}); lthS.applyOptions({color: up}); lthPS.applyOptions({color: up});
+    macdS.applyOptions({color: ink}); sinS.applyOptions({color: cor('--s2')}); cvdS.applyOptions({color: ink}); rpS.applyOptions({color: alfa(ink, .85)}); lthS.applyOptions({color: up}); lthPS.applyOptions({color: up}); dxyS.applyOptions({color: cor('--s7')});
     [bbAS, bbBS].forEach(x => x.applyOptions({color: alfa(cor('--s1'), .75)})); bbMS.applyOptions({color: alfa(cor('--s1'), .55)});
     refs.forEach(r => r.l.applyOptions({color: alfa(mut, .8)})); volMaS.applyOptions({color: alfa(ink, .75)});
     C = {ink, mut, up, dn, gc: cor('--gc'), ten: TENC[st.tenCor] ? TENC[st.tenCor]() : ink, zr: cor('--s6'), zs: cor('--s3')};
@@ -5064,7 +5095,7 @@ try { velasTV = (() => {
     const rows = DA()[st.tf].rows, off = st.tf === '4h' ? OFF : 0;
     if (!rows.length) { // ação ainda sem velas: gráfico vazio até a busca responder
       A = null; realT = []; vis = []; tF = []; visF = [];
-      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS, rpS, lthS, lthPS, nrplS].forEach(x => { try { x.setData([]); } catch (e) {} });
+      [velas, ...Object.values(emaS), bbAS, bbMS, bbBS, gcS, gcAS, gcBS, volS, volMaS, rsiS, rsiMaS, kS, dS, histS, macdS, sinS, futS, cvdS, rpS, lthS, lthPS, nrplS, dxyS].forEach(x => { try { x.setData([]); } catch (e) {} });
       autoEscala(); desenha(); divDesenha(); legenda(); fonte(); pintaVar(); legs[0].innerHTML = selo() + `<span><b>${esc(atv().nome)}</b> carregando…</span>`;
       const D0 = DA(); avisoCarr(D0.erro && !D0.buscando ? `Não consegui buscar ${atv().nome} agora. Tento de novo em instantes.` : `Carregando ${atv().nome}…`); return; }
     avisoCarr('');
@@ -5075,7 +5106,7 @@ try { velasTV = (() => {
     EMAS.forEach(([n]) => { emaS[n].setData(pt(A.ema[n])); emaS[n].applyOptions({visible: st.ema.includes(n), title: String(per(n))}); });
     bbAS.setData(pt(A.bbA)); bbMS.setData(pt(A.bbM)); bbBS.setData(pt(A.bbB.map(v => v > 0 ? v : null))); // com o histórico de 2011 a banda de baixo pode ficar negativa e esticar o eixo
     const ptGc = (arr, k) => arr.map((v, i) => !(v > 0) ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(A.gcD[i] < 0 ? C.dn : C.gc, k)});
-    gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7)); rpPinta(); lthPinta(); nrplPinta();
+    gcS.setData(ptGc(A.gcM, .95)); gcAS.setData(ptGc(A.gcA, .7)); gcBS.setData(ptGc(A.gcB, .7)); rpPinta(); lthPinta(); nrplPinta(); dxyLinha();
     volS.setData(A.vol.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(rows[i][4] >= rows[i][1] ? C.up : C.dn, .45)})); volMaS.setData(pt(A.volMa));
     rsiS.setData(pt(A.rsi)); rsiMaS.setData(pt(A.rsiMa)); kS.setData(pt(A.k)); dS.setData(pt(A.d)); macdS.setData(pt(A.macd)); sinS.setData(pt(A.sinal));
     histS.setData(A.hist.map((v, i) => { if (v == null) return {time: vis[i]}; const ant = A.hist[i - 1], sobe = ant == null || v >= ant;
@@ -5711,6 +5742,7 @@ try { velasTV = (() => {
     if (!d || !v || !(d.tipo === 'tend' || d.tipo === 'seg')) return desenha(); const g = geo(d); if (!g) return desenha();
     const r0 = leR(); try { v.s.setData(g); } catch (e) { return desenha(); } poeR(r0); agenda(); }); };
   try { ts.subscribeVisibleLogicalRangeChange(agenda); } catch (e) {}
+  try { ts.subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(dxyEixo)); new ResizeObserver(() => requestAnimationFrame(dxyEixo)).observe(box); } catch (e) {} // v236
   // o perfil de volume também acompanha o zoom vertical (arrastar a escala de preço)
   ['wheel', 'pointermove', 'touchmove'].forEach(ev => box.addEventListener(ev, () => { if (st.ind.vp) agenda(); }, {passive: true}));
 
@@ -5972,6 +6004,7 @@ try { velasTV = (() => {
       (st.ind.rp !== false && ehBTC() && rpVal(i) > 0 ? `<span>${sw(alfa(C.ink, .85))}Preço realizado <b>${fP(rpVal(i))}</b>${window.__rp ? ' (dado de ' + window.__rp.d.slice(8, 10) + '/' + window.__rp.d.slice(5, 7) + ')' : ''}</span>` : '') +
       (st.ind.lth === true && ehBTC() ? (lthVal(i) > 0 ? `<span>${sw(C.up)}Custo do longo prazo <b>${fP(lthVal(i))}</b>${window.__lth ? ' (dado de ' + window.__lth.d.slice(8, 10) + '/' + window.__lth.d.slice(5, 7) + ')' : ''}</span><span>${sw(C.up)}Custo do longo prazo ×0,77 <b>${fP(lthVal(i) * LIM.lthProf)}</b></span>`
         : `<span>${sw(C.up)}Custo do longo prazo <b>${window.__lth ? '–' : 'sem dado'}</b>${window.__lth ? '' : ' (' + esc(window.__lthEst || 'buscando') + ')'}</span>`) : '') +
+      (dxyOn() ? (dxyVal(i) > 0 ? `<span>${sw(cor('--s7'))}DXY <b>${nf1.format(dxyVal(i))}</b></span>` : `<span>${sw(cor('--s7'))}DXY <b>${dxyFonte() ? '–' : 'buscando'}</b></span>`) : '') + // v236
       (st.ind.vol && A.semVol ? `<span>Vol <b>–</b> (índice, sem volume)</span>` : '') + (st.ind.vol && !A.semVol ? `<span>${sw(alfa(r[4] >= r[1] ? C.up : C.dn, .6))}Vol <b>${A.vol[i] == null ? '–' : fV(A.vol[i])}${ehBTC() ? ' BTC' : ''}</b></span><span>${sw(alfa(C.ink, .75))}média 21 <b>${A.volMa[i] == null ? '–' : fV(A.volMa[i])}</b></span>` : '') +
       (st.ind.bb ? `<span>${sw(alfa(cor('--s1'), .75))}BB 20 2 <b>${A.bbA[i] == null ? '–' : fP(A.bbA[i]) + ' · ' + fP(A.bbM[i]) + ' · ' + fP(A.bbB[i])}</b></span>` : '');
     const dvU = st.ind.div !== false && A.div && A.div.length ? A.div[A.div.length - 1] : null, nn = A.c.length;
@@ -6374,17 +6407,17 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS, lthPS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['sim', 'Simulador com ordem aberta', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]], ['wy', 'Wyckoff', null, 0, []], ['livro', 'Ordens esperando', null, 0, []], ['lvp', 'Perfil de ordens', null, 0, []]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS, lthPS]], ['dxy', 'Dólar (DXY)', null, 0, [dxyS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['sim', 'Simulador com ordem aberta', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]], ['wy', 'Wyckoff', null, 0, []], ['livro', 'Ordens esperando', null, 0, []], ['lvp', 'Perfil de ordens', null, 0, []]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {} sthLinha(); wyLinha();
-    IND.forEach(([k, , i, f, ss]) => { const on = st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp' && k !== 'lth' && k !== 'nrpl') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
+    IND.forEach(([k, , i, f, ss]) => { const on = k === 'dxy' ? dxyOn() && !!dxyFonte() : st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp' && k !== 'lth' && k !== 'nrpl') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
-    escalaArco();
+    escalaArco(); dxyLinha();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {lvp: 'Só no Bitcoin. Como o perfil de volume, mas do que está esperando no livro de ordens agora (Coinbase + Bitstamp, até 25% do preço): barras no lado direito, compra em azul abaixo do preço e venda em vermelho acima, em degraus de US$ 500. Barra mais forte = média ou maior (3× ou mais o degrau normal do lado); as maiores levam o valor. Perfil de volume = o que já foi negociado; perfil de ordens = intenção, pode ser cancelada a qualquer momento', livro: 'Só no Bitcoin. Onde há compra (azul) e venda (vermelho) esperando no livro de ordens da Coinbase + Bitstamp, desenhado à direita da última vela; mais forte quando a faixa é firme. Ordem pode ser cancelada a qualquer momento: mostra intenção, não compra feita', sim: 'Barra e linhas de entrada, stop e alvo da ordem simulada. Desligado: some tudo, mas stop e alvo continuam valendo', wy: 'Só no Bitcoin. Faixa de acumulação achada pelo app nas velas diárias: suporte (verde) e resistência (azul) da faixa ativa, rótulos SC, AR, ST, Spring, LPS e SOS e as letras das fases (A a E) onde cada uma começou, também nas faixas passadas. Leitura, não alvo', nrpl: 'Só no Bitcoin. Painel de barras diárias: lucro menos prejuízo de quem vendeu no dia (BGeometrics, desde dez/2022, cerca de 1 semana de atraso; a data está na legenda). Azul acima de zero, vermelho abaixo. Barra vermelha funda = gente vendendo no prejuízo de verdade: confirma capitulação, nunca é gatilho de compra sozinha', zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin veSgm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {dxy: 'Só no Bitcoin, nos tempos D, 3D, S e M (a CNBC é diária: no 4h some). Linha fina do índice do dólar contra 6 moedas (DXY) por cima das velas, com escala própria à esquerda. Quando o BTC anda ao contrário dele, dólar forte costuma tirar dinheiro do BTC', lvp: 'Só no Bitcoin. Como o perfil de volume, mas do que está esperando no livro de ordens agora (Coinbase + Bitstamp, até 25% do preço): barras no lado direito, compra em azul abaixo do preço e venda em vermelho acima, em degraus de US$ 500. Barra mais forte = média ou maior (3× ou mais o degrau normal do lado); as maiores levam o valor. Perfil de volume = o que já foi negociado; perfil de ordens = intenção, pode ser cancelada a qualquer momento', livro: 'Só no Bitcoin. Onde há compra (azul) e venda (vermelho) esperando no livro de ordens da Coinbase + Bitstamp, desenhado à direita da última vela; mais forte quando a faixa é firme. Ordem pode ser cancelada a qualquer momento: mostra intenção, não compra feita', sim: 'Barra e linhas de entrada, stop e alvo da ordem simulada. Desligado: some tudo, mas stop e alvo continuam valendo', wy: 'Só no Bitcoin. Faixa de acumulação achada pelo app nas velas diárias: suporte (verde) e resistência (azul) da faixa ativa, rótulos SC, AR, ST, Spring, LPS e SOS e as letras das fases (A a E) onde cada uma começou, também nas faixas passadas. Leitura, não alvo', nrpl: 'Só no Bitcoin. Painel de barras diárias: lucro menos prejuízo de quem vendeu no dia (BGeometrics, desde dez/2022, cerca de 1 semana de atraso; a data está na legenda). Azul acima de zero, vermelho abaixo. Barra vermelha funda = gente vendendo no prejuízo de verdade: confirma capitulação, nunca é gatilho de compra sozinha', zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin veSgm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', rp: 'Só no Bitcoin. Linha tracejada: o preço médio pelo qual cada bitcoin se moveu pela última vez, o custo médio de quem tem (Coin Metrics, atualiza 1 vez por dia). Abaixo dela, na média, o mercado está no prejuízo; nos ciclos passados foi zona de compra em partes, mas o preço ficou meses abaixo e ainda caiu mais antes de virar', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'sim', 'gc', 'arco', 'rp', 'sth', 'lth', 'vol', 'vp', 'lvp', 'livro', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'wy', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'sim', 'gc', 'arco', 'rp', 'sth', 'lth', 'dxy', 'vol', 'vp', 'lvp', 'livro', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'wy', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
     const n = IND.filter(([k]) => k !== 'sim' && st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; voltaMeus();
@@ -6394,7 +6427,8 @@ try { velasTV = (() => {
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
   // v181: o Índice ("no Gráfico ›") liga um indicador só no gráfico do Bitcoin; em outro ativo, troca para o BTC antes
   window.__grLiga = k => { if (!IND.some(x => x[0] === k)) return; voltaMeus(); if (!ehBTC()) { try { window.__alAbre('BTC'); } catch (e) {} }
-    st.ind[k] = true; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'wy') divDesenha(); };
+    st.ind[k] = true; salvaSt(); pintaInd(); aplicaInd(); pintaAbas(); if (k === 'wy') divDesenha();
+    if (k === 'dxy' && st.tf === '4h') { st.tf = '1D'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } }; // v236: o DXY não tem 4h
 
   // espessura das linhas: as séries fixas mudam na hora; marcações, alertas e divergências são redesenhados
   function aplicaEsp() {
@@ -6531,6 +6565,7 @@ try { velasTV = (() => {
   const cmpS = chart.addSeries(LW.HistogramSeries, {priceLineVisible: false, lastValueVisible: false, priceFormat: pf(fCvd), visible: false}, 4);
   function vistaDe(k) { const base = REAL ? REAL.ind : st.ind, v = Object.assign({}, base); IND.forEach(([kk]) => { v[kk] = false; });
     v.pos = base.pos; v.sim = base.sim; // minhas linhas e o Simulador aparecem em todos
+    if (k === 'preco') v.dxy = base.dxy; // v236: a linha do dólar fica no assunto Preço (desligada até o Diego ligar)
     if (k === 'forca') v.macd = true; if (k === 'compra') v.cvd = true; return v; }
   function poeAss(k) { if (!ASSN[k] || (k === 'compra' && !ehBTC())) k = 'meus';
     if (k === 'meus') { if (REAL) { st.ind = REAL.ind; st.ema = REAL.ema; REAL = null; } }
@@ -6557,8 +6592,9 @@ try { velasTV = (() => {
     if (k === 'meus') { const ni = IND.filter(([kk]) => kk !== 'sim' && kk !== 'pos' && st.ind[kk] !== false).length, nm = st.ema.length;
       return `Seus ${ni} indicador${ni === 1 ? '' : 'es'} e ${nm} média${nm === 1 ? '' : 's'} ligados. Toque num assunto para ver um de cada vez.`; }
     if (k === 'preco') { if (ehBTC()) { const fb = window.__fbD, R = window.__resumo || {}, rp = fb && fb.RP && fb.RP.v > 0 ? fb.RP.v : R.rp > 0 ? R.rp : null;
-        if (!rp) return 'Custo médio do mercado: sem dado.'; const d = (p / rp - 1) * 100;
-        return d < 0 ? `Barato: ${pc1(d)} abaixo do custo médio (${milF(rp)}).` : `Acima do custo médio: ${pc1(d)} mais caro que ele (${milF(rp)}).`; }
+        const DL = window.__dolar, dx = dxyOn() && DL && DL.v30 != null ? ` Dólar ${(DL.v30 > 0 ? '+' : DL.v30 < 0 ? '−' : '') + pc1(DL.v30)} em 30 dias; correlação com o BTC ${DL.r != null ? DL.r.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : 'sem dado'}.` : ''; // v236
+        if (!rp) return 'Custo médio do mercado: sem dado.' + dx; const d = (p / rp - 1) * 100;
+        return (d < 0 ? `Barato: ${pc1(d)} abaixo do custo médio (${milF(rp)}).` : `Acima do custo médio: ${pc1(d)} mais caro que ele (${milF(rp)}).`) + dx; }
       const r = DA()['1D'].rows.slice(-252); if (r.length < 20) return '52 semanas: sem dado.'; const hi = Math.max(...r.map(x => x[2])), lo = Math.min(...r.map(x => x[3]));
       return `${pc1((p / hi - 1) * 100)} abaixo da máxima de 52 semanas e ${pc1((p / lo - 1) * 100)} acima da mínima.`; }
     if (k === 'medias') { const M = [9, 21, 50].map(m => ({m, v: A.ema[m] && A.ema[m][n]})).filter(x => x.v > 0); if (!M.length) return 'Médias: sem dado.';
@@ -7184,24 +7220,42 @@ try { (() => {
       { const PR = window.__PRESS; if (PR && PR.pico >= 20 && Date.now() - PR.picoT < 21 * 864e5) tp(TP, 'press', '', `Pressão de capitulação ${PR.nivel.toLowerCase()} (${PR.v.toLocaleString('pt-BR', {maximumFractionDigits: 1})})`, `Conta própria do app com queda, volume, amplitude, distância do topo, média de 200 dias e RSI (velas da Binance, ao vivo). Pico desta queda: ${PR.pico.toLocaleString('pt-BR', {maximumFractionDigits: 1})} em ${new Date(PR.picoT).toISOString().slice(0, 10).split('-').reverse().join('/')}, ${PR.rank === 1 ? 'o maior desde 2018' : PR.rank + 'º maior desde 2018'}. Mostra venda forçada; nos picos passados o preço muitas vezes ainda caiu depois, então não marca o fundo.`); }
       if (I.est === 'baixa') tp(TP, 'tend', 'c', 'Tendência semanal de baixa', 'Preço abaixo da média de 50 semanas e RSI semanal abaixo de 50. Só vira para cima com um fundo mais alto e a semana fechando acima da última máxima.');
       else if (I.est === 'alta') tp(TP, 'tend', 'f', 'Tendência semanal de alta', 'Preço acima da média de 50 semanas e RSI semanal acima de 50.');
-      // v157 (pedido do Diego 09/12): bolsa e dólar. Correlação de 30 pregões dos retornos diários do BTC (Binance) com o Nasdaq 100 e a variação de 7 dias
-      // do Nasdaq 100 e do DXY. Junto (0,5+) com a bolsa subindo = azul, caindo = vermelho; descolado (0,2 ou menos) ou fraco = sem cor. Peso 1 no curto prazo.
+      // v157 (pedido do Diego 09/12): bolsa. Correlação de 30 pregões dos retornos diários do BTC (Binance) com o Nasdaq 100 e a variação de 7 dias
+      // do Nasdaq 100. Junto (0,5+) com a bolsa subindo = azul, caindo = vermelho; descolado (0,2 ou menos) ou fraco = sem cor. Peso 1 no curto prazo.
+      // v236 (pedido 16): o dólar (DXY) saiu daqui e virou o tópico "dolar" logo abaixo, com a mesma conta de correlação.
       try { const BO = window.__bolsa, ndx = BO && BO.ndx, dxy = BO && BO.dxy, SB = window.__PRESS && window.__PRESS.ser;
-        const v7 = A => { if (!A || A.length < 6) return null; const u = A[A.length - 1], r = A.filter(q => q[0] <= u[0] - 7 * 864e5).pop(); return r ? (u[1] / r[1] - 1) * 100 : null; };
+        const vN = (A, n) => { if (!A || A.length < 6) return null; const u = A[A.length - 1], r = A.filter(q => q[0] <= u[0] - n * 864e5).pop(); return r ? (u[1] / r[1] - 1) * 100 : null; }, v7 = A => vN(A, 7);
         const diaU = t => new Date(t).toISOString().slice(0, 10), velho = t => t && Date.now() - t > 2 * 864e5 ? ` Último dado de ${dd(diaU(t))}.` : '';
-        let R30 = []; if (ndx && SB) { const bm = new Map(SB.t.map((t, i) => [t, SB.c[i]]));
-          for (let k = 1; k < ndx.length; k++) { const a = bm.get(ndx[k - 1][0]), b = bm.get(ndx[k][0]); if (a > 0 && b > 0) R30.push([b / a - 1, ndx[k][1] / ndx[k - 1][1] - 1]); }
-          R30 = R30.slice(-30); }
-        if (R30.length >= 20) { const m = R30.length, mx = R30.reduce((a, q) => a + q[0], 0) / m, my = R30.reduce((a, q) => a + q[1], 0) / m;
+        // retornos diários pareados pelo dia (BTC da Binance × série da CNBC), os últimos 30 pares; <20 pares = sem correlação
+        const corr = X => { let R30 = []; if (!X || !SB) return null; const bm = new Map(SB.t.map((t, i) => [t, SB.c[i]]));
+          for (let k = 1; k < X.length; k++) { const a = bm.get(X[k - 1][0]), b = bm.get(X[k][0]); if (a > 0 && b > 0) R30.push([b / a - 1, X[k][1] / X[k - 1][1] - 1]); }
+          R30 = R30.slice(-30); if (R30.length < 20) return null; const m = R30.length, mx = R30.reduce((a, q) => a + q[0], 0) / m, my = R30.reduce((a, q) => a + q[1], 0) / m;
           let sxy = 0, sxx = 0, syy = 0; R30.forEach(q => { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; syy += (q[1] - my) ** 2; });
-          const r = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0, n7 = v7(ndx), x7 = v7(dxy), jt = r >= LIM.bolsaJunto, so = r <= LIM.bolsaSolto;
+          return {r: sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0, m}; };
+        const CN = corr(ndx);
+        if (CN) { const {r, m} = CN, n7 = v7(ndx), jt = r >= LIM.bolsaJunto, so = r <= LIM.bolsaSolto;
           const k = jt && n7 > 0 ? 'f' : jt && n7 < 0 ? 'c' : '';
           iv('bolsa', nf(r, 2), k, BO && BO.tn ? diaU(BO.tn) : null); iv('bolsaC', jt ? 'Andando com a bolsa' : so ? 'Descolado da bolsa' : 'Pouco ligado à bolsa', k, BO && BO.tn ? diaU(BO.tn) : null);
           tp(TP, 'bolsa', k, `${jt ? 'BTC andando junto com a bolsa' : so ? 'BTC descolado da bolsa' : 'Ligação fraca com a bolsa'} (correlação ${nf(r, 2)})`,
-            `Correlação dos retornos diários do BTC com o Nasdaq 100 nos últimos ${m} pregões: ${nf(r, 2)} (vai de −1 a 1). Nasdaq 100 ${n7 != null ? pct(n7, 1) : 'sem dado'} em 7 dias; dólar (DXY) ${x7 != null ? pct(x7, 1) : 'sem dado'}.` +
-            (jt ? (n7 > 0 ? ' Andando junto, a bolsa subindo ajuda o BTC.' : n7 < 0 ? ' Andando junto, a bolsa caindo puxa o BTC.' : '') : so ? ' Descolado: a bolsa pesa pouco agora.' : ' Ligação fraca: a bolsa pesa pouco.') +
-            (x7 != null && x7 > LIM.dxy7 ? ' Ponto contra: dólar subindo mais de 1% em 7 dias costuma pesar no BTC.' : '') + velho(BO.tn)); }
-        else tp(TP, 'bolsa', '', 'Bolsa: sem dado', 'Nasdaq 100 e dólar (CNBC) não vieram agora.' + (BO && BO.tn ? ` Último dado de ${dd(diaU(BO.tn))}.` : ''));
+            `Correlação dos retornos diários do BTC com o Nasdaq 100 nos últimos ${m} pregões: ${nf(r, 2)} (vai de −1 a 1). Nasdaq 100 ${n7 != null ? pct(n7, 1) : 'sem dado'} em 7 dias.` +
+            (jt ? (n7 > 0 ? ' Andando junto, a bolsa subindo ajuda o BTC.' : n7 < 0 ? ' Andando junto, a bolsa caindo puxa o BTC.' : '') : so ? ' Descolado: a bolsa pesa pouco agora.' : ' Ligação fraca: a bolsa pesa pouco.') + velho(BO.tn)); }
+        else tp(TP, 'bolsa', '', 'Bolsa: sem dado', 'Nasdaq 100 (CNBC) não veio agora.' + (BO && BO.tn ? ` Último dado de ${dd(diaU(BO.tn))}.` : ''));
+        // v236 (pedido 16): dólar (DXY) com tópico próprio. Cor só com a relação valendo (correlação ≤ LIM.dxyInv): DXY ≥ +1% em 7 dias = vermelho,
+        // ≤ −1% = azul, entre os dois = cinza. Correlação maior que −0,3 = cinza, fora da soma. Peso 1 no curto prazo (LIM.peso.dolar).
+        window.__dolar = null;
+        if (dxy && dxy.length >= 6) { const CX2 = corr(dxy), x7 = v7(dxy), x30 = vN(dxy, 30), ult = dxy[dxy.length - 1][1], vale = !!CX2 && CX2.r <= LIM.dxyInv;
+          const sobe = x7 != null && x7 >= LIM.dxy7, cai = x7 != null && x7 <= -LIM.dxy7, k = vale && sobe ? 'c' : vale && cai ? 'f' : '';
+          const tit = vale ? (sobe ? 'Dólar subindo forte, pesando no BTC' : cai ? 'Dólar caindo forte, ajudando o BTC' : 'Dólar de lado')
+            : CX2 ? (sobe ? 'Dólar subindo forte, mas BTC descolado dele' : cai ? 'Dólar caindo forte, mas BTC descolado dele' : 'BTC descolado do dólar')
+            : (sobe ? 'Dólar subindo forte' : cai ? 'Dólar caindo forte' : 'Dólar de lado');
+          const dX = BO.tx ? diaU(BO.tx) : null;
+          window.__dolar = {v: ult, v7: x7, v30: x30, r: CX2 ? CX2.r : null, n: CX2 ? CX2.m : 0, k, vale, t: BO.tx || null};
+          iv('dolar', x7 != null ? pct(x7, 1) + ' 7d' : nf(ult, 1), k, dX); iv('dolarC', vale ? (sobe ? 'Dólar pesando' : cai ? 'Dólar ajudando' : 'Dólar de lado') : 'Descolado do dólar', k, dX);
+          tp(TP, 'dolar', k, tit, `Índice do dólar contra 6 moedas (euro, iene, libra…). DXY ${x7 != null ? pct(x7, 1) : 'sem dado'} em 7 dias e ${x30 != null ? pct(x30, 1) : 'sem dado'} em 30 dias.` +
+            (CX2 ? ` Correlação com o BTC nos últimos ${CX2.m} pregões: ${nf(CX2.r, 2)}.` + (vale ? ' Relação valendo: dólar forte costuma tirar dinheiro do BTC.' : ' Descolado: agora o dólar pesa pouco.') : ' Correlação com o BTC: poucos pregões em comum agora.') + velho(BO.tx));
+          if (vale) { tp(MEL, 'm-dolar', 'f', 'Dólar cair mais de 1% em 7 dias', `Hoje o DXY está ${x7 != null ? pct(x7, 1) : 'sem dado'} em 7 dias e o BTC anda ao contrário dele.`);
+            tp(PIO, 'p-dolar', 'c', 'Dólar subir mais de 1% em 7 dias', 'Com o BTC andando ao contrário do dólar, dólar forte tira dinheiro do BTC.'); } }
+        else tp(TP, 'dolar', '', 'Dólar: sem dado', 'Índice do dólar (CNBC) não veio agora.' + (BO && BO.tx ? ` Último dado de ${dd(diaU(BO.tx))}.` : ''));
       } catch (e) { console.error(e); }
       // v159: custo de quem comprou nos últimos 155 dias (médio prazo: fora da soma do Curto prazo)
       if (STH) iv('sth', pct((p / STH.v - 1) * 100, 1), p < STH.v ? 'c' : 'f', STH.d);
@@ -7405,7 +7459,7 @@ try { (() => {
         // com link para a tela do detalhe; o item some sozinho quando a situação acaba. Mudanças: comparadas com o último estado do dia anterior
         // aberto (btc-aviso-v1, cache ao vivo). Estados: calculados ao vivo a cada minuto.
         try { const AV = [], av = (t, k, ir, alvo) => AV.push({t, k, ir, alvo}), perto = (v, x) => v > 0 && Math.abs(p / v - 1) <= x;
-          const hjL = new Date().toLocaleDateString('sv'), SN = {c: cS, t: tS, s: sS, on: ON.map(x => x.n), w: WYL && !WYL.W.velho ? WYL.fase : ''};
+          const hjL = new Date().toLocaleDateString('sv'), dTP = TP.find(x => x.id === 'dolar'), SN = {c: cS, t: tS, s: sS, on: ON.map(x => x.n), w: WYL && !WYL.W.velho ? WYL.fase : '', d: dTP ? dTP.k : ''};
           let AM = {}; try { AM = JSON.parse(localStorage.getItem('btc-aviso-v1') || '{}') || {}; } catch (e) {}
           if (AM.hoje && AM.hoje.dia < hjL) AM.base = AM.hoje; AM.hoje = {dia: hjL, s: SN}; try { localStorage.setItem('btc-aviso-v1', JSON.stringify(AM)); } catch (e) {}
           const BS = AM.base && AM.base.dia < hjL ? AM.base.s : null, ok = (a, b) => a && b && a !== b && a !== 'Sem dado' && b !== 'Sem dado';
@@ -7413,6 +7467,9 @@ try { (() => {
             if (ok(BS.t, SN.t)) av(`Tendência mudou desde ontem: ${BS.t} → ${SN.t}`, tK, 'sinais', 'sgTend');
             if (ok(BS.s, SN.s)) av(`Curto prazo mudou desde ontem: ${BS.s} → ${SN.s}`, sK, 'sinais', 'sgCn');
             if (ok(BS.w, SN.w)) av(`Wyckoff mudou desde ontem: ${BS.w} → ${SN.w}`, WYL.k, 'inicio', 'lgCam'); // v182
+            // v236 (pedido 16): dólar virou vermelho ou azul desde ontem; some quando o tópico volta para cinza
+            { const DL = window.__dolar; if ((SN.d === 'c' || SN.d === 'f') && (BS.d || '') !== SN.d && DL && DL.v7 != null)
+              av(SN.d === 'c' ? `Dólar subiu ${nf(Math.abs(DL.v7), 1)}% na semana e o BTC anda ao contrário dele: pesa no curto prazo` : `Dólar caiu ${nf(Math.abs(DL.v7), 1)}% na semana: ajuda o BTC`, SN.d, 'sinais', 'sgB-dolar'); }
             if (Array.isArray(BS.on)) { ON.filter(x => !BS.on.includes(x.n)).forEach(x => av(`Ligou: ${x.n.toLowerCase()}`, x.k, 'sinais', 'sgCn'));
               BS.on.filter(n => !SN.on.includes(n)).forEach(n => av(`Desligou: ${n.toLowerCase()}`, '', 'sinais', 'sgCn')); } }
           // perto de ligar: só as combinações que mexem no plano (compra ou venda)
@@ -7473,7 +7530,9 @@ try { (() => {
         // v157: "Plano:" é a única linha que diz a ação: ação da 1ª combinação ligada + ritmo, olhando o caixa de Minha posição.
         // Ritmo devagar: "Queda com venda real" ligada ou baleias com mais vermelho que azul. Acelerar: baleias com 2+ azuis, sem vermelho.
         const P1 = ON[0], QVon = ON.some(x => x.n === 'Queda com venda real'), bF = BL.f || 0, bC = BL.c || 0;
-        const ritmo = QVon || bC > bF ? 'devagar' : bF >= 2 && !bC ? 'acelerar' : 'normal';
+        let ritmo = QVon || bC > bF ? 'devagar' : bF >= 2 && !bC ? 'acelerar' : 'normal';
+        // v236 (pedido 16): dólar vermelho só tira o "acelerar" (vira normal); sozinho nunca liga o devagar
+        const dSeg = ritmo === 'acelerar' && TP.some(x => x.id === 'dolar' && x.k === 'c'); if (dSeg) ritmo = 'normal';
         // caixa % = caixa ÷ (caixa + BTC × preço); o campo caixa já é em dólar. Minha posição vazia: ignora.
         let cxP = null; try { const d = JSON.parse(localStorage.getItem('btc-posicao-v1') || 'null');
           const nm = v => { if (typeof v === 'number') return isFinite(v) ? v : null; let t = String(v == null ? '' : v).trim().replace(/[^\d.,-]/g, ''); if (!t) return null;
@@ -7491,6 +7550,7 @@ try { (() => {
           else if (P1.tp === 'venda' && ritmo === 'devagar') plT = up(b) + `; ${QVon ? 'a venda no à vista' : 'o dinheiro grande fora'} reforça vender a parte planejada.`;
           else plT = up(b) + '.'; }
         else { plK = POx ? (POx.cls === 'n' ? '' : POx.cls) : ''; plT = (POx ? POx.tit : 'Seguir o plano') + (ritmo === 'normal' ? '.' : '. ' + RIT[ritmo]); }
+        if (dSeg && (!P1 || (P1.tp === 'compra' && !(cxP != null && cxP < LIM.caixaMin)))) plT = plT.replace(/\.\s*$/, '') + '; dólar subindo forte segura o ritmo.';
         // resumos do Cenário e das Baleias: com combinação, a mesma linha do "Plano:"; sem combinação, só o ritmo
         ACAO = P1 ? 'Plano: ' + plT : RIT[ritmo];
         if (barulho.length) plT = plT.replace(/\.\s*$/, '') + ` — dia de ${barulho.join(' e ')}: evitar decidir no meio do barulho.`;
@@ -7509,7 +7569,7 @@ try { (() => {
           const milx = t => { const m = String(t).match(/([\d.,]+(?:\s*[–-]\s*[\d.,]+)?\s*mil)/); return m ? m[1].replace(/\s+/g, ' ') : ''; };
           const curto = s => { s = String(s || '').replace(/US\$\s*/g, '').trim(); return s.length > 14 ? s.slice(0, 13) + '…' : s; };
           const NM = {cruz: '24 horas', av: 'Alavancagem', cvd: 'À vista', vol: 'Volume', liq: 'Liquidação', etf: 'ETFs', 'b-cb': 'Coinbase', 'b-top': 'Traders', no: 'Zona de volume',
-            vazio: 'Vazio abaixo', medo: CX.medo >= 76 ? 'Ganância' : 'Medo', tend: 'Tendência', bolsa: 'Bolsa', sth: 'Quem entrou', lth: 'MVRV LTH', nrpl: 'Prejuízo real', stab: 'Stablecoins', cex: 'Corretoras', livro: 'Ordens'};
+            vazio: 'Vazio abaixo', medo: CX.medo >= 76 ? 'Ganância' : 'Medo', tend: 'Tendência', bolsa: 'Bolsa', dolar: 'Dólar', sth: 'Quem entrou', lth: 'MVRV LTH', nrpl: 'Prejuízo real', stab: 'Stablecoins', cex: 'Corretoras', livro: 'Ordens'};
           const VL = x => { const f = x.k === 'f', bt = (BLt.find(q => q.id === x.id) || {}).vt;
             if (x.id === 'cruz') return f ? 'a favor' : 'contra';
             if (x.id === 'av') return iv0('oi').replace(/\s*7d$/, '') || (f ? 'saindo' : 'entrando');
@@ -7523,6 +7583,7 @@ try { (() => {
             if (x.id === 'medo') return String(CX.medo);
             if (x.id === 'tend') return f ? 'de alta' : 'de baixa';
             if (x.id === 'bolsa') return 'junto';
+            if (x.id === 'dolar') return iv0('dolar') || par(x.t); // v236: "+1,3% 7d"
             if (x.id === 'sth') return STH ? mil(STH.v) : milx(x.t);
             if (x.id === 'lth') return LTH ? nf(LTH.m, 2) : par(x.t);
             if (x.id === 'nrpl') return iv0('nrpl') || par(x.t);
@@ -7530,7 +7591,7 @@ try { (() => {
             if (x.id === 'cex') return par(x.t).replace(/\s*BTC$/, '');
             if (x.id === 'livro') return milx(x.t) || (f ? 'compra perto' : 'venda perto');
             return par(x.t) || (f ? 'a favor' : 'contra'); };
-          const SN = TP.filter(x => x.k === 'f' || x.k === 'c').map(x => ({id: x.id, nome: NM[x.id] || semP(x.t).split(' ').slice(0, 2).join(' '), val: curto(VL(x)), k: x.k,
+          const SN = TP.filter(x => x.k === 'f' || x.k === 'c').map(x => ({id: x.id, nome: x.id === 'dolar' ? (x.k === 'c' ? 'Dólar ↑' : 'Dólar ↓') : NM[x.id] || semP(x.t).split(' ').slice(0, 2).join(' '), val: curto(VL(x)), k: x.k,
             peso: LIM.peso[x.id] || 1, frase: semP(x.t), ir: 'sinais', alvo: 'sgT-' + x.id}));
           if (cK) SN.push({id: 'ciclo', nome: 'Ciclo', val: cK === 'f' ? `${I.nF} de ${I.F}` : `${I.nT} de ${I.T}`, k: cK, peso: 1, ir: 'sinais', alvo: 'sgCiclo',
             frase: cK === 'f' ? `${cS}: ${I.nF} de ${I.F} sinais de fundo do ciclo` : `${cS}: ${I.nT} de ${I.T} sinais de topo do ciclo`});
@@ -8174,7 +8235,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1', 'btc-mom-v1', 'btc-mom-teste-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1', 'btc-mom-v1', 'btc-mom-teste-v1', 'btc-dxy-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -9943,7 +10004,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // v231 (pedido 13): "Números na tela" do Hoje. Só leitura de __lth, __sth e __livro (a mesma escolha do cartão "Ordens esperando" do Explorar).
   // Escolha em btc-hoje-num-v1 (dado do Diego, entra na cópia de segurança); as 3 começam desligadas.
   const NUMK = 'btc-hoje-num-v1';
-  const numLe = () => { let o = null; try { o = JSON.parse(localStorage.getItem(NUMK) || 'null'); } catch (e) {} return {lth: !!(o && o.lth), sth: !!(o && o.sth), ord: !!(o && o.ord)}; };
+  const numLe = () => { let o = null; try { o = JSON.parse(localStorage.getItem(NUMK) || 'null'); } catch (e) {} return {lth: !!(o && o.lth), sth: !!(o && o.sth), ord: !!(o && o.ord), dxy: !!(o && o.dxy)}; }; // v236: dxy (desligada por padrão)
   const numGrava = o => { try { localStorage.setItem(NUMK, JSON.stringify(o)); } catch (e) {} };
   const dBR = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '';
   const numDados = p => { const lt = window.__lth && window.__lth.v > 0 ? window.__lth : null, st = window.__sth && window.__sth.v > 0 ? window.__sth : null;
@@ -9953,12 +10014,16 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     return {lt, st, a, b, fx}; };
   const numLista = () => { const L = $('hjNumL'); if (!L) return; const o = numLe(), I = window.__planoIn, D = numDados(I && I.p > 0 ? I.p : null);
     if (!L.firstChild) L.innerHTML = [['lth', 'Custo de longo prazo', 'Custo médio de quem segura há 155 dias ou mais'], ['sth', 'Custo de curto prazo', 'Custo médio de quem comprou nos últimos 155 dias'],
-      ['ord', 'Ordens esperando', 'Compra e venda mais próximas do preço. Podem ser canceladas a qualquer momento']]
+      ['ord', 'Ordens esperando', 'Compra e venda mais próximas do preço. Podem ser canceladas a qualquer momento'],
+      ['dxy', 'Dólar (DXY)', 'Índice do dólar contra 6 moedas. Vermelho = pesando no BTC, azul = ajudando, cinza = de lado ou descolado']]
       .map(([k, n, d]) => `<label class="hjSw"><span><b>${n}</b><small>${d}</small><em data-v="${k}"></em></span><input type="checkbox" role="switch" data-k="${k}"></label>`).join('');
     const V = {lth: D.lt ? `${milS(D.lt.v)} · dado de ${dBR(D.lt.d)}` : '', sth: D.st ? `${milS(D.st.v)} · dado de ${dBR(D.st.d)}` : '',
-      ord: [D.a ? 'compra ' + D.fx(D.a) : '', D.b ? 'venda ' + D.fx(D.b) : ''].filter(Boolean).join(' · ')};
+      ord: [D.a ? 'compra ' + D.fx(D.a) : '', D.b ? 'venda ' + D.fx(D.b) : ''].filter(Boolean).join(' · '), dxy: dxyTxt()};
     L.querySelectorAll('[data-v]').forEach(e => { e.textContent = V[e.dataset.v] || 'sem dado agora'; });
     L.querySelectorAll('[data-k]').forEach(e => { e.checked = o[e.dataset.k]; }); };
+  // v236 (pedido 16): "DXY 98,4 ↑1,2% 7d" (window.__dolar, o mesmo do tópico dolar); a cor é a do tópico, não a do índice
+  const dxyTxt = () => { const D = window.__dolar; if (!(D && D.v > 0)) return '';
+    return 'DXY ' + D.v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + (D.v7 != null ? ` ${D.v7 > 0 ? '↑' : D.v7 < 0 ? '↓' : ''}${Math.abs(D.v7).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}% 7d` : ''); };
   const SETA = {f: '<path d="M12 20V5M5 12l7-7 7 7"/>', c: '<path d="M12 4v15M5 12l7 7 7-7"/>', '': '<path d="M5 12h14"/>'};
   function pintaHoje() {
     const box = $('hjGr'), svg = $('hjSvg'); if (!box || !svg) return;
@@ -10015,6 +10080,10 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (NO.sth) { if (ND.st) extra('curto prazo ' + milS(ND.st.v), ND.st.v); ariaN.push(ND.st ? `Custo de curto prazo em ${milS(ND.st.v)} (dado de ${dBR(ND.st.d)}).` : 'Custo de curto prazo: sem dado agora.'); }
     if (NO.ord) { if (ND.a) extra('compra esperando ' + ND.fx(ND.a), (ND.a.lo + ND.a.hi) / 2); if (ND.b) extra('venda esperando ' + ND.fx(ND.b), (ND.b.lo + ND.b.hi) / 2);
       ariaN.push(ND.a || ND.b ? 'Ordens esperando: ' + [ND.a ? 'compra em ' + ND.fx(ND.a) : '', ND.b ? 'venda em ' + ND.fx(ND.b) : ''].filter(Boolean).join(', ') + '.' : 'Ordens esperando: sem dado agora.'); }
+    if (NO.dxy) { const t = dxyTxt(), DL = window.__dolar;
+      if (t) { const m = lugar(t, yT + 14) || lugar(t, (yT + yB) / 2); if (m) { ocup.push(m.r); const bg = corEm(F, m.yy - 6), ag = AGUA.has(bg), k = DL.k;
+        rot.push([m.xx, m.yy, t, k === 'c' ? (ag ? C.con : C.conN) : k === 'f' ? (ag ? C.fav : C.favN) : corTxt(bg) + 'B3']); } }
+      ariaN.push(t ? `Dólar: ${t}${DL.k === 'c' ? ', pesando no BTC' : DL.k === 'f' ? ', ajudando o BTC' : ''}.` : 'Dólar: sem dado agora.'); }
     const ult = P[P.length - 1], cPt = ult[1] >= yAg ? '#FFFFFF' : C.tinta;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = `<defs><clipPath id="hjCeu"><rect x="0" y="0" width="${W}" height="${yAg}"/></clipPath><clipPath id="hjAgua"><rect x="0" y="${yAg}" width="${W}" height="${Math.max(0, H - yAg)}"/></clipPath></defs>` +
@@ -10157,7 +10226,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     pos.forEach(q => { const d = q.d, l = (q.x - q.r).toFixed(0), t = (q.y - q.r).toFixed(0), st = `left:${l}px;top:${t}px;width:${d}px;height:${d}px`;
       if (q.mais) { sg.maisQ.push(q); html += `<button type="button" class="sgB ${q.k}" data-mais="1" style="${st}" aria-label="Mais ${q.mais.length}: abre a lista"><b>+${q.mais.length}</b></button>`; return; }
       const x = q.x0, big = GR.has(x.id), T = cabeTxt(x, d, big), fs = `font-size:${T.f.toFixed(1)}px;line-height:${T.lh.toFixed(1)}px`; sg.pos[x.id] = q;
-      html += `<button type="button" class="sgB ${q.k}${big ? ' g' : ''}" data-id="${esc(x.id)}" style="${st}" aria-label="${esc(x.nome)}, ${esc(x.val)}"><span style="${fs}">${T.a.map(esc).join('<br>')}</span><b style="${fs}">${T.b.map(esc).join('<br>')}</b></button>`; });
+      html += `<button type="button" class="sgB ${q.k}${big ? ' g' : ''}" id="sgB-${esc(x.id)}" data-id="${esc(x.id)}" style="${st}" aria-label="${esc(x.nome)}, ${esc(x.val)}"><span style="${fs}">${T.a.map(esc).join('<br>')}</span><b style="${fs}">${T.b.map(esc).join('<br>')}</b></button>`; });
     $('sgBol').innerHTML = html;
     // escolha guardada pelo nome (a ordem muda); se sumir, volta para "tudo junto"
     if (sg.c != null && !CM.some(x => x.n === sg.c)) sg.c = null;
@@ -10203,6 +10272,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       // tocar de novo no mesmo botão ou na mesma bolha volta para "tudo junto"
       if (b.dataset.cb != null) { sg.c = sg.c === b.dataset.cb ? null : b.dataset.cb; sg.s = null; } else { sg.s = sg.s === b.dataset.id ? null : b.dataset.id; sg.c = null; }
       selSinais(); }); })();
+  // v236 (pedido 16): link com data-alvo "sgB-<id>" (Atenção agora, Índice) abre Sinais já com aquela bolha escolhida
+  document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir][data-alvo^="sgB-"]'); if (!a) return; const id = a.dataset.alvo.slice(4);
+    setTimeout(() => { if (!sg.pos[id]) return; sg.s = id; sg.c = null; try { selSinais(); } catch (e) {} }, 150); });
 
   // ---------- PLANO: régua vertical em escala log; "E se o preço mudar?" só simula
   const pl = {ps: null, lo: 0, hi: 0};
@@ -10337,7 +10409,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 235; let ult = 0;
+(() => { const VERSAO = 236; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
