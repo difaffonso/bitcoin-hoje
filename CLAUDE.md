@@ -368,3 +368,13 @@ Commit para voltar: v238 = 3438d41.
 - Atenção agora: "Briga nova: A × B" com 1 a 3 dias de briga; "Briga resolvida (assunto): …" por 2 dias, cor do lado que venceu.
 - Hoje #hjBr (entre as camadas e #hjNv): "N sinais brigando" + até 2 assuntos e "e mais N"; bolinha meio cor('f') meio cor('c') do painel. Some sem briga.
 - Folha #brF (window.__brigaAbre, abre por qualquer [data-br]): cada briga com lado azul, lado vermelho, "Costuma querer dizer", "Resolve quando" e há quantos dias; "Sem briga: N assuntos" fechado. Classes novas com prefixo br/hjBr.
+
+## Pedido 19 (v240): há quanto tempo está assim
+Commit para voltar: v239 = 2d5a617.
+- Calculado em faz logo depois do Curto prazo (window.__tempo). Só leitura: não entra no "Plano:", combinações, Curto prazo nem Simulador.
+- Tendência: dias desde a virada semanal (I.tdT = semana de desde.q no placar; R.tq). Ciclos passados: maior sequência de semanas de baixa nos 730 dias depois de cada topo (de alta do fundo ao próximo topo), mesma regra (fechamento × média de 50 semanas e RSI 14 semanal 50) sobre I.w1; a semente semanal começa em 2015, então hoje conta 2 ciclos (Q.n).
+- Ciclo e Curto prazo: contados no aparelho desde que o estado mudou (btc-tempo-v1 = {c, t, s: {s, d, ini}}; estado do app, não dado do Diego). ini = começou a contar sem saber o antes: mostra "há N+ dias" (nada no 1º dia). Ciclo não tem comparação com ciclos passados (a regra não dá para refazer nos anos antigos).
+- Tempo do ciclo (cic): dias desde o topo do ciclo atual × dias topo→fundo dos ciclos completos (C.ciclos; anos dos fundos 2015, 2018, 2022) e a mínima até agora.
+- Hoje: "há N dias" embaixo de cada camada (camTx, .camH); #hjTp "Dia N depois do topo · fundos passados: entre A e B dias" só de A−90 a B+180 dias; toque abre a folha #tpF (window.__tempoAbre, [data-tp]) com a régua e cada camada.
+- Sinais: os quadrinhos Ciclo/Tendência/Curto prazo do "O que está acontecendo" ganham "há N dias".
+- Atenção agora: "Passou do tempo típico do fundo" (até 120 dias depois de B); "Tendência … perto da mais longa" (≥ 85%) ou "mais longa que nos ciclos passados".

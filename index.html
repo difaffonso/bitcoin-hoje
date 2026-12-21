@@ -125,6 +125,18 @@ button.plL::before{content:"";position:absolute;left:-8px;right:-8px;top:-9px;bo
 .nfL li.ok i{border-color:var(--nvTi);background:var(--nvTi);color:var(--nvCard);font-size:13px}.nfL b{display:block;font-size:16px}.nfL span{display:block;font-size:14px;color:var(--mut)}.nfL li:not(.ok) b{color:var(--mut)}
 .nfVt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 6px}.nfVt span{font-size:15px;color:var(--mut)}.nfVt b{font-size:20px}
 .nfLeg{margin:8px 0 0;font-size:13px !important;color:var(--mut)}
+/* v240: há quanto tempo está assim (Hoje #hjTp e .camH, folha #tpF) */
+.camTx small.camH{font:400 13px/1.3 Gabarito,system-ui,sans-serif;opacity:.85}
+.hjTpI{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tpH{margin:14px 0 4px;font:700 16px/1.2 Gabarito,system-ui,sans-serif}.tpH:first-child{margin-top:4px}
+.tpR{position:relative;height:92px;margin:4px 0 8px}.tpR>*{position:absolute}.tpRb{left:0;right:0;top:40px;height:10px;border-radius:5px;background:var(--rule)}
+.tpRf{top:36px;height:18px;border-radius:4px;background:var(--nvFavT)}.tpRh{top:28px;width:4px;height:34px;margin-left:-2px;border-radius:2px;background:var(--nvTi)}
+.tpRl{top:8px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--mut)}.tpR0{left:0;top:66px;font-size:12px;color:var(--mut)}
+.tpRt{top:66px;transform:translateX(-50%);white-space:nowrap;font:800 14px/1.2 Gabarito,system-ui,sans-serif}
+.tpL{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}.tpC{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.tpC>i{width:12px;height:12px;flex:none;border-radius:50%;background:var(--mut);margin-top:4px}.tpC.f>i{background:var(--nvFavT)}.tpC.c>i{background:var(--nvConT)}
+.tpC>div{flex:1;min-width:0}.tpC p{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:16px}.tpC.f p b:first-child{color:var(--nvFavT)}.tpC.c p b:first-child{color:var(--nvConT)}
+.tpC span{display:block;font-size:14px;color:var(--mut)}.tpC em{display:block;font-style:normal;font-size:14px}
 /* v239: sinais brigando (Hoje #hjBr, Sinais #sgBr, folha #brF) */
 .hjBr{gap:10px;width:100%}.hjBr>i{width:14px;height:14px;flex:none;border-radius:50%}.hjBr>span{display:flex;flex-direction:column;flex:1;min-width:0}.hjBr>span b{font:700 17px/1.2 Gabarito,system-ui,sans-serif}
 .hjBr>span small{font:400 14px/1.3 Gabarito,system-ui,sans-serif}.hjBr>svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1392,6 +1404,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <div class="hjSet" id="hjSet"></div>
     <button type="button" class="hjNv hjBr" id="hjBr" data-br="" hidden><i aria-hidden="true"></i><span><b id="hjBrT"></b><small id="hjBrS"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" class="hjNv" id="hjNv" hidden></button>
+    <button type="button" class="hjNv hjBr hjTp" id="hjTp" data-tp="" hidden><svg class="hjTpI" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b id="hjTpT"></b><small id="hjTpS"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <a class="hjBt" href="#plano" data-ir="plano"><span id="hjBtT">Ver o plano</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <p class="hjFed" id="hjFed" hidden></p>
   </div>
@@ -1969,6 +1982,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 </div></div>
 </main>
 <!-- v225 (pedido 10): folha "Mudar plano" fora das telas, abre no Plano e na Posição -->
+<!-- v240: folha "Há quanto tempo está assim" (abre por [data-tp] no Hoje) -->
+<div class="nvFolha" id="tpF" hidden role="dialog" aria-modal="true" aria-labelledby="tpFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="tpFT">Há quanto tempo está assim</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="tpB"></div>
+</div></div>
 <!-- v239: folha "Sinais brigando" (abre por [data-br] no Hoje e em Sinais) -->
 <div class="nvFolha" id="brF" hidden role="dialog" aria-modal="true" aria-labelledby="brFT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="brFT">Sinais brigando</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3821,7 +3839,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 239. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 240. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5270,7 +5288,7 @@ try { velasTV = (() => {
       lat: {hi: Math.max(...cw.slice(-3)), lo: Math.min(...cw.slice(-3))},
       perde50: cruza(relP, 1, true, 1.05), recupera50: cruza(relP, 1, false, 0.95),
       rsiPerde: cruza(RW, 50, true, 60), rsiVolta: cruza(RW, 50, false, 40),
-      topoConf: rompe(false), fundoConf: rompe(true), data: q => quando(Math.round(W[q][0] / 1000))};
+      topoConf: rompe(false), fundoConf: rompe(true), data: q => quando(Math.round(W[q][0] / 1000)), tq: q => W[q][0]};
     // divergências do RSI semanal nas últimas 10 velas
     const Rw = rsi(ow.map(r => r[4]), 14), dv = diverg(ow, Rw).filter(x => on - 1 - x.j <= 10);
     R.dvA = dv.filter(x => x.tipo === 'alta').pop() || null; R.dvB = dv.filter(x => x.tipo === 'baixa').pop() || null;
@@ -5399,7 +5417,7 @@ try { velasTV = (() => {
       if (R.s50) cand.push(['Média de 50 semanas', R.s50, '']);
       if (R.d200) { cand.push(['Média de 200 dias', R.d200, 'Mayer 1,0']); cand.push(['Mayer 1,4', R.d200 * 1.4, 'medidor esticado']); cand.push(['Mayer 1,7', R.d200 * 1.7, 'medidor muito esticado']); }
     } catch (e) { console.error(e); }
-    window.__planoIn = {serie, cand, loC, ult: ultT, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
+    window.__planoIn = {serie, cand, loC, ult: ultT, p: R.p, nF, F: F.length, nT, T: T.length, nota, notaNome: pcNome(nota), est, tdTit, tdT: desde ? R.tq(desde.q) : null, rsiW: R.rsiW, medo: CMx.medo, may: E.may,
       s200: R.s200, s300: R.s300, s50: R.s50, e400, e500, d1: dados['1D'].rows, w1: wL, ath: (() => { try { return Math.max(...dados['1W'].rows.map(r => r[2])); } catch (e) { return null; } })(), m08: E.may > 0 ? R.p / E.may * 0.8 : null, luzes: nL, fLig: F.filter(s => s.on).map(s => s.nome), tLig: T.filter(s => s.on).map(s => s.nome)};
     if (window.__plano) try { window.__plano(); } catch (e) { console.error(e); }
     try { window.__cicAgora && window.__cicAgora(); } catch (e) {} }
@@ -7484,6 +7502,33 @@ try { (() => {
         let sc = 0; CT.forEach(x => { const w = PESO[x.id] || 1; sc += x.k === 'f' ? w : x.k === 'c' ? -w : 0; });
         const sK = !CT.length ? '' : sc >= LIM.curto ? 'f' : sc <= -LIM.curto ? 'c' : '', sS = !CT.length ? 'Sem dado' : sK === 'f' ? 'A favor' : sK === 'c' ? 'Contra' : 'Dividido';
         const sD = CT.map(x => dot(x.k) + esc(tit(x)));
+        // v240 (pedido 19): HÁ QUANTO TEMPO ESTÁ ASSIM. Só leitura (não entra no "Plano:", combinações nem Curto prazo).
+        // Tendência: desde a virada semanal (I.tdT); nos ciclos passados, a maior sequência de semanas de baixa depois do topo (de alta depois do fundo), com a mesma regra
+        // (fechamento × média de 50 semanas e RSI semanal 50). Ciclo e Curto prazo: contados no aparelho desde que mudaram (btc-tempo-v1, estado do app; antes da 1ª contagem não dá para saber).
+        // Tempo do ciclo: dias desde o topo do ciclo atual contra os dias topo→fundo dos ciclos completos (C.ciclos).
+        try { const DIA = 864e5, agT = Date.now(), msT = t => t < 1e11 ? t * 1000 : t;
+          let TM = {}; try { TM = JSON.parse(localStorage.getItem('btc-tempo-v1') || '{}') || {}; } catch (e) {}
+          const marca = (key, st) => { if (!st || st === 'Sem dado') return TM[key] || null; const o = TM[key]; if (!o || o.s !== st) TM[key] = {s: st, d: agT, ini: !o}; return TM[key]; };
+          const mC = marca('c', cS), mT = marca('t', tS), mS = marca('s', sS);
+          try { localStorage.setItem('btc-tempo-v1', JSON.stringify(TM)); } catch (e) {}
+          const tdT = I.tdT && (tK === 'f' || tK === 'c') ? msT(I.tdT) : null;
+          const camT = (m, t0) => { const d0 = t0 || (m ? m.d : null); if (!d0) return null; const dias = Math.max(0, Math.floor((agT - d0) / DIA)), ini = !t0 && !!m && m.ini;
+            return {dias, ini, desde: d0, txt: ini ? (dias >= 1 ? `há ${dias}+ ${dias > 1 ? 'dias' : 'dia'}` : '') : dias < 1 ? 'desde hoje' : `há ${dias} ${dias > 1 ? 'dias' : 'dia'}`}; };
+          let tPas = null; try { const W = (I.w1 || []).filter(r => r && r[4] > 0), c = W.map(r => r[4]), n = c.length;
+            if (n > 300 && (tK === 'f' || tK === 'c')) { const s50 = c.map((v, q) => q >= 49 ? c.slice(q - 49, q + 1).reduce((a, b) => a + b, 0) / 50 : null), RS = new Array(n).fill(null); let g = 0, l = 0;
+              for (let q = 1; q < n; q++) { const ch = c[q] - c[q - 1], up = Math.max(ch, 0), dn = Math.max(-ch, 0);
+                if (q <= 14) { g += up / 14; l += dn / 14; if (q === 14) RS[q] = l ? 100 - 100 / (1 + g / l) : 100; } else { g = (g * 13 + up) / 14; l = (l * 13 + dn) / 14; RS[q] = l ? 100 - 100 / (1 + g / l) : 100; } }
+              const estW = q => s50[q] == null || RS[q] == null ? '' : c[q] < s50[q] && RS[q] < 50 ? 'c' : c[q] >= s50[q] && RS[q] >= 50 ? 'f' : '';
+              const LA = (CY && CY.linhas) || [], dtP = x => Date.parse(x + 'T00:00:00Z');
+              const corr = (t0, t1, k) => { let best = 0, cur = 0; W.forEach((r, q) => { const t = msT(r[0]); if (t < t0 || t > t1) return; if (estW(q) === k) { cur++; if (cur > best) best = cur; } else cur = 0; }); return best; };
+              const S = LA.filter(x => x.completo && x.topo && x.fundo).map(x => { const j = LA.indexOf(x);
+                return tK === 'c' ? corr(dtP(x.topo), dtP(x.topo) + 730 * DIA, 'c') : corr(dtP(x.fundo), LA[j + 1] && LA[j + 1].topo ? dtP(LA[j + 1].topo) : agT, 'f'); }).filter(v => v > 0);
+              if (S.length) tPas = {a: Math.min(...S), b: Math.max(...S), n: S.length}; } } catch (e) {}
+          let cic = null; try { const LA = (CY && CY.linhas) || [], at = LA[LA.length - 1], lc = LA.filter(x => x.completo && x.dias_topo_fundo > 0 && x.fundo);
+            if (at && !at.completo && at.topo && lc.length) cic = {d: Math.floor((agT - Date.parse(at.topo + 'T00:00:00Z')) / DIA), topo: at.topo, a: Math.min(...lc.map(x => x.dias_topo_fundo)), b: Math.max(...lc.map(x => x.dias_topo_fundo)),
+              L: lc.map(x => [x.fundo.slice(0, 4), x.dias_topo_fundo]), fun: at.fundo || null, dFun: at.dias_topo_fundo || null}; } catch (e) {}
+          window.__tempo = {t0: agT, c: camT(mC), t: camT(mT, tdT), s: camT(mS), tPas, cK, tK, sK, cS, tS, sS, cic};
+        } catch (e) { console.error(e); window.__tempo = null; }
         // sinais usados nas combinações
         const dO7 = D.dO7, dP7 = D.dP7, cbK = (BL.tp.find(x => x.id === 'b-cb') || {}).k;
         const sobe = dP7 != null ? dP7 > LIM.p7 : !!CZ && CZ.P > 0, cai = dP7 != null ? dP7 < -LIM.p7 : !!CZ && CZ.P < 0;
@@ -7625,6 +7670,12 @@ try { (() => {
           try { const d1 = I.d1, ont = d1 && d1.length > 2 ? d1[d1.length - 2][4] : 0, ZF = window.__nivF;
             const zp = ZF && ont > 0 ? ZF.Z.filter(z => z.k === 'forte' && ont >= z.lo && p < z.lo * 0.995 && p > z.lo * 0.9).sort((a, b) => b.lo - a.lo)[0] : null;
             if (zp) av(`Perdeu suporte forte (${nivFx(zp)}): ${abaixo[0] ? 'próximo em ' + mil(abaixo[0].v) : 'sem suporte perto'}`, 'c', 'sinais', 'sgSR'); } catch (e) {}
+          // v240: passou do tempo típico do fundo (até 120 dias depois) e tendência perto da mais longa (ou mais longa) dos ciclos passados
+          try { const TQ = window.__tempo; if (TQ) { const C = TQ.cic, T = TQ.t, Q = TQ.tPas, mes = d => d < 60 ? `${d} dias` : `${nf(d / 30.44)} ${Math.round(d / 30.44) > 1 ? 'meses' : 'mês'}`;
+            if (C && C.d > C.b && C.d <= C.b + 120) av(`Passou do tempo típico do fundo: dia ${nf(C.d)} depois do topo (fundos anteriores entre ${nf(C.a)} e ${nf(C.b)})`, '', 'inicio', '');
+            if (T && Q && !T.ini && (tK === 'f' || tK === 'c')) { const w = T.dias / 7, nm = tK === 'c' ? 'de baixa' : 'de alta';
+              if (w > Q.b) av(`Tendência ${nm} há ${mes(T.dias)}: mais longa que nos ciclos passados (até ${mes(Q.b * 7)})`, tK, 'sinais', 'sgTend');
+              else if (w >= Q.b * 0.85) av(`Tendência ${nm} há ${mes(T.dias)}: perto da mais longa dos ciclos passados (${mes(Q.b * 7)})`, tK, 'sinais', 'sgTend'); } } } catch (e) {}
           // v239: briga que já dura 1 dia (até 3) e briga resolvida nos últimos 2 dias
           try { const BG = window.__brigas; if (BG) { BG.L.filter(b => b.dias >= 1 && b.dias < 3).forEach(b => av(`Briga nova: ${b.fa.n} × ${b.co.n}`, '', 'sinais', 'sgBr'));
             BG.fim.filter(x => Date.now() - x.t < 2 * 864e5).forEach(x => av(`Briga resolvida (${x.nome}): ${x.txt}${x.lado ? x.lado === 'f' ? ' (a favor)' : ' (contra)' : ''}`, x.lado, 'sinais', 'sgBr')); } } catch (e) {}
@@ -7765,9 +7816,9 @@ try { (() => {
         const cbH = x => `<div class="cmB"><b>${dot(x.on ? x.k : '')}${esc(x.n)}${x.on ? '' : ' <em>falta 1</em>'}</b><ul class="cmL">${x.c.map(c => `<li class="${c[1] ? 'ok' : ''}">${c[1] ? '✓' : '·'} ${esc(c[0])}</li>`).join('')}${x.ex ? `<li class="ok">✓ ${esc(x.ex)}</li>` : ''}</ul><p>${esc((x.on ? 'O que fazer: ' : 'Se completar: ') + x.pl)}</p>` +
           `<p class="cmT2">${esc(TST && TST[x.n] ? TST[x.n] : 'Teste histórico: carregando o histórico diário.')}</p></div>`;
         // v159: tocar num quadrinho abre a aba Sinais na parte dele
-        const chip = (r, s, k, a) => `<a class="cmC ${k}" href="#sinais" data-ir="sinais" data-alvo="${a}"><small>${r}</small><b>${esc(s)}</b></a>`;
+        const chip = (r, s, k, a, h) => `<a class="cmC ${k}" href="#sinais" data-ir="sinais" data-alvo="${a}"><small>${r}</small><b>${esc(s)}</b>${h ? `<small>${esc(h)}</small>` : ''}</a>`, tH = x => { const o = window.__tempo && window.__tempo[x]; return o ? o.txt : ''; }; // v240: "há N dias"
         CAM = `<details class="cmX" data-id="cam" id="lgCam"${AB.has('cam') ? ' open' : ''}><summary><span class="cmT">O que está acontecendo</span><span class="cmV">${esc(ver)}</span>` +
-          `<span class="cmR">${chip('Ciclo', cS, cK, 'sgCiclo')}${chip('Tendência', tS, tK, 'sgTend')}${chip('Curto prazo', sS, sK, 'sgCn')}</span>` +
+          `<span class="cmR">${chip('Ciclo', cS, cK, 'sgCiclo', tH('c'))}${chip('Tendência', tS, tK, 'sgTend', tH('t'))}${chip('Curto prazo', sS, sK, 'sgCn', tH('s'))}</span>` +
           (agC.length || WYL ? `<span class="cmAg">${WYL ? `<em class="cmWy ${WYL.k}">${esc(WYL.chip)}</em>` : ''}${agC.map(x => `<em>${esc(x)}</em>`).join('')}</span>` : '') +
           `<span class="cmV2">${esc(cm)}</span><span class="cmP"><b class="${plK}">Plano:</b> ${esc(plT)}</span></summary>` +
           `<p class="cmH">${dot(cK)}Ciclo · ${esc(cS)}</p>${li(cD.map(esc))}<p class="cmH">${dot(tK)}Tendência · ${esc(tS)}</p>${li(tD.map(esc))}` +
@@ -10167,7 +10218,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const dxyTxt = () => { const D = window.__dolar; if (!(D && D.v > 0)) return '';
     return 'DXY ' + D.v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + (D.v7 != null ? ` ${D.v7 > 0 ? '↑' : D.v7 < 0 ? '↓' : ''}${Math.abs(D.v7).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})}% 7d` : ''); };
   // v237: camada do Hoje = ponto + nome + valor em minúsculas (sem seta: seta só para direção de preço)
-  const camTx = (n, o) => `<i class="camDot" aria-hidden="true"></i><span class="camTx" aria-hidden="true">${esc(n)}<small>${esc(o && o.s ? o.s.toLowerCase() : 'sem dado')}</small></span>`;
+  const camTx = (n, o, h) => `<i class="camDot" aria-hidden="true"></i><span class="camTx" aria-hidden="true">${esc(n)}<small>${esc(o && o.s ? o.s.toLowerCase() : 'sem dado')}</small>${h ? `<small class="camH">${esc(h)}</small>` : ''}</span>`; // v240: h = "há N dias"
   function pintaHoje() {
     const box = $('hjGr'), svg = $('hjSvg'); if (!box || !svg) return;
     const W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 80) return;
@@ -10250,8 +10301,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('hjV').textContent = Rs ? V[cat][dir] : 'Carregando…';
     const cor = k => cat === 'n' ? (k === 'f' ? C.favN : k === 'c' ? C.conN : C.tinta) : cat === 'c' ? (k === 'f' ? CL.fav : k === 'c' ? CL.v1 : '#FFFFFF') : (k === 'f' ? C.fav : k === 'c' ? C.con : '#FFFFFF');
     const lado = k => k === 'f' ? 'a favor' : k === 'c' ? 'contra' : 'neutro';
-    const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : '';
-      return `<a href="#sinais" data-ir="sinais" style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')} (${lado(k)})">${camTx(n, o)}</a>`; };
+    const TQ = window.__tempo || {}, hq = {Ciclo: TQ.c, 'Tendência': TQ.t, 'Curto prazo': TQ.s};
+    const it = (n, o) => { const k = o && o.s && o.s !== 'Sem dado' ? o.k || '' : '', h = hq[n] && hq[n].txt || '';
+      return `<a href="#sinais" data-ir="sinais" style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')} (${lado(k)})${h ? ', ' + esc(h) : ''}">${camTx(n, o, h)}</a>`; };
     $('hjSet').innerHTML = Rs ? it('Ciclo', Rs.ciclo) + it('Tendência', Rs.tend) + it('Curto prazo', Rs.curto) : '';
     // v239: "N sinais brigando" só quando há briga; a bolinha meio a favor, meio contra usa as cores do painel
     { const el = $('hjBr'), BG = window.__brigas, L = BG && BG.L ? BG.L : []; el.hidden = !L.length;
@@ -10260,6 +10312,10 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
         el.querySelector('i').style.background = `linear-gradient(90deg, ${cor('f')} 50%, ${cor('c')} 50%)`;
         el.setAttribute('aria-label', `${$('hjBrT').textContent}: ${$('hjBrS').textContent}. Toque para ver.`); } }
     const pc = window.__idxF && window.__idxF.planoC; $('hjBtT').textContent = pc ? pc.t : 'Ver o plano';
+    // v240: "Dia N depois do topo" perto da faixa dos fundos passados (de 90 dias antes a 180 dias depois). Toque abre a folha do tempo
+    { const el = $('hjTp'), C = window.__tempo && window.__tempo.cic, ok = !!C && C.d >= C.a - 90 && C.d <= C.b + 180; el.hidden = !ok;
+      if (ok) { $('hjTpT').textContent = `Dia ${nfm(C.d)} depois do topo`; $('hjTpS').textContent = `fundos passados: entre ${nfm(C.a)} e ${nfm(C.b)} dias`;
+        el.setAttribute('aria-label', `${$('hjTpT').textContent}, ${$('hjTpS').textContent}. Toque para ver há quanto tempo está assim.`); } }
     // v238: nível médio ou forte a até 4% do preço (o mais forte; empate, o mais perto). Toque abre a folha dos motivos
     { const el = $('hjNv'), ZF = window.__nivF, p = Rs && Rs.p > 0 ? Rs.p : 0, dd = z => z.hi < p ? 1 - z.hi / p : z.lo > p ? z.lo / p - 1 : 0;
       const z = ZF && p ? ZF.Z.filter(z => z.k !== 'fraca' && !(z.lo <= p && z.hi >= p) && dd(z) <= LIM_NIV).sort((a, b) => b.n - a.n || dd(a) - dd(b))[0] : null;
@@ -10546,6 +10602,30 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (el.hidden && window.__folha) window.__folha.abre(el); };
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-nz]'); if (!b) return; ev.preventDefault(); window.__nivAbre(b.dataset.nz); });
 
+  // ---------- v240: HÁ QUANTO TEMPO ESTÁ ASSIM: régua do ciclo (dias desde o topo × fundos passados) e o tempo de cada camada
+  window.__tempoAbre = () => { const T = window.__tempo, el = $('tpF'); if (!T || !el) return; const C = T.cic;
+    const dBR = x => { const [a, m, d] = String(x).slice(0, 10).split('-'); return `${d}/${m}/${a}`; }, dCu = t => new Date(t).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+    const mes = d => d < 60 ? `${d} dias` : `${nfm(d / 30.44)} ${Math.round(d / 30.44) > 1 ? 'meses' : 'mês'}`;
+    let h = '';
+    if (C) { const mx = Math.max(C.d, C.b) * 1.15, pc = v => (Math.max(0, Math.min(v, mx)) / mx * 100).toFixed(1) + '%', anoB = (C.L.find(x => x[1] === C.b) || [''])[0];
+      const fr = C.d > C.b ? `Já passou ${nfm(C.d - C.b)} ${C.d - C.b > 1 ? 'dias' : 'dia'} do fundo mais tardio (${anoB}, dia ${nfm(C.b)}).` : C.d >= C.a ? 'Dentro da faixa em que vieram os fundos passados.' : `Faltam ${nfm(C.a - C.d)} dias para o começo da faixa dos fundos passados.`;
+      h += `<p class="tpH">Tempo do ciclo</p><p class="brI">Dias desde o topo de ${dBR(C.topo)}. A faixa azul é onde vieram os fundos dos ${C.L.length} ciclos anteriores.</p>` +
+        `<div class="tpR" role="img" aria-label="Hoje: dia ${nfm(C.d)} depois do topo. Fundos anteriores: ${C.L.map(x => `${x[0]} no dia ${x[1]}`).join(', ')}.">` +
+        `<span class="tpRl" style="left:${pc((C.a + C.b) / 2)}">fundos: ${C.L.map(x => x[0]).join(', ')}</span><i class="tpRb"></i><i class="tpRf" style="left:${pc(C.a)};width:calc(${pc(C.b)} - ${pc(C.a)})"></i>` +
+        `<i class="tpRh" style="left:${pc(C.d)}"></i><span class="tpR0">topo</span><span class="tpRt" style="left:${pc(C.d)}">hoje ${nfm(C.d)}</span></div>` +
+        `<p class="nfFr">${esc(fr)}${C.fun && C.dFun ? ` Neste ciclo a mínima até agora foi em ${dBR(C.fun)}, no dia ${nfm(C.dFun)}.` : ''}</p>`; }
+    const lin = (k, nome, o, pas, obs) => `<li class="tpC ${k || ''}"><i aria-hidden="true"></i><div><p><b>${esc(nome)}</b><b>${esc(o && o.txt ? o.txt : '—')}</b></p>${pas ? `<span>${esc(pas)}</span>` : ''}${obs ? `<em>${esc(obs)}</em>` : ''}</div></li>`;
+    const Q = T.tPas, tO = T.t; let tObs = '';
+    if (Q && tO && (T.tK === 'f' || T.tK === 'c')) { const w = tO.dias / 7; tObs = w > Q.b ? 'mais longa que nos ciclos passados' : w >= Q.b * 0.85 ? 'perto da mais longa dos ciclos passados' : w < Q.a * 0.5 ? 'começo da fase' : 'dentro do que durou antes'; }
+    const lw = s => String(s || '').toLowerCase();
+    h += '<p class="tpH">Cada camada</p><ul class="tpL">' +
+      lin(T.cK, `Ciclo ${lw(T.cS)}`, T.c, T.c && T.c.ini ? `o app começou a contar em ${dCu(T.c.desde)}; antes disso não guardava o estado do ciclo` : 'contado desde que o ciclo mudou de estado; a regra do ciclo não dá para refazer nos anos antigos', '') +
+      lin(T.tK, `Tendência ${T.tK === 'c' ? 'de baixa' : T.tK === 'f' ? 'de alta' : 'sem direção'}`, tO, Q && (T.tK === 'f' || T.tK === 'c') ? `nos ${Q.n} ciclos passados com dado semanal, a mais longa depois ${T.tK === 'c' ? 'do topo' : 'do fundo'} durou ${Q.a * 7 >= 60 ? `de ${nfm(Q.a * 7 / 30.44)} a ${mes(Q.b * 7)}` : `de ${mes(Q.a * 7)} a ${mes(Q.b * 7)}`}` : (T.tK ? '' : 'sem direção: semana dividida entre a média de 50 semanas e o RSI'), tObs) +
+      lin(T.sK, `Curto prazo ${lw(T.sS)}`, T.s, 'o curto prazo muda em dias: sem comparação com ciclos', '') + '</ul>' +
+      '<p class="nfLeg">Os ciclos passados mostram faixas, não prazos certos: o fundo pode vir antes ou depois. Leitura, não alvo: não muda a escada nem o "Plano:".</p>';
+    $('tpB').innerHTML = h; if (el.hidden && window.__folha) window.__folha.abre(el); };
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tp]'); if (!b) return; ev.preventDefault(); window.__tempoAbre(); });
+
   // ---------- v239: SINAIS BRIGANDO: folha com cada briga (lado a favor, lado contra, o que costuma querer dizer e quando resolve)
   window.__brigaAbre = ch => { const BG = window.__brigas, el = $('brF'); if (!BG || !el) return;
     const ld = (k, o) => `<div class="brLd ${k}"><i aria-hidden="true"></i><div><b>${esc(o.n)}</b>${o.s ? `<span>${esc(o.s)}</span>` : ''}</div></div>`;
@@ -10618,7 +10698,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 239; let ult = 0;
+(() => { const VERSAO = 240; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
