@@ -351,3 +351,10 @@ Commit para voltar: v234 = 3ef00f8 (git revert do commit "v235: …" ou checkout
 ## Pedido 16 (v236): dólar (DXY)
 Commit para voltar: v235 = 52f8494.
 - v236: tópico Dólar (DXY) próprio, correlação 30 pregões, cor só com correlação ≤ −0,3 (LIM.dxyInv); bolha Dólar ↑/↓ em Sinais; linha DXY no Gráfico do BTC (assunto Preço, desligada); chave dxy em btc-hoje-num-v1; item no Atenção agora; dólar vermelho tira o 'acelerar' do Plano; DXY saiu do tópico Bolsa.
+
+## Pedido 17b (v238): força do nível
+Commit para voltar: v237 = 221d0fc.
+- nivForca(NV, vpN, I.d1) dentro de faz: junta em zonas (itens a até 1,5% um do outro, zona de no máximo 7%) 5 fontes: preço passado (topos/fundos do NV), médias longas, custo de quem tem (custo, fundo profundo, preço realizado), volume negociado (__vpNos) e ordens esperando (faixas 'firme' do __livro com menos de 3 h). Preço que segurou 3 vezes ou mais (d1 de 2 anos: tocou a zona ±1%, ficou 7 dias longe e saiu do mesmo lado) conta 2. Força: forte ≥ 3 motivos, média = 2, fraca = 1. "virou": piso que virou teto / teto que virou piso.
+- Só leitura: não muda a escada, os degraus nem o "Plano:". Palavras: forte / média(médio) / fraca(fraco), nunca "bom"; papel por extenso ("resistência forte", "suporte médio").
+- Onde aparece: Plano (linha menor t2 com a força nos degraus não vendidos, "se perder" e "compra esperando"; até 3 resistências média/forte entre o preço e o 1º degrau; #plTeto "Teto mais perto… Teto forte…"); folha #nfF (window.__nivAbre, abre por qualquer [data-nz]) com motivos ✓/✓✓/✗ e "Se chegar aqui, você teria" (respeita o olho); Sinais "Todos os níveis" (details.nzL, até 14 zonas a ±60%); Hoje #hjNv (zona média/forte mais forte a até 4%, LIM_NIV); Atenção agora (força no nome e "Perdeu suporte forte": fechou ontem acima e agora < 0,5% abaixo).
+- Globais: window.__nivF {t, p, Z}, __nivDe(v) (zona a até 1,5%), __nivRot(z, p). Classes novas com prefixo nz/nf/fz/plTeto/hjNv.

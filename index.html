@@ -110,6 +110,24 @@ button.plL::before{content:"";position:absolute;left:-8px;right:-8px;top:-9px;bo
 .plVc{position:absolute;right:20px;z-index:2;margin:0;font:600 13px/18px Gabarito,system-ui,sans-serif;pointer-events:none}
 .plTag small{margin-left:6px;font:600 16px/34px Gabarito,system-ui,sans-serif}
 .plTe{font:600 18px/24px Gabarito,system-ui,sans-serif;color:#FFFFFF}
+/* v238: força do nível na régua (forte = linha grossa e texto forte; fraca = fina e apagada), "Teto mais perto", folha dos motivos */
+.plL span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.plL b{min-width:84px;width:auto}
+.plL.fzforte{border-bottom-width:4px}.plL.fzforte span{font-weight:700;opacity:1}.plL.fzfraca{border-bottom-width:1px}.plL.fzfraca span{opacity:.65}
+.plL.d2{height:36px;align-items:flex-end}.plL.d2 span{display:flex;flex-direction:column;line-height:15px;padding-bottom:3px}.plL.d2 span small{font-size:13px;line-height:15px}
+.plL.d2.fzforte span{font-weight:400}.plL.d2.fzforte span small{font-weight:700}.plL.d2 b,.plL.d2 i.plV{line-height:24px}
+.plTeto{margin:4px 0 0;font:400 15px/1.35 Gabarito,system-ui,sans-serif;color:#DCE6F7}
+.hjNv{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 14px;border:2px solid currentColor;border-radius:14px;background:transparent;color:inherit;font:600 16px/1.25 Gabarito,system-ui,sans-serif;text-align:left;cursor:pointer}
+.nfCab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px}.nfT{margin:0;font:800 28px/1.1 Gabarito,system-ui,sans-serif}.nfT.c{color:var(--nvConT)}.nfT.f{color:var(--nvFavT)}
+.nfS{margin:2px 0 0;font-size:15px;color:var(--mut)}.nfN{flex:none;padding:8px 12px;border-radius:16px;border:2px solid currentColor;font:800 17px/1 Gabarito,system-ui,sans-serif}.nfN.nzforte{background:var(--nvTi);color:var(--nvCard);border-color:var(--nvTi)}
+.nfFr{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--nvCard);font-size:15px}
+.nfL{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}.nfL li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--rule)}
+.nfL i{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--mut);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 14px/1 Gabarito,system-ui,sans-serif;font-style:normal;color:var(--mut)}
+.nfL li.ok i{border-color:var(--nvTi);background:var(--nvTi);color:var(--nvCard);font-size:13px}.nfL b{display:block;font-size:16px}.nfL span{display:block;font-size:14px;color:var(--mut)}.nfL li:not(.ok) b{color:var(--mut)}
+.nfVt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 6px}.nfVt span{font-size:15px;color:var(--mut)}.nfVt b{font-size:20px}
+.nfLeg{margin:8px 0 0;font-size:13px !important;color:var(--mut)}
+details.nzL{margin-top:6px}details.nzL summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+button.nzB{width:100%;min-height:44px;border:0;border-top:1px solid var(--rule);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 0}
+.lgSR small.nzforte{font-weight:700;color:var(--ink)}
 .plTag{position:absolute;right:20px;z-index:3;height:40px;box-sizing:border-box;padding:0 14px;border:3px solid #0B1B3F;border-radius:20px;background:#FFFFFF;color:#0B1B3F;font:800 22px/34px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .plCt{position:absolute;left:20px;right:20px;bottom:14px;z-index:3;display:flex;flex-direction:column;gap:4px;min-height:200px;justify-content:flex-end}
 .plCt p{margin:0}
@@ -1358,6 +1376,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="hjPn n" id="hjPn">
     <h2 class="hjV" id="hjV">Carregando…</h2>
     <div class="hjSet" id="hjSet"></div>
+    <button type="button" class="hjNv" id="hjNv" hidden></button>
     <a class="hjBt" href="#plano" data-ir="plano"><span id="hjBtT">Ver o plano</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <p class="hjFed" id="hjFed" hidden></p>
   </div>
@@ -1429,7 +1448,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="plTag" id="plTag" aria-hidden="true"></div>
   <p class="plVc" id="plVc" aria-hidden="true" hidden>você teria</p>
   <div class="plCt" id="plCt">
-    <p id="plAc" aria-live="polite"></p><p class="plTe" id="plTe" hidden></p><p class="plSub" id="plSub"></p>
+    <p id="plAc" aria-live="polite"></p><p class="plTe" id="plTe" hidden></p><p class="plSub" id="plSub"></p><p class="plTeto" id="plTeto" hidden></p>
     <label for="plIn">E se o preço mudar?</label>
     <input id="plIn" type="range" min="0" max="1000" step="1" value="500">
     <button type="button" id="plVolta" style="visibility:hidden">Voltar ao preço de agora</button>
@@ -1935,6 +1954,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 </div></div>
 </main>
 <!-- v225 (pedido 10): folha "Mudar plano" fora das telas, abre no Plano e na Posição -->
+<!-- v238: folha "Força do nível" (motivos de um suporte/resistência; abre por [data-nz] no Plano, Sinais e Hoje) -->
+<div class="nvFolha" id="nfF" hidden role="dialog" aria-modal="true" aria-labelledby="nfFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="nfFT">Força do nível</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="nfB"></div>
+</div></div>
 <div class="nvFolha" id="escEd" hidden role="dialog" aria-modal="true" aria-labelledby="escEdT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="escEdT">Mudar plano</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="psR"><span class="res" id="escR"></span></p>
@@ -3777,7 +3801,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 237. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 238. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -7086,10 +7110,48 @@ try { (() => {
     { const dr = acima[0] ? (acima[0].v / pa - 1) * 100 : null, ds = abaixo[0] ? (1 - abaixo[0].v / pa) * 100 : null;
       if (dr != null || ds != null) iv('nivC', dr == null ? 'Acima de todos os níveis' : dr <= 1 ? 'Testando resistência' : ds != null && ds <= 1 ? 'Testando suporte' : dr <= LIM.nivelPerto * 100 && (ds == null || dr <= ds) ? 'Perto da resistência' : ds != null && ds <= LIM.nivelPerto * 100 ? 'Perto do suporte' : 'No meio do caminho',
         dr == null ? 'f' : dr <= LIM.nivelPerto * 100 && (ds == null || dr <= ds) ? 'c' : ds != null && ds <= LIM.nivelPerto * 100 ? 'f' : ''); }
-    const mu = SR.map(([r, x, c]) => `<div class="lgSR"><span>${r}</span><b class="${c}">${mil(x.v)}</b><em>${pct((x.v / pa - 1) * 100)}</em><small>${esc(x.n)}</small></div>`).join('');
+    let mu = SR.map(([r, x, c]) => `<div class="lgSR"><span>${r}</span><b class="${c}">${mil(x.v)}</b><em>${pct((x.v / pa - 1) * 100)}</em><small>${esc(x.n)}</small></div>`).join('');
+    // v238 (pedido 17 do Diego 21/12): força do nível = quantas FONTES diferentes caem a até 1,5% do nível (não quantos itens):
+    // preço passado (topos/fundos), médias longas, custo de quem tem (preço realizado, curto e longo prazo), zona de muito volume, ordens FIRMES do livro.
+    // Preço que segurou 3+ vezes conta 2. ≥3 forte, 2 média, 1 fraca. Só leitura: não mexe na escada, no "Plano:" nem nas combinações.
+    const nivForca = (NV, vp, D1) => {
+      const LX = window.__livro, RPv = window.__rp && window.__rp.v > 0 ? window.__rp.v : null, mi = u => 'US$ ' + nf(u / 1e6) + ' mi';
+      const tipo = n => /média|EMA/.test(n) ? 'med' : /custo|fundo profundo/.test(n) ? 'cus' : 'pas';
+      const IT = (NV || []).filter(x => x && x.v > 0).map(x => ({lo: x.v, hi: x.v, f: tipo(x.n), n: x.n, w: x.w}));
+      if (RPv) IT.push({lo: RPv, hi: RPv, f: 'cus', n: 'preço realizado'});
+      (vp || []).forEach(v => { if (v > 0) IT.push({lo: v, hi: v, f: 'vol', n: 'zona de muito volume (~' + mil(v) + ')'}); });
+      if (LX && LX.t && Date.now() - LX.t < 3 * 3600e3) [['compra', LX.compra], ['venda', LX.venda]].forEach(([l, A]) => (A || []).forEach(f => {
+        if (f && f.est === 'firme' && f.lo > 0 && f.hi > f.lo) IT.push({lo: f.lo, hi: f.hi, f: 'ord', n: `${l} firme de ${mi(f.usd)} em ${nf(f.lo / 1000, 1)}–${mil(f.hi)}`}); }));
+      IT.sort((a, b) => a.lo - b.lo);
+      // vizinhos a até 1,5% viram uma faixa; a faixa não passa de 7% de largura
+      const Z = []; IT.forEach(x => { const z = Z[Z.length - 1]; if (z && x.lo <= z.hi * 1.015 && Math.max(x.hi, z.hi) <= z.lo * 1.07) { z.it.push(x); z.hi = Math.max(z.hi, x.hi); } else Z.push({lo: x.lo, hi: x.hi, it: [x]}); });
+      const t0 = Date.now() - 730 * 864e5, D = (D1 || []).filter(q => q && q[0] >= t0 && q[4] > 0);
+      return Z.map(z => {
+        // vezes que segurou (2 anos de velas diárias): encostou na faixa (±1%) e saiu do mesmo lado de onde veio; 7 dias longe = nova visita
+        const a = z.lo * 0.99, b = z.hi * 1.01; let seg = 0, ult = '', dentro = false, de = 0, fora = 0;
+        for (let i = 0; i < D.length; i++) { const q = D[i];
+          if (q[2] >= a && q[3] <= b) { if (!dentro) { const pv = D[i - 1]; de = pv ? (pv[4] > b ? 1 : pv[4] < a ? -1 : 0) : 0; dentro = true; } fora = 0; continue; }
+          if (dentro && ++fora >= 7) { const sd = q[4] > b ? 1 : q[4] < a ? -1 : 0; if (de && sd === de) { seg++; ult = de > 0 ? 'piso' : 'teto'; } dentro = false; } }
+        const piv = z.it.filter(x => x.f === 'pas'), vezes = Math.max(seg, piv.length), por = k => z.it.filter(x => x.f === k).map(x => x.n);
+        const F = {pas: piv.length || seg >= 2 ? {n: piv.map(x => x.n), vezes, dois: vezes >= 3} : null, med: por('med'), cus: por('cus'), vol: por('vol'), ord: por('ord')};
+        const n = (F.pas ? (F.pas.dois ? 2 : 1) : 0) + ['med', 'cus', 'vol', 'ord'].filter(k => F[k].length).length;
+        return {lo: z.lo, hi: z.hi, n, k: n >= 3 ? 'forte' : n === 2 ? 'media' : 'fraca', F, virou: ult}; }).filter(z => z.n > 0);
+    };
+    window.__nivDe = v => { const F = window.__nivF; if (!F || !(v > 0)) return null; let m = null, dm = 1;
+      F.Z.forEach(z => { const d = v < z.lo ? z.lo / v - 1 : v > z.hi ? v / z.hi - 1 : 0; if (d <= 0.015 && (d < dm || (d === dm && z.n > m.n))) { m = z; dm = d; } }); return m; };
+    window.__nivRot = (z, p) => { const s = z.hi < p; return (s ? 'suporte ' : 'resistência ') + (z.k === 'forte' ? 'forte' : z.k === 'media' ? (s ? 'médio' : 'média') : (s ? 'fraco' : 'fraca')); };
+    const nivFx = z => z.hi / z.lo > 1.02 ? nf(Math.round(z.lo / 1000)) + '–' + nf(Math.round(z.hi / 1000)) + ' mil' : mil((z.lo + z.hi) / 2);
     // v210: ordens esperando (livro de ordens). Linha em Sinais; ao tocar, a lista das faixas
     try { let vpN = []; try { const VV = window.__vpNos && window.__vpNos(); vpN = VV && VV.nos ? VV.nos.map(x => x.p) : []; } catch (e) {}
       window.__livroCtx = {NV, vp: vpN, acima, abaixo};
+      // v238: força de cada nível; Sinais mostra a força em Suporte/Resistência e a lista "Todos os níveis" (toque abre a folha dos motivos)
+      try { window.__nivF = {t: Date.now(), p: pa, Z: nivForca(NV, vpN, I.d1)};
+        const fz = v => { const z = window.__nivDe(v); return z ? window.__nivRot(z, pa).replace(/^\S+ /, '') + ' · ' : ''; };
+        const LZ = window.__nivF.Z.filter(z => z.lo < pa * 1.6 && z.hi > pa * 0.6 && !(z.lo <= pa && z.hi >= pa)).sort((a, b) => b.lo - a.lo).slice(0, 14);
+        mu = SR.map(([r, x, c]) => `<div class="lgSR"><span>${r}</span><b class="${c}">${mil(x.v)}</b><em>${pct((x.v / pa - 1) * 100)}</em><small>${esc(fz(x.v) + x.n)}</small></div>`).join('') +
+          (LZ.length ? `<details class="nzL"><summary>Todos os níveis (${LZ.length})</summary>` + LZ.map(z => { const s = z.hi < pa, rt = window.__nivRot(z, pa);
+            return `<button type="button" class="lgSR nzB" data-nz="${Math.round(z.lo)}" aria-label="${esc(nivFx(z) + ', ' + rt + ', ' + z.n + (z.n > 1 ? ' motivos' : ' motivo'))}"><span>${s ? 'Suporte' : 'Resistência'}</span><b class="${s ? 'f' : 'c'}">${esc(nivFx(z))}</b><em>${pct(((s ? z.hi : z.lo) / pa - 1) * 100)}</em><small class="nz${z.k}">${esc(rt.replace(/^\S+ /, ''))}</small></button>`; }).join('') + '</details>' : '');
+      } catch (e) { console.error(e); window.__nivF = null; }
       const LVx = window.__livroLe && window.__livroLe(p, NV, vpN, null);
       // v210 (complemento): o detalhe das ordens fica só na Ficha do Bitcoin; a linha abre a ficha nessa parte
       if (LVx) B.push({n: 'Ordens esperando', s: LVx.linha, k: '', id: 'livro', fbtc: 1, d: LVx.linha + ' (livro de ordens: Coinbase + Bitstamp; ordem pode ser cancelada a qualquer momento).'});
@@ -7481,14 +7543,20 @@ try { (() => {
           { let m200d = null; try { const D1 = (I.d1 || []).filter(q => q[4] > 0); if (D1.length >= 200) m200d = D1.slice(-200).reduce((a, q) => a + q[4], 0) / 200; } catch (e) {}
             const hD = (() => { try { const u = I.d1[I.d1.length - 1]; return Date.now() - u[0] < 864e5 ? Math.max(u[2], p) : p; } catch (e) { return p; } })();
             const r = acima[0], u = abaixo[0];
+            // v238: resistência/suporte com a força (média ou forte) no texto
+            const fzN = (x, t) => { const z = window.__nivDe && window.__nivDe(x.v); return z && z.k !== 'fraca' ? window.__nivRot(z, p) : t; };
             const NK = [['preço realizado', RP && RP.v, 'sinais', 'sgCiclo'], ['custo de curto prazo', STH && STH.v, 'sinais', 'sgCn'], ['custo do longo prazo', LTH && LTH.v, 'sinais', 'sgCiclo'], ['fundo profundo (custo LP ×0,77)', LTH && LTH.vp, 'sinais', 'sgCiclo'], ['média de 50 semanas', I.s50, 'tecnica'],
               ['média de 200 semanas', I.s200, 'tecnica'], ['média de 300 semanas', I.s300, 'tecnica'], ['EMA 400 semanas', I.e400, 'tecnica'], ['EMA 500 semanas', I.e500, 'tecnica'],
-              ['média de 200 dias', m200d, 'tecnica'], r ? [`resistência (${r.n})`, r.v, 'sinais', 'sgSR'] : null, u ? [`suporte (${u.n})`, u.v, 'sinais', 'sgSR'] : null]
+              ['média de 200 dias', m200d, 'tecnica'], r ? [`${fzN(r, 'resistência')} (${r.n})`, r.v, 'sinais', 'sgSR'] : null, u ? [`${fzN(u, 'suporte')} (${u.n})`, u.v, 'sinais', 'sgSR'] : null]
               .filter(x => x && x[1] > 0 && Math.abs(p / x[1] - 1) <= LIM.nivelPerto).sort((a, b) => Math.abs(p / a[1] - 1) - Math.abs(p / b[1] - 1));
             const G = []; NK.forEach(x => { const g = G.find(y => Math.abs(y[1] / x[1] - 1) <= 0.01); if (g) { if (!g[0].includes(x[0])) g[0] += ' e ' + x[0]; } else G.push(x.slice()); });
             G.slice(0, 3).forEach(([n, v, ir, alvo]) => { const d = (p / v - 1) * 100, ad = Math.abs(d), o = /^(preço|custo|suporte)/.test(n);
               if (v > p && hD >= v * (1 - LIM.rejeita) && p <= v * 0.985) av(`Repique rejeitado ${o ? 'no' : 'na'} ${n} (${mil(v)}): a máxima de hoje encostou e o preço voltou ${nf(ad, 1)}%`, 'c', ir, alvo);
               else av(ad <= 1 ? `Preço testando ${o ? 'o' : 'a'} ${n} (${mil(v)})` : `Preço ${nf(ad, 1)}% ${d < 0 ? 'abaixo' : 'acima'} ${o ? 'do' : 'da'} ${n} (${mil(v)})`, '', ir, alvo); }); }
+          // v238: perdeu suporte forte = ontem fechou dentro/acima da faixa forte e agora o preço está abaixo dela
+          try { const d1 = I.d1, ont = d1 && d1.length > 2 ? d1[d1.length - 2][4] : 0, ZF = window.__nivF;
+            const zp = ZF && ont > 0 ? ZF.Z.filter(z => z.k === 'forte' && ont >= z.lo && p < z.lo * 0.995 && p > z.lo * 0.9).sort((a, b) => b.lo - a.lo)[0] : null;
+            if (zp) av(`Perdeu suporte forte (${nivFx(zp)}): ${abaixo[0] ? 'próximo em ' + mil(abaixo[0].v) : 'sem suporte perto'}`, 'c', 'sinais', 'sgSR'); } catch (e) {}
           if (WYL && WYL.spAnd) av(`Wyckoff: possível Spring em andamento (voltar acima de ${mil(WYL.A.sup)} até ${new Date(WYL.A.sp.prazo - 864e5).toISOString().slice(5, 10).split('-').reverse().join('/')})`, '', 'inicio', 'lgCam'); // v182
           if (PR && PR.v >= LIM.pressao) av(`Pressão de capitulação ${PR.nivel.toLowerCase()} (${nf(PR.v, 1)})`, '', 'capitulacao');
           if (I.luzes >= 2) av(`Sinais de capitulação: ${I.luzes} de 4 acesos`, '', 'capitulacao');
@@ -9967,6 +10035,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   temaNv();
   const nfm = (v, d = 0) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
   const milS = v => { const k = v / 1000; return nfm(k, k >= 100 ? 0 : 1).replace(/,0$/, '') + ' mil'; };
+  // v238: faixa de um nível ("58–62 mil" quando passa de 2% de largura)
+  const fxS = z => z.hi / z.lo > 1.02 ? nfm(Math.round(z.lo / 1000)) + '–' + nfm(Math.round(z.hi / 1000)) + ' mil' : milS((z.lo + z.hi) / 2);
   const pcS = v => nfm(v, 1).replace(/,0$/, '') + '%';
   // v226: todo o BTC de hoje (Ledger + Quantfury de btc-posicao-v1), sem descontar nenhuma venda da escada; olho fechado = ••••
   const numBR = v => { let t = String(v == null ? '' : v).trim().replace(/[^\d.,-]/g, ''); if (!t) return 0; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
@@ -10099,6 +10169,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     topoHoje = corEm(F, 1); const tp = $('hjTopo'); if (tp) tp.style.color = corTxt(topoHoje);
     corTopo();
   }
+  const LIM_NIV = 0.04; // v238: mesmo corte do "perto do nível" (LIM.nivelPerto)
   function painelHoje() {
     const Rs = window.__resumo, pn = $('hjPn'); if (!pn) return;
     const cS = Rs ? Rs.ciclo.s : '', tS = Rs ? Rs.tend.s : '';
@@ -10112,6 +10183,11 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       return `<a href="#sinais" data-ir="sinais" style="color:${cor(k)}" aria-label="${esc(n)}: ${esc(o && o.s ? o.s : 'sem dado')} (${lado(k)})">${camTx(n, o)}</a>`; };
     $('hjSet').innerHTML = Rs ? it('Ciclo', Rs.ciclo) + it('Tendência', Rs.tend) + it('Curto prazo', Rs.curto) : '';
     const pc = window.__idxF && window.__idxF.planoC; $('hjBtT').textContent = pc ? pc.t : 'Ver o plano';
+    // v238: nível médio ou forte a até 4% do preço (o mais forte; empate, o mais perto). Toque abre a folha dos motivos
+    { const el = $('hjNv'), ZF = window.__nivF, p = Rs && Rs.p > 0 ? Rs.p : 0, dd = z => z.hi < p ? 1 - z.hi / p : z.lo > p ? z.lo / p - 1 : 0;
+      const z = ZF && p ? ZF.Z.filter(z => z.k !== 'fraca' && !(z.lo <= p && z.hi >= p) && dd(z) <= LIM_NIV).sort((a, b) => b.n - a.n || dd(a) - dd(b))[0] : null;
+      el.hidden = !z; if (z) { const rt = window.__nivRot(z, p); el.dataset.nz = String(Math.round(z.lo));
+        el.textContent = `${rt[0].toUpperCase() + rt.slice(1)} a ${nfm(dd(z) * 100, dd(z) < 0.1 ? 1 : 0)}%: ${fxS(z)} (${z.n} motivos)`; el.setAttribute('aria-label', el.textContent + '. Toque para ver os motivos.'); } }
     const fd = $('hjFed'); fd.hidden = !(Rs && Rs.fed); fd.textContent = Rs && Rs.fed ? Rs.fed : '';
     const n = +window.__avN || 0, nb = $('hjN'), sino = $('hjSino'); nb.hidden = !n; nb.textContent = n > 9 ? '9+' : String(n);
     sino.setAttribute('aria-label', n ? `${n} ${n > 1 ? 'avisos' : 'aviso'}` : 'Avisos');
@@ -10293,15 +10369,25 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (!p) { $('plAc').textContent = 'Carregando…'; return; }
     const ITS = [];
     const ORDn = ['1º', '2º', '3º', '4º'];
-    N.D.forEach(d => ITS.push({v: d.v, b: milS(d.v), t: d.feito ? `vendido ${pcS(d.pct)}` : `vender ${pcS(d.pct)}`, ap: d.feito, tr: false, ek: d.k,
-      al: `${ORDn[d.k]} degrau: ${d.feito ? 'vendido' : 'vender'} ${pcS(d.pct)} em ${milS(d.v)}. Toque para mudar o plano.`}));
+    // v238: força do nível (window.__nivF, feita no faz): "vender 5% · resistência forte", "suporte médio"…
+    const nzDe = v => window.__nivDe ? window.__nivDe(v) : null, nzR = z => z ? window.__nivRot(z, p) : '';
+    N.D.forEach(d => { const z = d.feito ? null : nzDe(d.v); ITS.push({v: d.v, b: milS(d.v), t: d.feito ? `vendido ${pcS(d.pct)}` : `vender ${pcS(d.pct)}`, t2: z ? nzR(z) : '', ap: d.feito, tr: false, ek: d.k, fz: z ? z.k : '',
+      al: `${ORDn[d.k]} degrau: ${d.feito ? 'vendido' : 'vender'} ${pcS(d.pct)} em ${milS(d.v)}${z ? ', ' + nzR(z) : ''}. Toque para mudar o plano.`}); });
     N.D.filter(d => d.feito && !d.rec && d.alvo > 0).forEach(d => ITS.push({v: d.alvo, b: milS(d.alvo), t: 'recomprar', tr: true, ek: d.k,
       al: `Recompra do ${ORDn[d.k]} degrau em ${milS(d.alvo)}. Toque para mudar o plano.`}));
     // v225: minhas recompras (tracejada; já comprada fica apagada)
     (window.__escadaC || []).forEach(c => ITS.push({v: c.v, b: milS(c.v), t: `${c.feito ? 'comprado' : 'comprar'} ${pcS(c.pct)} do caixa`, ap: c.feito, tr: true, ec: c.i,
       al: `Minha ${['1ª', '2ª', '3ª'][c.i]} recompra: ${c.feito ? 'comprado' : 'comprar'} ${pcS(c.pct)} do caixa em ${milS(c.v)}. Toque para mudar o plano.`}));
-    if (Rs.sup > 0) ITS.push({v: Rs.sup, b: milS(Rs.sup), t: 'suporte', tr: true});
-    if (Rs.perder > 0) ITS.push({v: Rs.perder, b: milS(Rs.perder), t: 'se perder', tr: true});
+    const zS = Rs.sup > 0 ? nzDe(Rs.sup) : null, zP = Rs.perder > 0 ? nzDe(Rs.perder) : null;
+    if (Rs.sup > 0) ITS.push({v: Rs.sup, b: milS(Rs.sup), t: zS ? nzR(zS) : 'suporte', tr: true, nz: zS, fz: zS ? zS.k : ''});
+    if (Rs.perder > 0) ITS.push({v: Rs.perder, b: milS(Rs.perder), t: 'se perder', t2: zP && zP !== zS ? nzR(zP) : '', tr: true, nz: zP !== zS ? zP : null, fz: zP && zP !== zS ? zP.k : ''});
+    // v238: resistências média/forte entre o preço e a 1ª venda (até 3: mais fortes, depois mais perto) e uma compra firme abaixo que ainda não esteja na régua
+    { const ZF = window.__nivF, d1 = N.D.filter(d => !d.feito).sort((a, b) => a.v - b.v)[0], teto = d1 ? d1.v * 0.985 : Infinity;
+      if (ZF) { const perto = v => ITS.some(x => Math.abs(x.v / v - 1) <= 0.015);
+        ZF.Z.filter(z => z.lo > p * 1.004 && z.lo < teto && z.k !== 'fraca' && !perto(z.lo)).sort((a, b) => b.n - a.n || a.lo - b.lo).slice(0, 3)
+          .forEach(z => ITS.push({v: z.lo, b: fxS(z), t: nzR(z), tr: true, nz: z, fz: z.k}));
+        const zc = ZF.Z.filter(z => z.hi < p * 0.996 && z.F.ord.length && !perto(z.hi) && z !== zS && z !== zP && z.hi > p * 0.75).sort((a, b) => b.hi - a.hi)[0];
+        if (zc) ITS.push({v: zc.hi, b: fxS(zc), t: 'compra esperando', t2: nzR(zc), tr: true, nz: zc, fz: zc.k}); } }
     // v226 (pedido do Diego 20/12): régua de 20 mil a 250 mil (abre mais só se algum nível passar disso)
     const vs = ITS.map(x => x.v).concat([p]); let lo = Math.min(20000, Math.min(...vs) / 1.08), hi = Math.max(250000, Math.max(...vs) * 1.06);
     const qT = qBTC(), olh = olhoF(), usT = v => 'US$ ' + (olh ? '••••' : milS(qT * v));
@@ -10321,12 +10407,14 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (!soTag) {
       $('plFx').innerHTML = F.map(f => `<div style="top:${f[0].toFixed(0)}px;height:${(f[1] - f[0]).toFixed(0)}px;background:${f[2]}"></div>`).join('');
       // rótulos sem sobrepor: empurra para baixo e, se passar do fim da régua, para cima
-      const O = ITS.map(x => Object.assign(x, {y: y(x.v)})).sort((a, b) => a.y - b.y), G = 30;
-      for (let i = 1; i < O.length; i++) if (O[i].y < O[i - 1].y + G) O[i].y = O[i - 1].y + G;
-      if (O.length && O[O.length - 1].y > yB) { O[O.length - 1].y = yB; for (let i = O.length - 2; i >= 0; i--) if (O[i].y > O[i + 1].y - G) O[i].y = O[i + 1].y - G; }
-      $('plLs').innerHTML = O.map(x => { const cor = corTxt(corEm(F, x.y - 13)), bt = x.ek != null || x.ec != null, tg = bt ? 'button' : 'div';
-        const at = bt ? ` type="button" ${x.ec != null ? `data-ec="${x.ec}"` : `data-ek="${x.ek}"`} aria-label="${esc(x.al + (qT > 0 && !olh ? ` Com todo o seu Bitcoin você teria ${usT(x.v)}.` : ''))}"` : '';
-        return `<${tg} class="plL${x.tr ? ' tr' : ''}${x.ap ? ' ap' : ''}"${at} style="top:${(x.y - 26).toFixed(0)}px;color:${cor}"><b${bt ? ' aria-hidden="true"' : ''}>${esc(x.b)}</b><span${bt ? ' aria-hidden="true"' : ''}>${esc(x.t)}</span>${qT > 0 ? `<i class="plV" aria-hidden="true">${esc(usT(x.v))}</i>` : ''}</${tg}>`; }).join('');
+      // v238: linha com a força embaixo (t2) é mais alta: precisa de 10 px a mais em cima
+      const O = ITS.map(x => Object.assign(x, {y: y(x.v)})).sort((a, b) => a.y - b.y), G = 30, Gi = x => G + (x.t2 ? 10 : 0);
+      for (let i = 1; i < O.length; i++) if (O[i].y < O[i - 1].y + Gi(O[i])) O[i].y = O[i - 1].y + Gi(O[i]);
+      if (O.length && O[O.length - 1].y > yB) { O[O.length - 1].y = yB; for (let i = O.length - 2; i >= 0; i--) if (O[i].y > O[i + 1].y - Gi(O[i + 1])) O[i].y = O[i + 1].y - Gi(O[i + 1]); }
+      $('plLs').innerHTML = O.map(x => { const cor = corTxt(corEm(F, x.y - 13)), bt = x.ek != null || x.ec != null || !!x.nz, tg = bt ? 'button' : 'div';
+        const al = x.al || `${x.b}: ${x.t}${x.t2 ? ', ' + x.t2 : ''}. Toque para ver os motivos.`;
+        const at = bt ? ` type="button" ${x.ec != null ? `data-ec="${x.ec}"` : x.ek != null ? `data-ek="${x.ek}"` : `data-nz="${Math.round(x.nz.lo)}"`} aria-label="${esc(al + (qT > 0 && !olh ? ` Com todo o seu Bitcoin você teria ${usT(x.v)}.` : ''))}"` : '';
+        return `<${tg} class="plL${x.tr ? ' tr' : ''}${x.ap ? ' ap' : ''}${x.fz ? ' fz' + x.fz : ''}${x.t2 ? ' d2' : ''}"${at} style="top:${(x.y - (x.t2 ? 36 : 26)).toFixed(0)}px;color:${cor}"><b${bt ? ' aria-hidden="true"' : ''}>${esc(x.b)}</b><span${bt ? ' aria-hidden="true"' : ''}>${esc(x.t)}${x.t2 ? `<small>${esc(x.t2)}</small>` : ''}</span>${qT > 0 ? `<i class="plV" aria-hidden="true">${esc(usT(x.v))}</i>` : ''}</${tg}>`; }).join('');
       // v226: título pequeno "você teria" em cima da coluna da direita
       { const vc = $('plVc'); vc.hidden = !(qT > 0 && O.length); if (!vc.hidden) { const t = Math.max(topoIns(box) + 2, O[0].y - 48); vc.style.top = t.toFixed(0) + 'px'; vc.style.color = corTxt(corEm(F, t + 9)); } }
       topoPlano = corEm(F, 1); const tp = box.querySelector('.nvTopo'); if (tp) tp.style.color = corTxt(topoPlano); corTopo(); }
@@ -10342,6 +10430,10 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     inp.setAttribute('aria-valuetext', 'US$ ' + nfm(ps) + (qT > 0 && !olh ? ', você teria ' + usT(ps) : ''));
     $('plSub').textContent = pl.ps ? 'Só simulação: nada é gravado.' : 'Pelo preço de agora.';
     $('plVolta').style.visibility = pl.ps ? 'visible' : 'hidden';
+    // v238: teto mais perto e teto forte (preço de agora)
+    { const el = $('plTeto'), ZF = window.__nivF, A = ZF ? ZF.Z.filter(z => z.lo > p * 1.004 && z.k !== 'fraca').sort((a, b) => a.lo - b.lo) : [], a = A[0], f = A.find(z => z.k === 'forte');
+      const tx = z => `${fxS(z)} (${z === f ? '' : nzR(z).replace(/^\S+ /, '') + ', '}+${nfm((z.lo / p - 1) * 100)}%)`;
+      el.hidden = !a; el.textContent = a ? `Teto mais perto: ${tx(a)}.` + (f && f !== a ? ` Teto forte: ${tx(f)}.` : '') : ''; }
   }
   (() => { const inp = $('plIn'); if (!inp) return;
     const muda = () => { const v = +inp.value; if (!(pl.hi > 0)) return; pl.ps = Math.round(Math.exp(L(pl.lo) + v / 1000 * (L(pl.hi) - L(pl.lo))) / 100) * 100; pintaPlano(true); };
@@ -10349,9 +10441,33 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('plVolta').addEventListener('click', () => { pl.ps = null; pintaPlano(true); try { inp.focus(); } catch (e) {} });
     document.addEventListener('tela', ev => { if (ev.detail !== 'plano') pl.ps = null; });
     // v225: tocar num degrau (ou na recompra dele) ou numa recompra minha abre "Mudar plano" já nele
-    $('plLs').addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ek],[data-ec]'); if (!b) return;
+    $('plLs').addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ek],[data-ec]'); if (!b) return; // v238: [data-nz] vai pelo ouvinte geral (folha nfF)
       const o = b.dataset.ec != null ? {c: +b.dataset.ec} : {k: +b.dataset.ek};
       if (window.__escAbre) window.__escAbre(o); else if (window.__folha) window.__folha.abre($('escEd')); }); })();
+
+  // ---------- v238: FORÇA DO NÍVEL: folha com as 5 fontes (Plano, Sinais e Hoje abrem por [data-nz] = começo da faixa)
+  window.__nivAbre = lo => { const z = window.__nivDe && window.__nivDe(+lo), el = $('nfF'); if (!z || !el) return;
+    const I = window.__planoIn, Rs = window.__resumo || {}, p = I && I.p > 0 ? I.p : Rs.p, s = z.hi < p, dentro = z.lo <= p && z.hi >= p;
+    const rt = dentro ? 'Preço dentro do nível' : window.__nivRot(z, p), ed = s ? z.hi : z.lo, d = (ed / p - 1) * 100, F = z.F;
+    const qT = qBTC(), olh = olhoF(), usT = v => 'US$ ' + (olh ? '••••' : milS(qT * v));
+    const it = (ok, dois, nome, txt) => `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? (dois ? '✓✓' : '✓') : '✗'}</i><div><b>${esc(nome)}</b><span>${esc(txt)}</span></div></li>`;
+    const lst = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` e mais ${a.length - n}` : '');
+    const vz = F.pas ? F.pas.vezes : 0;
+    const fr = !s && !dentro && z.virou === 'piso' ? 'Piso que virou teto: segurou o preço vindo de cima e depois foi rompido. Na volta, costuma frear a subida.'
+      : s && z.virou === 'teto' ? 'Teto que virou piso: segurou o preço vindo de baixo e depois foi rompido. Na volta, costuma segurar a queda.' : '';
+    $('nfB').innerHTML = `<div class="nfCab"><div><p class="nfT ${dentro ? '' : s ? 'f' : 'c'}">${esc(rt[0].toUpperCase() + rt.slice(1))}</p>` +
+      `<p class="nfS">${esc(fxS(z))}${dentro ? ' · o preço está aqui' : ` · ${nfm(Math.abs(d), Math.abs(d) < 10 ? 1 : 0)}% ${d > 0 ? 'acima' : 'abaixo'} do preço`}</p></div>` +
+      `<b class="nfN nz${z.k}">${z.n} ${z.n > 1 ? 'motivos' : 'motivo'}</b></div>` + (fr ? `<p class="nfFr">${esc(fr)}</p>` : '') +
+      '<ul class="nfL">' +
+      it(!!F.pas, F.pas && F.pas.dois, 'Preço passado', F.pas ? `${vz >= 2 ? `segurou ${vz} vezes` : 'topo ou fundo aqui'}${F.pas.n.length ? ': ' + lst(F.pas.n, 3) : ''}${F.pas.dois ? '. 3 vezes ou mais contam 2.' : ''}` : 'nenhum topo ou fundo aqui') +
+      it(F.med.length, false, 'Médias longas', F.med.length ? lst(F.med, 3) : 'nenhuma média longa aqui') +
+      it(F.cus.length, false, 'Custo de quem tem', F.cus.length ? lst(F.cus, 3) : 'nenhum custo aqui (preço realizado, curto e longo prazo)') +
+      it(F.vol.length, false, 'Volume negociado', F.vol.length ? lst(F.vol, 2) : 'fora das zonas de muito volume') +
+      it(F.ord.length, false, 'Ordens esperando', F.ord.length ? lst(F.ord, 2) + '. Ordem pode ser cancelada a qualquer momento.' : Math.abs(d) > 25 ? 'longe demais para o livro (até 25% do preço)' : 'nenhuma ordem firme aqui agora') +
+      '</ul>' + (qT > 0 && !dentro ? `<p class="nfVt"><span>Se chegar aqui, você teria</span><b>${esc(usT(ed))}</b></p>` : '') +
+      '<p class="nfLeg">forte = 3 ou mais motivos · média = 2 · fraca = 1. Preço que segurou 3 vezes ou mais conta 2. Leitura, não alvo: não muda a escada nem o "Plano:".</p>';
+    if (el.hidden && window.__folha) window.__folha.abre(el); };
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-nz]'); if (!b) return; ev.preventDefault(); window.__nivAbre(b.dataset.nz); });
 
   // ---------- EXPLORAR: números de hoje e todas as telas
   const barra = (fr, cor, marca) => `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="18" x2="130" y2="18" stroke="${C.ceu}" stroke-width="10" stroke-linecap="round"/>` +
@@ -10411,7 +10527,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 237; let ult = 0;
+(() => { const VERSAO = 238; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
