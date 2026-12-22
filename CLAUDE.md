@@ -13,7 +13,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
-- regra.js: contas do Topo do ciclo e do RSI mensal, o mesmo arquivo no app e no servidor (v245).
+- regra.js: contas do Topo do ciclo, do RSI mensal e das fases do ciclo (v248), o mesmo arquivo no app e no servidor.
 - limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW; v210: "livro", lidos pelo servidor e devolvidos em ?q=livro → cortes).
 - api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase (v210: também ?q=livro), cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
 - .github/workflows/alertas.yml, sw.js, manifest.json.
@@ -431,3 +431,14 @@ Commit para voltar: v246 = 1e9c9c1.
 - Pedido do Diego 22/12: quadro de baixo do Plano menor (180 px em vez de 240): textos menores, "Preço de agora" (#plVolta) ao lado de "E se o preço mudar?", sem "Só simulação: nada é gravado" (#plSub saiu). A régua ganha essa altura; pontas com 9% e espaço mínimo entre níveis de 32 a 46 px, conforme a altura.
 - Papel acompanha o preço mostrado, também no controle: passou da zona inteira, resistência vira suporte (e o contrário; "se perder" vira "perdido"). Dentro da zona, fica como estava. As linhas da régua não trocam ao arrastar, só os nomes.
 - #plTeto: resistência e suporte fortes mais próximos do preço mostrado, com a % a partir dele; dentro de uma zona forte, "Testando nível forte". Sempre 2 linhas: a altura do quadro não pode mudar ao arrastar. A folha dos motivos também usa o preço simulado.
+
+## Pedido 23, parte A (v248): aba Ciclo com 3 fases (Virada, Alta, Topo)
+Commit para voltar: v247 = 37be2bc.
+- A aba "Topo do ciclo" chama "Ciclo" (#trTopo, data-aba="topo", /?aba=topo: nada disso mudou). "Topo do ciclo" continua sendo o nome da regra dos 30%, que é a fase 3, com as mesmas contas. Níveis e Repique não mudaram; o Plano abre em Níveis.
+- Fases (R.fases no regra.js, só dias UTC fechados): Alta → Topo quando a janela começa (365 dias do halving). Topo → Virada: fecha virQueda (35%) abaixo do topo histórico feito dentro da janela; janela acabou sem isso = Alta. Virada → Alta: Limpeza (virLimpa = 20 dias, somados desde o topo histórico, fechando abaixo do preço realizado do mesmo dia) + Força (fechar acima da média de virMedia = 200 dias). Topo histórico novo na Virada = Alta (dentro da janela, Topo).
+- Dado: __cmP (preço) e __rp.S (preço realizado), a busca que já existia da Coin Metrics. Dia sem preço realizado não conta; a tela mostra a data do último dado. Sem Coin Metrics: "Sem dado agora" (a reserva da Bitstamp dá outro registro, por isso não é usada nas fases nem no sinal; a regra do Topo segue usando).
+- Sinal "Pode vir queda" (R.sinais): fechamento de domingo UTC, 1ª semana em que valem juntos: 40% ou mais acima da média exponencial de 21 semanas em uma das 3 últimas (meioEstica, meioSemMedia, meioSem), semana em baixa e preço acima da média de 200 dias. Um por vez. Termina no 1º fechamento diário 15% abaixo (certa, meioAlvo) ou 15% acima (falsa, meioPerda). Não é ordem de venda; só pede decisão na fase Alta (c.sinal / c.pede).
+- Conferido com o teste do Diego (22/12/2026): as 12 datas de fase no mesmo dia; 12 certas em 23; por ciclo com 20%: −1,6%, +14,6%, −4,0%, +8,1%. Se uma mudança alterar isso, está errada.
+- btc-trilhas-v1.meio (dado do Diego): [{id, t: venda|compra|acomp, d, p, pct, s (dia do sinal), em}]. Venda do meio do ciclo: separada da regra, fora de conta() e do caixa dos 30%. Os dois preços saem do preço de venda (R.meio) e valem no fechamento do dia; a compra fecha tudo; "acomp" = "Só acompanhar". Anotar: "Faz parte de" ganhou "Meio do ciclo" (aviso acima de meioVenda = 20%, não bloqueia).
+- window.__ciclo() = {fase, nome, F, L, P, W, ab, sinal, pede, visto, M, acao}. Tela: pintaCiclo() (linha #trFa com trF1..3, #trRg0 = regra do Topo, #trCx = avisos curtos, #trRg2 = Virada ou Alta). Com ação da regra do Topo, #trRg0 aparece primeiro em qualquer fase. data-alvo trF1/trF2/trF3 abre naquela fase. Registro: folha #trWF ([data-trsin]).
+- "Plano:" e botão do Hoje: ação do Topo > "Recomprar o que vendeu no meio do ciclo" > "Esticado: pode vir queda" > leitura de sempre, com ", alta ainda não confirmada" na Virada (POx.suf). Fora das combinações, do Curto prazo e do Simulador.

@@ -1,10 +1,11 @@
-// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. Um arquivo só para o app (<script src="/regra.js">) e para o servidor
+// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. v248 (pedido 23): fases do ciclo (Virada, Alta, Topo) e o sinal "Pode vir queda". Um arquivo só para o app (<script src="/regra.js">) e para o servidor
 // (require('../regra.js') em api/_regra.js), para a conta ser a mesma nos dois. Só contas: não busca nada, não guarda nada, não sabe de US$ do Diego.
 // Série S = [[dia, fechamento]], dia = dias desde 1970-01-01 (UTC), em ordem. O preço ao vivo entra como o fechamento provisório de hoje.
 (function (raiz, fab) { if (typeof module === 'object' && module.exports) module.exports = fab(); else raiz.REGRA = fab(); })(typeof self !== 'undefined' ? self : this, function () {
   const D = 864e5, dia = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / D), iso = d => new Date(d * D).toISOString().slice(0, 10);
   // cortes: os mesmos do LIM do app e da seção "regra" do limiares.json
-  const CORTES = {topoDias: 365, topoFim: 900, topoQueda: 15, topoAviso: 10, topoVenda: 30, topoRec: 45, topoRecDias: 30, rsiMAlto: 70, rsiMVolta70: 60, rsiMVolta45: 52};
+  const CORTES = {topoDias: 365, topoFim: 900, topoQueda: 15, topoAviso: 10, topoVenda: 30, topoRec: 45, topoRecDias: 30, rsiMAlto: 70, rsiMVolta70: 60, rsiMVolta45: 52,
+    virQueda: 35, virLimpa: 20, virMedia: 200, meioSemMedia: 21, meioEstica: 40, meioSem: 3, meioAlvo: 15, meioPerda: 15, meioVenda: 20};
   const HV = ['2012-11-28', '2016-07-09', '2020-05-11', '2024-04-20'].map(dia);
   const mesDe = d => { const x = new Date(d * D); return x.getUTCFullYear() * 12 + x.getUTCMonth(); };
   const limpa = S => { const m = new Map(); (S || []).forEach(q => { if (q && isFinite(q[0]) && q[1] > 0) m.set(Math.floor(q[0]), +q[1]); }); return [...m.entries()].sort((a, b) => a[0] - b[0]); };
@@ -84,5 +85,46 @@
         else if (pk && !pk.ven && !(cx > 0) && c <= pk.v * (1 - X.topoQueda / 100)) { pk.ven = true; const tot = b + cx / c, q = Math.min(b, tot * X.topoVenda / 100); b -= q; cx += q * c; vend = {pk: pk.v}; r2 = null; ev.push({t: 'venda', d, p: c, pk: pk.v}); } }
       if (c > ath) ath = c; }
     return {de, ate, fim: fim ? b + cx / fim : null, sobra: cx > 0, ev}; };
-  return {CORTES, HV, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste};
+
+  // ---- v248 (pedido 23): fases do ciclo, só com dias fechados. RP = [[dia, preço realizado]]; dia sem dado não conta como limpeza (nunca confirma no escuro).
+  // Alta → Topo: a janela da regra começa. Topo → Virada: fecha virQueda% abaixo do topo histórico feito dentro da janela; a janela acabou sem isso: volta para Alta.
+  // Virada → Alta: virLimpa dias (somados desde o topo histórico) fechando abaixo do preço realizado do mesmo dia + fechamento acima da média de virMedia dias.
+  // Topo histórico novo na Virada: Alta; se ainda dentro da janela, Topo (a regra dos 15% está valendo).
+  const fases = (S0, RP, X0, prox) => { const X = Object.assign({}, CORTES, X0), S = limpa(S0), rp = new Map(RP || []), n = X.virMedia, ev = [], dias = []; let f = 'alta', de = null, dentro = false, som = 0, med = null, fc = null;
+    let ath = {d: null, v: 0, j: false}; const vai = (nf, d, pq) => { f = nf; de = d; ev.push({f: nf, d, pq}); };
+    S.forEach(([d, c], i) => { som += c; if (i >= n) som -= S[i - n][1]; med = i >= n - 1 && d - S[i - n + 1][0] < n + 10 ? som / n : null; fc = c;
+      const J = janela(d, X, prox), topoN = c > ath.v; if (topoN) { ath = {d, v: c, j: J.dentro}; dias.length = 0; } else if (rp.has(d) && c < rp.get(d)) dias.push(d);
+      if (f === 'virada') { if (topoN) vai(J.dentro ? 'topo' : 'alta', d, 'topo'); else if (dias.length >= X.virLimpa && med != null && c > med) vai('alta', d, 'itens'); }
+      else if (f === 'alta' && J.dentro && !dentro) vai('topo', d, 'janela');
+      if (f === 'topo') { if (ath.j && c <= ath.v * (1 - X.virQueda / 100)) vai('virada', d, 'queda'); else if (!J.dentro) vai('alta', d, 'fim'); }
+      dentro = J.dentro; });
+    let ur = null; if (RP) for (const q of RP) if (!ur || q[0] > ur[0]) ur = q;
+    return {fase: f, desde: de, ev, limpeza: dias.length, limpaEm: dias.length >= X.virLimpa ? dias[X.virLimpa - 1] : null, limpou: dias.length >= X.virLimpa, media: med, forca: med != null && fc > med, fech: fc, ath, rpD: ur ? ur[0] : null, rpV: ur ? ur[1] : null,
+      ult: S.length ? S[S.length - 1][0] : null, X}; };
+  const faseEm = (F, d) => { let f = 'alta'; for (const e of F.ev) { if (e.d > d) break; f = e.f; } return f; };
+
+  // ---- semanas: fechamento de domingo (UTC) e a média exponencial de meioSemMedia semanas. [{d, c, e}]
+  const semanas = (S, X) => { const k = 2 / (X.meioSemMedia + 1), W = []; for (const [d, c] of S) { if ((d + 4) % 7) continue; const u = W[W.length - 1], a = u && d - u.d <= 21 ? u : null; W.push({d, c, e: a ? c * k + a.e * (1 - k) : c, n: a ? a.n + 1 : 1}); } return W; };
+  // média da semana aberta, com o preço de agora no lugar do fechamento de domingo
+  const semanaViva = (S0, p, X0) => { const X = Object.assign({}, CORTES, X0), W = semanas(limpa(S0), X), u = W[W.length - 1], k = 2 / (X.meioSemMedia + 1); if (!u || u.n < X.meioSemMedia || !(p > 0)) return null; const e = p * k + u.e * (1 - k); return {e, acima: (p / e - 1) * 100, linha: e * (1 + X.meioEstica / 100)}; };
+
+  // ---- sinal "Pode vir queda" (meio do ciclo): cada semana só com dados até ela. Um por vez; termina no 1º fechamento diário meioAlvo% abaixo (certa) ou meioPerda% acima (falsa)
+  const fimDe = (S, p, d, X) => { const q = S.find(q => q[0] > d && (q[1] <= p * (1 - X.meioAlvo / 100) || q[1] >= p * (1 + X.meioPerda / 100))); return q ? {d: q[0], p: q[1], ok: q[1] < p} : null; };
+  const sinais = (S0, X0, de) => { const X = Object.assign({}, CORTES, X0), S = limpa(S0), n = X.virMedia, W = semanas(S, X), out = [], m = new Map(), d0 = de || dia('2012-06-01'); let som = 0, ant = false, livre = 0;
+    S.forEach(([d, c], i) => { som += c; if (i >= n) som -= S[i - n][1]; if (i >= n - 1 && d - S[i - n + 1][0] < n + 10) m.set(d, som / n); });
+    W.forEach((w, i) => { if (w.n < X.meioSemMedia + 1) { ant = false; return; } let est = false; for (let j = Math.max(0, i - X.meioSem + 1); j <= i; j++) if (W[j].c >= W[j].e * (1 + X.meioEstica / 100)) est = true;
+      const on = est && w.c < W[i - 1].c && m.has(w.d) && w.c > m.get(w.d);
+      if (on && !ant && w.d >= d0 && w.d >= livre) { const s = {d: w.d, p: w.c, fim: fimDe(S, w.c, w.d, X)}; out.push(s); livre = s.fim ? s.fim.d : Infinity; }
+      ant = on; });
+    return out; };
+  // placar do registro: certas, terminadas e o Bitcoin a mais ou a menos por ciclo (%), se tivesse vendido meioVenda% em cada sinal
+  const CIC = ['2015-01-14', '2018-12-15', '2022-11-21'].map(dia);
+  const placar = (L, X0) => { const X = Object.assign({}, CORTES, X0), F = L.filter(s => s.fim), b = CIC.concat(0).map(() => 1); F.forEach(s => { b[CIC.filter(c => s.d >= c).length] *= 1 + X.meioVenda / 100 * (s.p / s.fim.p - 1); });
+    return {ok: F.filter(s => s.fim.ok).length, n: F.length, ciclos: b.map(x => (x - 1) * 100)}; };
+  // venda anotada no meio do ciclo: N = [{t: 'venda' | 'compra' | 'acomp', d, p, pct, s}]. Os dois preços saem do preço de venda; a compra fecha tudo
+  const meio = (N, S0, X0) => { const X = Object.assign({}, CORTES, X0); let v = null, u = null; (N || []).slice().sort((a, b) => a.d - b.d || (a.em || 0) - (b.em || 0)).forEach(n => {
+      if (n.t === 'venda') v = v ? {d: n.d, p: (v.p * v.pct + n.p * n.pct) / (v.pct + n.pct), pct: v.pct + n.pct} : {d: n.d, p: n.p, pct: n.pct}; else if (n.t === 'compra' && v) { u = {v, d: n.d, p: n.p}; v = null; } });
+    if (!v) return {venda: null, ult: u}; const q = limpa(S0).find(q => q[0] >= v.d && (q[1] <= v.p * (1 - X.meioAlvo / 100) || q[1] >= v.p * (1 + X.meioPerda / 100)));
+    return {venda: v, ult: u, baixo: v.p * (1 - X.meioAlvo / 100), alto: v.p * (1 + X.meioPerda / 100), fim: q ? {d: q[0], p: q[1], ok: q[1] < v.p} : null}; };
+  return {CORTES, HV, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste, fases, faseEm, semanas, semanaViva, sinais, placar, CIC, meio};
 });
