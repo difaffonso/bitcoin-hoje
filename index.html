@@ -103,6 +103,7 @@ button.plL{padding:0;margin:0;border-width:0 0 2px;border-color:currentColor;bac
 button.plL::before{content:"";position:absolute;left:-8px;right:-8px;top:-9px;bottom:-9px}
 .plEd{min-height:44px;padding:0 16px;border:2px solid currentColor;border-radius:22px;background:transparent;color:inherit;font:600 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
 .plTag{pointer-events:none}
+#plVolta::before{content:"";position:absolute;left:-6px;right:-6px;top:-8px;bottom:-4px}
 /* v245 (pedido 22): abas do Plano (.trCab/.trAb), Topo do ciclo (.tr…) e Repique (.rp…) */
 main[data-tela="plano"]{position:relative}
 .trCab{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 0;color:var(--nvTi);font-family:Gabarito,system-ui,sans-serif;box-sizing:border-box}
@@ -151,13 +152,14 @@ a.psProx{text-decoration:none;color:inherit}
 .plL i.plV{margin-left:auto;flex:none;padding-left:8px;font:700 18px/24px Gabarito,system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}.plL.enc i.plV{display:none}
 .plVc{position:absolute;right:20px;z-index:2;margin:0;font:600 13px/18px Gabarito,system-ui,sans-serif;pointer-events:none}
 .plTag small{margin-left:6px;font:600 16px/34px Gabarito,system-ui,sans-serif}
-.plTe{font:600 18px/24px Gabarito,system-ui,sans-serif;color:#FFFFFF}
+.plTe{font:600 16px/21px Gabarito,system-ui,sans-serif;color:#FFFFFF}
 /* v238: força do nível na régua (forte = linha grossa e texto forte; fraca = fina e apagada), "Teto mais perto", folha dos motivos */
 .plL span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.plL b{min-width:84px;width:auto}
 .plL.fzforte{border-bottom-width:4px}.plL.fzforte span{font-weight:700;opacity:1}.plL.fzfraca{border-bottom-width:1px}.plL.fzfraca span{opacity:.65}
 .plL.d2{height:36px;align-items:flex-end}.plL.d2 span{display:flex;flex-direction:column;line-height:15px;padding-bottom:3px}.plL.d2 span small{font-size:13px;line-height:15px}
 .plL.d2.fzforte span{font-weight:400}.plL.d2.fzforte span small{font-weight:700}.plL.d2 b,.plL.d2 i.plV{line-height:24px}
-.plTeto{margin:4px 0 0;font:400 15px/1.35 Gabarito,system-ui,sans-serif;color:#DCE6F7}
+.plTeto{margin:0;font:400 14px/19px Gabarito,system-ui,sans-serif;color:#DCE6F7}.plTeto span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plLh{display:flex;align-items:center;justify-content:space-between;gap:10px;height:36px;margin-top:4px}
 .hjNv{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 14px;border:2px solid currentColor;border-radius:14px;background:transparent;color:inherit;font:600 16px/1.25 Gabarito,system-ui,sans-serif;text-align:left;cursor:pointer}
 .nfCab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px}.nfT{margin:0;font:800 28px/1.1 Gabarito,system-ui,sans-serif}.nfT.c{color:var(--nvConT)}.nfT.f{color:var(--nvFavT)}
 .nfS{margin:2px 0 0;font-size:15px;color:var(--mut)}.nfN{flex:none;padding:8px 12px;border-radius:16px;border:2px solid currentColor;font:800 17px/1 Gabarito,system-ui,sans-serif}.nfN.nzforte{background:var(--nvTi);color:var(--nvCard);border-color:var(--nvTi)}
@@ -203,17 +205,16 @@ details.nzL{margin-top:6px}details.nzL summary{min-height:44px;display:flex;alig
 button.nzB{width:100%;min-height:44px;border:0;border-top:1px solid var(--rule);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 0}
 .lgSR small.nzforte{font-weight:700;color:var(--ink)}
 .plTag{position:absolute;right:20px;z-index:3;height:40px;box-sizing:border-box;padding:0 14px;border:3px solid #0B1B3F;border-radius:20px;background:#FFFFFF;color:#0B1B3F;font:800 22px/34px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.plCt{position:absolute;left:20px;right:20px;bottom:14px;z-index:3;display:flex;flex-direction:column;gap:4px;min-height:200px;justify-content:flex-end}
+.plCt{position:absolute;left:20px;right:20px;bottom:14px;z-index:3;display:flex;flex-direction:column;gap:2px;justify-content:flex-end}
 .plCt p{margin:0}
-#plAc{font:800 32px/38px Gabarito,system-ui,sans-serif}
-.plSub{font:400 14px/18px Gabarito,system-ui,sans-serif;color:#FFFFFF}
-.plCt label{font:400 16px/22px Gabarito,system-ui,sans-serif;color:#FFFFFF;margin-top:6px}
+#plAc{font:800 24px/29px Gabarito,system-ui,sans-serif}
+.plCt label{font:400 15px/20px Gabarito,system-ui,sans-serif;color:#FFFFFF}
 #plIn{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
 #plIn::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--nvA1)}
 #plIn::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:#FFFFFF;border:0}
 #plIn::-moz-range-track{height:8px;border-radius:4px;background:var(--nvA1)}
 #plIn::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#FFFFFF}
-#plVolta{align-self:flex-start;min-height:44px;padding:0 18px;border:2px solid #FFFFFF;border-radius:22px;background:transparent;color:#FFFFFF;font:600 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
+#plVolta{position:relative;flex:none;height:36px;padding:0 14px;border:2px solid #FFFFFF;border-radius:18px;background:transparent;color:#FFFFFF;font:600 14px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
 /* Explorar */
 .ex{background:var(--nvEx);color:var(--nvTi);height:auto;min-height:calc(100vh - var(--mbH));min-height:calc(100dvh - var(--mbH));overflow:visible;padding:calc(env(safe-area-inset-top,0px) + 62px) 20px 24px}
 .exG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -1528,10 +1529,9 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="plTag" id="plTag" aria-hidden="true"></div>
   <p class="plVc" id="plVc" aria-hidden="true" hidden>você teria</p>
   <div class="plCt" id="plCt">
-    <p id="plAc" aria-live="polite"></p><p class="plTe" id="plTe" hidden></p><p class="plSub" id="plSub"></p><p class="plTeto" id="plTeto" hidden></p>
-    <label for="plIn">E se o preço mudar?</label>
+    <p id="plAc" aria-live="polite"></p><p class="plTe" id="plTe" hidden></p><p class="plTeto" id="plTeto" hidden></p>
+    <div class="plLh"><label for="plIn">E se o preço mudar?</label><button type="button" id="plVolta" aria-label="Voltar ao preço de agora" style="visibility:hidden">Preço de agora</button></div>
     <input id="plIn" type="range" min="0" max="1000" step="1" value="500">
-    <button type="button" id="plVolta" style="visibility:hidden">Voltar ao preço de agora</button>
   </div>
 </section>
 <section class="band" id="plBx"><div class="wrap">
@@ -3888,7 +3888,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 246. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 247. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -10609,7 +10609,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (Rs.sup > 0) ITS.push({v: Rs.sup, b: milS(Rs.sup), t: zS ? supR(zS) : 'suporte', tc: zS ? fSup(zS) : '', tr: true, nz: zS, fz: zS ? zS.k : ''});
     if (Rs.perder > 0) ITS.push({v: Rs.perder, b: milS(Rs.perder), t: 'se perder', t2: zP && zP !== zS ? supR(zP) : '', tr: true, nz: zP !== zS ? zP : null, fz: zP && zP !== zS ? zP.k : ''});
     // v245 (pedido 22): acima do preço, no máximo 7 linhas: topo histórico, todas as fortes, a resistência mais perto, a média mais alta e as médias mais perto
-    const ZF = window.__nivF, ZA = ZF ? ZF.Z.filter(z => z.lo > p * 1.004).sort((a, b) => a.lo - b.lo) : [], foA = ZA.find(z => z.k === 'forte'), foB = ZF ? ZF.Z.filter(z => z.hi < p * 0.996 && z.k === 'forte').sort((a, b) => b.hi - a.hi)[0] : null;
+    const ZF = window.__nivF, ZA = ZF ? ZF.Z.filter(z => z.lo > p * 1.004).sort((a, b) => a.lo - b.lo) : [], foB = ZF ? ZF.Z.filter(z => z.hi < p * 0.996 && z.k === 'forte').sort((a, b) => b.hi - a.hi)[0] : null;
     { const A = [], perto = v => A.some(x => Math.abs(x.v / v - 1) <= 0.02), cur = z => W < 400 ? nzR(z).replace('resistência', 'resist.') : nzR(z);
       const poe = z => { if (A.length < 7 && !A.some(x => x.nz === z) && !perto(z.lo)) A.push({v: z.lo, b: fxS(z), t: cur(z), tc: nzR(z).replace(/^\S+ /, ''), tr: z.k !== 'forte', nz: z, fz: z.k}); };
       if (N.ATH > p * 1.004) { const z = ZA.find(z => z.lo <= N.ATH * 1.01 && z.hi >= N.ATH * 0.985); A.push({v: N.ATH, b: milS(N.ATH), t: 'topo histórico', t2: z && z.k !== 'fraca' ? nzR(z) : '', tr: true, nz: z, fz: 'forte'}); }
@@ -10622,21 +10622,22 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const vs = ITS.map(x => x.v).concat([p]); let lo = Math.min(20000, Math.min(...vs) / 1.08), hi = Math.max(250000, Math.max(...vs) * 1.06);
     const qT = qBTC(), olh = olhoF(), usT = v => 'US$ ' + (olh ? '••••' : milS(qT * v));
     pl.lo = lo; pl.hi = hi;
-    const ps0 = pl.ps || p; $('plAc').textContent = ondeEm(ps0, ITS); $('plSub').textContent = pl.ps ? 'Só simulação: nada é gravado.' : 'Pelo preço de agora.';
+    const ps0 = pl.ps || p; $('plAc').textContent = ondeEm(ps0, ITS);
     // v242: estes textos entram antes de medir a altura do quadro de baixo (senão, na 1ª vez, ele subia por cima da régua)
     { const te = $('plTe'); te.hidden = !(qT > 0); te.textContent = qT > 0 ? 'você teria ' + usT(ps0) : ''; }
-    // v245: resistência forte e suporte forte mais próximos (preço de agora)
-    { const el = $('plTeto'), d = v => { const q = (v / p - 1) * 100; return `(${q < 0 ? '−' : '+'}${nfm(Math.abs(q))}%)`; };
-      el.hidden = !foA && !foB; el.textContent = (foA ? `Resistência forte: ${fxS(foA)} ${d(foA.lo)}. ` : '') + (foB ? `Suporte forte: ${fxS(foB)} ${d(foB.hi)}.` : ''); }
+    // v247: resistência forte e suporte forte mais próximos do preço mostrado (o de agora ou o do controle). Sempre 2 linhas: a altura do quadro não muda ao arrastar
+    { const el = $('plTeto'), d = v => { const q = (v / ps0 - 1) * 100; return `(${q < 0 ? '−' : '+'}${nfm(Math.abs(q))}%)`; }, FO = ZF ? ZF.Z.filter(z => z.k === 'forte') : [];
+      const den = FO.find(z => z.lo <= ps0 * 1.004 && z.hi >= ps0 * 0.996), a = FO.filter(z => z.lo > ps0 * 1.004).sort((x, y) => x.lo - y.lo)[0], b = FO.filter(z => z.hi < ps0 * 0.996).sort((x, y) => y.hi - x.hi)[0];
+      el.hidden = !FO.length; el.innerHTML = `<span>${esc(den ? `Testando nível forte: ${fxS(den)}` : a ? `Resistência forte: ${fxS(a)} ${d(a.lo)}` : 'Resistência forte: nenhuma acima')}</span><span>${esc(b ? `Suporte forte: ${fxS(b)} ${d(b.hi)}` : 'Suporte forte: nenhum abaixo')}</span>`; }
     const ctl = $('plCt'), cTopo = ctl.offsetTop, yT = topoIns(box) + 34, yB = cTopo - 30;
     // v242: linhas demais para a tela: a régua fica mais alta e a tela rola, para nenhuma resistência forte sumir ou encavalar
     { const falta = Math.ceil(ITS.reduce((a, x) => a + 30 + (x.t2 ? 10 : 0), 0) + 40 - (yB - yT)) + (box.__mais || 0), mais = Math.max(0, falta);
       if (mais !== (box.__mais || 0)) { box.__mais = mais; box.style.height = mais ? `calc(100dvh - var(--mbH) + ${mais}px)` : ''; return pintaPlano(false); } }
     // v226: escala log por trechos: entre dois níveis vizinhos pelo menos 32 px (com 20–250 mil os degraus não ficam espremidos); pontas mais apertadas
     const AN = [hi, ...[...new Set(ITS.map(x => x.v))].filter(v => v > lo && v < hi).sort((a, b) => b - a), lo], dL = AN.slice(1).map((v, i) => L(AN[i]) - L(v)), Hh = yB - yT;
-    // as duas pontas (até 250 mil e até 20 mil) ficam com 12% da altura cada; o meio, onde estão os níveis, com o resto
-    const nM = dL.length - 2, PT = nM > 0 ? Hh * 0.12 : 0, HM = Hh - 2 * PT, dM = dL.slice(1, -1);
-    let g = 0; if (nM > 0 && nM * 32 < HM * 0.8) for (let k = 0; k < 40; k++) { const S0 = dM.reduce((a, d) => a + Math.max(d, g), 0), g2 = 32 * S0 / HM; if (Math.abs(g2 - g) < 1e-7) break; g = g2; }
+    // as duas pontas (até 250 mil e até 20 mil) ficam com 9% da altura cada; o meio, onde estão os níveis, com o resto
+    const nM = dL.length - 2, PT = nM > 0 ? Hh * 0.09 : 0, HM = Hh - 2 * PT, dM = dL.slice(1, -1), gM = nM > 0 ? Math.max(32, Math.min(46, HM * 0.88 / nM)) : 32; // v247: espaço mínimo cresce com a altura (até 46 px)
+    let g = 0; if (nM > 0 && nM * gM < HM * 0.9) for (let k = 0; k < 120; k++) { const S0 = dM.reduce((a, d) => a + Math.max(d, g), 0), g2 = gM * S0 / HM; if (Math.abs(g2 - g) < 1e-7) break; g = g2; }
     const SL = dM.reduce((a, d) => a + Math.max(d, g), 0) || 1, CUM = [0];
     dL.forEach((d, i) => CUM.push(CUM[CUM.length - 1] + (nM <= 0 ? (L(hi) - L(lo) > 0 ? d / (L(hi) - L(lo)) * Hh : Hh) : i === 0 || i === dL.length - 1 ? PT : Math.max(d, g) / SL * HM)));
     const y = v => { if (v >= hi) return yT; if (v <= lo) return yB; let i = 0; while (i < dL.length - 1 && v < AN[i + 1]) i++;
@@ -10649,6 +10650,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const O = ITS.map(x => Object.assign(x, {y: y(x.v)})).sort((a, b) => a.y - b.y), G = 30, Gi = x => G + (x.t2 ? 10 : 0);
       for (let i = 1; i < O.length; i++) if (O[i].y < O[i - 1].y + Gi(O[i])) O[i].y = O[i - 1].y + Gi(O[i]);
       if (O.length && O[O.length - 1].y > yB) { O[O.length - 1].y = yB; for (let i = O.length - 2; i >= 0; i--) if (O[i].y > O[i + 1].y - Gi(O[i + 1])) O[i].y = O[i + 1].y - Gi(O[i + 1]); }
+      box.__O = O;
       $('plLs').innerHTML = O.map(x => { const cor = corTxt(corEm(F, x.y - 13)), bt = !!x.nz, tg = bt ? 'button' : 'div';
         const al = x.al || `${x.b}: ${x.t}${x.t2 ? ', ' + x.t2 : ''}. Toque para ver os motivos.`;
         const at = bt ? ` type="button" data-nz="${Math.round(x.nz.lo)}" aria-label="${esc(al + (qT > 0 && !olh ? ` Com todo o seu Bitcoin você teria ${usT(x.v)}.` : ''))}"` : '';
@@ -10657,6 +10659,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       { const vc = $('plVc'); vc.hidden = !(qT > 0 && O.length); if (!vc.hidden) { const t = Math.max(topoIns(box) + 2, O[0].y - 48); vc.style.top = t.toFixed(0) + 'px'; vc.style.color = corTxt(corEm(F, t + 9)); } }
       topoPlano = corEm(F, 1); { const c = $('trCab'); if (c) c.style.color = corTxt(topoPlano); } corTopo(); }
     const ps = pl.ps || p, tag = $('plTag'), inp = $('plIn');
+    // v247: o papel acompanha o preço mostrado: passou da resistência, ela vira suporte (e o contrário). Preço dentro da zona: ainda não passou, fica como estava
+    { const W4 = W < 400, papel = (x, tx) => { const z = x.nz, ab = z ? z.hi < ps : x.v < ps, ac = z ? z.lo > ps : x.v > ps; if (!pl.ps || !(ab || ac) || !/^(resist|suporte)/.test(tx)) return tx;
+        const f = z ? window.__nivRot(z, ab ? z.hi * 1.01 : z.lo * 0.99) : ab ? 'suporte' : 'resistência'; return W4 ? f.replace('resistência', 'resist.') : f; };
+      [...$('plLs').children].forEach((l, i) => { const x = (box.__O || [])[i]; if (!x) return; const sp = l.querySelector('span'), sm = sp.querySelector('small'), t = x.t === 'se perder' && ps < x.v ? 'perdido' : papel(x, x.t), t2 = x.t2 ? papel(x, x.t2) : '', cu = q => q.replace(/^(resistência|resist\.|suporte) /, '');
+        if (x.tc) { sp.dataset.t = t; sp.dataset.tc = cu(t); } if (!sm || !x.tc) sp.firstChild.nodeValue = t; if (sm) { sm.dataset.t = t2; sm.dataset.tc = cu(t2); }
+        if (x.nz) l.setAttribute('aria-label', `${x.b}: ${t}${t2 ? ', ' + t2 : ''}. Toque para ver os motivos.` + (qT > 0 && !olh ? ` Com todo o seu Bitcoin você teria ${usT(x.v)}.` : '')); }); }
     tag.innerHTML = esc(nfm(ps)) + (qT > 0 ? `<small>· ${esc(usT(ps))}</small>` : ''); tag.style.top = (Math.max(yT - 20, Math.min(yB - 20, y(ps) - 20))).toFixed(0) + 'px';
     // v225: rótulo na altura da etiqueta do preço termina antes dela (nenhum texto por baixo)
     { const t0 = tag.offsetTop, t1 = t0 + tag.offsetHeight, tw = tag.offsetWidth;
@@ -10666,7 +10674,6 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('plAc').textContent = ondeEm(ps, ITS);
     { const te = $('plTe'); te.hidden = !(qT > 0); te.textContent = qT > 0 ? 'você teria ' + usT(ps) : ''; }
     inp.setAttribute('aria-valuetext', 'US$ ' + nfm(ps) + (qT > 0 && !olh ? ', você teria ' + usT(ps) : ''));
-    $('plSub').textContent = pl.ps ? 'Só simulação: nada é gravado.' : 'Pelo preço de agora.';
     $('plVolta').style.visibility = pl.ps ? 'visible' : 'hidden';
   }
   (() => { const inp = $('plIn'); if (!inp) return;
@@ -10678,7 +10685,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 
   // ---------- v238: FORÇA DO NÍVEL: folha com as 5 fontes (Plano, Sinais e Hoje abrem por [data-nz] = começo da faixa)
   window.__nivAbre = lo => { const z = window.__nivDe && window.__nivDe(+lo), el = $('nfF'); if (!z || !el) return;
-    const I = window.__planoIn, Rs = window.__resumo || {}, p = I && I.p > 0 ? I.p : Rs.p, s = z.hi < p, dentro = z.lo <= p && z.hi >= p;
+    const I = window.__planoIn, Rs = window.__resumo || {}, pA = I && I.p > 0 ? I.p : Rs.p, p = pl.ps || pA, s = z.hi < p, dentro = z.lo <= p && z.hi >= p;
     const rt = dentro ? 'Preço dentro do nível' : window.__nivRot(z, p), ed = s ? z.hi : z.lo, d = (ed / p - 1) * 100, F = z.F;
     const qT = qBTC(), olh = olhoF(), usT = v => 'US$ ' + (olh ? '••••' : milS(qT * v));
     const it = (ok, dois, nome, txt) => `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? (dois ? '✓✓' : '✓') : '✗'}</i><div><b>${esc(nome)}</b><span>${esc(txt)}</span></div></li>`;
@@ -10687,14 +10694,14 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const fr = !s && !dentro && z.virou === 'piso' ? 'Piso que virou teto: segurou o preço vindo de cima e depois foi rompido. Na volta, costuma frear a subida.'
       : s && z.virou === 'teto' ? 'Teto que virou piso: segurou o preço vindo de baixo e depois foi rompido. Na volta, costuma segurar a queda.' : '';
     $('nfB').innerHTML = `<div class="nfCab"><div><p class="nfT ${dentro ? '' : s ? 'f' : 'c'}">${esc(rt[0].toUpperCase() + rt.slice(1))}</p>` +
-      `<p class="nfS">${esc(fxS(z))}${dentro ? ' · o preço está aqui' : ` · ${nfm(Math.abs(d), Math.abs(d) < 10 ? 1 : 0)}% ${d > 0 ? 'acima' : 'abaixo'} do preço`}</p></div>` +
+      `<p class="nfS">${esc(fxS(z))}${dentro ? ' · o preço está aqui' : ` · ${nfm(Math.abs(d), Math.abs(d) < 10 ? 1 : 0)}% ${d > 0 ? 'acima' : 'abaixo'} do preço${pl.ps ? ' simulado' : ''}`}</p></div>` +
       `<b class="nfN nz${z.k}">${z.n} ${z.n > 1 ? 'motivos' : 'motivo'}</b></div>` + (fr ? `<p class="nfFr">${esc(fr)}</p>` : '') +
       '<ul class="nfL">' +
       it(!!F.pas, F.pas && F.pas.dois, 'Preço passado', F.pas ? `${vz >= 2 ? `segurou ${vz} vezes` : 'topo ou fundo aqui'}${F.pas.n.length ? ': ' + lst(F.pas.n, 3) : ''}${F.pas.dois ? '. 3 vezes ou mais contam 2.' : ''}` : 'nenhum topo ou fundo aqui') +
       it(F.med.length, false, 'Médias longas', F.med.length ? lst(F.med, 3) : 'nenhuma média longa aqui') +
       it(F.cus.length, false, 'Custo de quem tem', F.cus.length ? lst(F.cus, 3) : 'nenhum custo aqui (preço realizado, curto e longo prazo)') +
       it(F.vol.length, false, 'Volume negociado', F.vol.length ? lst(F.vol, 2) : 'fora das zonas de muito volume') +
-      it(F.ord.length, false, 'Ordens esperando', F.ord.length ? lst(F.ord, 2) + '. Ordem pode ser cancelada a qualquer momento.' : Math.abs(d) > 25 ? 'longe demais para o livro (até 25% do preço)' : 'nenhuma ordem firme aqui agora') +
+      it(F.ord.length, false, 'Ordens esperando', F.ord.length ? lst(F.ord, 2) + '. Ordem pode ser cancelada a qualquer momento.' : Math.abs(ed / pA - 1) > 0.25 ? 'longe demais para o livro (até 25% do preço)' : 'nenhuma ordem firme aqui agora') +
       '</ul>' + (qT > 0 && !dentro ? `<p class="nfVt"><span>Se chegar aqui, você teria</span><b>${esc(usT(ed))}</b></p>` : '') +
       '<p class="nfLeg">forte = 3 ou mais motivos · média = 2 · fraca = 1. Preço que segurou 3 vezes ou mais conta 2. Leitura, não alvo: não muda o "Plano:".</p>';
     if (el.hidden && window.__folha) window.__folha.abre(el); };
@@ -10796,7 +10803,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 246; let ult = 0;
+(() => { const VERSAO = 247; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

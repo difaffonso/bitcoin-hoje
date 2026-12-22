@@ -425,3 +425,9 @@ Commit para voltar: v245 = 9d20fc5.
 - Avisos (d.rv = {j, prep, alto, fundo, ch}, marcados só depois que o envio deu certo): janela começou; 10% abaixo do pico (1 por pico); vender 30%; alarme falso; recomprar metade; recomprar o resto; RSI passou de 70 e caiu a 45 (só informação; rearmam abaixo de 60 e acima de 52). Na 1ª vez, janela e RSI entram como já avisados.
 - Repique: alertas o:'plano' com rot fixo ('Repique venda', 'Repique recompra', 'Repique desistir'; __trPrecos → alPlano). A venda enquanto espera; recompra e desistência depois de anotar a venda. Rearmam a 5%. O servidor recusa e apaga os dos degraus antigos. Não contam no selo do Gráfico; ficam no Atenção agora até anotar.
 - "Ligar avisos" nas abas Topo e Repique (window.__alAviso). O aviso abre /?aba=topo ou /?aba=rep (com o app aberto, pela mensagem do sw.js).
+
+## Ajuste da régua (v247): mais espaço e papel que vira
+Commit para voltar: v246 = 1e9c9c1.
+- Pedido do Diego 22/12: quadro de baixo do Plano menor (180 px em vez de 240): textos menores, "Preço de agora" (#plVolta) ao lado de "E se o preço mudar?", sem "Só simulação: nada é gravado" (#plSub saiu). A régua ganha essa altura; pontas com 9% e espaço mínimo entre níveis de 32 a 46 px, conforme a altura.
+- Papel acompanha o preço mostrado, também no controle: passou da zona inteira, resistência vira suporte (e o contrário; "se perder" vira "perdido"). Dentro da zona, fica como estava. As linhas da régua não trocam ao arrastar, só os nomes.
+- #plTeto: resistência e suporte fortes mais próximos do preço mostrado, com a % a partir dele; dentro de uma zona forte, "Testando nível forte". Sempre 2 linhas: a altura do quadro não pode mudar ao arrastar. A folha dos motivos também usa o preço simulado.
