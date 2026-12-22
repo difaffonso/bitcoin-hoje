@@ -386,3 +386,10 @@ Commit para voltar: v240 = b4146b5.
 - Sempre começa fechada ao abrir o app: window.__leAb só na memória da sessão, sem localStorage. Toque alterna e chama __nvPinta (o gráfico se reajusta ao novo tamanho do painel).
 - 1 visível: .um, mostra a linha direto, sem cabeçalho. 0: #hjLe escondido.
 - CSS prefixo hjLe.
+
+## Pedido 21 (v242): resistências fortes sempre na régua
+Commit para voltar: v241 = a31898c.
+- Régua do Plano (pintaPlano): TODA zona forte acima do preço aparece, sem limite de número nem de degrau. Degrau não vendido que já mostra a zona (mesma zona em __nivDe) não repete. As médias entre o preço e a 1ª venda completam até 3 linhas; a mais perto sempre entra.
+- Força (nivForca): "segurou" conta 4 anos de velas diárias (antes 2). 3+ vezes conta 2; LIM.segForte (6)+ conta 3 = forte sozinho (F.pas = {n, vezes, seg, dois, tres}). O 6+ usa só seg (toques contados), não o número de topos/fundos. Vale em todas as telas que usam __nivF (Plano, Sinais, Hoje, Atenção agora, brigas). Continua só leitura: não muda a escada nem o "Plano:".
+- Corte conferido em 22/12 com as velas reais (BTC a 44,8 mil): 5+ dava 11 fortes (quase tudo de 55 a 85 mil); 7+ tirava 74–76 e 82–85; 6+ dá 8 fortes: 55,3 · 57,7 · 59–61 · 62,2 · 65,2 · 67–70 · 74–76 · 82–85 mil.
+- Linhas demais para a altura: #plN cresce (box.__mais) e a tela rola. "você teria" e "Teto mais perto" entram antes de medir o quadro de baixo (antes o título subia por cima da régua na 1ª pintura). Ao lado da etiqueta do preço a linha mostra só "forte"/"média" (data-tc); abaixo de 400 px, "resist. forte".
