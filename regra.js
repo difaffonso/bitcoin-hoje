@@ -1,4 +1,4 @@
-// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. v248 (pedido 23): fases do ciclo (Virada, Alta, Topo) e o sinal "Pode vir queda". Um arquivo só para o app (<script src="/regra.js">) e para o servidor
+// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. v248 (pedido 23): fases do ciclo (Virada, Alta, Topo) e o sinal "Pode vir queda". v250 (pedido 24): distância das médias. Um arquivo só para o app (<script src="/regra.js">) e para o servidor
 // (require('../regra.js') em api/_regra.js), para a conta ser a mesma nos dois. Só contas: não busca nada, não guarda nada, não sabe de US$ do Diego.
 // Série S = [[dia, fechamento]], dia = dias desde 1970-01-01 (UTC), em ordem. O preço ao vivo entra como o fechamento provisório de hoje.
 (function (raiz, fab) { if (typeof module === 'object' && module.exports) module.exports = fab(); else raiz.REGRA = fab(); })(typeof self !== 'undefined' ? self : this, function () {
@@ -126,5 +126,26 @@
       if (n.t === 'venda') v = v ? {d: n.d, p: (v.p * v.pct + n.p * n.pct) / (v.pct + n.pct), pct: v.pct + n.pct} : {d: n.d, p: n.p, pct: n.pct}; else if (n.t === 'compra' && v) { u = {v, d: n.d, p: n.p}; v = null; } });
     if (!v) return {venda: null, ult: u}; const q = limpa(S0).find(q => q[0] >= v.d && (q[1] <= v.p * (1 - X.meioAlvo / 100) || q[1] >= v.p * (1 + X.meioPerda / 100)));
     return {venda: v, ult: u, baixo: v.p * (1 - X.meioAlvo / 100), alto: v.p * (1 + X.meioPerda / 100), fim: q ? {d: q[0], p: q[1], ok: q[1] < v.p} : null}; };
-  return {CORTES, HV, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste, fases, faseEm, semanas, semanaViva, sinais, placar, CIC, meio};
+  // ---- v250 (pedido 24): distância das médias (preço ÷ média − 1, em %). Médias: 200 e 50 dias = simples, em fechamentos diários; 21 semanas = a exponencial da fase Alta.
+  // Faixas: alto e muito = distância que só diAlto% e diMuito% dos dias da última alta completa passaram; fundo = a menos funda entre as mais fundas de cada baixa completa.
+  // RESERVA: o teste do Diego (22/12/2026), usada sem o histórico inteiro; a mesma da seção "distancia" do limiares.json. Ordem: 200 dias, 21 semanas, 50 dias.
+  const DIST = {diAlto: 20, diMuito: 5, diCurta: 50, diDesde: '2013-01-01'}, RESERVA = {fundo: [-49, -44, -37], alto: [35, 21, 14], muito: [50, 33, 23]};
+  // médias de agora: só dias fechados nas de dias; a de 21 semanas com a semana aberta no preço p. [{v: média, x: distância}] ou null em cada uma
+  const mediasDe = (S0, p, X0) => { const X = Object.assign({}, CORTES, X0), S = limpa(S0), L = S.length, w = semanaViva(S, p, X), q = v => v > 0 && p > 0 ? {v, x: (p / v - 1) * 100} : null;
+    const sma = n => L >= n && S[L - 1][0] - S[L - n][0] < n + 10 ? q(S.slice(-n).reduce((a, z) => a + z[1], 0) / n) : null; return [sma(X.virMedia), w ? {v: w.e, x: w.acima} : null, sma(DIST.diCurta)]; };
+  // distância de cada dia fechado, só com dados até ele: [[dia, fechamento, 200 dias, 21 semanas, 50 dias]]
+  const distDias = (S0, X0) => { const X = Object.assign({}, CORTES, X0), S = limpa(S0), W = new Map(semanas(S, X).map(w => [w.d, w])), k = 2 / (X.meioSemMedia + 1), so = {}; let u = null;
+    const sma = (n, i) => { so[n] = (so[n] || 0) + S[i][1]; if (i >= n) so[n] -= S[i - n][1]; return i >= n - 1 && S[i][0] - S[i - n + 1][0] < n + 10 ? (S[i][1] * n / so[n] - 1) * 100 : null; };
+    return S.map(([d, c], i) => { const e = u && u.n >= X.meioSemMedia ? c * k + u.e * (1 - k) : null, r = [d, c, sma(X.virMedia, i), e ? (c / e - 1) * 100 : null, sma(DIST.diCurta, i)]; if (W.has(d)) u = W.get(d); return r; }); };
+  const pctl = (A, q) => { if (!A.length) return null; const B = A.slice().sort((a, b) => a - b), h = (B.length - 1) * q, l = Math.floor(h); return B[l] + (B[Math.min(l + 1, B.length - 1)] - B[l]) * (h - l); };
+  // F = fases(...). Só mudam quando um ciclo termina: Topo → Virada fecha a alta (até o dia do topo histórico); Virada → Alta fecha a baixa. null = histórico insuficiente
+  const faixas = (S0, F, X0) => { const S = limpa(S0), D = distDias(S, X0), topoAte = d => { let m = null; for (const q of S) { if (q[0] > d) break; if (!m || q[1] > m[1]) m = q; } return m ? m[0] : null; };
+    let ini = null, alta = null, tp = null, ant = 'alta'; const baixas = [];
+    F.ev.forEach(e => { if (e.f === 'virada') { tp = topoAte(e.d); if (ini != null && tp > ini) alta = {de: ini, ate: tp}; } else if (e.f === 'alta' && ant === 'virada') { if (tp >= dia(DIST.diDesde)) baixas.push({de: tp, ate: e.d}); ini = e.d; } ant = e.f; });
+    if (!alta) return null; const da = (t, j) => D.filter(q => q[0] >= t.de && q[0] <= t.ate && q[j] != null).map(q => q[j]), J = [2, 3, 4], A = J.map(j => da(alta, j));
+    const r = {de: alta.de, ate: alta.ate, alto: A.map(a => pctl(a, 1 - DIST.diAlto / 100)), muito: A.map(a => pctl(a, 1 - DIST.diMuito / 100)), fundo: baixas.length ? J.map(j => Math.max(...baixas.map(b => Math.min(0, ...da(b, j))))) : null, baixas};
+    return r.alto.concat(r.muito).every(v => v > 0) ? r : null; };
+  // aviso "Muito esticado": fechamentos em que a distância de 200 dias entrou no vermelho; o seguinte só depois de voltar para baixo do amarelo. rea = último dia abaixo do amarelo antes dele
+  const esticadas = (S0, alto, muito, X0) => { const out = []; let on = false, rea = null; distDias(S0, X0).forEach(q => { const x = q[2]; if (x == null) return; if (x < alto) { on = false; rea = q[0]; } else if (!on && x >= muito) { on = true; out.push({d: q[0], p: q[1], x, rea}); } }); return out; };
+  return {CORTES, HV, DIST, RESERVA, mediasDe, distDias, faixas, esticadas, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste, fases, faseEm, semanas, semanaViva, sinais, placar, CIC, meio};
 });

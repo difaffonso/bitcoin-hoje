@@ -114,6 +114,15 @@ main[data-tela] .trCab h1{font:700 22px/34px Gabarito,system-ui,sans-serif;max-w
 .trEsp{height:98px;box-sizing:content-box}
 .trTl{background:var(--nvA3);color:#FFFFFF;font-family:Gabarito,system-ui,sans-serif;min-height:calc(100vh - var(--mbH));min-height:calc(100dvh - var(--mbH));display:flex;flex-direction:column}.trTl[hidden]{display:none}
 .trUp{position:relative;height:clamp(262px,calc(100dvh - var(--mbH) - 440px),422px);flex:none;overflow:hidden}
+/* v250 (pedido 24): "Distância das médias" (.dm…): linha no fim das fases e o quadro com as três barras */
+.dmL{display:flex;width:100%;min-height:56px;box-sizing:border-box;flex:none;align-items:center;gap:10px;padding:8px 20px;border:0;border-bottom:1px solid light-dark(#C9D4DE,#2A3A60);background:var(--nvCard);color:var(--nvTi);text-align:left;font:700 17px/22px Gabarito,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dmL b{margin-left:auto;text-align:right;font-weight:500}.dmL i{flex:none;width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:4px}.dmL:focus-visible{outline:3px solid #5D93F0;outline-offset:-3px}
+.dmAm{color:light-dark(#8A5A00,#F2C14E)}.dmVm{color:var(--nvConT)}.dmAz{color:var(--nvFavT)}
+.dmQ{padding:16px 0 14px;border-top:1px solid light-dark(#C9D4DE,#2A3A60);font:400 15px/20px Gabarito,system-ui,sans-serif}.dmH{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.dmH b{font:700 18px/24px Gabarito,system-ui,sans-serif}
+.dmS{color:light-dark(#43506B,#A9B6D0)}.dmB{position:relative;height:16px;margin:14px 0 0}.dmB i{position:absolute;top:0;bottom:0}.dmB i:first-child{border-radius:8px 0 0 8px}.dmB i:nth-child(5){border-radius:0 8px 8px 0}
+.dmB .z1{left:0;width:14%;background:light-dark(#2F6FDE,#5D93F0)}.dmB .z2{left:14%;width:21%;background:light-dark(#0B2A70,#153F92)}.dmB .z3{left:35%;width:25%;background:light-dark(#B4C0CC,#5F6D8C)}.dmB .z4{left:60%;width:18%;background:#F2C14E}.dmB .z5{left:78%;right:0;background:light-dark(#B3261E,#E0483C)}
+.dmB .pt{top:-5px;bottom:auto;width:26px;height:26px;margin-left:-13px;box-sizing:border-box;border:4px solid #0B1B3F;border-radius:50%;background:#FFFFFF;box-shadow:0 0 0 2px var(--nvEx)}
+.dmV{position:relative;height:20px;margin-top:10px;font:400 14px/20px Gabarito,system-ui,sans-serif;color:light-dark(#43506B,#A9B6D0)}.dmV span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 /* v248 (pedido 23): linha das fases (Virada, Alta, Topo), avisos curtos entre os blocos e o registro dos sinais (.trW) */
 .trFa{display:flex;align-items:center;gap:6px;flex:none;padding:calc(env(safe-area-inset-top,0px) + 106px) 20px 0}.trFa i{flex:1 1 8px;height:2px;background:currentColor;opacity:.4}
 .trFa button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 4px;border:0;background:transparent;color:inherit;font:500 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1560,6 +1569,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div id="trRg0"><div class="trUp" id="trUp"></div><div class="trDn" id="trDn" aria-live="polite"></div></div>
   <div class="trCx" id="trCx" hidden></div>
   <div id="trRg2" hidden><div class="trUp" id="trUp2"></div><div class="trDn" id="trDn2" aria-live="polite"></div></div>
+  <button type="button" class="dmL" id="trDm" data-dmab="1"><span>Distância das médias</span><b id="trDmV">sem dado</b><i aria-hidden="true"></i></button>
   <div class="trMx">
     <details class="trSf" id="trAnot" hidden><summary><b>Minhas anotações</b></summary><div><ul class="trAl" id="trAnotL"></ul><p class="trP">Quem manda é o que você anota. Tirar daqui não tira do diário.</p></div></details>
     <details class="trSf" id="iniPlano"><summary><b>Plano em ação</b></summary><div><section class="plano" id="planoRg" hidden></section></div></details>
@@ -2069,6 +2079,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 <div class="nvFolha" id="trWF" hidden role="dialog" aria-modal="true" aria-labelledby="trWT"><div class="nvFolhaC">
   <div class="nvFolhaH trWH"><button type="button" class="nvFolhaX" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="trWT">Registro dos sinais</h2></div>
   <div id="trWB" class="trWB"></div>
+</div></div>
+<!-- v250 (pedido 24): quadro "Distância das médias" (abre por [data-dmab] na aba Ciclo) -->
+<div class="nvFolha" id="dmF" hidden role="dialog" aria-modal="true" aria-labelledby="dmT"><div class="nvFolhaC">
+  <div class="nvFolhaH trWH"><button type="button" class="nvFolhaX" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dmT">Distância das médias</h2></div>
+  <div id="dmC" class="trWB"></div>
 </div></div>
 <!-- v240: folha "Há quanto tempo está assim" (abre por [data-tp] no Hoje) -->
 <div class="nvFolha" id="tpF" hidden role="dialog" aria-modal="true" aria-labelledby="tpFT"><div class="nvFolhaC">
@@ -3030,6 +3045,7 @@ const nrplLe = () => { const N = window.__nrpl, S = N && N.S; if (!S || S.length
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const w = j && j.wyckoff; if (w) { let mud = false; for (const k of Object.keys(LIMW)) if (typeof w[k] === 'number' && isFinite(w[k]) && w[k] > 0 && w[k] !== LIMW[k]) { LIMW[k] = w[k]; mud = true; } if (mud) try { window.__wyLimpa && window.__wyLimpa(); } catch (e) {} }
   { const g = j && j.regra; if (g) for (const k of ['topoDias', 'topoFim', 'topoQueda', 'topoAviso', 'topoVenda', 'topoRec', 'topoRecDias', 'rsiMAlto', 'rsiMVolta70', 'rsiMVolta45', 'virQueda', 'virLimpa', 'virMedia', 'meioSemMedia', 'meioEstica', 'meioSem', 'meioAlvo', 'meioPerda', 'meioVenda']) if (typeof g[k] === 'number' && isFinite(g[k]) && g[k] > 0) LIM[k] = g[k]; } // v245
+  { const g = j && j.distancia; if (g && ['fundo', 'alto', 'muito'].every(k => Array.isArray(g[k]) && g[k].length === 3 && g[k].every(v => typeof v === 'number' && isFinite(v)))) window.__limDist = g; } // v250: reserva das faixas da distância das médias
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
 // v157 (pedido do Diego 09/12): teste histórico das combinações do "O que está acontecendo", calculado no aparelho, com cache de 24 h (btc-comb-teste-v1).
@@ -3913,7 +3929,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 249. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 250. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4585,6 +4601,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: ['ciclo', 'esticado', 'tudo'], nome: 'Topo do ciclo', serve: 'quando vender 30% e quando recomprar', tela: 'plano', alvo: 'trF3', apelidos: 'regra halving pico venda recompra caixa da regra', val: () => { const m = window.__topo && window.__topo(); return m ? {t: m.tit, c: m.k === 'c' ? 'vm' : m.k === 'f' ? 'az' : 'ci'} : null; }},
     {tema: ['ciclo', 'fundo', 'esticado'], nome: 'RSI mensal', serve: 'até 45 zona de fundo; 70 ou mais esticado', tela: 'plano', alvo: 'trF3', apelidos: 'rsi mensal registro passou de 70 caiu a 45', val: () => { const m = window.__topo && window.__topo(); return m && m.rsi != null ? {t: nf(m.rsi), c: m.zona === 'fundo' ? 'az' : m.zona === 'alto' ? 'vm' : 'ci'} : null; }},
     {tema: ['ciclo', 'fundo', 'tudo'], nome: 'Fase do ciclo', serve: 'Virada, Alta ou Topo, e o que falta para a próxima', tela: 'plano', alvo: 'trTopo', apelidos: 'virada alta topo limpeza forca confirmada fases', val: () => { const c = window.__ciclo && window.__ciclo(); return c && c.nome ? {t: c.nome, c: 'ci'} : null; }}, // v248
+    {tema: ['ciclo', 'esticado'], nome: 'Distância das médias', serve: 'quanto o preço está longe das médias de 200 dias, 21 semanas e 50 dias', tela: 'plano', alvo: 'trDm', apelidos: 'media 200 dias 50 dias 21 semanas esticado muito esticado faixas', val: () => { const d = window.__dist && window.__dist(), x = d && d.M[0]; return x ? {t: (x.x < 0 ? '−' : '+') + nf(Math.abs(x.x)) + '%', c: d.z >= 5 ? 'vm' : d.z && d.z <= 2 ? 'az' : 'ci'} : null; }},
     {tema: ['ciclo', 'esticado', 'hist'], nome: 'Pode vir queda', serve: 'sinal de esticado no meio do ciclo e o registro dele', tela: 'plano', alvo: 'trF2', apelidos: 'meio do ciclo media 21 semanas registro sinais 40%', val: () => { const c = window.__ciclo && window.__ciclo(); return c && c.W ? {t: c.ab ? 'em andamento' : (c.W.acima < 0 ? '−' : '+') + nf(Math.abs(c.W.acima)) + '%', c: c.pede ? 'vm' : 'ci'} : null; }},
     {tema: 'hist', nome: 'Topo do ciclo: já funcionou antes?', serve: 'a regra nos 4 ciclos, contra só segurar', tela: 'plano', alvo: 'trTes', apelidos: 'teste passado backtest'},
     {tema: 'tudo', nome: 'Repique (venda curta)', serve: 'venda pequena com recompra e desistência marcadas', tela: 'plano', alvo: 'trRep', apelidos: 'repique venda curta swing'},
@@ -10030,7 +10047,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     try { for (const [sym] of itens) { if (document.hidden) break; await busca(sym).catch(() => null); } } finally { preRodando = false; } };
 })();
 </script>
-<script src="/regra.js?v=248"></script>
+<script src="/regra.js?v=250"></script>
 <script>
 // v245 (pedido 22 do Diego): Plano com 3 abas. Níveis (régua, só consulta: script "telas"), Ciclo (v248: fases Virada, Alta e Topo; a do Topo é a regra da v245) e Repique (aqui).
 // Contas da regra em /regra.js (window.REGRA, o mesmo arquivo do servidor). Dados do Diego em btc-trilhas-v1 (entra na cópia de segurança):
@@ -10101,13 +10118,21 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const NF = {virada: 1, alta: 2, topo: 3}, NM = {virada: 'Virada', alta: 'Alta', topo: 'Topo'};
   const ciclo = () => { if (!R || !R.fases) return null; const p = precoAg(); if (!p) return null; const S = serie(), rp = window.__rp, x = X(), pr = Math.floor(proxHalv()), ok = !!S && !!window.__cmP && window.__cmP.length > 1000;
     const k0 = [SK, rp ? rp.d + rp.S.length : '', pr, ok].join('|'), k = k0 + '|' + p; if (CC && CC.kk === k) return CC;
-    if (ok && CFk !== k0) { const L = R.sinais(S, x); CF = {F: R.fases(S, rp && rp.S ? rp.S.map(q => [R.dia(q[0]), q[1]]) : null, x, pr), L, P: R.placar(L, x)}; CFk = k0; }
+    if (ok && CFk !== k0) { const L = R.sinais(S, x); CF = {F: R.fases(S, rp && rp.S ? rp.S.map(q => [R.dia(q[0]), q[1]]) : null, x, pr), L, P: R.placar(L, x)}; CF.D = rp && rp.S ? R.faixas(S, CF.F, x) : null; CFk = k0; }
     const M = R.meio(T.meio, S || [], x), c = {kk: k, X: x, p, M, acao: M.fim ? 'recompra' : '', ok, F: ok ? CF.F : null, L: ok ? CF.L : [], P: ok ? CF.P : null, fase: ok ? CF.F.fase : null, W: ok ? R.semanaViva(S, p, x) : null};
     c.nome = c.fase ? NM[c.fase] : ''; const u = c.L[c.L.length - 1]; c.ab = u && !u.fim ? u : null; c.ult = u || null;
     // o sinal só pede decisão na fase Alta, e enquanto não houver resposta ("Só acompanhar" ou uma anotação do meio do ciclo depois dele)
     c.visto = !!c.ab && T.meio.some(n => n.t === 'acomp' ? n.s === c.ab.d : n.d >= c.ab.d); c.sinal = !!c.ab && c.fase === 'alta' && !M.venda; c.pede = c.sinal;
     CC = c; return c; };
   window.__ciclo = () => { try { return ciclo(); } catch (e) { console.error(e); return null; } };
+  // v250 (pedido 24): distância das médias, só leitura. {p, M: [200 dias, 21 semanas, 50 dias] = {v, x} ou null, fx: faixas, res: faixas da reserva, z: faixa da de 200 dias (1 fundos … 5 muito esticado)}
+  // Sem a série longa, as médias saem das velas diárias da Binance e as faixas do limiares.json
+  let DC = null, SB = null, SBk = '';
+  const serieB = () => { const B = window.__PRESS && window.__PRESS.ser; if (!B || !B.t || !B.t.length) return null; const h = hojeD(), k = B.t.length + '|' + h; if (SBk !== k) { SB = B.t.map((t, i) => [tDia(t), B.c[i]]).filter(q => q[0] < h && q[1] > 0); SBk = k; } return SB; };
+  const zonaD = (x, fx, j) => x == null ? 0 : x <= fx.fundo[j] ? 1 : x < 0 ? 2 : x < fx.alto[j] ? 3 : x < fx.muito[j] ? 4 : 5;
+  const dist = () => { const p = precoAg(); if (!p || !R || !R.mediasDe) return null; const c = window.__ciclo(), S = serie() || serieB(); if (!S) return null; const cal = c && c.ok && CF && CF.D ? CF.D : null, rs = window.__limDist || R.RESERVA, k = [p, S.length, S.length ? S[S.length - 1].join() : '', cal ? cal.ate + '.' + cal.baixas.length : rs.muito[0]].join('|');
+    if (DC && DC.kk === k) return DC; const M = R.mediasDe(S, p, X()), fx = cal ? {fundo: cal.fundo || rs.fundo, alto: cal.alto, muito: cal.muito} : rs; DC = {kk: k, p, M, fx, res: !cal, z: zonaD(M[0] && M[0].x, fx, 0)}; return DC; };
+  window.__dist = () => { try { return dist(); } catch (e) { console.error(e); return null; } };
   const T_RSI = {fundo: 'zona de fundo', normal: 'normal', alto: 'esticado, fique atento'};
 
   // ---------- itens do "Atenção agora": o que não foi anotado, o preparo, a janela que abriu, o RSI mensal que passou de 70 ou caiu a 45 (7 dias) e o Repique
@@ -10127,6 +10152,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (m.J.dentro && h - m.J.ini <= 30) o.push({t: 'Topo do ciclo: a janela da regra começou (12 meses do halving)', k: '', alvo: 'trTopo'});
     regs().filter(e => h - e.d <= 7).forEach(e => o.push({t: e.k === 'alto' ? 'RSI mensal passou de 70: esticado, fique atento; a regra não manda vender' : 'RSI mensal caiu a 45: zona de fundo', k: '', alvo: 'trF3'}));
     avCiclo(o, h);
+    { const d = window.__dist(); if (d && d.z === 5) o.push({t: `Muito esticado: preço ${nf(d.M[0].x)}% acima da média de 200 dias. Atenção, não é ordem de venda`, k: 'c', alvo: 'trDm'}); } // v250
     const toc = x => !!(window.__alRepToc && window.__alRepToc('Repique ' + x)); // já tocou: fica até anotar
     const r = T.rep; if (r && r.st === 'esperando' && (p >= r.v || toc('venda'))) o.push({t: `Repique: chegou no seu preço de venda (${mil(r.v)})`, k: 'c', alvo: 'trRep'});
     if (r && r.st === 'vendido' && (p <= r.r || toc('recompra'))) o.push({t: `Repique: chegou no preço de recompra (${mil(r.r)})`, k: 'f', alvo: 'trRep'});
@@ -10141,7 +10167,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // os 3 preços do Repique: a venda enquanto espera; recompra e desistência depois de anotar a venda
   window.__trPrecos = () => { const r = T.rep; if (!r) return []; return r.st === 'esperando' ? [{rot: 'Repique venda', p: r.v, dir: 'acima'}] : r.st === 'vendido' ? [{rot: 'Repique recompra', p: r.r, dir: 'abaixo'}, {rot: 'Repique desistir', p: r.d, dir: 'acima'}] : []; };
   const avQ = (rep) => { const A = window.__alAviso, e = A ? A.estado() : 'carregando', m = A ? A.msg() : ''; if (e === 'carregando') return '';
-    const sim = rep === 'fase' ? 'Avisos do iPhone ligados: limpeza completa, alta confirmada, “pode vir queda” e o fim do sinal.' : rep ? 'Avisos do iPhone ligados: tocam nos 3 preços. Recompra e desistência entram depois que você anotar a venda.' : 'Avisos do iPhone ligados: 10% e 15% de queda do pico, recompra e RSI mensal em 70 e 45.';
+    const sim = rep === 'fase' ? 'Avisos do iPhone ligados: limpeza completa, alta confirmada, “pode vir queda”, o fim do sinal e muito esticado.' : rep ? 'Avisos do iPhone ligados: tocam nos 3 preços. Recompra e desistência entram depois que você anotar a venda.' : 'Avisos do iPhone ligados: 10% e 15% de queda do pico, recompra e RSI mensal em 70 e 45.';
     if (e === 'ligado') return `<div class="trAv"><p>${sim}</p></div>`;
     if (e === 'desligado' || e === 'bloqueado') return `<div class="trAv"><p>${e === 'bloqueado' ? 'Avisos bloqueados. No iPhone: Ajustes > Notificações > Bitcoin hoje > Permitir. Depois toque em Ligar avisos.' : esc(/^(Não|Os avisos|A inscrição|Ligando)/.test(m) ? m : 'Avisos do iPhone desligados.')}</p><button type="button" class="trBt sec" data-travis="1">Ligar avisos</button></div>`;
     return `<div class="trAv"><p>${A.ios() ? 'Avisos do iPhone desligados: abra o app pelo ícone da tela de início para ligar.' : 'Avisos do iPhone desligados: aqui não dá para ligar.'}</p></div>`; };
@@ -10219,6 +10245,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       if (M && M.venda && v !== 2) h += M.fim ? `<p class="trCt">Recomprar o meio do ciclo</p><p>${txtMeio(c)}</p><button type="button" class="trBt" data-trmeio="compra">Já recomprei, anotar</button>` : `<button type="button" class="trCl" data-fase="2"><span>Venda do meio do ciclo esperando: recomprar em ${mil(M.baixo)} ou em ${mil(M.alto)}.</span><b aria-hidden="true">›</b></button>`;
       if (m && m.cx > 0 && !ac && v !== 3) h += `<button type="button" class="trCl" data-fase="3"><span>Caixa da regra do Topo guardado (${nf(m.cx)}%): ${m.d2 ? `2ª metade em ${dBR(m.d2)}` : `recomprar com RSI mensal em ${m.X.topoRec} ou menos${m.rsi != null ? `, agora ${nf(m.rsi)}` : ''}`}.</span><b aria-hidden="true">›</b></button>`;
       el.hidden = !h; if (el.__h !== h) { el.innerHTML = h; el.__h = h; } }
+    pintaDm();
     if (cab) { $('trFa').style.background = cab; $('trFa').style.color = K2.corTxt(cab); }
     if (window.__folha && window.__folha.aberta() === $('trWF')) pintaSin();
     return cab; };
@@ -10262,6 +10289,20 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
         (L.length > 6 ? `<button type="button" class="trBt" data-trwt="1">${WT ? 'Ver só os últimos 6' : `Ver todos (${L.length})`}</button>` : '') +
         `<p class="trWh">Bitcoin a mais ou a menos por ciclo, se tivesse vendido ${nf(x.meioVenda)}% em cada sinal</p>` + P.ciclos.map((v, i) => `<div class="trWb"><span>${nm[i]}</span><div aria-hidden="true"><i class="${v >= 0 ? 'f' : 'c'}" style="width:${(Math.abs(v) / mx * 50).toFixed(1)}%"></i></div><b class="${v >= 0 ? 'f' : 'c'}">${sg(v)}</b></div>`).join('') +
         '<p class="trWp" style="margin-top:14px">A % de cada sinal é o Bitcoin a mais ou a menos na parte vendida. Desde junho de 2012, em todas as fases, cada semana só com os dados até ela.</p>'; }
+    if (el.__h !== h) { el.innerHTML = h; el.__h = h; } };
+
+  // v250 (pedido 24): linha e quadro "Distância das médias". As divisões ficam sempre em 14, 35, 60 e 78% da largura; a bolinha anda proporcional dentro de cada faixa
+  const dmTx = x => { const v = nf(Math.abs(x)); return v === '0' ? 'na média' : v + (x < 0 ? '% abaixo' : '% acima'); };
+  const dmPos = (x, f, a, m) => { const V = [f * 1.35, f, 0, a, m, m * 2], P = [0, 14, 35, 60, 78, 100]; for (let i = 1; i < 6; i++) if (x <= V[i]) return Math.max(3.5, P[i - 1] + (x - V[i - 1]) / (V[i] - V[i - 1]) * (P[i] - P[i - 1])); return 96.5; };
+  const pintaDm = () => { const el = $('trDmV'), d = window.__dist(), x = d && d.M[0], t = x ? dmTx(x.x) : 'sem dado'; if (el && el.textContent !== t) el.textContent = t; if (window.__folha && window.__folha.aberta() === $('dmF')) pintaDist(); };
+  const pintaDist = () => { const el = $('dmC'), d = window.__dist(); let h;
+    if (!d || !d.M[0]) h = '<p class="trWn">Sem dado agora</p><p class="trWp">O histórico de preços ainda não carregou.</p>';
+    else { const fx = d.fx, sg = v => (v < 0 ? '−' : '+') + nf(Math.abs(v)) + '%', tres = d.M.every(m => m && m.x < 0), T1 = [, ['Como nos fundos', 'dmAz'], [tres ? 'Abaixo das três' : 'Abaixo da média', 'dmAz'], ['Distância normal', ''], ['Esticando', 'dmAm'], ['Muito esticado', 'dmVm']][d.z], ZN = ['', 'como nos fundos', 'abaixo da média', 'normal', 'alto', 'muito esticado'];
+      h = `<p class="trWn ${T1[1]}">${T1[0]}</p><p class="trWp">Preço agora: <b>${mil(d.p)}</b>. ${d.z === 5 ? 'É atenção, não ordem de venda.' : 'A de 200 dias é a que mais importa.'}</p>` +
+        ['200 dias', '21 semanas', '50 dias'].map((n, j) => { const m = d.M[j], f = fx.fundo[j], a = fx.alto[j], u = fx.muito[j]; if (!m) return `<div class="dmQ"><div class="dmH"><b>${n}</b><span class="dmS">sem dado agora</span></div></div>`;
+          return `<div class="dmQ"><div class="dmH"><b>${n}</b><b>${dmTx(m.x)}</b></div><div class="dmS">média em ${mil(m.v)}</div><div class="dmB" role="img" aria-label="${ZN[zonaD(m.x, fx, j)]}"><i class="z1"></i><i class="z2"></i><i class="z3"></i><i class="z4"></i><i class="z5"></i><i class="pt" style="left:${dmPos(m.x, f, a, u).toFixed(1)}%"></i></div>` +
+            `<div class="dmV"><span style="left:14%">${sg(f)}</span><span style="left:35%">média</span><span style="left:60%">${sg(a)}</span><span style="left:78%">${sg(u)}</span></div></div>`; }).join('') +
+        `<p class="trWp" style="margin-top:6px">Faixas da alta do último ciclo. Mesmo muito esticado, o preço ainda subiu mais da metade das vezes.${d.res ? ' Sem o histórico completo agora: usando as faixas guardadas.' : ''}</p>`; }
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; } };
 
   let pula = 0;
@@ -10349,6 +10390,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const abre = o => { try { window.__anTrilha && window.__anTrilha(o); } catch (e) { console.error(e); } };
     if (b = q('[data-fase]')) { vis = +b.dataset.fase; const c = window.__ciclo(); if (c && c.fase && NF[c.fase] === vis) vis = 0; try { window.scrollTo(0, 0); } catch (e) {} repinta(); return; }
     if (b = q('[data-trsin]')) { WT = false; pintaSin(); if (window.__folha) window.__folha.abre($('trWF')); return; }
+    if (b = q('[data-dmab]')) { pintaDist(); if (window.__folha) window.__folha.abre($('dmF')); return; }
     if (b = q('[data-trwt]')) { WT = !WT; pintaSin(); return; }
     if (b = q('[data-tracomp]')) { const c = window.__ciclo(); if (c && c.ab) { T.meio.push({id: novoId(), t: 'acomp', s: c.ab.d, d: hojeD(), em: Date.now()}); grava(); } return; }
     if (b = q('[data-trmeio]')) { const t = b.dataset.trmeio, tt = total(), p = precoAg(); return abre({tri: 'meio', t, usd: t === 'venda' && tt.tot > 0 ? Math.min(tt.tot * X().meioVenda / 100, tt.btc * p) : null}); }
@@ -10931,7 +10973,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 249; let ult = 0;
+(() => { const VERSAO = 250; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

@@ -8,6 +8,7 @@
 
 const R = require('../regra.js');
 const X = Object.assign({}, R.CORTES, require('../limiares.json').regra || {});
+const RES = require('../limiares.json').distancia || R.RESERVA;
 const DD = 864e5, DIAS = 2000, DRP = 1500, INI = R.dia('2010-07-18');
 
 async function pega(u, ms) {
@@ -56,7 +57,7 @@ async function completa(G, hoje, ms = 6000) {
 
 const mil = v => Math.round(v).toLocaleString('pt-BR');
 // o que avisar a este aparelho agora. rv = marcas do que já saiu (muda aqui só a cópia devolvida). Na 1ª vez, RSI e janela entram como já avisados.
-function avisos(S, p, hoje, reg, rv0, RP) {
+function avisos(S, p, hoje, reg, rv0, RP, fx) {
   const N = reg && Array.isArray(reg.N) ? reg.N : [], prox = reg && reg.hv > 0 ? reg.hv : null, m = R.momento({S, p, hoje, N, prox, X}), L = [], r = m.rsi;
   const novo = !rv0, rv = novo ? {j: m.J.dentro ? m.J.h : 0, prep: 0, alto: r != null && r >= X.rsiMAlto, fundo: r != null && r <= X.topoRec, ch: []} : Object.assign({}, rv0, {ch: (rv0.ch || []).slice()});
   const add = (id, titulo, corpo, marca) => L.push({txt: {titulo, corpo, tag: 'regra-' + id, url: '/?aba=topo'}, marca});
@@ -73,7 +74,23 @@ function avisos(S, p, hoje, reg, rv0, RP) {
     if (!rv.alto && r >= X.rsiMAlto) add('alto', 'RSI mensal passou de 70', `Esticado, fique atento. A regra não manda vender. ${ag}`, v => { v.alto = true; });
     if (!rv.fundo && r <= X.topoRec && !(m.acao === 'recompra' && L.length)) add('fundo', 'RSI mensal caiu a 45', `Zona de fundo. É só informação. ${ag}`, v => { v.fundo = true; }); }
   avisosCiclo(S, p, hoje, reg, rv, RP, prox, add);
+  avisoDist(S, hoje, rv, fx, add);
   return {L, rv, m};
+}
+// v250 (pedido 24): faixas da distância de 200 dias, guardadas em e.regra.fx = {ate: dia do topo que fechou a alta, alto, muito}. Só trocam quando outra alta termina.
+// A série daqui é curta: só vale se tiver o preço realizado de antes do começo daquela alta; senão fica a guardada ou a reserva do limiares.json.
+function faixas(G, fx0, prox) {
+  try { const F = R.fases(G.S, G.rp, X, prox || null), f = R.faixas(G.S, F, X), i = f ? F.ev.findIndex(e => e.d === f.de) : -1, r0 = G.rp.length ? G.rp[0][0] : Infinity;
+    if (i > 0 && (F.ev[i].pq === 'itens' ? r0 <= f.de - 30 : r0 <= F.ev[i - 1].d) && (!fx0 || f.ate > fx0.ate)) return {ate: f.ate, alto: f.alto[0], muito: f.muito[0]}; } catch (e) {}
+  return fx0 || {ate: 0, alto: RES.alto[0], muito: RES.muito[0]};
+}
+// "Muito esticado": fechamento com a distância de 200 dias no vermelho. rv.est = dia do último avisado; na 1ª vez, o que já aconteceu entra como avisado.
+function avisoDist(S, hoje, rv, fx, add) {
+  if (!fx) return; const L = R.esticadas(S, fx.alto, fx.muito, X), u = L[L.length - 1] || null;
+  if (rv.est == null) { rv.est = u ? u.d : 0; return; }
+  if (!u || u.d <= rv.est || (rv.est && !(u.rea > rv.est))) return; // fechamento corrigido depois não toca de novo
+  if (u.d < hoje - 3) { rv.est = u.d; return; }
+  add('esticado', 'Muito esticado', `Preço ${Math.round(u.x)}% acima da média de ${X.virMedia} dias. Atenção, não é ordem de venda.`, v => { v.est = u.d; });
 }
 // v249 (pedido 23, parte B): Limpeza completa, Alta confirmada, "Pode vir queda" (só na fase Alta) e o fim do sinal; com venda anotada, "Recomprar" pelo preço dela.
 // Na 1ª vez com dado, o que já aconteceu entra como avisado. Sem preço realizado, não avalia nada.
@@ -101,4 +118,4 @@ function limpaRegra(o) {
   const pr = p => p > 0 && p < 1e8, meio = (Array.isArray(o.meio) ? o.meio : []).slice(-20).map(n => !n || !dOk(n.d) || !pr(n.p) ? null : n.t === 'venda' ? (n.pct > 0 && n.pct <= 100 ? {t: 'venda', d: n.d, p: +n.p, pct: +n.pct} : null) : n.t === 'compra' ? {t: 'compra', d: n.d, p: +n.p} : null).filter(Boolean);
   return {N, hv: dOk(o.hv) ? o.hv : 0, meio};
 }
-module.exports = {completa, resume, avisos, limpaRegra, X};
+module.exports = {completa, resume, faixas, avisos, limpaRegra, X};

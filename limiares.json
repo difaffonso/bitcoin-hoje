@@ -76,5 +76,10 @@
     "meioAlvo": 15,
     "meioPerda": 15,
     "meioVenda": 20
+  },
+  "distancia": {
+    "fundo": [-49, -44, -37],
+    "alto": [35, 21, 14],
+    "muito": [50, 33, 23]
   }
 }

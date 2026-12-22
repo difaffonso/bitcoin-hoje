@@ -13,8 +13,8 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
-- regra.js: contas do Topo do ciclo, do RSI mensal e das fases do ciclo (v248), o mesmo arquivo no app e no servidor.
-- limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW; v210: "livro", lidos pelo servidor e devolvidos em ?q=livro → cortes).
+- regra.js: contas do Topo do ciclo, do RSI mensal, das fases do ciclo (v248) e da distância das médias (v250), o mesmo arquivo no app e no servidor.
+- limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW; v210: "livro", lidos pelo servidor e devolvidos em ?q=livro → cortes; v250: "distancia", reserva das faixas).
 - api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase (v210: também ?q=livro), cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
 - .github/workflows/alertas.yml, sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
@@ -449,3 +449,17 @@ Commit para voltar: v248 = 43837ec.
 - Avisos (avisosCiclo em api/_regra.js): Limpeza completa (só faltando a Força); Alta confirmada; "Pode vir queda" (só na fase Alta e sem venda do meio do ciclo aberta); o sinal terminou (só dos avisados). Com venda anotada, o fim vira "Meio do ciclo: recomprar", pelo preço da venda. Todos em fechamento diário.
 - d.rv.f = {lim, alta, sin, fim, rec}: marcado só depois do envio. Na 1ª vez com dado, o que já aconteceu entra como avisado.
 - O app manda também regra.meio = [{t, d, p, pct}] (dia, preço, %), nunca US$ nem quantidade; limpaRegra descarta o resto.
+
+## Pedido 24 (v250): quadro "Distância das médias" na aba Ciclo
+Commit para voltar: v249 = 944da55.
+- Só leitura: fora do "Plano:", das combinações, do Curto prazo e do Simulador. Níveis, Repique, regra do Topo, fases e "Pode vir queda" não mudaram (HTML e datas conferidos iguais aos da v249).
+- Linha #trDm no fim das três fases (depois do bloco azul, antes das sanfonas): distância de 200 dias com o preço ao vivo. Toque abre a folha #dmF ([data-dmab]; pintaDist). data-alvo trDm. Classes e ids com prefixo dm.
+- Contas no regra.js: mediasDe (agora), distDias (dia a dia), faixas, esticadas; cortes em DIST (20%, 5%, 50 dias, desde 2013). 200 e 50 dias = simples, só dias fechados; 21 semanas = semanaViva, o mesmo número da barra da fase Alta. window.__dist() = {p, M, fx, res, z (1 fundos … 5 muito esticado)}.
+- Faixas: alto/muito = percentis 80 e 95 dos dias da última alta completa (Virada → Alta até o dia do topo histórico); fundos = a menos funda entre as mais fundas de cada baixa completa. Só mudam em Topo → Virada e em Virada → Alta.
+- Conferido em 22/12/2026 (Coin Metrics): alta de 13/01/2023 a 06/10/2025; 200 dias −49,3 / +34,9 / +49,6; 21 semanas −44,4 / +20,7 / +33,2; 50 dias −36,8 / +13,6 / +23,4. Picos: 13/07/2023 = 23/15/11; 13/03/2024 = 85/52/38; 17/12/2024 = 52/32/18. Se uma mudança alterar isso, está errada.
+- Reserva: limiares.json "distancia" (igual a RESERVA no regra.js), usada sem Coin Metrics ou sem preço realizado; o rodapé do quadro avisa. Sem a série longa, as médias saem das velas da Binance.
+- Barra: divisões fixas em 14, 35, 60 e 78%; bolinha proporcional dentro da faixa (dmPos; pontas em 1,35× o fundo e 2× o muito esticado).
+- Aviso "Muito esticado" (avisoDist em api/_regra.js, mesma checagem de 1 em 1 hora): fechamento com a distância de 200 dias no vermelho; rearma só abaixo do amarelo. Marca em d.rv.est (dia do último avisado); na 1ª vez, o que já aconteceu entra como avisado. Com os cortes de hoje: 27/02/2024 e 21/11/2024.
+- e.regra.fx = {ate, alto, muito}: faixas guardadas no servidor, trocadas só quando outra alta termina, porque a série de lá é curta (2000 dias, preço realizado de 1500) e não refaz a alta antiga para sempre.
+- "Atenção agora": o mesmo item, com o preço ao vivo, enquanto estiver no vermelho.
+- Sobre a frase do rodapé: com o corte de +50%, desde 2012 o preço estava mais alto 30/90/180 dias depois em 56/58/63% dos dias; só na alta de 2023 a 2025 foi 30/30/12%.

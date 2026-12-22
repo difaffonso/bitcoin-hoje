@@ -67,8 +67,9 @@ async function checaRegra(e, agora) {
   const hoje = Math.floor(agora / 864e5), tempo = new Promise(r => setTimeout(() => r(null), 13000));
   const R = await Promise.race([Promise.all([RG.completa(e.regra, hoje), A.extremosBTC(agora - 3 * 60e3)]), tempo]);
   if (!R || !R[0] || !(R[1] && R[1].ult > 0)) return {erro: !R ? 'tempo' : !R[0] ? 'sem série' : 'sem preço'};
-  const [G, ex] = R; let enviados = 0; e.regra = {t: agora, fc: G.fc, S: G.S, rp: G.rp}; SUJA.add(e);
-  for (const d of quem) { const {L, rv} = RG.avisos(G.S, ex.ult, hoje, d.regra, d.rv, G.rp); d.rv = rv;
+  const [G, ex] = R; let enviados = 0; const fx = RG.faixas(G, e.regra && e.regra.fx, Math.max(0, ...quem.map(d => d.regra.hv || 0))); // v250
+  e.regra = {t: agora, fc: G.fc, S: G.S, rp: G.rp, fx}; SUJA.add(e);
+  for (const d of quem) { const {L, rv} = RG.avisos(G.S, ex.ult, hoje, d.regra, d.rv, G.rp, fx); d.rv = rv;
     for (const a of L) { try { await A.avisa(e, d.sub, a.txt); a.marca(rv); enviados++; }
       catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; break; } } }
   return {dias: G.S.length, atraso: hoje - 1 - G.fc, realizado: G.rp.length ? hoje - 1 - G.rp[G.rp.length - 1][0] : null, enviados};
