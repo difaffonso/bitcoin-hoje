@@ -13,6 +13,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 
 ## Onde fica cada coisa
 - index.html: o app inteiro. Site: bitcoin-hoje-inky.vercel.app.
+- regra.js: contas do Topo do ciclo e do RSI mensal, o mesmo arquivo no app e no servidor (v245).
 - limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW; v210: "livro", lidos pelo servidor e devolvidos em ?q=livro → cortes).
 - api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase (v210: também ?q=livro), cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
 - .github/workflows/alertas.yml, sw.js, manifest.json.
@@ -416,3 +417,11 @@ Commit para voltar: v244 = a4c7095.
 - btc-trilhas-v1 (dado do Diego): {topo: [{id, t: venda|compra|pula, d, p, pct, a, ch}], rep: {st: rasc|esperando|vendido|recomprado|desisti, u, v, r, d, pv, pc}, repH, repOf, hv (dia estimado do halving)}. O estado sai das anotações; apagar no diário tira da regra. Anotar (#psAnF, agora fora das telas) tem "Faz parte de".
 - Níveis: só consulta, até 7 linhas acima do preço: topo histórico, fortes, resistência mais perto, média mais alta, médias mais perto. Título "Entre X e Y mil". Zona do topo no Hoje, Plano e Gráfico = 90% do topo histórico.
 - Repique: ganho = valor × (venda ÷ recompra − 1); perda = valor × (1 − venda ÷ desistência); aviso acima de 4% do total. Fora do "Plano:", combinações e Simulador.
+
+## Pedido 22, parte B (v246): avisos da regra com o app fechado
+Commit para voltar: v245 = 9d20fc5.
+- api/_regra.js (sem função nova): chamado por alertas-checa (checaRegra, 1 vez por hora, só com aparelho que mandou d.regra; limite de 13 s na busca, em paralelo, try/catch; o estado só muda depois da busca). e.regra = {t, fc, S}: série resumida (fechamento de cada mês + maior fechamento antigo + 2000 dias), Coin Metrics; dia que falta pela OKX/Binance; 1ª vez com ela fora: Bitstamp. RSI e pico saem iguais aos do app (testado).
+- O app manda em /api/alertas.js o campo regra = {N, hv} (window.__trServidor): venda (dia e preço), compra (dia e % do caixa), pulos, dia estimado do halving. NUNCA US$ nem quantidade; o servidor (limpaRegra) descarta o resto.
+- Avisos (d.rv = {j, prep, alto, fundo, ch}, marcados só depois que o envio deu certo): janela começou; 10% abaixo do pico (1 por pico); vender 30%; alarme falso; recomprar metade; recomprar o resto; RSI passou de 70 e caiu a 45 (só informação; rearmam abaixo de 60 e acima de 52). Na 1ª vez, janela e RSI entram como já avisados.
+- Repique: alertas o:'plano' com rot fixo ('Repique venda', 'Repique recompra', 'Repique desistir'; __trPrecos → alPlano). A venda enquanto espera; recompra e desistência depois de anotar a venda. Rearmam a 5%. O servidor recusa e apaga os dos degraus antigos. Não contam no selo do Gráfico; ficam no Atenção agora até anotar.
+- "Ligar avisos" nas abas Topo e Repique (window.__alAviso). O aviso abre /?aba=topo ou /?aba=rep (com o app aberto, pela mensagem do sw.js).

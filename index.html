@@ -131,6 +131,7 @@ main[data-tela] .trCab h1{font:700 22px/34px Gabarito,system-ui,sans-serif;max-w
 .trSf summary::after{content:"";width:9px;height:9px;margin-left:auto;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);flex:none;margin-right:4px}.trSf[open] summary::after{transform:rotate(-135deg)}
 .trSf>div{padding:0 0 14px}.trP{margin:8px 0;font:400 15px/21px Gabarito,system-ui,sans-serif}
 .trRg{padding:10px 0;border-top:1px solid var(--rule,light-dark(#C9D4DE,#2A3A60))}.trRg p{display:flex;justify-content:space-between;gap:10px;margin:0;font:400 15px/22px Gabarito,system-ui,sans-serif}.trRg b.f{color:var(--nvFavT)}.trRg b.c{color:var(--nvConT)}
+.trAv p{margin:0;font:400 14px/19px Gabarito,system-ui,sans-serif}.trAv .trBt{margin-top:10px}
 .trAl{list-style:none;margin:0;padding:0}.trAl li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-top:1px solid var(--rule)}.trAl b,.trAl small{display:block}.trAl b{font-size:16px}.trAl small{font-size:14px;color:var(--mut)}
 .trAl button{min-width:44px;height:44px;border:0;background:transparent;color:var(--nvConT);font:700 18px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
 #trTopo .plano{margin:0;padding:0;border:0;background:none}#trTopo .plano ul{margin:6px 0;padding-left:20px;font:400 15px/22px Gabarito,system-ui,sans-serif}
@@ -3887,7 +3888,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 245. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 246. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6278,13 +6279,14 @@ try { velasTV = (() => {
   const nomeAt = k => (ATIVOS.find(x => x.k === k) || {}).nome || k;
   const fPa = (k, v) => (k === 'BTC' ? nfp : nf2).format(v);
   const alSobe = a => a.dir === 'acima';
-  // v169: alertas do plano (o:'plano', rot = rótulo curto): venda a LIM.degrau (3%) abaixo do degrau, recompra no alvo
-  const alPl = a => a.o === 'plano' && !!a.rot, degDe = a => a.p / (1 - LIM.degrau);
-  const alTxt = a => alPl(a) ? (alSobe(a) ? `Bitcoin: avisa a 3% do ${a.rot} (${fPa('BTC', degDe(a))}), em ${fPa('BTC', a.p)}` : `Bitcoin: avisa no ${a.rot}, em ${fPa('BTC', a.p)}`)
+  // v246: alertas do plano (o:'plano') = os 3 preços do Repique; rot é fixo ('Repique venda', 'Repique recompra', 'Repique desistir'; o servidor só aceita esses)
+  const REPN = {'Repique venda': 'preço de venda', 'Repique recompra': 'preço de recompra', 'Repique desistir': 'preço de desistir'};
+  const alPl = a => a.o === 'plano' && !!REPN[a.rot];
+  const alTxt = a => alPl(a) ? `Repique: ${REPN[a.rot]} em ${fPa('BTC', a.p)}`
     : `${nomeAt(a.ativo)}: avisa quando ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}`;
-  const alTit = a => alPl(a) ? (alSobe(a) ? `Bitcoin a 3% do ${a.rot} (US$ ${fPa('BTC', degDe(a))})` : `Bitcoin no ${a.rot} (US$ ${fPa('BTC', a.p)})`)
+  const alTit = a => alPl(a) ? `Repique: ${REPN[a.rot]} (US$ ${fPa('BTC', a.p)})`
     : `${nomeAt(a.ativo)} ${alSobe(a) ? 'subiu até' : 'caiu até'} ${fPa(a.ativo, a.p)}`;
-  const alCorpo = a => alPl(a) ? (alSobe(a) ? 'Veja se a Venda do plano ligou.' : /nível de recompra/.test(a.rot) ? 'Chegou no seu nível de recompra.' : 'Pelo plano, recomprar o que vendeu nesse degrau.') : 'Seu alerta de preço tocou.';
+  const alCorpo = a => alPl(a) ? (a.rot === 'Repique venda' ? 'Se vender, anote na aba Repique.' : a.rot === 'Repique recompra' ? 'Hora de recomprar o que vendeu.' : 'Subiu até a sua saída: recomprar e anotar.') : 'Seu alerta de preço tocou.';
   const quandoAl = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).replace(',', '');
   const hexAl = n => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); };
   const AV = {estado: 'carregando', chave: null, reg: null, msg: ''};
@@ -6307,22 +6309,22 @@ try { velasTV = (() => {
   const vistosAgora = new Set();
   const naTelaGrafico = () => { const t = document.querySelector('.tela[data-tela="tecnica"]'); return !document.hidden && !!t && !t.hidden; };
   function alSelo() {
-    if (naTelaGrafico()) { const l = alLista(), nv = l.filter(a => a.disp && !a.vis);
+    if (naTelaGrafico()) { const l = alLista(), nv = l.filter(a => a.disp && !a.vis && !a.o);
       if (nv.length) { const t = Date.now(); nv.forEach(a => { a.vis = t; vistosAgora.add(a.id); }); alGuarda(l); return pintaAlr(); } }
-    const n = alLista().filter(a => a.disp && !a.vis).length, txt = n > 9 ? '9+' : String(n);
+    const n = alLista().filter(a => a.disp && !a.vis && !a.o).length, txt = n > 9 ? '9+' : String(n);
     document.querySelectorAll('#lado a[data-ir="tecnica"]').forEach(a => { let b = a.querySelector('.selo');
       if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'selo'; a.appendChild(b); }
       b.textContent = txt; b.setAttribute('aria-label', `${n} ${n === 1 ? 'alerta tocou' : 'alertas tocaram'} e ainda não foi visto`); });
     // v168 (pedido do Diego 10/12): os alertas que tocaram entram no "Atenção agora" do Início, um por linha, e o toque abre o gráfico no ativo.
     const ini = $('alrIni'); if (ini) ini.hidden = true;
-    const sig = alLista().filter(a => a.disp && !a.vis).map(a => a.id).join(',');
+    const sig = alLista().filter(a => a.disp && (!a.vis || a.o)).map(a => a.id).join(',');
     if (sig !== alSelo.sig) { alSelo.sig = sig; try { window.__leitura && window.__leitura(); } catch (e) {} }
     const nB = n + (window.__simEvtN ? window.__simEvtN() : 0); // v187: + posição do Simulador que bateu stop ou alvo e ainda não foi vista
     try { if (navigator.setAppBadge) (nB ? navigator.setAppBadge(nB) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   }
   document.addEventListener('tela', () => alSelo());
-  window.__alTocados = () => alLista().filter(a => a.disp && !a.vis).sort((x, y) => y.disp - x.disp).map(a => ({id: a.id, ativo: a.ativo, sobe: alSobe(a),
-    t: `${alPl(a) ? 'Alerta do plano' : 'Alerta tocou'}: ${alTit(a)} · ${quandoAl(a.disp)}`}));
+  window.__alTocados = () => alLista().filter(a => a.disp && !a.vis && !a.o).sort((x, y) => y.disp - x.disp).map(a => ({id: a.id, ativo: a.ativo, sobe: alSobe(a),
+    t: `Alerta tocou: ${alTit(a)} · ${quandoAl(a.disp)}`}));
   window.__alAbre = k => { if (!ATIVOS.some(a => a.k === k) || k === st.ativo) return; poeAtivo(k); monta();
     if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); };
   function pintaAlr() {
@@ -6346,7 +6348,7 @@ try { velasTV = (() => {
       (lP.length ? `<p class="note"><b>Do Repique</b>: automáticos, fora do limite de 60. Seguem os preços marcados na aba Repique do Plano.</p><ul>${lP.map(liP).join('')}</ul>` : '') +
       (AV.msg ? `<p class="note msg" role="status">${esc(AV.msg)}</p>` : '') + `<p class="note">${esc(av)}</p>` + (bts ? `<div class="tvAcoes">${bts}</div>` : '') +
       `<p class="note">Cada alerta toca uma vez, quando o preço encosta no valor, e depois fica cinza. No Bitcoin vale o preço da OKX; nas ações e no S&P 500, o do pregão normal, sem o pré e o pós-mercado. A lista fica guardada neste aparelho.</p>`;
-    setTimeout(alSelo, 0);
+    setTimeout(alSelo, 0); try { window.__trAvEst && window.__trAvEst(); } catch (e) {}
   }
   $('tvAlr').addEventListener('click', ev => {
     const bt = ev.target.closest('button'); if (!bt) return;
@@ -6379,12 +6381,13 @@ try { velasTV = (() => {
   // sincJ: a última lista que o servidor confirmou. Lista diferente dela = envio pendente, que sai na hora,
   // de novo quando o app vai para o fundo ou fecha, e de novo quando o app abre.
   let sincT = 0, sincUlt = 0, sincJ = null;
-  const alPendente = () => JSON.stringify(alLista()) !== sincJ;
+  const alEnvio = () => ({alertas: alLista(), regra: window.__trServidor ? window.__trServidor() : null}); // v246: regra = estado do Topo do ciclo, sem US$ nem quantidade
+  const alPendente = () => JSON.stringify(alEnvio()) !== sincJ;
   function alSincLogo() { if (AV.estado !== 'ligado') return; clearTimeout(sincT); sincT = setTimeout(() => alSinc(true), 150); }
   async function alSinc(forca, sub) {
     const d = devAl(); if (!d || !d.ligado || (AV.estado !== 'ligado' && !sub)) return;
     if (!forca && !alPendente() && Date.now() - sincUlt < 300000) return; sincUlt = Date.now();
-    const lista = alLista(), j = JSON.stringify(lista), corpo = {dev: d.dev, k: d.k, alertas: lista}; if (sub) corpo.sub = sub.toJSON();
+    const en = alEnvio(), j = JSON.stringify(en), corpo = Object.assign({dev: d.dev, k: d.k}, en); if (sub) corpo.sub = sub.toJSON();
     const r = await posta(corpo);
     if (r.ok) { sincJ = j; aplicaRea(r.rearmados); aplicaDisp(r.disparados);
       if (r.falha && r.falha.m && r.falha.t > Date.now() - 864e5) { AV.msg = `O último aviso não chegou ao iPhone: a Apple recusou (${r.falha.m}). Toque em Desligar avisos e depois em Ligar avisos.`; pintaAlr(); }
@@ -6402,7 +6405,7 @@ try { velasTV = (() => {
       if (sub && !mesmaChave(sub, AV.chave)) { await sub.unsubscribe(); sub = null; }
       if (!sub) sub = await AV.reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(AV.chave)});
       const d = devAl() || {dev: hexAl(16), k: hexAl(32)};
-      const r = await posta({dev: d.dev, k: d.k, sub: sub.toJSON(), alertas: alLista()});
+      const r = await posta(Object.assign({dev: d.dev, k: d.k, sub: sub.toJSON()}, alEnvio()));
       if (!r.ok) throw new Error(r.status === 429 ? 'há aparelhos demais ligados' : r.erro || 'o servidor recusou');
       d.ligado = true; guarda.por('btc-alerta-dev-v1', d); AV.estado = 'ligado'; AV.msg = 'Avisos ligados. Toque em Mandar aviso de teste para conferir que chegam.'; sincUlt = Date.now(); aplicaRea(r.rearmados); aplicaDisp(r.disparados); alPlano();
     } catch (e) { AV.msg = 'Não consegui ligar os avisos agora (' + String(e && e.message || e).slice(0, 80) + '). Tente de novo daqui a pouco.'; }
@@ -6431,11 +6434,18 @@ try { velasTV = (() => {
     if (AV.estado !== 'ligado') buscaChave();
     alPlano(); pintaAlr(); }
 
-  // v245 (pedido 22): os alertas dos degraus da escada (v169/v225) saíram; o que sobrar na lista é tirado daqui e, na sincronia, do servidor
+  // v246 (pedido 22): alertas automáticos do Repique, só com os avisos ligados. Mudou o preço marcado = alerta novo. Depois de tocar, volta a armar
+  // quando o preço se afasta 5% (igual ao servidor). Os dos degraus da escada antiga (v169/v225) saem da lista e, na sincronia, do servidor
   function alPlano() {
-    if (AV.estado === 'carregando') return; const l = alLista(), velhos = l.filter(a => a.o), novos = [], mudou = false; // v245: a escada antiga não tem mais alertas
-    if (!mudou && novos.length === velhos.length && novos.every(a => velhos.includes(a))) return;
+    if (AV.estado === 'carregando') return; const l = alLista(), velhos = l.filter(a => a.o), agora = precoDe('BTC'); let mudou = false;
+    const quer = AV.estado === 'ligado' && window.__trPrecos ? window.__trPrecos() : [];
+    const novos = quer.map(q => { const v = velhos.find(a => a.rot === q.rot && a.p === q.p && a.dir === q.dir); if (!v) { mudou = true; return {id: hexAl(6), ativo: 'BTC', p: q.p, dir: q.dir, criado: Date.now(), o: 'plano', rot: q.rot}; }
+      if (v.disp && agora > 0 && (q.dir === 'acima' ? agora <= v.p * 0.95 : agora >= v.p * 1.05)) { delete v.disp; delete v.dp; delete v.vis; v.criado = Date.now(); mudou = true; } return v; });
+    if (!mudou && novos.length === velhos.length) return;
     alGuarda(l.filter(a => !a.o).concat(novos)); alMudou(); }
+  window.__trMudou = () => { try { alPlano(); alSincLogo(); } catch (e) { console.error(e); } }; // anotou, pulou ou mexeu no Repique
+  window.__alRepToc = rot => alLista().some(a => a.rot === rot && a.disp);
+  window.__alAviso = {estado: () => AV.estado, msg: () => AV.msg, ios: () => ehIOS() && !doIcone(), liga: () => ligaAvisos()};
   window.__alPlano = () => { try { alPlano(); } catch (e) { console.error(e); } };
   window.__alSeloRefaz = () => { try { alSelo(); } catch (e) {} };
   window.__grDesenha = () => { try { desenha(); } catch (e) {} }; window.__grLivro = () => { if (!ehBTC()) return; if (st.ind.livro === true) agendaDes(); if (st.ind.lvp === true) { try { agenda(); } catch (e) {} } }; window.__grSimOff = () => st.ind.sim === false; window.__grAtivo = () => st.ativo; window.__grTem = c => { if (JA[c]) return JA[c]; if (ATIVOS.some(a => a.k === c)) return c; const o = grDe(c); if (!o) return null; ATIVOS.push(o); const sA = $('tvAtv'); if (sA) sA.innerHTML = ''; pintaAtv(); return c; }; window.__grNome = (c, nome) => { const a = ATIVOS.find(x => x.k === c); if (a && a.lista && nome && a.nome !== nome) { a.nome = nome; const sA = $('tvAtv'); if (sA) { sA.innerHTML = ''; pintaAtv(); } } }; window.__grPreco = () => precoDe('BTC'); setTimeout(() => { try { document.dispatchEvent(new Event('grafico-pronto')); } catch (e) {} }, 0); /* v235: Cotações espera isto para dar os nomes e abrir o ?g= */ window.__grY = v => { try { return yDe(v); } catch (e) { return null; } };
@@ -9984,7 +9994,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     try { for (const [sym] of itens) { if (document.hidden) break; await busca(sym).catch(() => null); } } finally { preRodando = false; } };
 })();
 </script>
-<script src="/regra.js?v=245"></script>
+<script src="/regra.js?v=246"></script>
 <script>
 // v245 (pedido 22 do Diego): Plano com 3 abas. Níveis (régua, só consulta: script "telas"), Topo do ciclo e Repique (aqui).
 // Contas da regra em /regra.js (window.REGRA, o mesmo arquivo do servidor). Dados do Diego em btc-trilhas-v1 (entra na cópia de segurança):
@@ -10056,10 +10066,29 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     else if (m.fase === 'janela' && m.P && !m.feito && m.queda >= m.X.topoAviso) o.push({t: `Topo do ciclo: preparar, ${nf(m.queda)}% abaixo do pico (vende em 15%)`, k: 'c', alvo: 'trTopo'});
     if (m.J.dentro && h - m.J.ini <= 30) o.push({t: 'Topo do ciclo: a janela da regra começou (12 meses do halving)', k: '', alvo: 'trTopo'});
     regs().filter(e => h - e.d <= 7).forEach(e => o.push({t: e.k === 'alto' ? 'RSI mensal passou de 70: esticado, fique atento; a regra não manda vender' : 'RSI mensal caiu a 45: zona de fundo', k: '', alvo: 'trTopo'}));
-    const r = T.rep; if (r && r.st === 'esperando' && p >= r.v) o.push({t: `Repique: chegou no seu preço de venda (${mil(r.v)})`, k: 'c', alvo: 'trRep'});
-    if (r && r.st === 'vendido' && p <= r.r) o.push({t: `Repique: chegou no preço de recompra (${mil(r.r)})`, k: 'f', alvo: 'trRep'});
-    if (r && r.st === 'vendido' && p >= r.d) o.push({t: `Repique: chegou no preço de desistir (${mil(r.d)})`, k: 'c', alvo: 'trRep'});
+    const toc = x => !!(window.__alRepToc && window.__alRepToc('Repique ' + x)); // já tocou: fica até anotar
+    const r = T.rep; if (r && r.st === 'esperando' && (p >= r.v || toc('venda'))) o.push({t: `Repique: chegou no seu preço de venda (${mil(r.v)})`, k: 'c', alvo: 'trRep'});
+    if (r && r.st === 'vendido' && (p <= r.r || toc('recompra'))) o.push({t: `Repique: chegou no preço de recompra (${mil(r.r)})`, k: 'f', alvo: 'trRep'});
+    if (r && r.st === 'vendido' && (p >= r.d || toc('desistir'))) o.push({t: `Repique: chegou no preço de desistir (${mil(r.d)})`, k: 'c', alvo: 'trRep'});
     return o.map(x => Object.assign({ir: 'plano'}, x)); };
+
+  // ---------- avisos no iPhone (v246): o que vai para o servidor e o quadro "Ligar avisos" das duas abas
+  // só o estado da regra: vendeu ou não, preço da venda, % do caixa recomprada, pulos e o dia estimado do halving. Nunca US$ nem quantidade
+  let hvE = 0; window.__trServidor = () => { const h = Math.floor(proxHalv()); if (Math.abs(h - hvE) > 2) hvE = h;
+    return {N: T.topo.slice(-40).map(n => n.t === 'venda' ? {t: 'venda', d: n.d, p: n.p} : n.t === 'compra' ? {t: 'compra', d: n.d, pct: n.pct} : {t: 'pula', d: n.d, a: n.a, ch: n.ch}), hv: hvE}; };
+  // os 3 preços do Repique: a venda enquanto espera; recompra e desistência depois de anotar a venda
+  window.__trPrecos = () => { const r = T.rep; if (!r) return []; return r.st === 'esperando' ? [{rot: 'Repique venda', p: r.v, dir: 'acima'}] : r.st === 'vendido' ? [{rot: 'Repique recompra', p: r.r, dir: 'abaixo'}, {rot: 'Repique desistir', p: r.d, dir: 'acima'}] : []; };
+  const avQ = (rep) => { const A = window.__alAviso, e = A ? A.estado() : 'carregando', m = A ? A.msg() : ''; if (e === 'carregando') return '';
+    const sim = rep ? 'Avisos do iPhone ligados: tocam nos 3 preços. Recompra e desistência entram depois que você anotar a venda.' : 'Avisos do iPhone ligados: 10% e 15% de queda do pico, recompra e RSI mensal em 70 e 45.';
+    if (e === 'ligado') return `<div class="trAv"><p>${sim}</p></div>`;
+    if (e === 'desligado' || e === 'bloqueado') return `<div class="trAv"><p>${e === 'bloqueado' ? 'Avisos bloqueados. No iPhone: Ajustes > Notificações > Bitcoin hoje > Permitir. Depois toque em Ligar avisos.' : esc(/^(Não|Os avisos|A inscrição|Ligando)/.test(m) ? m : 'Avisos do iPhone desligados.')}</p><button type="button" class="trBt sec" data-travis="1">Ligar avisos</button></div>`;
+    return `<div class="trAv"><p>${A.ios() ? 'Avisos do iPhone desligados: abra o app pelo ícone da tela de início para ligar.' : 'Avisos do iPhone desligados: aqui não dá para ligar.'}</p></div>`; };
+  window.__trAvEst = () => { if (aba !== 'niv' && !$('plN').closest('.tela').hidden) window.__trPinta(); };
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-travis]'); if (b && window.__alAviso) window.__alAviso.liga(); });
+  // aviso tocado no iPhone abre na aba certa: /?aba=topo ou /?aba=rep (app fechado) ou mensagem do sw.js (app aberto)
+  const vaiAba = a => { const l = document.querySelector('#menuB [data-ir="plano"]'); if (!l || !['topo', 'rep'].includes(a)) return; l.click(); poe(a); repinta(); };
+  const abaUrl = u => { try { return new URL(u, location.origin).searchParams.get('aba'); } catch (e) { return null; } };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'alerta-aberto') vaiAba(abaUrl(ev.data.url)); });
 
   // ---------- anotar (folha Anotar da Posição chama daqui ao salvar; e avisa quando a anotação sai do diário)
   const total = () => { const f = window.__posTot; try { return f ? f() : {btc: 0, cx: 0, tot: 0}; } catch (e) { return {btc: 0, cx: 0, tot: 0}; } };
@@ -10131,7 +10160,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       cab = regua(up, [{v: pk, b: mil(pk), t: 'pico', s: 1, ap: 1}, {v: vd.p, b: mil(vd.p), t: `vendeu ${nf(vd.pct)}%`, ap: 1, nt: comp ? `Cada 1 Bitcoin vendido a ${mil(vd.p)} compra ${nf(x, x < 1.95 ? 1 : 0)} agora.` : ''}].concat(lRP), p, {v2: pk, v1: vd.p, rp}, C);
       h += bts(m) + medidor(m) + barra(`Caixa da regra <b>${m.acao === 'recompra' && m.parte === 1 ? 'metade agora' : m.acao ? 'tudo agora' : m.parte === 2 ? 'falta a 2ª metade' : 'guardado'}</b>`, m.acao === 'recompra' && m.parte === 1 ? `metade em ${m.X.topoRecDias} dias` : m.d2 && !m.acao ? `em ${Math.max(0, m.d2 - hojeD())} dias` : `restam ${nf(m.cx)}%`, m.cx / 100 * (m.acao === 'recompra' && m.parte === 1 ? 0.5 : 1), '#A9CBFF') +
         (m.parte === 1 && m.acao === 'recompra' ? '<p class="trN">Pode cair mais depois da 1ª parte. Por isso são duas.</p>' : m.acao === 'alarme' ? '' : `<p class="trN">Se fechar acima do pico (${mil(pk)}) antes disso, foi alarme falso: recomprar tudo, mesmo mais caro.</p>`); }
-    if (dn.__h !== h) { dn.innerHTML = h; dn.__h = h; }
+    h += avQ(false); if (dn.__h !== h) { dn.innerHTML = h; dn.__h = h; }
     // anotações da regra
     const A = $('trAnot'); if (A) { const L = T.topo.slice().sort((a, b) => b.d - a.d); A.hidden = !L.length;
       if (L.length) $('trAnotL').innerHTML = L.map(n => `<li><span><b>${n.t === 'venda' ? `Vendi ${nf(n.pct)}% do total` : n.t === 'compra' ? `Recomprei ${nf(n.pct)}% do caixa` : 'Pulei: ' + (n.a === 'venda' ? 'venda' : 'recompra')}</b><small>${dBR(n.d)}${n.p > 0 ? ' · a ' + mil(n.p) : ''}</small></span><button type="button" data-trtira="${esc(n.id)}" aria-label="Tirar esta anotação da regra">×</button></li>`).join(''); }
@@ -10168,7 +10197,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
         `<div class="rpG"><div class="f"><span>Se cair até ${mil(r.r)}</span><b>+${us(G.g)}</b><span>a mais em Bitcoin</span></div><div class="c"><span>Se subir até ${mil(r.d)}</span><b>−${us(G.q)}</b><span>a menos em Bitcoin</span></div></div>` +
         `<p class="rpN">No passado, foi perto de cara ou coroa. Fica fora da venda de 30%.</p>` +
         (vend ? '<button type="button" class="trBt" data-rpan="compra">Já recomprei, anotar</button><button type="button" class="trBt sec" data-rpan="desisti">Desisti, recomprei mais caro</button>'
-          : r.st === 'esperando' ? '<button type="button" class="trBt" data-rpan="venda">Já vendi, anotar</button><button type="button" class="trBt sec" data-rpac="nova">Cancelar esta venda</button>' : '<button type="button" class="trBt" data-rpac="marca">Marcar estes preços</button>'); }
+          : r.st === 'esperando' ? '<button type="button" class="trBt" data-rpan="venda">Já vendi, anotar</button><button type="button" class="trBt sec" data-rpac="nova">Cancelar esta venda</button>' : '<button type="button" class="trBt" data-rpac="marca">Marcar e avisar no iPhone</button>') + avQ(true); }
     if (T.repH.length) h += `<details class="trSf"><summary><b>Vendas curtas anteriores</b></summary><div>${T.repH.slice().reverse().map(x => `<div class="trRg"><p><b>${x.st === 'desisti' ? 'Desisti' : 'Recomprei'}</b><span>${mil(x.pv)} → ${mil(x.pc)}</span></p></div>`).join('')}</div></details>`;
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; } return C.ceu; };
   const repMuda = (k, v) => { const r = rasc(); if (!(v > 0)) return; const s = passo(v);
@@ -10191,6 +10220,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   $('trAb').addEventListener('click', ev => { const b = ev.target.closest('[data-aba]'); if (!b) return; poe(b.dataset.aba); try { window.scrollTo(0, 0); } catch (e) {} repinta(); });
   $('trAb').addEventListener('keydown', ev => { if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return; const L = [...document.querySelectorAll('#trAb [data-aba]')], i = L.findIndex(b => b.dataset.aba === aba), n = L[(i + (ev.key === 'ArrowRight' ? 1 : 2)) % 3]; poe(n.dataset.aba); n.focus(); repinta(); });
   poe('niv');
+  { const a = abaUrl(location.href); if (a === 'topo' || a === 'rep') { pend = a; try { history.replaceState(null, '', location.pathname + '#plano'); } catch (e) {} } }
   ['trReg', 'trTes'].forEach(id => $(id).addEventListener('toggle', () => { if (!$(id).open) return; try { id === 'trReg' ? pintaReg() : pintaTes(); } catch (e) { console.error(e); } }));
   document.addEventListener('click', ev => { const q = s => ev.target.closest && ev.target.closest(s); let b;
     const abre = o => { try { window.__anTrilha && window.__anTrilha(o); } catch (e) { console.error(e); } };
@@ -10202,7 +10232,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       const n = document.querySelector(`#trRepC [data-rp="${k}"][data-s="${s}"]`); if (n) n.focus({preventScroll: true}); return; }
     if (b = q('[data-rpof]')) { const o = oferta(); T.repOf = 1; if (b.dataset.rpof === '1' && o) { const t = total(), v = red(o.v); T.rep = Object.assign(repNovo(v), {st: 'rasc'}); if (t.btc > 0) T.rep.u = Math.max(50, Math.round(t.btc * o.pct / 100 * o.v / 50) * 50); } RAS = null; grava(); return; }
     if (b = q('[data-rpan]')) { const r = T.rep, k = b.dataset.rpan; return abre({tri: 'repique', t: k === 'venda' ? 'venda' : 'compra', usd: k === 'venda' ? r.u : null}); }
-    if (b = q('[data-rpac]')) { if (b.dataset.rpac === 'marca') { T.rep = Object.assign(rasc(), {st: 'esperando', t0: Date.now()}); RAS = null; T.repOf = 1; }
+    if (b = q('[data-rpac]')) { if (b.dataset.rpac === 'marca') { T.rep = Object.assign(rasc(), {st: 'esperando', t0: Date.now()}); RAS = null; T.repOf = 1; if (window.__alAviso && window.__alAviso.estado() === 'desligado') window.__alAviso.liga(); }
       else { if (T.rep && (T.rep.st === 'recomprado' || T.rep.st === 'desisti')) T.repH = T.repH.concat([T.rep]).slice(-30); T.rep = null; RAS = null; } grava(); } });
   document.addEventListener('change', ev => { const i = ev.target; if (!i.dataset || !i.dataset.rpi) return; let v = num(i.value); if (v && i.dataset.rpi !== 'u' && v < 1000) v *= 1000; i.blur(); $('trRepC').__h = ''; repMuda(i.dataset.rpi, v); pintaRep(); });
   window.__trEstado = () => T; // só leitura (avisos)
@@ -10766,7 +10796,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 245; let ult = 0;
+(() => { const VERSAO = 246; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

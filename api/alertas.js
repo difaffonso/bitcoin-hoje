@@ -2,19 +2,20 @@
 // GET  /api/alertas.js?q=chave            → {chave}: a chave pública para o navegador se inscrever nos avisos
 // POST /api/alertas.js {dev, k, sub, alertas}  → guarda; devolve {ok, disparados: [{id, disp, dp}]} (os que o servidor já viu tocar)
 //   e rearmados: [{id, criado}] (alertas do plano que o servidor rearmou e o aparelho ainda via como tocados)
-//   v169: alerta com o: 'plano' e rot (até 40 letras) é dos degraus da escada; até 8, fora do limite de 60 dos manuais
+//   v246: alerta com o: 'plano' é do Repique (rot fixo, ver _alertas-comum); até 8, fora do limite de 60 dos manuais
+//   regra: {N, hv} = estado do Topo do ciclo (vendeu ou não, preço da venda, % do caixa recomprada, pulos), nunca US$ nem quantidade; null tira
 // POST /api/alertas.js {dev, k, teste: true}  → manda um aviso de teste para este aparelho
 // POST /api/alertas.js {dev, k, sair: true}   → apaga este aparelho
 // POST /api/alertas.js {dev, k, bal: true|false} → liga/desliga o aviso das baleias neste aparelho (v154)
 // dev: 32 hex, k: 64 hex, gerados no aparelho. Só quem tem k muda os alertas de dev.
 
 const A = require('./_alertas-comum.js');
+const RG = require('./_regra.js');
 const MAX_DEVS = 8, MAX_AL = 60, MAX_PL = 8;
 
-const rotOk = r => typeof r === 'string' && r.length >= 1 && r.length <= 40 && /^[\p{L}\p{N}ºª .,-]+$/u.test(r);
 const alertaOk = a => a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && A.ATIVOS[a.ativo] && typeof a.p === 'number' && isFinite(a.p) && a.p > 0 && a.p < 1e8
   && (a.dir === 'acima' || a.dir === 'abaixo') && typeof a.criado === 'number' && isFinite(a.criado) && a.criado > 1.6e12
-  && (a.o === undefined || (a.o === 'plano' && a.ativo === 'BTC' && rotOk(a.rot)));
+  && (a.o === undefined || (a.o === 'plano' && a.ativo === 'BTC' && A.ehRepique(a)));
 
 module.exports = async (req, res) => {
   A.cors(res);
@@ -51,6 +52,9 @@ module.exports = async (req, res) => {
       if (s === undefined) return A.manda(res, 400, {erro: 'inscrição inválida'});
       if (JSON.stringify(s) !== JSON.stringify(d.sub)) { d.sub = s; mudou = true; } }
     if ('bal' in b) { const v = b.bal === true; if (!!d.bal !== v) { if (v) d.bal = true; else delete d.bal; mudou = true; } }
+    if ('regra' in b) { const g = RG.limpaRegra(b.regra), v = d.regra;
+      if (!g) { if (v) { delete d.regra; delete d.rv; mudou = true; } }
+      else if (!v || JSON.stringify(v.N) !== JSON.stringify(g.N) || Math.abs((v.hv || 0) - g.hv) > 2) { d.regra = g; mudou = true; } }
     let disparados = []; const tocouNoApp = [], rearmados = [];
     if (Array.isArray(b.alertas)) {
       const ok = b.alertas.filter(alertaOk), velhos = new Map((d.alertas || []).map(a => [a.id, a]));

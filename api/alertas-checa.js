@@ -3,16 +3,18 @@
 // a função confere a assinatura do GitHub e que o token é do repositório difaffonso/bitcoin-hoje, no main.
 // Para cada alerta ativo de um aparelho com avisos ligados, olha as velas desde a criação (Bitcoin: 1 minuto, até 100 min;
 // ações: 30 minutos) e o último preço. Se tocou, manda o aviso e marca o alerta como disparado.
-// v169: alertas do plano (o: 'plano', degraus da escada) que já tocaram voltam a armar quando o Bitcoin se afasta 5% do nível.
+// v169: alertas do plano (o: 'plano'; desde a v246 só os do Repique, os dos degraus da escada saem) que já tocaram voltam a armar quando o Bitcoin se afasta 5% do nível.
 // v154: uma vez por hora lê as baleias; quando 2 dos 3 sinais viram azuis, avisa os aparelhos que pediram (d.bal),
 // no máximo um aviso a cada 3 dias. Estado guardado em e.bal = {estado, av, t}; v157: lê quando e.bal.t tiver 55 min ou mais.
 // v210: uma leitura por hora do livro de ordens (resumo dos degraus, api/_livro.js) em e.livro, 7 dias, mesmo sem ninguém com aviso.
+// v246: uma vez por hora, a regra do Topo do ciclo e o RSI mensal (api/_regra.js, estado em e.regra). Avisa os aparelhos que mandaram d.regra.
 // Gravada junto com as baleias e os alertas (um put só por checagem). Nunca atrapalha os alertas: try/catch e tempo limite curto.
 
 const crypto = require('crypto');
 const A = require('./_alertas-comum.js');
 const B = require('./_baleias.js');
 const LB = require('./_livro.js');
+const RG = require('./_regra.js');
 const ISS = 'https://token.actions.githubusercontent.com', AUD = 'bitcoin-hoje-alertas', REPO = 'difaffonso/bitcoin-hoje';
 let JWKS = null, JWKS_T = 0;
 
@@ -57,6 +59,20 @@ async function checaLivro(e, agora) {
   return {n: e.livro.length, f: R.f, faltou: Object.keys(R.erros || {})};
 }
 
+// v246: regra do Topo do ciclo. A busca tem tempo limite e não mexe no estado; só depois dela o estado muda e os avisos saem. Cada aviso é marcado ao sair.
+async function checaRegra(e, agora) {
+  const quem = Object.values(e.devs).filter(d => d.sub && d.regra);
+  if (!quem.length || !e.vapid || (e.regra && e.regra.t > agora - 55 * 60e3)) return null;
+  const hoje = Math.floor(agora / 864e5), tempo = new Promise(r => setTimeout(() => r(null), 13000));
+  const R = await Promise.race([Promise.all([RG.completa(e.regra, hoje), A.extremosBTC(agora - 3 * 60e3)]), tempo]);
+  if (!R || !R[0] || !(R[1] && R[1].ult > 0)) return {erro: !R ? 'tempo' : !R[0] ? 'sem série' : 'sem preço'};
+  const [G, ex] = R; let enviados = 0; e.regra = {t: agora, fc: G.fc, S: G.S}; SUJA.add(e);
+  for (const d of quem) { const {L, rv} = RG.avisos(G.S, ex.ult, hoje, d.regra, d.rv); d.rv = rv;
+    for (const a of L) { try { await A.avisa(e, d.sub, a.txt); a.marca(rv); enviados++; }
+      catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; break; } } }
+  return {dias: G.S.length, atraso: hoje - 1 - G.fc, enviados};
+}
+
 module.exports = async (req, res) => {
   A.cors(res); let eG = null;
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
@@ -66,13 +82,16 @@ module.exports = async (req, res) => {
     // sem guarda ligada ao projeto ainda: nada a conferir (não falha, para a tarefa agendada não acusar erro)
     if (!A.temGuarda()) return A.manda(res, 200, {ok: true, ativos: 0, sem_guarda: true});
     const e = await A.ler(), ativos = new Set(), agora = Date.now(); let nAl = 0; eG = e;
-    const [bal, livro] = await Promise.all([
+    // v246: os alertas dos degraus da escada antiga saem
+    Object.values(e.devs).forEach(d => { const l = d.alertas || [], f = l.filter(a => a.o !== 'plano' || A.ehRepique(a)); if (f.length !== l.length) { d.alertas = f; SUJA.add(e); } });
+    const [bal, livro, regra] = await Promise.all([
       checaBaleias(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)})),
-      checaLivro(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)}))]);
+      checaLivro(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)})),
+      checaRegra(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)}))]);
     const gravaSeSuja = async () => { if (SUJA.has(e)) { SUJA.delete(e); await A.grava(e); } };
     const reaPl = [];
     Object.values(e.devs).forEach(d => { if (d.sub) (d.alertas || []).forEach(a => { if (!a.disp) { ativos.add(a.ativo); nAl++; } else if (a.o === 'plano') reaPl.push(a); }); });
-    if ((!ativos.size && !reaPl.length) || !e.vapid) { await gravaSeSuja(); return A.manda(res, 200, {ok: true, ativos: 0, alertas: 0, bal, livro}); }
+    if ((!ativos.size && !reaPl.length) || !e.vapid) { await gravaSeSuja(); return A.manda(res, 200, {ok: true, ativos: 0, alertas: 0, bal, livro, regra}); }
     const busca = new Set(ativos); if (reaPl.length) busca.add('BTC');
     const ex = {}; await Promise.all([...busca].map(async k => {
       let desde = agora; Object.values(e.devs).forEach(d => (d.alertas || []).forEach(a => { if (a.ativo === k && !a.disp && a.criado < desde) desde = a.criado; }));
@@ -92,7 +111,7 @@ module.exports = async (req, res) => {
     if (mudou) SUJA.add(e);
     await gravaSeSuja();
     // alertas: quantos alertas esperavam tocar nesta checagem (só a contagem; os valores não vão para o registro público)
-    return A.manda(res, 200, {ok: true, ativos: ativos.size, alertas: nAl, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, rearmados, falhas, bal, livro});
+    return A.manda(res, 200, {ok: true, ativos: ativos.size, alertas: nAl, sem_preco: Object.keys(ex).filter(k => !ex[k]), enviados, rearmados, falhas, bal, livro, regra});
   } catch (er) {
     try { if (eG && SUJA.has(eG)) await A.grava(eG); } catch (x) { /* nada */ }
     return A.manda(res, 500, {erro: 'falha na checagem', detalhe: String(er && er.message || er).slice(0, 200)});
