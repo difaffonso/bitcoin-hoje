@@ -398,3 +398,9 @@ Commit para voltar: v241 = a31898c.
 Commit para voltar: v242 = e9dc528.
 - Pedido do Diego 22/12: uma linha por zona forte ficou poluído (12 seguidas no iPhone). Regra: poucas linhas na régua. fxFortes(p) junta as zonas fortes vizinhas acima do preço em faixas de até 15% de largura (3 em vez de 12 no print dele), linha no começo da faixa, embaixo "mais testada: X" (a zona que segurou mais vezes); toque abre os motivos dela. Substitui "uma linha por zona" da v242; nenhuma forte fica de fora das faixas.
 - Força de cada zona, folha dos motivos, Sinais e Hoje não mudaram. "Teto forte" usa a faixa.
+
+## Força dos níveis: volta à definição de antes (v244)
+Commit para voltar: v243 = e8aa8cd (v241 = a31898c).
+- Pedido do Diego 22/12: na v242/v243 quase tudo de 53 a 85 mil virou "forte" ("praticamente uma super área"). REGRA QUE VALE: a da v241 — "segurou" conta 2 anos, 3+ vezes conta 2 motivos, forte = 3 ou mais motivos. Muitas seguradas sozinhas = média, nunca forte. Não existe mais LIM.segForte, F.pas.tres nem fxFortes; o que as seções v242 e v243 dizem de força (4 anos, 6+) e de faixas de 15% NÃO vale mais.
+- Continua da v242: toda resistência forte acima do preço fica na régua, mesmo acima da 1ª venda; médias só entre o preço e a 1ª venda, completando até 3 linhas; ajustes de altura e texto curto.
+- Conferido com velas reais em 22/12 (BTC 44,8 mil): 2 fortes acima do preço, 59–61 e 67–70 mil. "Forte" tem que ser raro: se uma mudança der mais de 3 ou 4 seguidas, está errada.
