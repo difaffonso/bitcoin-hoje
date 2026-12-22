@@ -3913,7 +3913,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 248. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 249. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -10118,7 +10118,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (M.fim) o.push({t: `Meio do ciclo: recomprar. Fechou ${M.fim.ok ? x.meioAlvo + '% ou mais abaixo' : x.meioPerda + '% ou mais acima'} da sua venda (${mil(M.venda.p)})${M.fim.ok ? '' : ', mesmo mais caro'}`, k: 'f', alvo: 'trTopo', al: 'tr-meio' + M.venda.d + '-' + M.fim.d});
     if (!F) return; const e = F.ev[F.ev.length - 1];
     if (F.fase === 'virada' && F.limpou && !F.forca) o.push({t: `Limpeza completa: ${x.virLimpa} dias abaixo do preço realizado. Falta a força`, k: '', alvo: 'trF1'});
-    if (e && e.f === 'alta' && e.pq === 'itens' && h - e.d <= 8) o.push({t: 'Alta confirmada: limpeza e força cumpridas', k: 'f', alvo: 'trF2'});
+    if (e && e.f === 'alta' && e.pq !== 'fim' && h - e.d <= 8) o.push({t: `Alta confirmada: ${e.pq === 'topo' ? 'topo histórico novo' : 'limpeza e força cumpridas'}`, k: 'f', alvo: 'trF2'});
     if (c.sinal && !c.visto) o.push({t: `Pode vir queda: esticou e a semana fechou em baixa. Acertou ${c.P.ok} de ${c.P.n} vezes`, k: 'c', alvo: 'trF2', al: 'tr-sin' + c.ab.d});
     const u = c.ult; if (u && u.fim && !M.venda && h - u.fim.d <= 8 && R.faseEm(F, u.d) === 'alta') o.push({t: `O sinal de queda terminou: ${u.fim.ok ? `caiu ${x.meioAlvo}%, acertou` : `subiu ${x.meioPerda}%, alarme falso`}`, k: '', alvo: 'trF2'}); };
   window.__trAvisos = () => { const o = [], m = window.__topo(), p = precoAg(); if (!m || !p) return o; const h = hojeD();
@@ -10136,11 +10136,12 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // ---------- avisos no iPhone (v246): o que vai para o servidor e o quadro "Ligar avisos" das duas abas
   // só o estado da regra: vendeu ou não, preço da venda, % do caixa recomprada, pulos e o dia estimado do halving. Nunca US$ nem quantidade
   let hvE = 0; window.__trServidor = () => { const h = Math.floor(proxHalv()); if (Math.abs(h - hvE) > 2) hvE = h;
-    return {N: T.topo.slice(-40).map(n => n.t === 'venda' ? {t: 'venda', d: n.d, p: n.p} : n.t === 'compra' ? {t: 'compra', d: n.d, pct: n.pct} : {t: 'pula', d: n.d, a: n.a, ch: n.ch}), hv: hvE}; };
+    return {N: T.topo.slice(-40).map(n => n.t === 'venda' ? {t: 'venda', d: n.d, p: n.p} : n.t === 'compra' ? {t: 'compra', d: n.d, pct: n.pct} : {t: 'pula', d: n.d, a: n.a, ch: n.ch}), hv: hvE,
+      meio: T.meio.filter(n => n.t !== 'acomp').slice(-20).map(n => n.t === 'venda' ? {t: 'venda', d: n.d, p: n.p, pct: n.pct} : {t: 'compra', d: n.d, p: n.p})}; }; // v249
   // os 3 preços do Repique: a venda enquanto espera; recompra e desistência depois de anotar a venda
   window.__trPrecos = () => { const r = T.rep; if (!r) return []; return r.st === 'esperando' ? [{rot: 'Repique venda', p: r.v, dir: 'acima'}] : r.st === 'vendido' ? [{rot: 'Repique recompra', p: r.r, dir: 'abaixo'}, {rot: 'Repique desistir', p: r.d, dir: 'acima'}] : []; };
   const avQ = (rep) => { const A = window.__alAviso, e = A ? A.estado() : 'carregando', m = A ? A.msg() : ''; if (e === 'carregando') return '';
-    const sim = rep ? 'Avisos do iPhone ligados: tocam nos 3 preços. Recompra e desistência entram depois que você anotar a venda.' : 'Avisos do iPhone ligados: 10% e 15% de queda do pico, recompra e RSI mensal em 70 e 45.';
+    const sim = rep === 'fase' ? 'Avisos do iPhone ligados: limpeza completa, alta confirmada, “pode vir queda” e o fim do sinal.' : rep ? 'Avisos do iPhone ligados: tocam nos 3 preços. Recompra e desistência entram depois que você anotar a venda.' : 'Avisos do iPhone ligados: 10% e 15% de queda do pico, recompra e RSI mensal em 70 e 45.';
     if (e === 'ligado') return `<div class="trAv"><p>${sim}</p></div>`;
     if (e === 'desligado' || e === 'bloqueado') return `<div class="trAv"><p>${e === 'bloqueado' ? 'Avisos bloqueados. No iPhone: Ajustes > Notificações > Bitcoin hoje > Permitir. Depois toque em Ligar avisos.' : esc(/^(Não|Os avisos|A inscrição|Ligando)/.test(m) ? m : 'Avisos do iPhone desligados.')}</p><button type="button" class="trBt sec" data-travis="1">Ligar avisos</button></div>`;
     return `<div class="trAv"><p>${A.ios() ? 'Avisos do iPhone desligados: abra o app pelo ícone da tela de início para ligar.' : 'Avisos do iPhone desligados: aqui não dá para ligar.'}</p></div>`; };
@@ -10223,7 +10224,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     return cab; };
   const ETQ = '<p class="trEt">não é a fase de agora</p>', semD = c => !c || !c.ok || !c.F;
   const txtMeio = c => { const M = c.M, x = c.X; return M.fim.ok ? `Fechou em ${mil(M.fim.p)} (${dBR(M.fim.d)}), ${x.meioAlvo}% ou mais abaixo da sua venda.` : `Fechou em ${mil(M.fim.p)} (${dBR(M.fim.d)}), ${x.meioPerda}% ou mais acima da sua venda. Recomprar agora, mesmo mais caro.`; };
-  const poeDn = h => { const dn = $('trDn2'); if (dn.__h !== h) { dn.innerHTML = h; dn.__h = h; } };
+  const poeDn = h => { const m = window.__topo(), dn = $('trDn2'); if (!(m && m.acao)) h += avQ('fase'); // com ação do Topo, o quadro dos avisos já está em cima
+    if (dn.__h !== h) { dn.innerHTML = h; dn.__h = h; } };
   const OKT = '<b class="trOk" aria-hidden="true">✓</b> ';
   // fase 1: Limpeza (dias abaixo do preço realizado, só dias fechados com dado) e Força (fechamento acima da média de 200)
   const pintaVirada = (c, p, C, at) => { const up = $('trUp2'), F = c && c.F, x = c ? c.X : X(), et = at && at !== 1 ? ETQ : '';
@@ -10929,7 +10931,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 248; let ult = 0;
+(() => { const VERSAO = 249; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

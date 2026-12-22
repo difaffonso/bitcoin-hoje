@@ -442,3 +442,10 @@ Commit para voltar: v247 = 37be2bc.
 - btc-trilhas-v1.meio (dado do Diego): [{id, t: venda|compra|acomp, d, p, pct, s (dia do sinal), em}]. Venda do meio do ciclo: separada da regra, fora de conta() e do caixa dos 30%. Os dois preços saem do preço de venda (R.meio) e valem no fechamento do dia; a compra fecha tudo; "acomp" = "Só acompanhar". Anotar: "Faz parte de" ganhou "Meio do ciclo" (aviso acima de meioVenda = 20%, não bloqueia).
 - window.__ciclo() = {fase, nome, F, L, P, W, ab, sinal, pede, visto, M, acao}. Tela: pintaCiclo() (linha #trFa com trF1..3, #trRg0 = regra do Topo, #trCx = avisos curtos, #trRg2 = Virada ou Alta). Com ação da regra do Topo, #trRg0 aparece primeiro em qualquer fase. data-alvo trF1/trF2/trF3 abre naquela fase. Registro: folha #trWF ([data-trsin]).
 - "Plano:" e botão do Hoje: ação do Topo > "Recomprar o que vendeu no meio do ciclo" > "Esticado: pode vir queda" > leitura de sempre, com ", alta ainda não confirmada" na Virada (POx.suf). Fora das combinações, do Curto prazo e do Simulador.
+
+## Pedido 23, parte B (v249): avisos das fases com o app fechado
+Commit para voltar: v248 = 43837ec.
+- Mesmo caminho da v246 (checaRegra, 1 vez por hora). O pedido da Coin Metrics traz PriceUSD e CapMVRVCur; e.regra.rp = [[dia, preço realizado]] dos últimos 1500 dias. Dia sem preço realizado é pedido de novo na hora seguinte.
+- Avisos (avisosCiclo em api/_regra.js): Limpeza completa (só faltando a Força); Alta confirmada; "Pode vir queda" (só na fase Alta e sem venda do meio do ciclo aberta); o sinal terminou (só dos avisados). Com venda anotada, o fim vira "Meio do ciclo: recomprar", pelo preço da venda. Todos em fechamento diário.
+- d.rv.f = {lim, alta, sin, fim, rec}: marcado só depois do envio. Na 1ª vez com dado, o que já aconteceu entra como avisado.
+- O app manda também regra.meio = [{t, d, p, pct}] (dia, preço, %), nunca US$ nem quantidade; limpaRegra descarta o resto.

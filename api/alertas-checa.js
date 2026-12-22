@@ -8,6 +8,7 @@
 // no máximo um aviso a cada 3 dias. Estado guardado em e.bal = {estado, av, t}; v157: lê quando e.bal.t tiver 55 min ou mais.
 // v210: uma leitura por hora do livro de ordens (resumo dos degraus, api/_livro.js) em e.livro, 7 dias, mesmo sem ninguém com aviso.
 // v246: uma vez por hora, a regra do Topo do ciclo e o RSI mensal (api/_regra.js, estado em e.regra). Avisa os aparelhos que mandaram d.regra.
+// v249: e as fases do ciclo, o sinal "Pode vir queda" e a venda do meio do ciclo, pelo mesmo caminho.
 // Gravada junto com as baleias e os alertas (um put só por checagem). Nunca atrapalha os alertas: try/catch e tempo limite curto.
 
 const crypto = require('crypto');
@@ -66,11 +67,11 @@ async function checaRegra(e, agora) {
   const hoje = Math.floor(agora / 864e5), tempo = new Promise(r => setTimeout(() => r(null), 13000));
   const R = await Promise.race([Promise.all([RG.completa(e.regra, hoje), A.extremosBTC(agora - 3 * 60e3)]), tempo]);
   if (!R || !R[0] || !(R[1] && R[1].ult > 0)) return {erro: !R ? 'tempo' : !R[0] ? 'sem série' : 'sem preço'};
-  const [G, ex] = R; let enviados = 0; e.regra = {t: agora, fc: G.fc, S: G.S}; SUJA.add(e);
-  for (const d of quem) { const {L, rv} = RG.avisos(G.S, ex.ult, hoje, d.regra, d.rv); d.rv = rv;
+  const [G, ex] = R; let enviados = 0; e.regra = {t: agora, fc: G.fc, S: G.S, rp: G.rp}; SUJA.add(e);
+  for (const d of quem) { const {L, rv} = RG.avisos(G.S, ex.ult, hoje, d.regra, d.rv, G.rp); d.rv = rv;
     for (const a of L) { try { await A.avisa(e, d.sub, a.txt); a.marca(rv); enviados++; }
       catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; break; } } }
-  return {dias: G.S.length, atraso: hoje - 1 - G.fc, enviados};
+  return {dias: G.S.length, atraso: hoje - 1 - G.fc, realizado: G.rp.length ? hoje - 1 - G.rp[G.rp.length - 1][0] : null, enviados};
 }
 
 module.exports = async (req, res) => {
