@@ -34,7 +34,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - v236: btc-dxy-v1 (velas do DXY para a linha do Gráfico) também é cache ao vivo.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.
 
-## Plano de ciclo (o app deve respeitar)
+## Plano de ciclo (até a v244; desde a v245 vale a regra do Topo do ciclo, seção Pedido 22)
 - Vender pouco e em partes só em resistência boa e com preço esticado; a porcentagem cresce com a força da resistência.
 - Recomprar com esse caixa numa queda de ~30%, guiada por sinais de fundo local; caixa máximo 25–30%; sem dinheiro de fora.
 - Abaixo do preço realizado é zona para começar compras em partes (DCA).
@@ -58,7 +58,7 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - Fonte nova ou alerta novo: acrescentar aqui também.
 - v167: o preço do resumo (__planoIn.p) é o fechamento da última vela semanal. Por isso as velas 1D e 1W se renovam a cada minuto (vivoTodos, junto do tempo aberto no gráfico) e ao voltar o app para a frente (visibilitychange/pageshow). Antes só eram buscadas ao abrir o app e o resumo ficava com preço velho.
 
-## Plano em ação: escada de vendas e avisos (v169)
+## Plano em ação: escada de vendas e avisos (v169) — SAIU na v245 (ver Pedido 22)
 - A escada (função escada(), chave btc-escada-v1) sai em window.__escadaD = [{k, v, alvo, q, pct, feito, rec}]; ao recalcular, chama window.__alPlano.
 - Com os avisos de preço ligados, cada degrau vira um alerta automático em btc-alertas-v1 com o:'plano', rot (rótulo curto) e pk (v0..v3 / r0..r3): degrau não vendido = "acima" a LIM.degrau (3%) abaixo dele, o mesmo corte da Venda do plano; vendido e não recomprado = "abaixo" no alvo de recompra. Avisos desligados: os do plano saem.
 - Refeito (id novo) quando o nível muda mais de 1% ou o degrau é marcado vendi/recomprei; sai quando é marcado. Depois de tocar, rearma quando o preço se afasta 5% do nível: no app (alPlano) e no servidor (alertas-checa, campo rea; alertas.js devolve rearmados).
@@ -404,3 +404,15 @@ Commit para voltar: v243 = e8aa8cd (v241 = a31898c).
 - Pedido do Diego 22/12: na v242/v243 quase tudo de 53 a 85 mil virou "forte" ("praticamente uma super área"). REGRA QUE VALE: a da v241 — "segurou" conta 2 anos, 3+ vezes conta 2 motivos, forte = 3 ou mais motivos. Muitas seguradas sozinhas = média, nunca forte. Não existe mais LIM.segForte, F.pas.tres nem fxFortes; o que as seções v242 e v243 dizem de força (4 anos, 6+) e de faixas de 15% NÃO vale mais.
 - Continua da v242: toda resistência forte acima do preço fica na régua, mesmo acima da 1ª venda; médias só entre o preço e a 1ª venda, completando até 3 linhas; ajustes de altura e texto curto.
 - Conferido com velas reais em 22/12 (BTC 44,8 mil): 2 fortes acima do preço, 59–61 e 67–70 mil. "Forte" tem que ser raro: se uma mudança der mais de 3 ou 4 seguidas, está errada.
+
+## Pedido 22, parte A (v245): Plano com 3 abas
+Commit para voltar: v244 = a4c7095.
+- Onde as seções antigas falam de escada, degraus, "Mudar plano", "Minhas recompras", "Próxima venda", __escadaD/__escadaC ou "Recompra do plano", vale esta seção. btc-escada-v1 NUNCA é gravada nem apagada (fica guardada e na cópia); só window.__escAntiga() lê, para oferecer o 1º degrau não vendido na 1ª abertura do Repique.
+- Quem manda: só Topo do ciclo e Repique falam em vender ou recomprar. "Plano:" e o botão do Hoje mostram a ação do Topo do ciclo (e abrem essa aba); sem ação, só leitura ("Zona de fundo: segurar"). Combinações são leitura; "Venda do plano" liga só com a venda do Topo do ciclo; "Recompra do plano" virou "Queda em apoio".
+- /regra.js (UMD: window.REGRA no app, require no servidor): as contas da regra, um lugar só. Dias = inteiros UTC desde 1970. momento, registro, teste, meses, rsiDeMeses. Mudou o arquivo: mudar o ?v= do <script>. Cortes em LIM (topoDias…rsiMVolta45) = seção "regra" do limiares.json.
+- Regra: janela de 365 a 900 dias depois do halving; pico = maior fechamento UTC, só topo histórico novo na janela; fechou 15% abaixo = vender 30% do total (BTC + caixa, sem ações), uma vez por pico; depois da venda, fechou acima do pico = alarme falso, recomprar tudo; RSI mensal (Wilder 14, mês aberto ao vivo) ≤ 45 com caixa da regra = metade, e a outra metade 30 dias depois. RSI ≥ 70 é só informação.
+- Série: Coin Metrics PriceUSD (window.__cmP, a mesma busca do MVRV) + fechamentos da Binance nos dias que faltam; reserva btc-hist-v1. Teste conferido com o do Diego: 1,96 / 1,84 / 1,50 / 1,17.
+- Script "trilhas" (antes do "telas"): abas (#trAb; #plN, #trTopo, #trRep), window.__topo() (momento), __trAvisos() (Atenção agora), __trAnota/__trTira (diário), __trEstado(). Abre sempre em Níveis; data-alvo dentro de uma aba abre nela. Classes com prefixo tr/rp (a tela é .trTl: ".tr" solto já existia na régua).
+- btc-trilhas-v1 (dado do Diego): {topo: [{id, t: venda|compra|pula, d, p, pct, a, ch}], rep: {st: rasc|esperando|vendido|recomprado|desisti, u, v, r, d, pv, pc}, repH, repOf, hv (dia estimado do halving)}. O estado sai das anotações; apagar no diário tira da regra. Anotar (#psAnF, agora fora das telas) tem "Faz parte de".
+- Níveis: só consulta, até 7 linhas acima do preço: topo histórico, fortes, resistência mais perto, média mais alta, médias mais perto. Título "Entre X e Y mil". Zona do topo no Hoje, Plano e Gráfico = 90% do topo histórico.
+- Repique: ganho = valor × (venda ÷ recompra − 1); perda = valor × (1 − venda ÷ desistência); aviso acima de 4% do total. Fora do "Plano:", combinações e Simulador.

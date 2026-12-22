@@ -55,5 +55,17 @@
     "relGrande": 5,
     "relMuito": 10,
     "nivelMax": 4
+  },
+  "regra": {
+    "topoDias": 365,
+    "topoFim": 900,
+    "topoQueda": 15,
+    "topoAviso": 10,
+    "topoVenda": 30,
+    "topoRec": 45,
+    "topoRecDias": 30,
+    "rsiMAlto": 70,
+    "rsiMVolta70": 60,
+    "rsiMVolta45": 52
   }
 }
