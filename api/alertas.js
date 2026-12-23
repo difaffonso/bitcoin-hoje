@@ -8,6 +8,8 @@
 // POST /api/alertas.js {dev, k, teste: true}  → manda um aviso de teste para este aparelho
 // POST /api/alertas.js {dev, k, sair: true}   → apaga este aparelho
 // POST /api/alertas.js {dev, k, bal: true|false} → liga/desliga o aviso das baleias neste aparelho (v154)
+// POST /api/alertas.js {dev, k, av: {<chave>: true|false}} → v253: liga/desliga tipos de aviso (A.CHAVES; bal é o mesmo d.bal)
+//   as respostas trazem av (só o desligado), bal, hist (20 últimos avisos) e chec (última checagem, ms, ou null)
 // dev: 32 hex, k: 64 hex, gerados no aparelho. Só quem tem k muda os alertas de dev.
 
 const A = require('./_alertas-comum.js');
@@ -17,6 +19,10 @@ const MAX_DEVS = 8, MAX_AL = 60, MAX_PL = 8;
 const alertaOk = a => a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && A.ATIVOS[a.ativo] && typeof a.p === 'number' && isFinite(a.p) && a.p > 0 && a.p < 1e8
   && (a.dir === 'acima' || a.dir === 'abaixo') && typeof a.criado === 'number' && isFinite(a.criado) && a.criado > 1.6e12
   && (a.o === undefined || (a.o === 'plano' && a.ativo === 'BTC' && A.ehRepique(a)));
+
+// v253: baleias ligadas de novo depois de um tempo sem leitura: a próxima leitura só registra, para não avisar de coisa velha
+const poeBal = (e, d, v, agora) => { if (!!d.bal === v) return false; if (v) { d.bal = true; if (e.bal && !(e.bal.t > agora - 2 * 36e5)) e.bal.mudo = true; } else delete d.bal; return true; };
+const estado = (e, d) => ({avisos: !!d.sub, bal: !!d.bal, av: d.av || {}, hist: d.hist || [], chec: e.chec || null});
 
 module.exports = async (req, res) => {
   A.cors(res);
@@ -42,17 +48,22 @@ module.exports = async (req, res) => {
     }
     if (b.teste) {
       if (!d.sub) return A.manda(res, 409, {erro: 'este aparelho ainda não ativou os avisos'});
-      try { await A.avisa(e, d.sub, {titulo: 'Teste do Bitcoin hoje', corpo: 'Os avisos de alerta de preço estão chegando neste aparelho.', tag: 'teste', url: '/'}); }
+      try { await A.envia(e, d, {titulo: 'Teste do Bitcoin hoje', corpo: 'Os avisos de alerta de preço estão chegando neste aparelho.', tag: 'teste', url: '/'}); }
       catch (er) { if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; await A.grava(e); return A.manda(res, 410, {erro: 'a inscrição de aviso expirou; ative de novo'}); }
         d.falha = {t: Date.now(), m: A.motivo(er)}; await A.grava(e);
         return A.manda(res, 502, {erro: 'o serviço de aviso não aceitou', cod: er && er.statusCode, motivo: d.falha.m}); }
-      if (d.falha) { delete d.falha; await A.grava(e); }
-      return A.manda(res, 200, {ok: true});
+      delete d.falha; await A.grava(e);
+      return A.manda(res, 200, Object.assign({ok: true}, estado(e, d)));
     }
+    if ('av' in b) { const v = b.av, ks = v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v) : null;
+      if (!ks || ks.some(k => !A.CHAVES.includes(k) || typeof v[k] !== 'boolean')) return A.manda(res, 400, {erro: 'chave de aviso inválida'});
+      ks.forEach(k => { if (k === 'bal') { if (poeBal(e, d, v.bal, agora)) mudou = true; return; }
+        if (A.quer(d, k) === v[k]) return; mudou = true; const x = Object.assign({}, d.av); if (v[k]) delete x[k]; else x[k] = false;
+        if (Object.keys(x).length) d.av = x; else delete d.av; }); }
     if ('sub' in b) { const s = b.sub === null ? null : A.subOk(b.sub) ? A.limpaSub(b.sub) : undefined;
       if (s === undefined) return A.manda(res, 400, {erro: 'inscrição inválida'});
       if (JSON.stringify(s) !== JSON.stringify(d.sub)) { d.sub = s; mudou = true; } }
-    if ('bal' in b) { const v = b.bal === true; if (!!d.bal !== v) { if (v) d.bal = true; else delete d.bal; mudou = true; } }
+    if ('bal' in b) { if (poeBal(e, d, b.bal === true, agora)) mudou = true; }
     if ('regra' in b) { const g = RG.limpaRegra(b.regra), v = d.regra;
       if (!g) { if (v) { delete d.regra; delete d.rv; mudou = true; } }
       else if (!v || JSON.stringify(v.N) !== JSON.stringify(g.N) || JSON.stringify(v.meio || []) !== JSON.stringify(g.meio) || Math.abs((v.hv || 0) - g.hv) > 2) { d.regra = g; mudou = true; } }
@@ -68,21 +79,20 @@ module.exports = async (req, res) => {
         else if (v && v.disp && v.p === a.p && v.dir === a.dir && v.criado === a.criado) { x.disp = v.disp; x.dp = v.dp; if (!a.disp) disparados.push({id: a.id, disp: v.disp, dp: v.dp}); }
         else if (a.disp) { x.disp = +a.disp || agora; if (typeof a.dp === 'number') x.dp = a.dp;
           // o app aberto viu tocar antes do servidor: manda o aviso para o iPhone também (só se tocou há pouco)
-          if (d.sub && !(v && v.disp) && x.disp > agora - 15 * 60000 && x.disp <= agora + 60000) tocouNoApp.push(x); }
+          if (d.sub && A.querAlerta(d, x) && !(v && v.disp) && x.disp > agora - 15 * 60000 && x.disp <= agora + 60000) tocouNoApp.push(x); }
         return x; });
       if (JSON.stringify(lista) !== JSON.stringify(d.alertas || [])) { d.alertas = lista; mudou = true; }
     }
     // "visto" só é regravado uma vez por dia, para não gastar gravações
     if (!(d.visto > agora - 864e5)) { d.visto = agora; mudou = true; }
-    if (mudou) await A.grava(e);
-    let enviados = 0;
+    let enviados = 0; // v253: os avisos saem antes, para os últimos avisos irem na mesma gravação
     for (const x of tocouNoApp.slice(0, 5)) {
-      try { await A.avisa(e, d.sub, A.textoAviso(x, typeof x.dp === 'number' ? x.dp : x.p)); enviados++; }
-      catch (er) { d.falha = {t: Date.now(), m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; await A.grava(e); break; }
+      try { await A.envia(e, d, A.textoAviso(x, typeof x.dp === 'number' ? x.dp : x.p)); enviados++; delete d.falha; }
+      catch (er) { d.falha = {t: Date.now(), m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; break; }
     }
-    if (enviados && d.falha) { delete d.falha; await A.grava(e); }
+    if (mudou) await A.grava(e);
     // falha: o último aviso que o serviço da Apple (ou do navegador) recusou para este aparelho, com o motivo
-    return A.manda(res, 200, {ok: true, chave: e.vapid.pub, avisos: !!d.sub, bal: !!d.bal, disparados, rearmados, enviados, falha: d.falha || null});
+    return A.manda(res, 200, Object.assign({ok: true, chave: e.vapid.pub, disparados, rearmados, enviados, falha: d.falha || null}, estado(e, d)));
   } catch (er) {
     return A.manda(res, 500, {erro: 'falha ao guardar os alertas', detalhe: String(er && er.message || er).slice(0, 200)});
   }

@@ -9,6 +9,7 @@
 // v210: uma leitura por hora do livro de ordens (resumo dos degraus, api/_livro.js) em e.livro, 7 dias, mesmo sem ninguém com aviso.
 // v246: uma vez por hora, a regra do Topo do ciclo e o RSI mensal (api/_regra.js, estado em e.regra). Avisa os aparelhos que mandaram d.regra.
 // v249: e as fases do ciclo, o sinal "Pode vir queda" e a venda do meio do ciclo, pelo mesmo caminho.
+// v253: chave desligada em d.av = não envia, mas marca como já avisado. e.chec = hora da checagem, 1 vez por hora, na gravação do livro.
 // Gravada junto com as baleias e os alertas (um put só por checagem). Nunca atrapalha os alertas: try/catch e tempo limite curto.
 
 const crypto = require('crypto');
@@ -39,9 +40,9 @@ async function checaBaleias(e, agora) {
   if (!quem.length || !e.vapid || (e.bal && e.bal.t > agora - 55 * 60e3)) return null; // v157: lê quando a última leitura tiver 55 min ou mais (o cron atrasa)
   const L = await B.leitura(); if (!L) { e.bal = Object.assign({estado: 'nao', av: 0}, e.bal, {t: agora}); SUJA.add(e); return {sem_dados: true}; }
   const ant = e.bal || {estado: 'nao', av: 0}; let enviados = 0;
-  if (L.estado === 'entrando' && ant.estado !== 'entrando' && !(ant.av > agora - 3 * 864e5)) {
+  if (!ant.mudo && L.estado === 'entrando' && ant.estado !== 'entrando' && !(ant.av > agora - 3 * 864e5)) {
     const txt = B.textoAviso(L);
-    for (const d of quem) { try { await A.avisa(e, d.sub, txt); enviados++; } catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; } }
+    for (const d of quem) { try { await A.envia(e, d, txt); enviados++; } catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; } }
     ant.av = agora; }
   e.bal = {estado: L.estado, av: ant.av || 0, t: agora}; SUJA.add(e);
   return {estado: L.estado, f: L.f, c: L.c, enviados};
@@ -70,7 +71,8 @@ async function checaRegra(e, agora) {
   const [G, ex] = R; let enviados = 0; const fx = RG.faixas(G, e.regra && e.regra.fx, Math.max(0, ...quem.map(d => d.regra.hv || 0))); // v250
   e.regra = {t: agora, fc: G.fc, S: G.S, rp: G.rp, fx}; SUJA.add(e);
   for (const d of quem) { const {L, rv} = RG.avisos(G.S, ex.ult, hoje, d.regra, d.rv, G.rp, fx); d.rv = rv;
-    for (const a of L) { try { await A.avisa(e, d.sub, a.txt); a.marca(rv); enviados++; }
+    for (const a of L) { if (!A.querRegra(d, a.txt.tag)) { a.marca(rv); continue; }
+      try { await A.envia(e, d, a.txt); a.marca(rv); enviados++; }
       catch (er) { d.falha = {t: agora, m: A.motivo(er)}; if (er && (er.statusCode === 404 || er.statusCode === 410)) d.sub = null; break; } } }
   return {dias: G.S.length, atraso: hoje - 1 - G.fc, realizado: G.rp.length ? hoje - 1 - G.rp[G.rp.length - 1][0] : null, enviados};
 }
@@ -90,6 +92,8 @@ module.exports = async (req, res) => {
       checaBaleias(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)})),
       checaLivro(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)})),
       checaRegra(e, agora).catch(er => ({erro: String(er && er.message || er).slice(0, 80)}))]);
+    // v253: vai junto da leitura do livro; se o livro falhou, grava mesmo assim quando a última tiver 55 min ou mais
+    if (!e.chec || (livro && (livro.n || !(e.chec > agora - 55 * 60e3)))) { e.chec = agora; SUJA.add(e); }
     const gravaSeSuja = async () => { if (SUJA.has(e)) { SUJA.delete(e); await A.grava(e); } };
     const reaPl = [];
     Object.values(e.devs).forEach(d => { if (d.sub) (d.alertas || []).forEach(a => { if (!a.disp) { ativos.add(a.ativo); nAl++; } else if (a.o === 'plano') reaPl.push(a); }); });
@@ -104,7 +108,8 @@ module.exports = async (req, res) => {
       for (const a of d.alertas || []) {
         if (a.disp) continue; const t = A.tocou(a, ex[a.ativo]); if (!t) continue;
         a.disp = agora; a.dp = t.ext; mudou = true;
-        try { await A.avisa(e, d.sub, A.textoAviso(a, t.ult)); enviados++; if (d.falha) delete d.falha; }
+        if (!A.querAlerta(d, a)) continue; // v253: chave desligada: fica como tocado, sem aviso
+        try { await A.envia(e, d, A.textoAviso(a, t.ult)); enviados++; if (d.falha) delete d.falha; }
         catch (er) { const m = A.motivo(er); falhas.push(m); d.falha = {t: agora, m}; if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; break; } }
       }
     }

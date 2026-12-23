@@ -7,6 +7,8 @@
 // - disp: quando o servidor viu o preço tocar (ms), dp: o preço naquele momento
 // - v246: o: 'plano' marca os alertas automáticos do Repique; rot: 'Repique venda', 'Repique recompra' ou 'Repique desistir';
 //   rea: quando o servidor rearmou o alerta do plano (o preço se afastou 5% do nível depois de tocar)
+// - v253: av: {<chave>: false} só o que está desligado na tela "Avisos no iPhone" (baleias seguem em bal); hist: os 20 últimos avisos
+//   que saíram, do mais novo para o mais velho, {t, titulo, corpo, url}. No arquivo, chec: hora da última checagem (gravada 1 vez por hora)
 // Arquivos que começam com _ não viram endereço no Vercel.
 
 const {get, put} = require('@vercel/blob');
@@ -56,6 +58,18 @@ async function avisa(e, sub, dados) {
     vapidDetails: {subject: 'https://bitcoin-hoje-inky.vercel.app', publicKey: e.vapid.pub, privateKey: e.vapid.priv},
     TTL: 6 * 3600, urgency: 'high', topic: String(dados.tag || 'alerta').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'alerta'});
 }
+
+// v253: manda para o aparelho e, se saiu, guarda nos últimos avisos. Não grava: quem chama grava depois, uma vez só
+async function envia(e, d, dados) {
+  await avisa(e, d.sub, dados);
+  d.hist = [{t: Date.now(), titulo: dados.titulo, corpo: dados.corpo, url: dados.url || '/'}].concat(Array.isArray(d.hist) ? d.hist : []).slice(0, 20);
+}
+// chaves da tela "Avisos no iPhone"; o que não está em TAGS (regra do Topo do ciclo e "Meio do ciclo: recomprar") sai sempre
+const CHAVES = ['fases', 'queda', 'esticado', 'rsi', 'bal', 'rep', 'preco'];
+const TAGS = {'regra-limpeza': 'fases', 'regra-alta': 'fases', 'regra-queda': 'queda', 'regra-fim': 'queda', 'regra-esticado': 'esticado', 'regra-alto': 'rsi', 'regra-fundo': 'rsi'};
+const quer = (d, k) => !k || !(d.av && d.av[k] === false);
+const querRegra = (d, tag) => quer(d, TAGS[tag]);
+const querAlerta = (d, a) => quer(d, ehRepique(a) ? 'rep' : 'preco');
 
 async function pega(u, ms = 9000, h = {}) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
@@ -115,4 +129,4 @@ async function corpo(req) {
   return await new Promise(ok => { let s = ''; req.on('data', c => { s += c; if (s.length > 100000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { ok(null); } }); req.on('error', () => ok(null)); });
 }
 
-module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, avisa, motivo, extremosBTC, extremosAcao, tocou, textoAviso, ehRepique, rearma, ATIVOS, cors, manda, corpo};
+module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, envia, CHAVES, quer, querRegra, querAlerta, motivo, extremosBTC, extremosAcao, tocou, textoAviso, ehRepique, rearma, ATIVOS, cors, manda, corpo};

@@ -1,0 +1,45 @@
+# Mantém a checagem dos avisos viva: o GitHub desliga tarefas agendadas de repositório público depois de 60 dias sem atividade.
+# Toda semana olha o último commit do main; com 30 dias ou mais, faz um commit pequeno (.github/renovacao.txt). Com menos, não faz nada.
+# À mão (Run workflow) ou quando este arquivo muda, faz o commit sempre, para provar que funciona.
+# Não chama a si mesma: commit feito com o GITHUB_TOKEN não dispara tarefas, e o gatilho só olha este arquivo.
+name: Renova o agendador
+on:
+  schedule:
+    - cron: '23 11 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/renova.yml']
+permissions: {}
+concurrency:
+  group: renova
+  cancel-in-progress: false
+jobs:
+  renova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Renova se o main estiver parado há 30 dias
+        env:
+          TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch main "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for i in 1 2 3 4 5; do
+            git fetch --quiet --depth 1 origin main
+            git reset --quiet --hard FETCH_HEAD
+            dias=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+            if [ "$EVENTO" = schedule ] && [ "$dias" -lt 30 ]; then echo "Último commit há $dias dias: nada a fazer."; exit 0; fi
+            date -u '+%Y-%m-%d %H:%M:%S UTC' > .github/renovacao.txt
+            git add .github/renovacao.txt
+            git commit --quiet --allow-empty -m "renova: mantém os avisos agendados ligados"
+            if git push --quiet origin HEAD:main; then echo "Commit feito (o último tinha $dias dias)."; exit 0; fi
+            echo "O main mudou no meio; tentando de novo ($i)."; sleep $((i * 5))
+          done
+          echo "Não consegui publicar."; exit 1

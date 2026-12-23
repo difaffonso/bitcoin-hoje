@@ -16,7 +16,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - regra.js: contas do Topo do ciclo, do RSI mensal, das fases do ciclo (v248) e da distância das médias (v250), o mesmo arquivo no app e no servidor.
 - limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW; v210: "livro", lidos pelo servidor e devolvidos em ?q=livro → cortes; v250: "distancia", reserva das faixas).
 - api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase (v210: também ?q=livro), cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
-- .github/workflows/alertas.yml, sw.js, manifest.json.
+- .github/workflows/alertas.yml (checagem) e renova.yml (v253: mantém a checagem viva), sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
 
 ## Regras do app
@@ -473,3 +473,15 @@ Commit para voltar: v251 = 9be1f8a.
 - Pedido do Diego 22/12: botão × (.tvTira, lista `tiras` junto das legendas) no canto direito de cada painel (RSI, Stoch RSI, MACD, CVD, Lucro/prejuízo realizado). Chama o mesmo trocaInd da lista e grava igual; para voltar, liga em Indicadores.
 - Posição refeita em legenda(). Só aparece em "Meus" (nos assuntos REAL existe e a vista não é a lista dele). Painel novo: acrescentar em `tiras`, na ordem dos painéis.
 - Linhas sobre o preço (médias, Bollinger etc.) seguem só pela lista.
+
+## Pedido 25 (v253): tela "Avisos no iPhone" e renovação automática
+Commit para voltar: v252 = 6d5432b.
+- Tela = folha #avF (prefixo an25), script "telas": abre pelo sino do Hoje (#hjAvI), Atenção agora e Índice (data-alvo avF). "Últimos avisos" é a 2ª vista da mesma folha, com um passo a mais no histórico. Feita pelo texto do pedido: os prints do mockup não chegaram.
+- window.__alAviso ganhou teste, quer(k), poe(k, v), salvando, chec, hist, falhou, busca, recebe, esperando. Evento 'avisos-mudou' repinta a folha e o botão das baleias.
+- Chaves (A.CHAVES em _alertas-comum): fases, queda, esticado, rsi, bal, rep, preco. d.av = só o que está desligado ({chave: false}); bal continua em d.bal. Regra do topo e "Meio do ciclo: recomprar" não têm chave. api/alertas recusa chave desconhecida ou valor que não seja true/false.
+- Desligada: não envia, mas marca como já avisado (alerta de preço fica como tocado). Baleias religadas depois de 2 h sem leitura: a 1ª leitura só registra (e.bal.mudo).
+- No aparelho, btc-alerta-dev-v1 guarda também av e bal; vão de volta ao ligar os avisos de novo.
+- d.hist = 20 últimos avisos que saíram {t, titulo, corpo, url}, por A.envia (todo envio passa por ele); vai na gravação que o envio já faz. Aviso novo: usar A.envia, nunca A.avisa, e pôr a tag em TAGS se tiver chave.
+- e.chec = hora da checagem, 1 vez por hora, na gravação do livro (livro falhou: grava mesmo assim). Mais de 3 h = "Parado há N horas" na tela e no Atenção agora. Sem resposta, resposta com mais de 15 min ou sem e.chec: "Sem dado agora", nunca "Parado".
+- renova.yml: toda segunda; último commit do main com 30 dias ou mais = commit de .github/renovacao.txt. À mão ou quando o próprio arquivo muda, faz sempre. O GitHub desliga agendamentos de repositório público após 60 dias sem atividade. Não mexe em VERSAO; main mudou no meio = busca de novo e repete, sem forçar. Commit do GITHUB_TOKEN não dispara outra tarefa (sem círculo). Antes de publicar, dar git pull: pode haver um commit "renova:".
+- Rodapé do quadro "Distância das médias": agora diz 3 de cada 10 (30% em 90 dias na alta de 2023 a 2025).
