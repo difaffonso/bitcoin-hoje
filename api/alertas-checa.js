@@ -10,6 +10,7 @@
 // v246: uma vez por hora, a regra do Topo do ciclo e o RSI mensal (api/_regra.js, estado em e.regra). Avisa os aparelhos que mandaram d.regra.
 // v249: e as fases do ciclo, o sinal "Pode vir queda" e a venda do meio do ciclo, pelo mesmo caminho.
 // v253: chave desligada em d.av = não envia, mas marca como já avisado. e.chec = hora da checagem, 1 vez por hora, na gravação do livro.
+// v256: ?q=robo = Robô do Simulador (api/_robo.js): GET devolve o estado, POST com o token é do robo.yml. Não passa pelos alertas.
 // Gravada junto com as baleias e os alertas (um put só por checagem). Nunca atrapalha os alertas: try/catch e tempo limite curto.
 
 const crypto = require('crypto');
@@ -17,6 +18,7 @@ const A = require('./_alertas-comum.js');
 const B = require('./_baleias.js');
 const LB = require('./_livro.js');
 const RG = require('./_regra.js');
+const RO = require('./_robo.js');
 const ISS = 'https://token.actions.githubusercontent.com', AUD = 'bitcoin-hoje-alertas', REPO = 'difaffonso/bitcoin-hoje';
 let JWKS = null, JWKS_T = 0;
 
@@ -80,9 +82,12 @@ async function checaRegra(e, agora) {
 module.exports = async (req, res) => {
   A.cors(res); let eG = null;
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  const robo = !!(req.query && req.query.q === 'robo');
+  if (robo && req.method === 'GET') { try { if (!A.temGuarda()) return A.manda(res, 503, {erro: 'sem guarda'}); const r = await RO.ler(); return A.manda(res, 200, r || {vazio: true}); } catch (er) { return A.manda(res, 500, {erro: 'falha ao ler o robô'}); } }
   try {
     const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!(await confere(tok))) return A.manda(res, 401, {erro: 'só a tarefa agendada do repositório pode chamar'});
+    if (robo) return req.method === 'POST' && A.temGuarda() ? A.manda(res, 200, await RO.roda(await A.corpo(req))) : A.manda(res, 405, {erro: 'método não permitido'});
     // sem guarda ligada ao projeto ainda: nada a conferir (não falha, para a tarefa agendada não acusar erro)
     if (!A.temGuarda()) return A.manda(res, 200, {ok: true, ativos: 0, sem_guarda: true});
     const e = await A.ler(), ativos = new Set(), agora = Date.now(); let nAl = 0; eG = e;

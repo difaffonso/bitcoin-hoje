@@ -67,3 +67,6 @@ Linhas do Simulador no Gráfico: docs/simulador.md. Ordens no Gráfico: docs/ord
 - Tocar na conclusão ou num quadrinho abre a folha #glF (glAbre): motivos do nível (window.__nivMot, os mesmos da folha #nfF), compra à vista, curto prazo, "Muda se" (glMuda). Fechar essa folha não refaz a tela: o popstate das folhas para ali (senão reabria a tela cheia em "Meus").
 - Setinha #glX esconde e levanta: st.leitF em btc-grafico-v1 (padrão aberta). Escondida, somem conclusão, quadrinhos, frase e linha do nível, e o gráfico ganha 118 px na tela normal.
 - Tela cheia: a leitura fica no alto do #tvPn; painel fechado = nada dela, nem a linha. Deitada com o painel aberto, a aba do lápis some (ficava em cima da conclusão).
+
+## Robô no Gráfico (v256)
+- Item "Robô (simulação)" nos indicadores, desligado por padrão; ver docs/simulador.md.

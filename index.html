@@ -1123,6 +1123,11 @@ a.pcL:hover b{text-decoration:underline}
 .tvSim.tsMin{padding:0;margin:4px 0}.tsMinB{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 12px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;touch-action:manipulation}.tsMinB>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsMinB>b{flex:none;color:var(--mut)}
 .tsSA{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 2px}.tvSim .posF{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}.tvSim .posF.tsSA{grid-template-columns:repeat(2,minmax(0,1fr))}.tvSim .posF label{font-size:12.5px}.tvSim .posF input,.tvSim .posF select{padding:6px 8px;min-height:38px}.tvSim .posBtns{margin:8px 0}
 #tvBloco.cheio .tvSim:not(.tsMin){flex:none;max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.tvSim .az{color:var(--up)}.tvSim .vm{color:var(--dn)}.tsL{margin:4px 0;font-size:14.5px}.tsA{text-decoration:none;display:inline-flex;align-items:center}
+.rbAb{display:flex;gap:6px;margin:0 0 12px}.rbAb button{flex:1;min-height:44px;border:1px solid var(--rule);border-radius:22px;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.rbAb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rbOp{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 0;border:0;border-top:1px solid var(--rule);background:transparent;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}.rbOp small{display:block;color:var(--mut);font-size:13px}.rbOp b{white-space:nowrap}
+.rbOp .az,.rbGr .az,#rbF .az{color:var(--up)}.rbOp .vm,.rbGr .vm,#rbF .vm{color:var(--dn)}
+.rbGr{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:8px 12px;border:1px dashed var(--mut);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.rbGr[hidden]{display:none}
+#rbF{z-index:1010}#rbF h3{margin:16px 0 4px;font:700 14px/1.3 Gabarito,system-ui,sans-serif;color:var(--mut)}#rbF p{margin:0 0 4px}#rbF ul{margin:0;padding:0;list-style:none}#rbF li{padding:3px 0}
 .selo.simSel{background:var(--mut)}.selo.simSel.az{background:var(--up)}.selo.simSel.vm{background:var(--dn)}
 .simOp{border-top:1px solid var(--rule)}.simOp>summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:14px}.simOp>summary b{font-variant-numeric:tabular-nums}
 .posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
@@ -1692,7 +1697,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     <button type="button" class="tvMaisBt" id="tvMaisBt" aria-expanded="false"><span>Mais do gráfico: médias, indicadores, ferramentas e alertas</span><span aria-hidden="true">▾</span></button>
     <p class="note" id="tvFonte"></p>
     <div id="tvDes"></div>
-    <div class="tvSim" id="tvSim" hidden></div>
+    <div class="tvSim" id="tvSim" hidden></div><button type="button" class="rbGr" id="rbGr" hidden></button>
     <div id="tvAlr"><h3 class="h3">Alertas de preço</h3><form class="alrF" id="alrF"><label for="alrP" id="alrRot">Avisar quando o Bitcoin chegar em</label><div class="alrLin"><input id="alrP" inputmode="decimal" autocomplete="off" placeholder="ex.: 80.000"><button type="submit" class="forte">Pôr alerta</button></div></form><div id="tvAlrL"></div></div>
   </div>
   <div id="tecSvg" hidden>
@@ -2156,11 +2161,19 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="nvFolhaH"><h2 id="glFT">Leitura do Gráfico</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="glFB"></div>
 </div></div>
+<div class="nvFolha" id="rbF" hidden role="dialog" aria-modal="true" aria-labelledby="rbFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="rbFT">Robô (simulação)</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="rbFB"></div>
+</div></div>
 <!-- ============================================================ SIMULADOR (v185) -->
 <main class="tela simW" data-tela="simulador" hidden>
 <section class="band"><div class="wrap">
   <h1 class="h1s" id="simTit">Simulador de swing trade</h1>
   <p class="note simAv">Simulação para aprender; não é recomendação e não mexe no plano de ciclo.</p>
+  <!-- v256: Robô: segue a sugestão sozinho, com a carteira dele (api/_robo.js) -->
+  <div class="rbAb" id="rbAb" role="group" aria-label="De quem é a simulação"><button type="button" data-rb="eu" aria-pressed="true">Eu</button><button type="button" data-rb="ro" aria-pressed="false">Robô</button></div>
+  <div id="rbRo" hidden></div>
+  <div id="rbEu">
   <div id="simPl"></div>
   <div id="simSug"></div>
   <div class="iniS" id="simS">
@@ -2168,6 +2181,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <details class="sanf ini" data-k="simHist"><summary><b class="rot">Operações</b><span class="res" id="simHistR"></span></summary><div><div id="simHist"></div></div></details>
   <details class="sanf ini" data-k="simTeste"><summary><b class="rot">Teste dos setups no passado</b><span class="res" id="simTstR"></span></summary><div><div id="simTst"></div></div></details>
   <details class="sanf ini" data-k="simRod"><summary><b class="rot">Rodadas anteriores</b><span class="res">e recomeçar do zero</span></summary><div><div id="simRod"></div></div></details>
+  </div>
   </div>
   </div></section>
 </main>
@@ -3985,7 +3999,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 255. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 256. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4980,6 +4994,7 @@ try { velasTV = (() => {
   if (typeof st.ind.wy !== 'boolean') st.ind.wy = false; // v182: Wyckoff, desligado por padrão
   if (typeof st.ind.livro !== 'boolean') st.ind.livro = false; // v210: ordens esperando, desligado por padrão
   if (typeof st.ind.lvp !== 'boolean') st.ind.lvp = false; // v214: perfil de ordens (barras do livro), desligado por padrão
+  if (typeof st.ind.robo !== 'boolean') st.ind.robo = false; // v256: Robô do Simulador, desligado por padrão
   if (!VELAS[st.tf] || !TFS.some(x => x[0] === st.tf)) st.tf = '1D';
   if (!Array.isArray(st.ema)) st.ema = [9, 21, 50, 200];
   if (!st.ult || typeof st.ult !== 'object') st.ult = {};
@@ -5218,6 +5233,14 @@ try { velasTV = (() => {
     if (st.ind.wy !== true || !ehBTC() || !A) return; const cs = getComputedStyle(document.documentElement), gc = cs.getPropertyValue('--gc').trim() || '#2a9d5c', up = cs.getPropertyValue('--up').trim() || '#2f6fd6';
     wyPL.push(velas.createPriceLine({price: A.sup, color: gc, lineWidth: 2, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: 'suporte Wyckoff'}));
     if (A.alt >= LIMW.altMin) wyPL.push(velas.createPriceLine({price: A.res, color: up, lineWidth: 2, lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: 'resistência Wyckoff'})); } catch (e) {} };
+  // v256: entradas e saídas do Robô nas velas (o toque abre a folha da operação)
+  const rbOn = () => st.ind.robo === true && ehBTC() && !!window.__robo; let rbMk = [];
+  const rbMarcas = () => { rbMk = []; if (!rbOn() || !realT.length) return []; const n = realT.length, idx = t => { const s = t / 1000; if (s < realT[0]) return -1; let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (realT[m] <= s) a = m; else b = m - 1; } return a; };
+    window.__robo.marcas().forEach(m => { const i = idx(m.t); if (i < 0) return; const cp = m.lado > 0; rbMk.push({i, k: m.k});
+      rbMk[rbMk.length - 1].m = m.sai ? {time: vis[i], position: cp ? 'aboveBar' : 'belowBar', color: m.res > 0 ? C.up : m.res < 0 ? C.dn : C.mut, shape: cp ? 'arrowDown' : 'arrowUp', size: 0.8, text: m.txt} : {time: vis[i], position: cp ? 'belowBar' : 'aboveBar', color: C.ink, shape: cp ? 'arrowUp' : 'arrowDown', size: 0.8, text: m.txt}; });
+    return rbMk.map(x => x.m); };
+  const rbPerto = pt => { let b = null, bd = 24; const R = DA()[st.tf].rows; rbMk.forEach(x => { const r = R[x.i], px = chart.timeScale().timeToCoordinate(x.m.time); if (!r || px == null) return; const y = yDe(x.m.position === 'aboveBar' ? r[2] : r[3]), d = Math.abs(px - pt.x);
+      const dy = x.m.position === 'aboveBar' ? y - pt.y : pt.y - y; if (d < bd && dy > -8 && dy < 48) { bd = d; b = x; } }); return b; };
   const wyMarcas = () => { const W = window.__wy && window.__wy(); if (st.ind.wy !== true || !ehBTC() || !W || !W.todas || !realT.length) return [];
     const n = realT.length, idx = t => { const s = t / 1000; if (s < realT[0]) return -1; let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (realT[m] <= s) a = m; else b = m - 1; } return a; };
     const out = [], baixo = {SC: 1, ST: 1, Spring: 1, LPS: 1};
@@ -5370,6 +5393,7 @@ try { velasTV = (() => {
       mk.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: alta ? 'arrowUp' : 'arrowDown', size: 0.6, text: txt});
       mkR.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: 'circle', size: 0.4}); });
     try { wyMarcas().forEach(x => mk.push(x)); } catch (e) {} // v182
+    try { rbMarcas().forEach(x => mk.push(x)); } catch (e) {} // v256
     const ord = x => x.sort((p, q) => p.time - q.time); glMk = mk.slice();
     try { mkVelas && mkVelas.setMarkers(ord(mk)); mkRsi && mkRsi.setMarkers(st.ind.rsi !== false ? ord(mkR) : []); } catch (e) {}
     poeR(r0);
@@ -5614,7 +5638,7 @@ try { velasTV = (() => {
   const xDe = t => xLg(lgDe(t)), yDe = p => mapaFixo ? mapaFixo.y(p) : velas.priceToCoordinate(p);
   // v194: a escala de preço inclui as linhas do Simulador (entrada, stop, alvos; não a liquidação) para nenhuma ficar colada na borda e dar para arrastar
   function simEscala(b) { try { if (!b || !b.priceRange || !ehBTC() || !window.__simLinhas) return b; const pr = b.priceRange; let lo = pr.minValue, hi = pr.maxValue, m = false;
-    window.__simLinhas().forEach(l => { if (!l.arr || !(l.p > 0) || l.p < lo * 0.5 || l.p > hi * 1.6) return; const a = l.p * 0.985, z = l.p * 1.015; if (a < lo) { lo = a; m = true; } if (z > hi) { hi = z; m = true; } });
+    window.__simLinhas().concat(rbOn() ? window.__robo.linhas() : []).forEach(l => { if (!(l.arr || l.ro) || !(l.p > 0) || l.p < lo * 0.5 || l.p > hi * 1.6) return; const a = l.p * 0.985, z = l.p * 1.015; if (a < lo) { lo = a; m = true; } if (z > hi) { hi = z; m = true; } });
     return m ? {priceRange: {minValue: lo, maxValue: hi}, margins: b.margins} : b; } catch (e) { return b; } }
   const interp = (xs, ys, x) => { const n = xs.length, asc = xs[n - 1] > xs[0]; let lo = 0, hi = n - 1;
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((xs[m] <= x) === asc) lo = m; else hi = m; }
@@ -6011,6 +6035,9 @@ try { velasTV = (() => {
     // v187: linhas do Simulador (entrada, stop, alvos e liquidação); stop e alvos se arrastam
     if (realT.length && ehBTC() && window.__simLinhas) try { window.__simLinhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.c === 'vm' ? C.dn : l.c === 'az' ? C.up : C.ink,
       lineWidth: l.arr ? 2 : 1, lineStyle: l.arr ? LW.LineStyle.Solid : LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
+    // v256: linhas do Robô: tracejadas e sem arraste (quem manda nelas é a regra)
+    if (realT.length && rbOn()) try { window.__robo.linhas().forEach(l => vivos.push({pl: velas.createPriceLine({price: l.p, color: l.c === 'vm' ? C.dn : l.c === 'az' ? C.up : C.ink, lineWidth: 1, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: l.t})})); } catch (e) {}
+    try { window.__robo && window.__robo.barra(rbOn()); } catch (e) {}
     try { window.__simBar && window.__simBar(); } catch (e) {}
     if (pend) vivos.push({pl: velas.createPriceLine({price: pend.p, color: C.ten, lineWidth: esW('des', 1), lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: modo === 'zona' ? 'topo' : modo === 'regua' ? 'início' : modo === 'ret' ? '1º canto' : '1º ponto'})});
     poeR(r0);
@@ -6166,6 +6193,7 @@ try { velasTV = (() => {
     const i = acha(par.point), al = alertaPerto(par.point, i == null ? RL : distDe(des[i], par.point));
     if (al) { if (sel != null) { sel = null; desenha(); } return abreAlrEd(al); }
     if (alrSel) fechaAlrEd();
+    if (i == null && rbOn()) { const x = rbPerto(par.point); if (x) return window.__robo.abre(x.k); } // v256
     if (i === sel) return; const txt = i == null ? '' : DICASEL(des[i]); sel = i; desenha(); dica(txt); });
   // linha de alerta: tocar nela abre o valor para mudar ou apagar
   const alertaPerto = (pt, lim) => { let best = null, bd = lim; if (st.alrV === 'nao') return null; alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return; const y = yDe(a.p); if (y == null || !isFinite(y)) return;
@@ -6576,6 +6604,7 @@ try { velasTV = (() => {
   setInterval(() => { if (!document.hidden) alSinc(false); }, 10 * 60e3);
   window.__alPlano = () => { try { alPlano(); } catch (e) { console.error(e); } };
   window.__alSeloRefaz = () => { try { alSelo(); } catch (e) {} };
+  window.__grRobo = () => { try { if (st.ind.robo !== true) return; divDesenha(); desenha(); } catch (e) {} }; window.__grRoboOn = () => { try { return rbOn(); } catch (e) { return false; } }; window.__glLe = () => glLe(); // v256
   window.__grDesenha = () => { try { desenha(); } catch (e) {} }; window.__grLivro = () => { if (!ehBTC()) return; if (st.ind.livro === true) agendaDes(); if (st.ind.lvp === true) { try { agenda(); } catch (e) {} } }; window.__grSimOff = () => st.ind.sim === false; window.__grAtivo = () => st.ativo; window.__grTem = c => { if (JA[c]) return JA[c]; if (ATIVOS.some(a => a.k === c)) return c; const o = grDe(c); if (!o) return null; ATIVOS.push(o); const sA = $('tvAtv'); if (sA) sA.innerHTML = ''; pintaAtv(); return c; }; window.__grNome = (c, nome) => { const a = ATIVOS.find(x => x.k === c); if (a && a.lista && nome && a.nome !== nome) { a.nome = nome; const sA = $('tvAtv'); if (sA) { sA.innerHTML = ''; pintaAtv(); } } }; window.__grPreco = () => precoDe('BTC'); setTimeout(() => { try { document.dispatchEvent(new Event('grafico-pronto')); } catch (e) {} }, 0); /* v235: Cotações espera isto para dar os nomes e abrir o ?g= */ window.__grY = v => { try { return yDe(v); } catch (e) { return null; } };
   // v185: avisos de preço comuns (BTC) no stop e nos alvos da posição do Simulador; não repete um que já existe no mesmo preço
   window.__alSimCria = ps => { const agora = precoDe('BTC'); if (!(agora > 0)) return null; const l = alLista(); let n = 0;
@@ -6643,23 +6672,23 @@ try { velasTV = (() => {
 
 
   // indicadores: mostrar ou esconder cada painel
-  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS, lthPS]], ['dxy', 'Dólar (DXY)', null, 0, [dxyS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['sim', 'Simulador com ordem aberta', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]], ['wy', 'Wyckoff', null, 0, []], ['livro', 'Ordens esperando', null, 0, []], ['lvp', 'Perfil de ordens', null, 0, []]];
+  const IND = [['zonas', 'Zonas grandes', null, 0, []], ['liq', 'Liquidação estimada OKX', null, 0, []], ['hlq', 'Liquidação Hyperliquid', null, 0, []], ['bb', 'Bollinger 20 2', null, 0, [bbAS, bbMS, bbBS]], ['gc', 'Gaussian Channel', null, 0, [gcS, gcAS, gcBS]], ['arco', 'Arco-íris', null, 0, []], ['rp', 'Preço realizado', null, 0, [rpS]], ['sth', 'Custo de curto prazo', null, 0, []], ['lth', 'Custo do longo prazo', null, 0, [lthS, lthPS]], ['dxy', 'Dólar (DXY)', null, 0, [dxyS]], ['vol', 'Volume', null, 0, [volS, volMaS]], ['vp', 'Perfil de volume', null, 0, []], ['pos', 'Minha posição', null, 0, []], ['sim', 'Simulador com ordem aberta', null, 0, []], ['robo', 'Robô (simulação)', null, 0, []], ['div', 'Divergência RSI', null, 0, []], ['rsi', 'RSI 14', 1, 1, [rsiS, rsiMaS]], ['stoch', 'Stoch RSI', 2, 1, [kS, dS]], ['macd', 'MACD', 3, 1.15, [histS, macdS, sinS]], ['cvd', 'CVD', 4, 1, [cvdS]], ['nrpl', 'Lucro/prejuízo realizado', 5, 1, [nrplS]], ['wy', 'Wyckoff', null, 0, []], ['livro', 'Ordens esperando', null, 0, []], ['lvp', 'Perfil de ordens', null, 0, []]];
   const aplicaInd = () => { let ps = []; try { ps = chart.panes(); } catch (e) {} try { agenda(); } catch (e) {} sthLinha(); wyLinha();
     IND.forEach(([k, , i, f, ss]) => { const on = k === 'dxy' ? dxyOn() && !!dxyFonte() : st.ind[k] !== false && ((k !== 'cvd' && k !== 'rp' && k !== 'lth' && k !== 'nrpl') || ehBTC()); ss.forEach(x => x.applyOptions({visible: on})); if (i == null) return; try { ps[i] && ps[i].setStretchFactor(on ? f : 0.0001); } catch (e) {} legs[i].style.display = on ? "" : "none"; });
     try { velas.priceScale().applyOptions({scaleMargins: {top: 0.22, bottom: st.ind.vol ? 0.24 : 0.05}}); } catch (e) {}
     escalaArco(); dxyLinha();
     requestAnimationFrame(() => { legenda(); agenda(); }); };
-  const IND_D = {dxy: 'Só no Bitcoin, nos tempos D, 3D, S e M (a CNBC é diária: no 4h some). Linha fina do índice do dólar contra 6 moedas (DXY) por cima das velas, com escala própria à esquerda. Quando o BTC anda ao contrário dele, dólar forte costuma tirar dinheiro do BTC', lvp: 'Só no Bitcoin. Como o perfil de volume, mas do que está esperando no livro de ordens agora (Coinbase + Bitstamp, até 25% do preço): barras no lado direito, compra em azul abaixo do preço e venda em vermelho acima, em degraus de US$ 500. Barra mais forte = média ou maior (3× ou mais o degrau normal do lado); as maiores levam o valor. Perfil de volume = o que já foi negociado; perfil de ordens = intenção, pode ser cancelada a qualquer momento', livro: 'Só no Bitcoin. Onde há compra (azul) e venda (vermelho) esperando no livro de ordens da Coinbase + Bitstamp, desenhado à direita da última vela; mais forte quando a faixa é firme. Ordem pode ser cancelada a qualquer momento: mostra intenção, não compra feita', sim: 'Barra e linhas de entrada, stop e alvo da ordem simulada. Desligado: some tudo, mas stop e alvo continuam valendo', wy: 'Só no Bitcoin. Faixa de acumulação achada pelo app nas velas diárias: suporte (verde) e resistência (azul) da faixa ativa, rótulos SC, AR, ST, Spring, LPS e SOS e as letras das fases (A a E) onde cada uma começou, também nas faixas passadas. Leitura, não alvo', nrpl: 'Só no Bitcoin. Painel de barras diárias: lucro menos prejuízo de quem vendeu no dia (BGeometrics, desde dez/2022, cerca de 1 semana de atraso; a data está na legenda). Azul acima de zero, vermelho abaixo. Barra vermelha funda = gente vendendo no prejuízo de verdade: confirma capitulação, nunca é gatilho de compra sozinha', zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin veSgm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
+  const IND_D = {robo: 'Só no Bitcoin. Onde o Robô do Simulador entrou e saiu, com dinheiro fictício: linhas tracejadas da operação aberta (não se arrastam) e uma seta em cada entrada e saída; toque na seta para ver o porquê. Desligado, ele continua operando. É estudo, não recomendação', dxy: 'Só no Bitcoin, nos tempos D, 3D, S e M (a CNBC é diária: no 4h some). Linha fina do índice do dólar contra 6 moedas (DXY) por cima das velas, com escala própria à esquerda. Quando o BTC anda ao contrário dele, dólar forte costuma tirar dinheiro do BTC', lvp: 'Só no Bitcoin. Como o perfil de volume, mas do que está esperando no livro de ordens agora (Coinbase + Bitstamp, até 25% do preço): barras no lado direito, compra em azul abaixo do preço e venda em vermelho acima, em degraus de US$ 500. Barra mais forte = média ou maior (3× ou mais o degrau normal do lado); as maiores levam o valor. Perfil de volume = o que já foi negociado; perfil de ordens = intenção, pode ser cancelada a qualquer momento', livro: 'Só no Bitcoin. Onde há compra (azul) e venda (vermelho) esperando no livro de ordens da Coinbase + Bitstamp, desenhado à direita da última vela; mais forte quando a faixa é firme. Ordem pode ser cancelada a qualquer momento: mostra intenção, não compra feita', sim: 'Barra e linhas de entrada, stop e alvo da ordem simulada. Desligado: some tudo, mas stop e alvo continuam valendo', wy: 'Só no Bitcoin. Faixa de acumulação achada pelo app nas velas diárias: suporte (verde) e resistência (azul) da faixa ativa, rótulos SC, AR, ST, Spring, LPS e SOS e as letras das fases (A a E) onde cada uma começou, também nas faixas passadas. Leitura, não alvo', nrpl: 'Só no Bitcoin. Painel de barras diárias: lucro menos prejuízo de quem vendeu no dia (BGeometrics, desde dez/2022, cerca de 1 semana de atraso; a data está na legenda). Azul acima de zero, vermelho abaixo. Barra vermelha funda = gente vendendo no prejuízo de verdade: confirma capitulação, nunca é gatilho de compra sozinha', zonas: 'Suportes e resistências grandes (roxo: resistência, verde: suporte); no Bitcoin veSgm da tela Cenário, nas ações saem dos topos e fundos que mais se repetem no semanal e no mensal', liq: 'Faixas horizontais onde há mais posições para liquidar (estimativa, só OKX)', hlq: 'Barras na esquerda com as posições de verdade que seriam liquidadas em cada nível (vermelho: compradas, verde: vendidas); só as maiores e mais ativas contas da Hyperliquid, atualizado a cada uns 10 minutos', rsi: 'Painel abaixo do preço', stoch: 'Painel abaixo do preço', macd: 'Painel abaixo do preço', bb: 'Bandas sobre o gráfico de preço', gc: 'Canal gaussiano hlc3, 4 polos, 144, 1,414: verde quando sobe, vermelho quando cai', vol: 'Barras embaixo das velas (em BTC no Bitcoin), com média móvel de 21 velas', vp: 'Barras na lateral esquerda com o volume negociado em cada faixa de preço (azul: velas de alta, amarelo: velas de baixa; estimado espalhando o volume de cada vela entre a mínima e a máxima). Barras mais fortes: faixa com 70% do volume. Faixas rosas: as zonas de muito volume, onde muita gente comprou e vendeu, com o preço à direita. Não são alvos', pos: 'Seu preço médio e suas ordens, da tela Minha posição (no Bitcoin e nas ações)', lth: 'Só no Bitcoin: linha azul com o custo médio de quem segura há 155 dias ou mais (preço realizado de longo prazo, BGeometrics, desde 2012; sai com cerca de 1 semana de atraso). Preço abaixo dela (MVRV LTH em 1 ou menos) foi zona de fundo nos ciclos passados. Leitura, não alvo', sth: 'Só no Bitcoin: linha tracejada no custo médio de quem comprou nos últimos 155 dias (BGeometrics, sai com alguns dias de atraso). Leitura, não alvo', get arco() { const M = arco(); const base = 'Só no Bitcoin, em escala log. Aproximação do Rainbow Wave, ajustada ao gráfico original: lei de potência pelos ciclos de halving, com 8 faixas do roxo (baixo) ao vermelho (teto) que estreitam a cada ciclo. A linha de cima é teto, não alvo';
     if (!M || !M.topos.length) return base;
     return base + '. Onde cada topo parou: ' + M.topos.map(q => q.ano + ' ' + arcoNome(q.f).replace(' de 8', '').replace(' (a do teto)', ', a do teto') + (q.fim ? '' : ' (ciclo atual)')).join('; '); }, cvd: 'Só no Bitcoin. Painel abaixo do preço: compra a mercado menos venda a mercado, somado vela a vela (Binance à vista, desde ago/2017). Linha descendo: quem vende a mercado manda; preço caindo com o CVD subindo: a venda está sendo absorvida', rp: 'Só no Bitcoin. Linha tracejada: o preço médio pelo qual cada bitcoin se moveu pela última vez, o custo médio de quem tem (Coin Metrics, atualiza 1 vez por dia). Abaixo dela, na média, o mercado está no prejuízo; nos ciclos passados foi zona de compra em partes, mas o preço ficou meses abaixo e ainda caiu mais antes de virar', div: 'Liga os fundos (verde) ou topos (vermelho) onde preço e RSI 14 discordam. Área de possível reversão, não ponto de compra ou venda'};
   const pintaInd = () => { $('tvInd').innerHTML = IND.map(([k, nome]) => `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}">${nome}</button>`).join('');
-    $('tvIndC').innerHTML = ['zonas', 'pos', 'sim', 'gc', 'arco', 'rp', 'sth', 'lth', 'dxy', 'vol', 'vp', 'lvp', 'livro', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'wy', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
+    $('tvIndC').innerHTML = ['zonas', 'pos', 'sim', 'robo', 'gc', 'arco', 'rp', 'sth', 'lth', 'dxy', 'vol', 'vp', 'lvp', 'livro', 'liq', 'hlq', 'div', 'rsi', 'stoch', 'macd', 'cvd', 'nrpl', 'wy', 'bb'].map(k => { const nome = IND.find(x => x[0] === k)[1];
       return `<button type="button" data-k="${k}" aria-pressed="${st.ind[k] !== false}"><span class="cx" aria-hidden="true"></span><span><b>${nome}</b><small>${IND_D[k]}</small></span></button>` + (k === 'vp' && st.ind.vp ? `<div class="espR vpPer"><span>Período do perfil</span><div class="seg" role="group" aria-label="Período do perfil de volume"><button type="button" data-vp="ciclo" aria-pressed="${st.vpPer !== 'tela'}">Desde o fundo do ciclo</button><button type="button" data-vp="tela" aria-pressed="${st.vpPer === 'tela'}">Velas na tela</button></div></div>` : ''); }).join('');
-    const n = IND.filter(([k]) => k !== 'sim' && st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
+    const n = IND.filter(([k]) => k !== 'sim' && k !== 'robo' && st.ind[k] !== false).length; $('tvResInd').textContent = n ? `${n} ligado${n === 1 ? '' : 's'}` : 'nenhum ligado'; };
   const trocaInd = ev => { const b = ev.target.closest('button'); if (!b) return; voltaMeus();
     if (b.dataset.vp) { st.vpPer = b.dataset.vp; salvaSt(); pintaInd(); try { agenda(); } catch (e) {} return; }
     const k = b.dataset.k; st.ind[k] = st.ind[k] === false; salvaSt(); pintaInd(); aplicaInd(); pintaAbas();
-    if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos' || k === 'sim' || k === 'livro') agendaDes(); if ((k === 'livro' && st.ind.livro) || (k === 'lvp' && st.ind.lvp)) { try { window.__livroBusca && window.__livroBusca(true); } catch (e) {} } if (k === 'lvp') { try { agenda(); } catch (e) {} } if (k === 'sim') { try { window.__simBar && window.__simBar(); } catch (e) {} } if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } if (k === 'cvd' && st.ind.cvd) cvdBusca(st.tf, true); if (k === 'wy') divDesenha(); };
+    if (k === 'arco' && st.ind.arco && ehBTC()) { if (st.tf !== '1W') { st.tf = '1W'; salvaSt(); pend = null; pintaTf(); monta(); aoVivo(st.tf); } setTimeout(janelaArco, 60); } else if (k === 'arco' && ehBTC()) { autoEscala(); ajustaVista(); } if (k === 'zonas' || k === 'pos' || k === 'sim' || k === 'livro') agendaDes(); if ((k === 'livro' && st.ind.livro) || (k === 'lvp' && st.ind.lvp)) { try { window.__livroBusca && window.__livroBusca(true); } catch (e) {} } if (k === 'lvp') { try { agenda(); } catch (e) {} } if (k === 'sim') { try { window.__simBar && window.__simBar(); } catch (e) {} } if (k === 'div' || k === 'rsi') { divDesenha(); legenda(); } if (k === 'cvd' && st.ind.cvd) cvdBusca(st.tf, true); if (k === 'wy' || k === 'robo') divDesenha(); if (k === 'robo') { agendaDes(); try { window.__robo && window.__robo.busca(); } catch (e) {} } };
   ['tvInd', 'tvIndC'].forEach(id => $(id).addEventListener('click', trocaInd));
   // v181: o Índice ("no Gráfico ›") liga um indicador só no gráfico do Bitcoin; em outro ativo, troca para o BTC antes
   window.__grLiga = k => { if (!IND.some(x => x[0] === k)) return; voltaMeus(); if (!ehBTC()) { try { window.__alAbre('BTC'); } catch (e) {} }
@@ -6724,7 +6753,7 @@ try { velasTV = (() => {
     F.style.top = Math.max(0, ((ref && ref.offsetTop) || 0) - (L.scrollTop || 0)) + 'px';
   }
   function pintaAbas() {
-    const n = IND.filter(([k]) => k !== 'sim' && st.ind[k] !== false).length;
+    const n = IND.filter(([k]) => k !== 'sim' && k !== 'robo' && st.ind[k] !== false).length;
     $('tvFxBt').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg><span>Indicadores</span>${n ? `<span class="ct">${n}</span>` : ''}`;
     $('tvFxBt').setAttribute('aria-label', `Indicadores: ${n} ligado${n === 1 ? '' : 's'}`); $('tvFxBt').setAttribute('aria-expanded', String(fxAberto && cheio()));
     $('tvFx').hidden = !(fxAberto && cheio()); pintaLado();
@@ -6777,7 +6806,7 @@ try { velasTV = (() => {
   window.__tvCheia = {abre: () => { if (!cheio()) abreCheia(); }, fecha: fechaCheia, cheio};
   try { const tl = bloco.closest('.tela'); if (tl && !tl.hidden) requestAnimationFrame(() => { if (!tl.hidden && !cheio()) abreCheia(); }); } catch (e) {}
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cheio()) fechaCheia(); });
-  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !cheio() || !$('glF').hidden) return; if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); } else if (!modo && sel == null) fechaCheia(); });
+  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !cheio() || !$('glF').hidden || !$('rbF').hidden) return; if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); } else if (!modo && sel == null) fechaCheia(); });
   $('tvModo').addEventListener('click', () => pintaAbas());
 
   aplicaCores(); pintaAtv(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf); ['1D', '1W'].forEach(tf => { if (tf !== st.tf) aoVivo(tf); }); pintaVar(); varVivo();
@@ -6825,7 +6854,7 @@ try { velasTV = (() => {
   const listaE = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
   // frase de cada assunto, sempre calculada na hora
   function fraseDe(k) { const n = A ? A.c.length - 1 : -1, p = ultimo(); if (n < 0 || !(p > 0)) return '';
-    if (k === 'meus') { const ni = IND.filter(([kk]) => kk !== 'sim' && kk !== 'pos' && st.ind[kk] !== false).length, nm = st.ema.length;
+    if (k === 'meus') { const ni = IND.filter(([kk]) => kk !== 'sim' && kk !== 'robo' && kk !== 'pos' && st.ind[kk] !== false).length, nm = st.ema.length;
       return `Seus ${ni} indicador${ni === 1 ? '' : 'es'} e ${nm} média${nm === 1 ? '' : 's'} ligados. Toque num assunto para ver um de cada vez.`; }
     if (k === 'preco') { if (ehBTC()) { const fb = window.__fbD, R = window.__resumo || {}, rp = fb && fb.RP && fb.RP.v > 0 ? fb.RP.v : R.rp > 0 ? R.rp : null;
         const DL = window.__dolar, dx = dxyOn() && DL && DL.v30 != null ? ` Dólar ${(DL.v30 > 0 ? '+' : DL.v30 < 0 ? '−' : '') + pc1(DL.v30)} em 30 dias; correlação com o BTC ${DL.r != null ? DL.r.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : 'sem dado'}.` : ''; // v236
@@ -7967,7 +7996,7 @@ try { (() => {
           (window.__livroAt || []).forEach(x => av(x.t, x.k, 'sinais', 'sgLivro')); // v210: ordens esperando
           // v185: Simulador de swing trade: recalcula a sugestão com as mesmas leituras e devolve os itens do "Atenção agora"
           try { const WYs = !WYL ? '' : WYL.spAnd ? 'possível Spring em andamento' : WYL.spRec ? 'Spring recente' : WYL.A && WYL.f === 'D' && WYL.A.lps && WYL.A.lps.length ? 'LPS (fase D)' : '';
-            const SIA = window.__simFaz ? window.__simFaz({p, tS, sS, on: ON.map(x => x.n), bal: {f: BL.f || 0, c: BL.c || 0}, wy: WYs, liq: L ? {ab: L.ab, ac: L.ac} : null, barulho, fr, pr20: !!PR && PR.v >= LIMS.pressC,
+            const SIA = window.__simFaz ? window.__simFaz({p, tS, sS, on: ON.map(x => x.n), bal: {f: BL.f || 0, c: BL.c || 0}, wy: WYs, liq: L ? {ab: L.ab, ac: L.ac} : null, barulho, ag: nFd != null, cvd: !!CX.cvd, fr, pr20: !!PR && PR.v >= LIMS.pressC,
               niv: acima.concat(abaixo), vp: (() => { try { const V = window.__vpNos(); return V ? V.nos : []; } catch (e) { return []; } })()}) : [];
             (SIA || []).forEach(x => AV.push(x)); } catch (e) { console.error(e); }
           try { (window.__trAvisos ? window.__trAvisos() : []).forEach(x => AV.push(x)); } catch (e) { console.error(e); } // v245: Topo do ciclo, RSI mensal e Repique
@@ -8514,7 +8543,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1', 'btc-mom-v1', 'btc-mom-teste-v1', 'btc-dxy-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1', 'btc-mom-v1', 'btc-mom-teste-v1', 'btc-dxy-v1', 'btc-robo-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -9213,6 +9242,77 @@ try { (() => {
       if (!S.pos && SUG && SUG.acao !== 'ESPERAR') AV.push({t: `Simulador: sugestão de entrada — ${SUG.acao.toLowerCase()} (${SUG.b.id}. ${SUG.b.nome.toLowerCase()})`, k: SUG.lado > 0 ? 'f' : 'c', ir: 'simulador', alvo: 'simSug'});
       if (S.pos) { const g = gestao(ctx); if (g && g.acao !== 'MANTER') AV.push({t: `Simulador: ${g.acao.toLowerCase()} — ${g.txt}`, k: g.acao === 'SAIR' ? 'c' : 'f', ir: 'simulador', alvo: 'simSug'}); }
       return AV; };
+    // ----- v256 (pedido do Diego 23/12): Robô. Segue a sugestão sozinho, com carteira própria no servidor (api/_robo.js), mesmo com o app fechado.
+    // __roboLe(saldo) é o que o robo.yml lê ao abrir o app: a mesma sugere() da tela, com o tamanho pela carteira dele. Aqui o app só mostra.
+    const rbDig = () => { const t = [setups, niveisDe, tamanho, sugere, agrupa, prep].map(String).join('') + JSON.stringify(LIMS); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+    window.__roboLe = saldo => { if (!CTX || !(CTX.p > 0)) return null; const X = dadosX(), s = X && sugere(CTX), P = window.__PLANO || {}, falta = [];
+      if (!X || X.t[X.n - 1] + 2 * DIA <= Date.now()) falta.push('velas diárias'); if (!CTX.tS) falta.push('tendência'); if (!CTX.sS || CTX.sS === 'Sem dado') falta.push('curto prazo');
+      if (!CTX.cvd) falta.push('compra à vista'); if (!CTX.niv || !CTX.niv.length) falta.push('níveis'); if (!CTX.ag) falta.push('agenda');
+      const nt = x => x.forca[0] / x.forca[1], G = (() => { try { return window.__glLe(); } catch (e) { return null; } })();
+      return {p: CTX.p, falta, dig: rbDig(), S: (s ? s.todos : []).slice().sort((a, b) => nt(b) - nt(a) || (CONTRA[a.id] ? 1 : 0) - (CONTRA[b.id] ? 1 : 0)).map(x => { const t = tamanho(saldo, CTX.p, x.stop, x.id, x.tFav);
+          return {id: x.id, nome: x.nome, lado: x.lado, stop: x.stop, a1: x.a1, a2: x.a2, rr: x.rr, sOk: x.sOk, ok: x.ok, bl: x.bl, falta: x.cond.filter(c => !c[1]).map(c => c[2]), forca: x.forca, por: x.cond.concat(x.F).map(c => (c[1] ? '✓ ' : '✗ ') + c[0]), valor: t && t.valor, alav: t ? t.alav : 1}; }),
+        foto: {nivel: G && G.nome ? G.nome + (G.dentro ? ' (aqui)' : G.d > 0 ? ` a ${n0(G.d * 100, 1)}%` : '') : '', compra: (window.__resumo && window.__resumo.cvd) || '', curto: CTX.sS || '', tend: CTX.tS || '', ciclo: P.ciclo || '', comb: CTX.on || []}}; };
+    (() => { const KR = 'btc-robo-v1', URL_R = (/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/api/alertas-checa.js?q=robo';
+      let E = null, tB = 0, buscando = false, erro = false, aba = 'eu';
+      try { const o = JSON.parse(localStorage.getItem(KR) || 'null'); if (o && o.v === 1) E = o; } catch (e) {}
+      const naTela = () => { const T = document.querySelector('.tela[data-tela="simulador"]'); return !!T && !T.hidden && aba === 'ro'; };
+      const quer = () => naTela() || !!(window.__grRoboOn && window.__grRoboOn() && !document.querySelector('.tela[data-tela="tecnica"]').hidden);
+      const busca = async () => { if (buscando || Date.now() - tB < 60e3) return; buscando = true; tB = Date.now();
+        try { const r = await fetch(URL_R, {cache: 'no-store'}), j = r.ok ? await r.json() : null; erro = !j;
+          if (j && j.v === 1) { E = j; try { localStorage.setItem(KR, JSON.stringify(j)); } catch (e) {} } else if (j && j.vazio) E = null; } catch (e) { erro = true; }
+        buscando = false; mostra(); };
+      const mostra = () => { try { if (naTela()) pintaR(); } catch (e) { console.error(e); } try { window.__grRobo && window.__grRobo(); } catch (e) {} };
+      const lad = q => q.lado > 0 ? 'Compra' : 'Venda', aberto = q => { const p = pAgora(); return p > 0 ? pnlA(q, p, q.resto) + q.real - q.custoE : null; };
+      const parado = () => { const h = E ? (Date.now() - E.chec) / HORA : 0; return h > 3 ? `Robô parado há ${h < 48 ? n0(Math.floor(h)) + ' horas' : n0(Math.floor(h / 24)) + ' dias'}` : ''; };
+      // o que falta para entrar, em uma linha
+      const espera = () => { const l = E && E.lei; if (!l) return 'sem leitura ainda'; if (l.falta.length) return `sem dado agora (${l.falta.join(', ')})`;
+        const ok = l.S.find(x => x.ok); if (ok) return `${ok.id}. ${ok.nome} pronto, mas saiu dele hoje: só entra de novo amanhã`;
+        const pr = l.S.find(x => x.sOk && x.bl.length); if (pr) return `${pr.id}. ${pr.nome} pronto, mas: ${pr.bl[0]}`;
+        const q = l.S.slice().sort((a, b) => a.falta.length - b.falta.length)[0]; return q ? `mais perto: ${q.id}. ${q.nome}; ${q.falta[0] || ''}` : 'nenhum setup perto'; };
+      const pR = v => v == null ? '–' : `${sg(v)}${n0(Math.abs(v), 1)}×`;
+      const linha = (q, k, dir) => `<button type="button" class="rbOp" data-rbo="${k}" aria-haspopup="dialog"><span>${lad(q)} · ${q.id}. ${esc(q.nome)}<small>${dBr(q.t0)}${q.t1 ? ' a ' + dBr(q.t1) + ' · ' + esc(q.motivo) : ' · em aberto'}${q.por ? ' · barrada: ' + esc(q.por[0]) : ''}</small></span>${dir}</button>`;
+      const pintaR = () => { const el = $s('rbRo'); if (!el) return;
+        if (!E) { el.innerHTML = `<div class="simQ"><b class="simAc">${erro ? 'SEM DADO AGORA' : tB && !buscando ? 'COMEÇANDO' : 'CARREGANDO'}</b><p class="simSub">${erro ? 'O servidor não respondeu; tente de novo em instantes.' : tB && !buscando ? 'O Robô ainda não fez a primeira leitura do mercado.' : 'Buscando a carteira do Robô.'}</p></div>`; return; }
+        const H = E.hist, g = H.filter(x => x.res > 0), q = E.pos, p = pAgora(), ab = q ? aberto(q) : null, tot = E.saldo - E.saldo0, hd = E.ini.p > 0 && p > 0 ? (p / E.ini.p - 1) * 100 : null;
+        let pk = E.saldo0, mdd = 0; E.curva.forEach(([, v]) => { if (v > pk) pk = v; mdd = Math.max(mdd, (1 - v / pk) * 100); });
+        const hs = Math.max(1, Math.floor((Date.now() - E.ini.t) / HORA)), pd = parado(), B = E.barr, bG = B.filter(x => x.R > 0).length, dg = E.digs.length > 1 ? E.digs[E.digs.length - 1].t : 0;
+        const ab0 = [...el.querySelectorAll('details')].map(d => d.open);
+        el.innerHTML = `<div class="simPl"><div><small>Saldo</small><b>${us2(E.saldo)}</b>${ab != null ? `<em class="${kc(ab)}">aberta ${usS(ab)}</em>` : ''}</div><div><small>Resultado</small><b class="${kc(tot)}">${usS(tot)}</b><em class="${kc(tot)}">${pc(tot / E.saldo0 * 100)}</em></div>` +
+          `<div><small>Acertos</small><b>${H.length ? n0(g.length / H.length * 100) + '%' : '–'}</b><em>${H.length} ${H.length === 1 ? 'operação' : 'operações'}</em></div><div><small>Maior queda do saldo</small><b class="${mdd >= 0.05 ? 'vm' : ''}">${mdd >= 0.05 ? '−' + n0(mdd, 1) + '%' : '0%'}</b></div>` +
+          `<div><small>Só comprado e segurado BTC</small><b class="${kc(hd)}">${hd != null ? pc(hd) : '–'}</b><em>desde ${dBr(E.ini.t)}</em></div><div><small>Olhou o mercado</small><b>${n0(Math.min(100, E.leN / hs * 100))}%</b><em>das horas</em></div></div>` +
+          (pd ? `<p class="simPertoL">● ${pd}: ele não abre operação enquanto não voltar.</p>` : '') +
+          (q ? `<div class="simQ"><b class="simAc">${q.lado > 0 ? 'COMPRADO' : 'VENDIDO'}</b><p class="simSub">${q.id}. ${esc(q.nome)} · desde ${hBr(q.t0)}</p><div class="simNs"><span><small>Entrada</small>${us(q.ent)}</span><span><small>Agora</small><b class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</b></span>` +
+              `<span><small>Stop</small><b class="vm">${us(q.stop)}</b></span><span><small>Alvo 1 · 2</small>${q.a1 ? us(q.a1) : 'feito'} · <b class="az">${us(q.alvo)}</b></span><span><small>Valor</small>${us(q.valor * q.resto)}${q.alav > 1 ? ' com 2x' : ' (1x)'}</span></div><div class="posBtns"><button type="button" class="posBtn sec" data-rbo="p">Por que entrou</button></div></div>`
+            : `<div class="simQ"><b class="simAc">ESPERANDO</b><p class="simSub">${esc(espera()[0].toUpperCase() + espera().slice(1))}</p>${E.lei ? `<p class="note">Última leitura: ${hBr(E.lei.t)}.</p>` : ''}</div>`) +
+          `<div class="iniS"><details class="sanf ini"${ab0[0] !== false ? ' open' : ''}><summary><b class="rot">Diário do Robô</b><span class="res">${H.length ? H.length + (H.length === 1 ? ' operação' : ' operações') : 'nenhuma ainda'}</span></summary><div>${H.length ? H.slice(0, 80).map((x, i) => linha(x, 'h' + i, `<b class="${kc(x.res)}">${usS(x.res)}</b>`)).join('') : '<p class="note">Nenhuma operação fechada ainda.</p>'}</div></details>` +
+          `<details class="sanf ini"${ab0[1] ? ' open' : ''}><summary><b class="rot">Entradas barradas pelos filtros</b><span class="res">${B.length + E.somb.length || 'nenhuma ainda'}</span></summary><div><p class="note">O setup estava completo, mas um filtro não deixou entrar. O resultado é o que teria acontecido, em vezes o risco${B.length ? `: ${bG} de ${B.length} teriam dado lucro` : ''}.</p>` +
+            E.somb.map((x, i) => linha(x, 's' + i, '<b>aberta</b>')).join('') + B.slice(0, 80).map((x, i) => linha(x, 'b' + i, `<b class="${kc(x.R)}">${pR(x.R)}</b>`)).join('') + `</div></details>` +
+          `<details class="sanf ini"${ab0[2] ? ' open' : ''}><summary><b class="rot">Como ele decide</b><span class="res">a regra do Simulador</span></summary><div><ul class="simPor"><li>De hora em hora olha a mesma sugestão da aba Eu. COMPRAR ou VENDER pronto = entra, uma operação por vez, com o tamanho sugerido.</li><li>Sai no stop ou nos alvos: no alvo 1 realiza 50% e leva o stop para a entrada; no alvo 2 fecha tudo. Passou de ${L.maxDias} dias, fecha no preço.</li><li>Stop e alvos são conferidos nas velas de 1 minuto. Se os dois baterem na mesma, vale o stop.</li><li>Sem dado, não entra. Custo de 0,05% na entrada e na saída.</li>${dg ? `<li>A regra do app mudou pela última vez em ${dBr(dg)}.</li>` : ''}</ul><p class="note">Dinheiro fictício, para estudo. Com menos de umas 30 operações, sorte e azar ainda pesam muito.</p></div></details></div>`; };
+      const acha = k => { if (!E) return null; const i = +k.slice(1); return k === 'p' ? E.pos : k[0] === 'h' ? E.hist[i] : k[0] === 's' ? E.somb[i] : k[0] === 'b' ? E.barr[i] : null; };
+      const abre = k => { const q = acha(k), el = $s('rbF'); if (!q || !el) return; const f = q.foto || {}, li = A => `<ul>${A.map(t => `<li>${t}</li>`).join('')}</ul>`, fim = !!q.t1, sb = !!q.por, ab = !fim ? aberto(q) : null;
+        const foto = [['Nível', f.nivel], ['Compra à vista', f.compra], ['Curto prazo', f.curto], ['Tendência', f.tend], ['Ciclo', f.ciclo], ['Combinações ligadas', (f.comb || []).join(', ')]].filter(x => x[1]);
+        const sd = q.saidas || (fim ? [{t: q.t1, px: q.sai, motivo: q.motivo}] : []), res = sb ? (fim ? `<b class="${kc(q.R)}">${pR(q.R)} o risco</b>` : 'ainda em aberto') : fim ? `<b class="${kc(q.res)}">${usS(q.res)}</b> (${pc(q.pctS)} do saldo${q.R != null ? `, ${pR(q.R)} o risco` : ''})` : `<b class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</b> até agora`;
+        $s('rbFB').innerHTML = `<p><b>${lad(q)} · ${q.id}. ${esc(q.nome)}</b>${sb ? ' · não entrou' : ''}</p><p>${sb ? 'Teria dado: ' : 'Resultado: '}${res}</p>` +
+          (sb ? `<h3>O que barrou</h3>${li(q.por.map(esc))}` : '') +
+          `<h3>Entrada e saída</h3>${li([`${sb ? 'Entraria' : 'Entrou'} em ${hBr(q.t0)}, a ${us(q.ent)}`, `Stop ${us(q.stop0)} · alvo 1 ${us(q.a10 || q.a1)} · alvo 2 ${us(q.alvo)}`].concat(sd.map(x => `Saiu${x.frac < 0.99 ? ' de metade' : ''} em ${hBr(x.t)}, a ${us(x.px)}: ${esc(x.motivo)}`)))}` +
+          `<h3>Quanto andou</h3><p>A favor: até ${n0(q.fav, 1)}% · contra: até ${n0(q.con, 1)}%</p>` +
+          (f.por && f.por.length ? `<h3>Por que entrou</h3>${li(f.por.map(esc))}` : '') + (foto.length ? `<h3>Naquela hora</h3>${li(foto.map(x => `${x[0]}: <b>${esc(x[1])}</b>`))}` : '') + '<p class="note" style="margin-top:14px">Simulação para estudo, não recomendação.</p>';
+        const fs = document.fullscreenElement; (fs || document.body).appendChild(el); if (window.__folha) window.__folha.abre(el); };
+      window.__robo = {busca, abre,
+        linhas: () => { const q = E && E.pos; if (!q) return []; const ab = aberto(q), A = [{p: q.ent, c: 'in', ro: 1, t: `robô ${q.lado > 0 ? 'comprado' : 'vendido'}${ab != null ? ' ' + usS(ab) : ''}`}, {p: q.stop, c: 'vm', ro: 1, t: 'robô stop'}];
+          if (q.stop === q.ent) A.pop(); if (q.a1) A.push({p: q.a1, c: 'az', ro: 1, t: 'robô alvo 1'}); A.push({p: q.alvo, c: 'az', ro: 1, t: 'robô alvo 2'}); return A; },
+        marcas: () => { if (!E) return []; const M = []; E.hist.forEach((x, i) => { M.push({t: x.t0, lado: x.lado, k: 'h' + i, txt: 'robô'}, {t: x.t1, lado: x.lado, k: 'h' + i, sai: 1, res: x.res, txt: pc(x.res / x.valor * 100)}); });
+          if (E.pos) M.push({t: E.pos.t0, lado: E.pos.lado, k: 'p', txt: 'robô'}); return M; },
+        barra: on => { const b = $s('rbGr'); if (!b) return; b.hidden = !on; if (!on) return; if (Date.now() - tB > 5 * 60e3) busca(); const q = E && E.pos, ab = q ? aberto(q) : null;
+          const h = !E ? `<b>Robô:</b> ${erro ? 'sem dado agora' : 'começando'}` : parado() ? `<b>${parado()}</b>` : q ? `<b>Robô:</b> ${q.lado > 0 ? 'comprado' : 'vendido'} em ${us(q.ent)} · <b class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</b>` : `<b>Robô: esperando</b> · ${esc(espera())}`;
+          if (b.__h !== h) { b.__h = h; b.innerHTML = h; } }};
+      const poe = k => { aba = k; $s('rbEu').hidden = k !== 'eu'; $s('rbRo').hidden = k !== 'ro'; document.querySelectorAll('#rbAb button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rb === k)));
+        if (k === 'ro') { busca(); pintaR(); } else { try { pinta(); } catch (e) {} } };
+      document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('#rbAb button,[data-rbo],#rbGr'); if (!t) return;
+        if (t.dataset.rb) poe(t.dataset.rb); else if (t.dataset.rbo) abre(t.dataset.rbo); else if (E && E.pos) abre('p'); else { poe('ro'); const a = document.querySelector('a[data-ir="simulador"]'); if (a) a.click(); else location.hash = '#simulador'; } });
+      document.addEventListener('tela', ev => { if (ev.detail === 'simulador' && aba === 'ro' || ev.detail === 'tecnica') { if (quer()) busca(); if (naTela()) pintaR(); } });
+      setInterval(() => { if (document.hidden || !quer()) return; if (Date.now() - tB > 5 * 60e3) busca(); else if (naTela()) pintaR(); }, 60e3); })();
+
     window.__simVal = () => { if (!S) return null; const r = (S.saldo / S.saldo0 - 1) * 100; return {t: (S.pos ? 'aberta · ' : S.ord ? 'ordem · ' : '') + pc(r), c: kc(r) || 'ci'}; };
     try { if (!S) { S = novo(0); grava(); } pinta(); barra(); selo(); } catch (e) { console.error(e); } // abriu direto em #simulador
     try { let E = {}; try { E = JSON.parse(localStorage.getItem('btc-ini-sanf-v1') || '{}') || {}; } catch (e) {}
@@ -9246,7 +9346,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     setTimeout(() => { try { const x = f.querySelector('.nvFolhaX'); x && x.focus({preventScroll: true}); } catch (e) {} }, 30); };
   // × (ou o botão de fechar de cada folha): volta um passo no histórico, se a folha pôs um; senão só fecha
   const xis = () => { if (!ab) return; if (empurrou) { try { history.back(); return; } catch (e) {} } fecha(true); };
-  window.addEventListener('popstate', ev => { if (window.__avVolta && window.__avVolta()) return ev.stopImmediatePropagation(); if (ab) { const g = ab.id === 'glF'; empurrou = false; fecha(true); if (g) ev.stopImmediatePropagation(); } }); // v253: dentro de "Últimos avisos", volta às chaves. v255: fechar a leitura do Gráfico não refaz a tela (senão reabria a tela cheia em "Meus")
+  window.addEventListener('popstate', ev => { if (window.__avVolta && window.__avVolta()) return ev.stopImmediatePropagation(); if (ab) { const g = ab.id === 'glF' || ab.id === 'rbF'; empurrou = false; fecha(true); if (g) ev.stopImmediatePropagation(); } }); // v253: dentro de "Últimos avisos", volta às chaves. v255: fechar a leitura do Gráfico não refaz a tela (senão reabria a tela cheia em "Meus")
   document.addEventListener('tela', () => { if (ab) { empurrou = false; fecha(true); } });
   document.addEventListener('click', ev => { const x = ev.target.closest && ev.target.closest('.nvFolhaX,[data-fecha-folha]'); if (x && ab && ab.contains(x)) { ev.preventDefault(); xis(); } });
   document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !ab) return; const fo = document.getElementById('fichaOv'); if (fo && !fo.hidden) return; xis(); });
@@ -11218,7 +11318,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 255; let ult = 0;
+(() => { const VERSAO = 256; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

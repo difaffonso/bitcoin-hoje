@@ -56,7 +56,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - regra.js: contas do Topo do ciclo, do RSI mensal, das fases do ciclo (v248) e da distância das médias (v250), o mesmo arquivo no app e no servidor.
 - limiares.json: cortes compartilhados entre app e servidor (baleias; v182: "wyckoff", lidos pelo app em LIMW; v210: "livro", lidos pelo servidor e devolvidos em ?q=livro → cortes; v250: "distancia", reserva das faixas).
 - api/: funções serverless (agenda, alertas, alertas-checa, cbbi, coinbase (v210: também ?q=livro), cotacoes, etf, hist, hl, okx, onchain (v179: também ?q=nrpl), velas; partes comuns _alertas-comum e _baleias). Já são 12 (limite do plano grátis do Vercel): fonte nova entra numa função existente com ?q=, não em arquivo novo.
-- .github/workflows/alertas.yml (checagem) e renova.yml (v253: mantém a checagem viva), sw.js, manifest.json.
+- .github/workflows/alertas.yml (checagem), robo.yml (v256: Robô do Simulador, com .github/robo.mjs) e renova.yml (v253: mantém a checagem viva), sw.js, manifest.json.
 - widget-scriptable.js: widget do iPhone (Scriptable, versão 5). Toda mudança nele precisa ser colada de novo no Scriptable; o botão "Copiar script do widget" em Cotações busca o mais novo.
 
 ## Regras do app
@@ -73,5 +73,6 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 - Cache ao vivo (fora da cópia de segurança; btc-agenda-v1 também guarda stablecoins e opções, btc-baleias-v1 o custo de curto e de longo prazo): btc-vivo-v2, btc-hist-v1, btc-hist-bc-v1, btc-parec-oos-v1, btc-mvrv-v1, btc-cbbi-v1, btc-hl-v1, btc-pressao-v1, btc-alerta-dev-v1, btc-baleias-v1, btc-comb-teste-v1, btc-agenda-v1, btc-aviso-v1, btc-aviso-ok-v1, btc-wyckoff-v1, btc-sim-teste-v1, btc-ficha-v2, btc-livro-v1, btc-mom-v1, btc-mom-teste-v1 (v232).
 - v228: btc-ath-v1 (máxima histórica das ações da Projeção) também é cache ao vivo.
 - v236: btc-dxy-v1 (velas do DXY para a linha do Gráfico) também é cache ao vivo.
+- v256: btc-robo-v1 (cópia da carteira do Robô, que mora no servidor) também é cache ao vivo.
 - v239 e v240: btc-briga-v1 e btc-tempo-v1 são estado do app, não dado do Diego.
 - Dados do Diego (entram na cópia de segurança): as demais btc-* e cotacoes-lista-v1.

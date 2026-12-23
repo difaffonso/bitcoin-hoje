@@ -1,0 +1,58 @@
+# v256: Robô do Simulador (dinheiro fictício). A cada 10 minutos o servidor confere stop e alvos; 1 vez por hora o app é aberto
+# aqui e a sugestão dele vai para o servidor (api/_robo.js). Mesmos turnos do alertas.yml (o GitHub pula horários agendados).
+# Separado dos avisos de propósito: se o Robô falhar, os avisos do iPhone não param. A página nunca vê o token.
+name: Robô do Simulador
+on:
+  schedule:
+    - cron: '9,29,49 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/robo.yml', '.github/robo.mjs']
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: robo
+  cancel-in-progress: false
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Instala o controle do navegador
+        run: mkdir -p "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m" && npm init -y >/dev/null && npm i --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Robô
+        env:
+          TURNO: 20400
+          PASSO: 600
+        run: |
+          URL='https://bitcoin-hoje-inky.vercel.app/api/alertas-checa.js?q=robo'
+          manda() {
+            local t
+            t=$(curl -sS -f -m 20 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=bitcoin-hoje-alertas" | jq -er .value) || return 1
+            curl -sS --fail-with-body -m 90 -X POST -H "Authorization: Bearer $t" -H 'Content-Type: application/json' --data-binary "@$1" "$URL"
+          }
+          S="$RUNNER_TEMP/leitura.json"; V="$RUNNER_TEMP/vazio.json"; echo '{}' > "$V"
+          sleep 60 # numa versão nova, dá tempo de o site publicar
+          fim=$((SECONDS + TURNO)); falhas=0; prox=$SECONDS; n=0
+          while :; do
+            date -u '+%H:%M:%S UTC'
+            if manda "$V"; then falhas=0; else falhas=$((falhas + 1)); echo; echo "Falhou ($falhas seguidas)."; fi
+            echo
+            if [ $((n % 6)) -eq 0 ]; then
+              echo '{"falha":"o navegador não respondeu"}' > "$S"
+              env -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL ROBO_MOD="$RUNNER_TEMP/m/x.js" timeout -k 10 300 node .github/robo.mjs "$S" || true
+              manda "$S" || echo 'Leitura não enviada.'
+              echo
+            fi
+            n=$((n + 1))
+            if [ "$falhas" -ge 3 ]; then exit 1; fi
+            prox=$((prox + PASSO))
+            if [ "$prox" -ge "$fim" ]; then break; fi
+            espera=$((prox - SECONDS)); if [ "$espera" -gt 0 ]; then sleep "$espera"; fi
+          done
