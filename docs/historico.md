@@ -157,3 +157,7 @@ Commit para voltar: v252 = 6d5432b.
 
 ## Botão "Minhas" em Cotações (v254)
 Commit para voltar: v253 = b31e002.
+
+## Pedido 27 (v255): leitura cruzada no Gráfico
+Commit para voltar: v254 = 64e121c.
+- Saiu, só no Bitcoin, a frase de "Meus" ("Seus N indicadores e N médias ligados. Toque num assunto para ver um de cada vez."); nos outros ativos ela continua.

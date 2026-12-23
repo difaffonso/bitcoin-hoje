@@ -809,6 +809,25 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .tvVar>button.at{box-shadow:inset 0 0 0 2px var(--ink);border-color:var(--ink)}.tvVar>button.at span{color:var(--ink);font-weight:700}
 .pn[data-p="tempo"]{display:none}
 .tvFrase{margin:8px 0 6px;font:15px/1.35 var(--ui,system-ui);color:var(--ink)}.tvFrase:empty{display:none}
+/* v255 (pedido 27): leitura cruzada do Gráfico (só no Bitcoin); prefixo gl */
+.tvPnC{position:relative}
+.glB{margin:8px 0 6px}.glB[hidden],.glX[hidden]{display:none}
+.glC{display:flex;align-items:center;box-sizing:border-box;width:calc(100% - 52px);min-height:44px;padding:2px 0;border:0;background:transparent;color:var(--ink);font:800 26px/1.1 Gabarito,var(--ui,system-ui),sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
+.glQ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}.glQ[hidden]{display:none}
+.glQ button{box-sizing:border-box;min-width:0;min-height:56px;padding:6px 7px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font:400 12px/1.2 var(--ui,system-ui);text-align:left;cursor:pointer;touch-action:manipulation}
+.glQ span,.glQ b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.glQ span{color:var(--mut);letter-spacing:-.02em}.glQ b{margin-top:3px;font-size:16px;font-weight:700}
+.glQ b.f,.glS b.f{color:var(--nvFavT)}.glQ b.c,.glS b.c{color:var(--nvConT)}
+.glX{position:absolute;right:0;top:0;z-index:2;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.glX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tvBloco.glOff .glX svg{transform:rotate(180deg)}#tvBloco.glOff .tvAss{margin-right:50px}
+#tvBloco.cheio .glB{margin:0}
+/* escondida: o gráfico ganha a altura da leitura (na tela cheia ele já cresce sozinho) */
+#tvBloco.glOff:not(.cheio) #tvChart{height:calc(clamp(560px,120vw,840px) + 118px)}
+.tvCam .glN{position:absolute;font:700 12px/16px system-ui,sans-serif;padding:0 5px;border-radius:3px;white-space:nowrap;background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.tvCam .glR{position:absolute;width:1.5px}
+@media(max-height:500px){#tvBloco.cheio:has(.tvPn.ab) .tvLadoBt{display:none}#tvBloco.cheio .glX{top:8px;right:10px}} /* deitado, o painel cobre o gráfico: o lápis ficava em cima da conclusão */
+#glF{z-index:1010}.glS{padding:12px 0;border-top:1px solid var(--rule)}.glS h3{margin:0 0 4px;font:700 14px/1.3 Gabarito,system-ui,sans-serif;color:var(--mut)}.glS p{margin:0;font-size:16px}.glS p small{display:block;margin-top:2px;color:var(--mut)}
+.glS ul{margin:6px 0 0;padding:0;list-style:none}.glS li{display:flex;gap:8px;padding:3px 0;font-size:15px}.glS li i{flex:none;font-style:normal;font-weight:700}.glT{margin:4px 0 12px;font:800 30px/1.1 Gabarito,system-ui,sans-serif}.glP{margin:14px 0 0;font-size:14px;color:var(--mut)}
 .tvAss{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tvAss::-webkit-scrollbar{display:none}
 .tvAss button{flex:none;font:600 14px/1 var(--ui,system-ui);min-height:44px;padding:4px 15px;border:1px solid var(--rule);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .tvAss button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -1661,6 +1680,8 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
     </div>
     <div class="tvPn" id="tvPn">
       <div class="tvPnC" id="tvPnC">
+        <button type="button" class="glX" id="glX" aria-expanded="true" aria-controls="glB" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div class="glB" id="glB" role="group" aria-label="Leitura do momento" hidden><button type="button" class="glC" id="glC" data-gl="1" aria-haspopup="dialog"></button><div class="glQ" id="glQ"></div></div>
         <p class="tvFrase" id="tvFrase" aria-live="polite"></p>
         <div class="tvAss" id="tvAss" role="group" aria-label="Assunto do gráfico"></div>
         <div class="tvPnFer" id="tvPnFer"></div>
@@ -2129,6 +2150,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 <div class="nvFolha" id="nfF" hidden role="dialog" aria-modal="true" aria-labelledby="nfFT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="nfFT">Força do nível</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="nfB"></div>
+</div></div>
+<!-- v255 (pedido 27): folha da leitura cruzada do Gráfico -->
+<div class="nvFolha" id="glF" hidden role="dialog" aria-modal="true" aria-labelledby="glFT"><div class="nvFolhaC">
+  <div class="nvFolhaH"><h2 id="glFT">Leitura do Gráfico</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="glFB"></div>
 </div></div>
 <!-- ============================================================ SIMULADOR (v185) -->
 <main class="tela simW" data-tela="simulador" hidden>
@@ -3959,7 +3985,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 254. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 255. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5219,6 +5245,7 @@ try { velasTV = (() => {
   const tracos = DASH => ({lineStyle: DASH ? LW.LineStyle.Dashed : LW.LineStyle.Dotted, lineWidth: 1, axisLabelVisible: false});
   const refs = [[rsiS, 70, 1], [rsiS, 50, 0], [rsiS, 30, 1], [kS, 80, 1], [kS, 20, 1], [macdS, 0, 0]].map(([s, v, d]) => ({s, l: s.createPriceLine(Object.assign({price: v}, tracos(d)))}));
   // divergências: linhas no preço e no RSI, rótulos com marcadores
+  let glMk = [], glPL = null, glK = '', glR = null, gl4 = 0; // v255: leitura cruzada (marcas com texto, linha do nível e última leitura)
   let dvVivos = []; const mkVelas = LW.createSeriesMarkers ? LW.createSeriesMarkers(velas, []) : null, mkRsi = LW.createSeriesMarkers ? LW.createSeriesMarkers(rsiS, []) : null;
   // trava as escalas de RSI e Stoch em 0 a 100
   [rsiS, kS].forEach(s => s.applyOptions({autoscaleInfoProvider: () => ({priceRange: {minValue: 0, maxValue: 100}})}));
@@ -5343,7 +5370,7 @@ try { velasTV = (() => {
       mk.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: alta ? 'arrowUp' : 'arrowDown', size: 0.6, text: txt});
       mkR.push({time: vis[d.j], position: alta ? 'belowBar' : 'aboveBar', color: c, shape: 'circle', size: 0.4}); });
     try { wyMarcas().forEach(x => mk.push(x)); } catch (e) {} // v182
-    const ord = x => x.sort((p, q) => p.time - q.time);
+    const ord = x => x.sort((p, q) => p.time - q.time); glMk = mk.slice();
     try { mkVelas && mkVelas.setMarkers(ord(mk)); mkRsi && mkRsi.setMarkers(st.ind.rsi !== false ? ord(mkR) : []); } catch (e) {}
     poeR(r0);
     agenda();
@@ -5821,7 +5848,7 @@ try { velasTV = (() => {
     if (!el) { el = document.createElement('i'); el.style.display = 'none'; document.body.appendChild(el); }
     el.style.color = `var(${v})`; return (m[v] = getComputedStyle(el).color || '#888'); }; })();
   const liqP = (() => {
-    let req = null, R = [], T = [], escala = '';
+    let req = null, R = [], T = [], escala = '', fora = null; // fora: espaço do nome do nível da leitura (v255)
     // quando só a escala de preço muda (arrastar o eixo, escala automática), refaz também as marcações em HTML (Fibonacci, réguas, perfil de volume)
     const olhaEscala = () => { let k = ''; try { k = [velas.priceToCoordinate(1e4), velas.priceToCoordinate(1e5), larg(), alt0()].map(v => v == null ? '' : Math.round(v * 10)).join(','); } catch (e) { return; }
       if (k !== escala) { const antes = escala; escala = k; if (antes) try { agenda(); } catch (e) {} } };
@@ -5857,12 +5884,13 @@ try { velasTV = (() => {
     const barras = c => { R.forEach(([x, yy, w, hh, cor, a]) => { c.globalAlpha = a; c.fillStyle = cor; c.fillRect(x, yy, w, hh); }); c.globalAlpha = 1; };
     const textos = c => { if (!T.length) return; const ink = corCss('--ink'), bg = corCss('--bg');
       T.forEach(([x, yy, s, fs]) => { c.font = `600 ${fs}px system-ui, -apple-system, sans-serif`; const w = c.measureText(s).width + 8, hh = fs + 5;
+        if (fora && x < fora[2] && x + w > fora[0] && yy - hh / 2 < fora[3] && yy + hh / 2 > fora[1]) return;
         c.globalAlpha = .82; c.fillStyle = bg; c.beginPath(); if (c.roundRect) c.roundRect(x, yy - hh / 2, w, hh, 3); else c.rect(x, yy - hh / 2, w, hh); c.fill();
         c.globalAlpha = 1; c.fillStyle = ink; c.textBaseline = 'middle'; c.fillText(s, x + 4, yy + .5); }); };
     const vista = (z, fn) => ({zOrder: () => z, renderer: () => ({draw: alvo => alvo.useMediaCoordinateSpace(({context: c}) => { c.save(); try { fn(c); } finally { c.restore(); } })})});
     const vistas = [vista('bottom', barras), vista('top', textos)];
     return {attached: p => { req = p.requestUpdate; }, detached: () => { req = null; }, updateAllViews: () => { try { calc(); } catch (e) { R = []; T = []; } olhaEscala(); },
-      paneViews: () => vistas, pede: () => { if (req) req(); }};
+      paneViews: () => vistas, textos: () => T, pula: q => { if (String(q) !== String(fora)) { fora = q; if (req) req(); } }, pede: () => { if (req) req(); }};
   })();
   try { velas.attachPrimitive(liqP); } catch (e) {}
 
@@ -5907,16 +5935,16 @@ try { velasTV = (() => {
     // as faixas e barras de liquidação são desenhadas dentro do gráfico (liqP); aqui ficam só as notas fixas do rodapé
     try { liqP.pede(); } catch (e) {}
     const LQ = window.__LQ;
-    if (ehBTC() && st.ind.liq !== false && LQ && LQ.faixas) h = `<span class="lqn" style="top:${Math.max(0, H0 - 20)}px">Liquidação estimada · US$ em posições · só OKX · ${qd0(LQ.data)}</span>` + h;
+    if (ehBTC() && st.ind.liq !== false && LQ && LQ.faixas) h = `<span class="lqn" data-nt="1" style="top:${Math.max(0, H0 - 20)}px">Liquidação estimada · US$ em posições · só OKX · ${qd0(LQ.data)}</span>` + h;
     const HL = window.__HL;
     if (ehBTC() && st.ind.hlq !== false && HL && HL.faixas && HL.faixas.length) {
       const hh = new Date(HL.t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
-      h = `<span class="lqn" style="top:${Math.max(0, H0 - 38)}px">Liquidação na Hyperliquid · só ${HL.contas} contas grandes · ${hh}</span>` + h;
+      h = `<span class="lqn" data-nt="1" style="top:${Math.max(0, H0 - 38)}px">Liquidação na Hyperliquid · só ${HL.contas} contas grandes · ${hh}</span>` + h;
     }
     // v196: alertas discretos: sino pequeno com o preço, colado à esquerda da linha
     if (!st.oculto && (st.alrV || 'disc') === 'disc') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.id === alrSel) return; const y = yDe(a.p); if (y == null || !isFinite(y) || y < 6 || y > H0 - 6) return;
       h += `<span class="alq${a.disp ? ' tc' : ''}" style="top:${y.toFixed(1)}px">🔔 ${esc((() => { try { return fPa(a.ativo, a.p); } catch (e) { return fP(a.p); } })())}</span>`; });
-    cam.innerHTML = h;
+    cam.innerHTML = h; try { glLinha(); glNome(W, H0); } catch (e) {} // v255
     // v198: linhas de alerta escondidas: botão no gráfico para mostrar de novo
     try { const bm = $('alrMostra'), n = st.alrV === 'nao' ? alLista().filter(a => a.ativo === st.ativo && !a.o).length : 0;
       bm.hidden = !n; if (n) { bm.textContent = `🔔 ${n} alerta${n > 1 ? 's' : ''} escondido${n > 1 ? 's' : ''} · mostrar`; bm.style.bottom = (box.clientHeight - H0 + 8) + 'px'; } } catch (e) {}
@@ -6275,6 +6303,7 @@ try { velasTV = (() => {
     const cls = pc == null || Math.abs(pc) < 0.005 ? '' : pc > 0 ? 'pos' : 'neg';
     const vr = pc == null ? '' : `<span class="vr ${cls}">${sg(d)}${fP(Math.abs(d))} (${sg(pc)}${Math.abs(pc).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}%)</span>`;
     el.innerHTML = `<b>${fP(c)}</b>${vr}<small class="tvAgora">${esc(atv().curto)} agora · contra o fechamento de ontem</small>`;
+    glPinta(); // v255: a distância do nível acompanha o preço
     const l2 = $('tvLin2'); if (l2 && !cruzOn) { l2.classList.remove('cz'); l2.innerHTML = topoTxt(c); }
   }
   // quanto o ativo já caiu do topo (pedido do Diego, 05/12): maior máxima de todo o histórico carregado, contra o preço de agora.
@@ -6729,7 +6758,7 @@ try { velasTV = (() => {
   $('tvFly').addEventListener('focusin', ev => { if (ev.target.tagName === 'INPUT') setTimeout(() => { try { ev.target.select(); } catch (e) {} }, 0); });
   $('tvFxBt').addEventListener('click', () => { voltaMeus(); fxAberto = !fxAberto; fly = null; if (fxAberto) pintaInd(); pintaAbas(); });
   $('tvFxOk').addEventListener('click', () => { fxAberto = false; pintaAbas(); });
-  const ajeita = () => requestAnimationFrame(() => requestAnimationFrame(() => { legenda(); agenda(); }));
+  const ajeita = () => { glPinta(); requestAnimationFrame(() => requestAnimationFrame(() => { legenda(); agenda(); })); };
   // na tela cheia, o botão Ativo sobe para a barra de cima, ao lado dos tempos; na tela menor, volta para o lado das porcentagens
   const atvL = document.querySelector('.tvAtv'), poeAtvL = () => { try { pnArruma(); } catch (e) {} }; // v219: Ativo e ⓘ ficam sempre no topo novo (#tvCab); arruma o painel de baixo
   function abreCheia() {
@@ -6748,7 +6777,7 @@ try { velasTV = (() => {
   window.__tvCheia = {abre: () => { if (!cheio()) abreCheia(); }, fecha: fechaCheia, cheio};
   try { const tl = bloco.closest('.tela'); if (tl && !tl.hidden) requestAnimationFrame(() => { if (!tl.hidden && !cheio()) abreCheia(); }); } catch (e) {}
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cheio()) fechaCheia(); });
-  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !cheio()) return; if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); } else if (!modo && sel == null) fechaCheia(); });
+  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !cheio() || !$('glF').hidden) return; if (fly || fxAberto) { fly = null; fxAberto = false; pintaAbas(); } else if (!modo && sel == null) fechaCheia(); });
   $('tvModo').addEventListener('click', () => pintaAbas());
 
   aplicaCores(); pintaAtv(); pintaTf(); pintaMm(); pintaInd(); pintaModos(); dica(); monta(); aplicaInd(); pintaAbas(); aoVivo(st.tf); ['1D', '1W'].forEach(tf => { if (tf !== st.tf) aoVivo(tf); }); pintaVar(); varVivo();
@@ -6823,10 +6852,116 @@ try { velasTV = (() => {
     const on = ASS === 'compra' && ehBTC() && A && A.cvdD;
     cmpS.applyOptions({visible: !!on}); cmpS.setData(on ? A.cvdD.map((v, i) => v == null ? {time: vis[i]} : {time: vis[i], value: v, color: alfa(v >= 0 ? C.up : C.dn, .8)}) : []);
     if (ASS === 'compra') cvdS.applyOptions({visible: false});
-    nivLinhas(); pintaAss(); const fr = $('tvFrase'); if (fr) fr.textContent = fraseDe(ASS); pintaPn(); } catch (e) {} }
+    nivLinhas(); pintaAss(); pintaPn(); } catch (e) {} }
+  // ===== v255 (pedido 27 do Diego): LEITURA CRUZADA. Só mostra o que o faz() já calcula: zonas médias e fortes (window.__nivF), compra à vista
+  // (__resumo.cvd, o D.s do tópico "cvd") e Curto prazo (__resumo.curto). Fora do "Plano:", das combinações, do Curto prazo e do Simulador. Só no Bitcoin.
+  // Preço dentro da zona: de que lado entrou? Anda para trás nas velas até a que saiu da zona ('s' = veio de cima, 'r' = veio de baixo, null = não dá para saber).
+  function glLado(z) { const anda = (R, t0) => { for (let i = R.length - 1; i >= 0 && R[i][0] > t0; i--) { const [, o, h, l, c] = R[i];
+      if (c > z.hi) return 's'; if (c < z.lo) return 'r'; const a = h > z.hi, b = l < z.lo;
+      if (a !== b) return a ? 's' : 'r'; if (a && b) { if (o > z.hi) return 'r'; if (o < z.lo) return 's'; } } return null; };
+    const D4 = dados['4h'], ag = Date.now(); // as de 4h são mais finas; se não estão em dia, busca (no máximo a cada 10 min) e usa as diárias
+    if (ag - (D4.vivo || 0) < 15 * 6e4 && D4.rows.length) { const x = anda(D4.rows, ag - 45 * 864e5); if (x) return x; }
+    else if (ag - gl4 > 6e5) { gl4 = ag; aoVivo('4h', true).then(() => glPinta()).catch(() => {}); }
+    return anda(dados['1D'].rows, 0); }
+  const glDist = (z, p) => z.hi < p ? 1 - z.hi / p : z.lo > p ? z.lo / p - 1 : 0;
+  function glLe() { const p = ultimo(), R = window.__resumo || {}, F = window.__nivF, cv = R.cvd || null, cs = R.curto ? R.curto.s : null;
+    const v = !cv ? null : cv === 'Compradores à vista segurando' || cv === 'Compradores no comando' ? 'comprando' : cv === 'Vendedores dominando' ? 'vendendo' : cv === 'Alta sem compra à vista' ? 'fraca' : 'neutra';
+    const c = cs === 'A favor' ? 'a favor' : cs === 'Contra' ? 'contra' : cs === 'Dividido' ? 'dividido' : null;
+    const z = p > 0 && F && F.Z ? F.Z.filter(q => q.k !== 'fraca').sort((a, b) => glDist(a, p) - glDist(b, p) || b.n - a.n)[0] || null : null;
+    const o = {p, cv, v, c, z, R, d: z ? glDist(z, p) : null, lado: null, t: 'Sem dado agora', k: 'nada'}; if (!z) return o;
+    o.dentro = o.d === 0; o.lado = o.dentro ? glLado(z) : z.hi < p ? 's' : 'r'; o.perto = o.d <= LIM.nivelPerto;
+    o.nome = o.lado ? window.__nivRot(z, o.lado === 's' ? z.hi * 1.01 : z.lo * 0.99) : 'nível ' + (z.k === 'forte' ? 'forte' : 'médio');
+    // a borda que vale: a mais perto do preço; com o preço dentro, a que ele precisa passar
+    o.b = o.lado === 's' ? (o.dentro ? z.lo : z.hi) : (o.dentro ? z.hi : z.lo); o.fim = o.lado === 's' ? z.lo : z.hi;
+    if (!v || !o.lado) return o;
+    if (!o.perto) { o.k = 'meio'; o.t = 'No meio do caminho'; return o; }
+    if (v === 'comprando' && !c) return o;
+    const ap = v === 'comprando' && c !== 'contra';
+    [o.k, o.t] = o.lado === 's' ? (ap ? ['sA', 'Suporte com apoio'] : v === 'vendendo' ? ['sR', 'Suporte em risco'] : ['sT', 'Suporte em teste'])
+      : ap ? ['rA', 'Pode romper'] : v === 'vendendo' || v === 'fraca' ? ['rR', 'Pode travar aqui'] : ['rT', 'Resistência em teste'];
+    return o; }
+  const glMai = t => t[0].toUpperCase() + t.slice(1), glPc = d => pc1(Math.max(0.1, d * 100)), glOn = () => ehBTC() && st.leitF !== true;
+  // à mostra: na tela normal sempre; na tela cheia só com o painel aberto
+  const glVe = () => glOn() && (!cheio() || $('tvPn').classList.contains('ab'));
+  const glPoe = (el, h) => { if (el.__h !== h) { el.__h = h; el.innerHTML = h; } };
+  function glPinta() { try { const B = $('glB'), X = $('glX'), fr = $('tvFrase'), btc = ehBTC(), on = glOn(); if (!B) return;
+    B.hidden = !on; X.hidden = !btc; bloco.classList.toggle('glOff', btc && !on);
+    X.setAttribute('aria-expanded', String(on)); X.setAttribute('aria-label', on ? 'Esconder a leitura' : 'Mostrar a leitura');
+    const t = btc && (!on || ASS === 'meus') ? '' : fraseDe(ASS); if (fr && fr.textContent !== t) fr.textContent = t;
+    glR = on ? glLe() : null;
+    if (on) { const o = glR, q = (a, b, k) => `<button type="button" data-gl="1" aria-haspopup="dialog"><span>${esc(a)}</span><b class="${k}">${esc(b)}</b></button>`;
+      glPoe($('glC'), esc(o.t)); $('glQ').hidden = ASS !== 'meus';
+      glPoe($('glQ'), (o.z ? q(glMai(o.nome), o.dentro ? 'aqui' : 'a ' + glPc(o.d), '') : q('Nível', 'sem dado', '')) +
+        q('Compra à vista', o.v || 'sem dado', o.v === 'comprando' ? 'f' : o.v === 'vendendo' ? 'c' : '') + q('Curto prazo', o.c || 'sem dado', o.c === 'a favor' ? 'f' : o.c === 'contra' ? 'c' : '')); }
+    const k = glChave(); if (k !== glK) agenda(); } catch (e) {} } // antes de o gráfico terminar de se montar, não faz nada
+  window.__glPinta = glPinta;
+  // a linha do nível: grossa, com o preço no eixo. Outra linha com etiqueta no mesmo preço (ou a do assunto Níveis na mesma zona) = sem 2ª etiqueta
+  const glMostra = () => glR && glR.lado && glR.b > 0 && realT.length && glVe() ? glR : null;
+  function glRepete(o) { const eq = v => v > 0 && fP(v) === fP(o.b), pl = l => { try { const q = l.options(); return q.axisLabelVisible ? q.price : 0; } catch (e) { return 0; } };
+    return vivos.some(x => x.pl && eq(pl(x.pl))) || [sthPL, ...wyPL].some(l => l && eq(pl(l))) || nvPL.some(l => { const v = pl(l); return eq(v) || v >= o.z.lo && v <= o.z.hi; })
+      || [...Object.values(emaS), rpS, lthS, lthPS, ...vivos.map(x => x.s).filter(Boolean)].some(s => { try { const q = s.options(); if (!q.visible || !q.lastValueVisible) return false; const D = s.data(); for (let i = D.length - 1; i >= 0; i--) if (D[i].value != null) return eq(D[i].value); } catch (e) {} return false; }) || eq(o.p); }
+  function glChave() { const o = glMostra(); return o ? [o.b, o.lado, o.nome, C.up, C.dn, ASS].join('|') : ''; }
+  function glLinha() { const o = glMostra(), k = glChave(), rep = o ? glRepete(o) : false;
+    if (k + rep === glK + (glPL ? glPL.__r : false)) return; glK = k;
+    if (glPL) { try { velas.removePriceLine(glPL); } catch (e) {} glPL = null; } if (!o) return;
+    glPL = velas.createPriceLine({price: o.b, color: o.lado === 's' ? C.up : C.dn, lineWidth: 4, lineStyle: LW.LineStyle.Solid, axisLabelVisible: !rep, title: ''}); glPL.__r = rep; }
+  // o nome vai num espaço livre junto da linha, da direita para a esquerda; se não houver nenhum, fica só a linha com o preço
+  function glNome(W, H0) { const o = glMostra(), y = o ? yDe(o.b) : null; if (y == null || !isFinite(y) || y < 2 || y > H0 - 2) return liqP.pula(null);
+    const el = document.createElement('span'); el.className = 'glN'; el.textContent = o.nome; el.style.color = o.lado === 's' ? C.up : C.dn; el.style.visibility = 'hidden'; cam.appendChild(el);
+    const w = el.offsetWidth, h = el.offsetHeight, b0 = box.getBoundingClientRect(), O = [], nt = [], lq = [], poe = (l, t, r, b, A = O) => A.push([l - 3, t - 2, r + 3, b + 2]);
+    const dom = e => { const q = e.getBoundingClientRect(); const A = e.dataset.nt ? nt : O; if (q.width && q.height) { poe(q.left - b0.left, q.top - b0.top, q.right - b0.left, q.bottom - b0.top, A); if (A === nt) nt[nt.length - 1].e = e; } };
+    cam.querySelectorAll('span:not(.glN)').forEach(dom); box.parentNode.querySelectorAll('#tvLeg>div:first-child,#alrMostra,#alrEd,#tvCarr,.tvDxyE span,.tvDxyE b').forEach(dom); if ($('tvLadoBt')) dom($('tvLadoBt'));
+    const cx = document.createElement('canvas').getContext('2d'), larT = (s, f) => { cx.font = f; return cx.measureText(s).width; };
+    liqP.textos().forEach(([x, yy, s, fs]) => poe(x, yy - fs / 2 - 3, x + larT(s, `600 ${fs}px system-ui, sans-serif`) + 8, yy + fs / 2 + 3, lq));
+    glMk.forEach(m => { const x = ts.timeToCoordinate(m.time), i = vis.indexOf(m.time), r = DA()[st.tf].rows[i]; if (x == null || x < -80 || x > W + 80 || !r || !m.text) return; const cima = m.position === 'aboveBar', yy = yDe(cima ? r[2] : r[3]), lt = larT(m.text, '12px system-ui, sans-serif') / 2;
+      if (yy != null) poe(x - lt, cima ? yy - 40 : yy, x + lt, cima ? yy : yy + 40); });
+    // etiquetas da direita com nome (média, posição, Simulador…): a biblioteca as desloca um pouco na vertical para não se cobrirem, por isso a folga
+    const tit = (t, v) => { const q = t && v > 0 ? yDe(v) : null; if (q == null || q < -30 || q > H0 + 30) return; const a = Math.max(9, Math.min(H0 - 9, q)); poe(W - larT(t, '12px system-ui, sans-serif') - 12, a - 22, W, a + 22); };
+    const pl = l => { try { const q = l.options(); if (q.axisLabelVisible) tit(q.title, q.price); } catch (e) {} };
+    const se = s => { try { const q = s.options(); if (!q.visible || !q.lastValueVisible) return; const D = s.data(); for (let i = D.length - 1; i >= 0; i--) if (D[i].value != null) return tit(q.title, D[i].value); } catch (e) {} };
+    vivos.forEach(v => v.pl ? pl(v.pl) : se(v.s)); [sthPL, ...wyPL, ...nvPL].forEach(l => l && pl(l)); [...Object.values(emaS), rpS, lthS, lthPS].forEach(se);
+    // colado na linha primeiro; sem espaço, até 70 px dela, com um risco fino ligando os dois. Tela cheia de texto: 1º encurta as notas de rodapé
+    // da liquidação (nt); se nem assim couber, um valor escrito da liquidação sai (lq; a barra dele fica)
+    const bate = (q, l, t, r, b) => l < q[2] && r > q[0] && t < q[3] && b > q[1];
+    // 1ª tentativa também desvia das velas e da linha do preço de agora
+    const vl = []; { const yp = yDe(ultimo()), R = DA()[st.tf].rows, g = leR(); if (yp != null) poe(0, yp, W, yp, vl);
+      if (g) for (let i = Math.max(0, Math.floor(g.from)); i <= Math.min(R.length - 1, Math.ceil(g.to)); i++) { const x = ts.logicalToCoordinate(i), a = yDe(R[i][2]), b = yDe(R[i][3]); if (x != null && a != null && b != null) vl.push([x - 1, a, x + 1, b]); } }
+    for (const L of [[...O, ...nt, ...lq, ...vl], [...O, ...nt, ...lq], [...O, ...lq], O]) { const livre = (l, t, r, b) => !L.some(q => bate(q, l, t, r, b));
+      for (let k = 4; k <= 70; k += 6) for (const t of [y - h - k, y + k]) { if (t < 0 || t + h > H0) continue; const ac = t < y;
+        for (let x = W - w - 4; x >= 4; x -= 6) { if (!livre(x, t, x + w, t + h)) continue; if (k > 4 && !livre(x + w / 2 - 1, ac ? t + h : y, x + w / 2 + 1, ac ? y : t)) continue;
+          const px = [x, t, x + w, t + h]; if (nt.some(q => bate(q, ...px) && x - q[0] < 70)) continue;
+          nt.forEach(q => { if (bate(q, ...px)) q.e.style.cssText += `;max-width:${(x - q[0] - 20).toFixed(0)}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap`; });
+          liqP.pula(lq.some(q => bate(q, ...px)) ? px : null);
+          el.style.left = x.toFixed(0) + 'px'; el.style.top = t.toFixed(0) + 'px'; el.style.visibility = '';
+          if (k > 4) { const r = document.createElement('i'); r.className = 'glR'; r.style.cssText = `left:${(x + w / 2).toFixed(0)}px;top:${(ac ? t + h : y).toFixed(0)}px;height:${Math.max(0, ac ? y - t - h : t - y).toFixed(0)}px;background:${el.style.color}`; cam.appendChild(r); }
+          return; } } }
+    liqP.pula(null);
+    el.remove(); }
+  // o que levaria a outra conclusão: as mesmas regras de glLe, ditas ao contrário
+  function glMuda(o) { const m = v => milF(v), L = [], nv = o.lado === 's' ? 'suporte' : 'resistência', apoio = o.v === 'comprando' ? 'O curto prazo deixar de ser contra' : o.c === 'contra' ? 'A compra à vista passar a comprando e o curto prazo deixar de ser contra' : 'A compra à vista passar a comprando, sem o curto prazo virar contra';
+    if (o.k === 'nada') { if (!o.v) L.push('Chegar o dado de compra à vista.'); if (!o.z) L.push('Chegarem os níveis.'); else if (!o.lado) L.push('O preço sair do nível: aí dá para dizer se é suporte ou resistência.'); if (o.v && !o.c) L.push('Chegar o dado do curto prazo.'); return L; }
+    if (o.k === 'meio') return [`O preço chegar a até ${pc1(LIM.nivelPerto * 100)} de um nível médio ou forte. O mais perto é ${o.nome} em ${m(o.b)}.`];
+    if (o.k === 'sA') L.push('A compra à vista passar a vendendo: "Suporte em risco".', 'A compra à vista ficar neutra ou fraca, ou o curto prazo virar contra: "Suporte em teste".');
+    if (o.k === 'sR') L.push('A compra à vista deixar de vender: "Suporte em teste".', 'Ela passar a comprando' + (o.c === 'contra' ? ' e o curto prazo deixar de ser contra' : ', sem o curto prazo virar contra') + ': "Suporte com apoio".');
+    if (o.k === 'sT') L.push(apoio + ': "Suporte com apoio".', 'A compra à vista passar a vendendo: "Suporte em risco".');
+    if (o.k === 'rA') L.push('A compra à vista passar a vendendo ou fraca: "Pode travar aqui".', 'A compra à vista ficar neutra, ou o curto prazo virar contra: "Resistência em teste".');
+    if (o.k === 'rR') L.push('A compra à vista ficar neutra: "Resistência em teste".', 'Ela passar a comprando' + (o.c === 'contra' ? ' e o curto prazo deixar de ser contra' : ', sem o curto prazo virar contra') + ': "Pode romper".');
+    if (o.k === 'rT') L.push(apoio + ': "Pode romper".', 'A compra à vista passar a vendendo ou fraca: "Pode travar aqui".');
+    L.push(`O preço ${o.lado === 's' ? 'cair abaixo' : 'passar'} de ${m(o.fim)}: deixa de ser ${nv}.`); return L; }
+  function glAbre() { const o = glLe(), el = $('glF'), R = o.R, cu = R.curto || {}, li = (i, t) => `<li><i aria-hidden="true">${i}</i><span>${t}</span></li>`, sn = n => `${n} ${n === 1 ? 'sinal' : 'sinais'}`;
+    const z = o.z, fx = z ? (z.hi / z.lo > 1.005 ? `${milF(z.lo).replace(' mil', '')} a ${milF(z.hi)}` : milF((z.lo + z.hi) / 2)) : '', mot = z && window.__nivMot ? window.__nivMot(z, o.b, o.p).filter(q => q[0]) : [];
+    $('glFB').innerHTML = `<p class="glT">${esc(o.t)}</p>` +
+      `<section class="glS"><h3>Nível mais perto</h3><p>${z ? `<b>${esc(glMai(o.nome))}</b> em ${esc(fx)}, ${o.dentro ? 'o preço está aqui' : `a ${glPc(o.d)} do preço`}` : 'Sem dado'}</p>${mot.length ? `<ul>${mot.map(q => li(q[1] ? '✓✓' : '✓', `<b>${esc(q[2])}:</b> ${esc(q[3])}`)).join('')}</ul>` : ''}</section>` +
+      `<section class="glS"><h3>Compra à vista</h3><p>${o.v ? `<b class="${o.v === 'comprando' ? 'f' : o.v === 'vendendo' ? 'c' : ''}">${glMai(o.v)}</b>${o.cv === 'Neutro' ? ': sem lado claro' : ': ' + esc(o.cv[0].toLowerCase() + o.cv.slice(1))}` : 'Sem dado'}</p></section>` +
+      `<section class="glS"><h3>Curto prazo</h3><p>${o.c ? `<b class="${o.c === 'a favor' ? 'f' : o.c === 'contra' ? 'c' : ''}">${glMai(o.c)}</b>: ${sn(cu.nf)} a favor e ${cu.nc} contra<small>Alguns sinais pesam mais que outros.</small>` : 'Sem dado'}</p></section>` +
+      `<section class="glS"><h3>Muda se</h3><ul>${glMuda(o).map(t => li('•', esc(t))).join('')}</ul></section><p class="glP">Leitura do momento, não previsão.</p>`;
+    const fs = document.fullscreenElement; (fs && fs.contains(bloco) ? fs : document.body).appendChild(el); // na tela cheia do navegador só aparece o que está dentro dela
+    if (window.__folha) window.__folha.abre(el); }
+  $('glB').addEventListener('click', ev => { if (ev.target.closest('[data-gl]')) glAbre(); });
+  $('glX').addEventListener('click', () => { st.leitF = st.leitF !== true; salvaSt(); ajeita(); });
   $('tvAss').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !b.dataset.a) return; poeAss(b.dataset.a); });
   window.addEventListener('resumo-pronto', () => assRefaz());
-  setInterval(() => { if (naTela()) { try { if ($('tvFrase')) $('tvFrase').textContent = fraseDe(ASS); if (ASS === 'niveis') nivLinhas(); } catch (e) {} } }, 60000);
+  setInterval(() => { if (naTela()) { try { glPinta(); if (ASS === 'niveis') nivLinhas(); } catch (e) {} } }, 60000);
   // "Meus" é o padrão ao abrir o Gráfico
   document.addEventListener('tela', ev => { if (ev.detail === 'tecnica' && ASS !== 'meus') poeAss('meus'); });
   $('tvAtv').addEventListener('change', () => setTimeout(() => { if (ASS === 'compra' && !ehBTC()) poeAss('meus'); else assRefaz(); }, 0));
@@ -6843,7 +6978,7 @@ try { velasTV = (() => {
       : `<span>${esc(ASSN[ASS])} ${esc(tfC)}</span><span aria-hidden="true">${ab ? '⌄' : '⌃'}</span>`;
     B.setAttribute('aria-label', f0 ? `Ferramenta em uso: ${f0[1]}. Toque para sair dela` : `${ASSN[ASS]}, velas de ${tfC}: ${ab ? 'recolher' : 'abrir'} o painel`);
     $('tvPnSim').setAttribute('aria-pressed', String(bloco.classList.contains('simAb'))); $('tvPnSim').hidden = !ehBTC();
-    $('tvPnLin').setAttribute('aria-pressed', String(!st.oculto)); $('tvPnLin').textContent = st.oculto ? 'Linhas: escondidas' : 'Linhas: à mostra'; }
+    $('tvPnLin').setAttribute('aria-pressed', String(!st.oculto)); $('tvPnLin').textContent = st.oculto ? 'Linhas: escondidas' : 'Linhas: à mostra'; glPinta(); }
   $('tvPnBt').addEventListener('click', () => { if (modo) { fim(); dica(); return; } st.pnAb = st.pnAb !== true; salvaSt(); pintaPn(); ajeita(); });
   $('tvPnLin').addEventListener('click', () => { const o = $('tvLado').querySelector('[data-l="olho"]'); if (o) o.click(); pintaPn(); });
   $('tvPnSim').addEventListener('click', () => { if (bloco.classList.toggle('simAb')) { st.pnAb = false; salvaSt(); } try { window.__simBar && window.__simBar(); } catch (e) {} pintaPn(); ajeita(); });
@@ -7936,10 +8071,10 @@ try { (() => {
               pl: x.pl[0].toUpperCase() + x.pl.slice(1), falta: fa ? fa[0].replace(/\s*\([^)]*\)/g, '') : '',
               frase: x.on ? (x.pl[0].toUpperCase() + x.pl.slice(1)) : `Falta: ${fa ? fa[0].replace(/\s*\([^)]*\)/g, '') : ''}.`}; });
           const bar = [nFd != null && nFd <= 1 ? (nFd === 0 ? 'Fed hoje' : 'Fed amanhã') : '', nCp != null && nCp <= 1 ? (nCp === 0 ? 'CPI hoje' : 'CPI amanhã') : ''].filter(Boolean);
-          window.__resumo = {t: Date.now(), p, topo: TC && TC.acao ? TC.acao : (() => { const c = window.__ciclo ? window.__ciclo() : null; return c && (c.acao || c.pede) ? 'meio' : ''; })(), ciclo: {s: cS, k: cK}, tend: {s: tS, k: tK}, curto: {s: sS, k: sK}, planoC: c, plano: plT, sinais: UN, comb: CM,
+          window.__resumo = {t: Date.now(), p, topo: TC && TC.acao ? TC.acao : (() => { const c = window.__ciclo ? window.__ciclo() : null; return c && (c.acao || c.pede) ? 'meio' : ''; })(), ciclo: {s: cS, k: cK}, tend: {s: tS, k: tK}, curto: {s: sS, k: sK, nf: CT.filter(x => x.k === 'f').length, nc: CT.filter(x => x.k === 'c').length}, cvd: CX.cvd ? CX.cvd.s : null, planoC: c, plano: plT, sinais: UN, comb: CM,
             sup: abaixo[0] ? abaixo[0].v : null, perder: abaixo[1] ? abaixo[1].v : null, res: acima[0] ? acima[0].v : null, rp: RP && RP.v > 0 ? RP.v : null,
             fed: bar.length ? bar.join(' e ') + ': evite decidir agora' : ''};
-          try { window.__nvPinta && window.__nvPinta(); } catch (e) { console.error(e); } } catch (e) { console.error(e); }
+          try { window.__nvPinta && window.__nvPinta(); } catch (e) { console.error(e); } try { window.__glPinta && window.__glPinta(); } catch (e) { console.error(e); } } catch (e) { console.error(e); }
         }
         if (WYL) iv('wy', WYL.A ? `fase ${WYL.f} · dia ${WYL.N}` : 'sem faixa', WYL.k, WYL.W.velho ? WYL.W.hoje : null); // v182
         iv('ciclo', cS, cK); if (window.__cicAnt !== cS) { window.__cicAnt = cS; try { document.dispatchEvent(new CustomEvent('ficha-mudou')); } catch (e) {} } // v210: cor do ⓘ do BTC
@@ -9111,7 +9246,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     setTimeout(() => { try { const x = f.querySelector('.nvFolhaX'); x && x.focus({preventScroll: true}); } catch (e) {} }, 30); };
   // × (ou o botão de fechar de cada folha): volta um passo no histórico, se a folha pôs um; senão só fecha
   const xis = () => { if (!ab) return; if (empurrou) { try { history.back(); return; } catch (e) {} } fecha(true); };
-  window.addEventListener('popstate', ev => { if (window.__avVolta && window.__avVolta()) return ev.stopImmediatePropagation(); if (ab) { empurrou = false; fecha(true); } }); // v253: dentro de "Últimos avisos", volta às chaves
+  window.addEventListener('popstate', ev => { if (window.__avVolta && window.__avVolta()) return ev.stopImmediatePropagation(); if (ab) { const g = ab.id === 'glF'; empurrou = false; fecha(true); if (g) ev.stopImmediatePropagation(); } }); // v253: dentro de "Últimos avisos", volta às chaves. v255: fechar a leitura do Gráfico não refaz a tela (senão reabria a tela cheia em "Meus")
   document.addEventListener('tela', () => { if (ab) { empurrou = false; fecha(true); } });
   document.addEventListener('click', ev => { const x = ev.target.closest && ev.target.closest('.nvFolhaX,[data-fecha-folha]'); if (x && ab && ab.contains(x)) { ev.preventDefault(); xis(); } });
   document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !ab) return; const fo = document.getElementById('fichaOv'); if (fo && !fo.hidden) return; xis(); });
@@ -10963,24 +11098,25 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
  })();
 
   // ---------- v238: FORÇA DO NÍVEL: folha com as 5 fontes (Plano, Sinais e Hoje abrem por [data-nz] = começo da faixa)
+  // v255: os motivos de um nível [tem, conta 2, nome, texto], usados aqui e na folha da leitura do Gráfico
+  window.__nivMot = (z, ed, pA) => { const F = z.F, vz = F.pas ? F.pas.vezes : 0, lst = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` e mais ${a.length - n}` : '');
+    return [[!!F.pas, F.pas && F.pas.dois, 'Preço passado', F.pas ? `${vz >= 2 ? `segurou ${vz} vezes` : 'topo ou fundo aqui'}${F.pas.n.length ? ': ' + lst(F.pas.n, 3) : ''}${F.pas.dois ? '. 3 vezes ou mais contam 2.' : ''}` : 'nenhum topo ou fundo aqui'],
+      [F.med.length, false, 'Médias longas', F.med.length ? lst(F.med, 3) : 'nenhuma média longa aqui'],
+      [F.cus.length, false, 'Custo de quem tem', F.cus.length ? lst(F.cus, 3) : 'nenhum custo aqui (preço realizado, curto e longo prazo)'],
+      [F.vol.length, false, 'Volume negociado', F.vol.length ? lst(F.vol, 2) : 'fora das zonas de muito volume'],
+      [F.ord.length, false, 'Ordens esperando', F.ord.length ? lst(F.ord, 2) + '. Ordem pode ser cancelada a qualquer momento.' : Math.abs(ed / pA - 1) > 0.25 ? 'longe demais para o livro (até 25% do preço)' : 'nenhuma ordem firme aqui agora']]; };
   window.__nivAbre = lo => { const z = window.__nivDe && window.__nivDe(+lo), el = $('nfF'); if (!z || !el) return;
     const I = window.__planoIn, Rs = window.__resumo || {}, pA = I && I.p > 0 ? I.p : Rs.p, p = pl.ps || pA, s = z.hi < p, dentro = z.lo <= p && z.hi >= p;
-    const rt = dentro ? 'Preço dentro do nível' : window.__nivRot(z, p), ed = s ? z.hi : z.lo, d = (ed / p - 1) * 100, F = z.F;
+    const rt = dentro ? 'Preço dentro do nível' : window.__nivRot(z, p), ed = s ? z.hi : z.lo, d = (ed / p - 1) * 100;
     const qT = qBTC(), olh = olhoF(), usT = v => 'US$ ' + (olh ? '••••' : milS(qT * v));
     const it = (ok, dois, nome, txt) => `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? (dois ? '✓✓' : '✓') : '✗'}</i><div><b>${esc(nome)}</b><span>${esc(txt)}</span></div></li>`;
-    const lst = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` e mais ${a.length - n}` : '');
-    const vz = F.pas ? F.pas.vezes : 0;
     const fr = !s && !dentro && z.virou === 'piso' ? 'Piso que virou teto: segurou o preço vindo de cima e depois foi rompido. Na volta, costuma frear a subida.'
       : s && z.virou === 'teto' ? 'Teto que virou piso: segurou o preço vindo de baixo e depois foi rompido. Na volta, costuma segurar a queda.' : '';
     $('nfB').innerHTML = `<div class="nfCab"><div><p class="nfT ${dentro ? '' : s ? 'f' : 'c'}">${esc(rt[0].toUpperCase() + rt.slice(1))}</p>` +
       `<p class="nfS">${esc(fxS(z))}${dentro ? ' · o preço está aqui' : ` · ${nfm(Math.abs(d), Math.abs(d) < 10 ? 1 : 0)}% ${d > 0 ? 'acima' : 'abaixo'} do preço${pl.ps ? ' simulado' : ''}`}</p></div>` +
       `<b class="nfN nz${z.k}">${z.n} ${z.n > 1 ? 'motivos' : 'motivo'}</b></div>` + (fr ? `<p class="nfFr">${esc(fr)}</p>` : '') +
       '<ul class="nfL">' +
-      it(!!F.pas, F.pas && F.pas.dois, 'Preço passado', F.pas ? `${vz >= 2 ? `segurou ${vz} vezes` : 'topo ou fundo aqui'}${F.pas.n.length ? ': ' + lst(F.pas.n, 3) : ''}${F.pas.dois ? '. 3 vezes ou mais contam 2.' : ''}` : 'nenhum topo ou fundo aqui') +
-      it(F.med.length, false, 'Médias longas', F.med.length ? lst(F.med, 3) : 'nenhuma média longa aqui') +
-      it(F.cus.length, false, 'Custo de quem tem', F.cus.length ? lst(F.cus, 3) : 'nenhum custo aqui (preço realizado, curto e longo prazo)') +
-      it(F.vol.length, false, 'Volume negociado', F.vol.length ? lst(F.vol, 2) : 'fora das zonas de muito volume') +
-      it(F.ord.length, false, 'Ordens esperando', F.ord.length ? lst(F.ord, 2) + '. Ordem pode ser cancelada a qualquer momento.' : Math.abs(ed / pA - 1) > 0.25 ? 'longe demais para o livro (até 25% do preço)' : 'nenhuma ordem firme aqui agora') +
+      window.__nivMot(z, ed, pA).map(m => it(...m)).join('') +
       '</ul>' + (qT > 0 && !dentro ? `<p class="nfVt"><span>Se chegar aqui, você teria</span><b>${esc(usT(ed))}</b></p>` : '') +
       '<p class="nfLeg">forte = 3 ou mais motivos · média = 2 · fraca = 1. Preço que segurou 3 vezes ou mais conta 2. Leitura, não alvo: não muda o "Plano:".</p>';
     if (el.hidden && window.__folha) window.__folha.abre(el); };
@@ -11082,7 +11218,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 254; let ult = 0;
+(() => { const VERSAO = 255; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

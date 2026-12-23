@@ -44,3 +44,26 @@ Linhas do Simulador no Gráfico: docs/simulador.md. Ordens no Gráfico: docs/ord
 - Pedido do Diego 22/12: botão × (.tvTira, lista `tiras` junto das legendas) no canto direito de cada painel (RSI, Stoch RSI, MACD, CVD, Lucro/prejuízo realizado). Chama o mesmo trocaInd da lista e grava igual; para voltar, liga em Indicadores.
 - Posição refeita em legenda(). Só aparece em "Meus" (nos assuntos REAL existe e a vista não é a lista dele). Painel novo: acrescentar em `tiras`, na ordem dos painéis.
 - Linhas sobre o preço (médias, Bollinger etc.) seguem só pela lista.
+
+## Pedido 27 (v255): leitura cruzada, que se esconde
+- Só no Bitcoin; ações, índices e o resto ficam como antes. No lugar da frase de "Meus": conclusão (#glC) e 3 quadrinhos (#glQ: nível mais perto, Compra à vista, Curto prazo). Nos outros assuntos a conclusão fica e a frase do assunto (fraseDe) entra no lugar dos quadrinhos. Classes com prefixo gl.
+- Só mostra o que o faz() já calcula: window.__nivF, __resumo.cvd (o D.s do tópico "cvd"; null = sem dado) e __resumo.curto (nf e nc = quantos sinais a favor e contra). Não entra no "Plano:", nas combinações, no Curto prazo nem no Simulador.
+- Compra à vista: comprando (Compradores à vista segurando ou no comando), vendendo (Vendedores dominando), fraca (Alta sem compra à vista), neutra (o resto). Azul = comprando e a favor; vermelho = vendendo e contra; o resto na cor do texto.
+- Nível = zona média ou forte mais perto do preço, a até 4% (LIM.nivelPerto). Preço dentro = "aqui": glLado() anda para trás nas velas (4h se estão em dia, senão diárias) até a que saiu da zona; veio de cima = suporte, de baixo = resistência.
+
+| Nível | Compra à vista | Conclusão |
+|---|---|---|
+| Suporte | comprando e curto prazo não contra | Suporte com apoio |
+| Suporte | vendendo | Suporte em risco |
+| Suporte | o resto | Suporte em teste |
+| Resistência | comprando e curto prazo não contra | Pode romper |
+| Resistência | vendendo ou fraca | Pode travar aqui |
+| Resistência | o resto | Resistência em teste |
+| nenhum a até 4% | qualquer | No meio do caminho |
+| qualquer | sem dado (ou sem níveis) | Sem dado agora |
+
+- Linha do nível (glLinha): grossa, azul suporte, vermelha resistência, na borda mais perto do preço (com o preço dentro, na borda que ele precisa passar). Se outra linha já tem etiqueta no mesmo preço, ou a do assunto Níveis cai na mesma zona, fica sem 2ª etiqueta no eixo.
+- Nome da linha (glNome): procura espaço livre a até 70 px, com um risco fino se ficar longe. Sem espaço, encurta as notas de rodapé da liquidação ("Liquidação na Hyper…"); em último caso, um valor escrito da liquidação sai (a barra fica). Texto novo sobre o preço: acrescentar aos obstáculos dessa função.
+- Tocar na conclusão ou num quadrinho abre a folha #glF (glAbre): motivos do nível (window.__nivMot, os mesmos da folha #nfF), compra à vista, curto prazo, "Muda se" (glMuda). Fechar essa folha não refaz a tela: o popstate das folhas para ali (senão reabria a tela cheia em "Meus").
+- Setinha #glX esconde e levanta: st.leitF em btc-grafico-v1 (padrão aberta). Escondida, somem conclusão, quadrinhos, frase e linha do nível, e o gráfico ganha 118 px na tela normal.
+- Tela cheia: a leitura fica no alto do #tvPn; painel fechado = nada dela, nem a linha. Deitada com o painel aberto, a aba do lápis some (ficava em cima da conclusão).
