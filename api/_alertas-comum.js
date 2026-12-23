@@ -53,10 +53,13 @@ const limpaSub = s => ({endpoint: s.endpoint, keys: {p256dh: s.keys.p256dh, auth
 // motivo de um envio recusado, como o serviço de aviso devolve (ex.: "403 BadJwtToken"); sem dados do aparelho
 function motivo(er) { let r = ''; try { r = JSON.parse(er.body).reason || ''; } catch (x) { r = String(er && er.body || er && er.message || '').slice(0, 60); }
   return ((er && er.statusCode ? er.statusCode + ' ' : '') + r).replace(/[^\w .:-]/g, '').trim().slice(0, 80) || 'sem resposta'; }
+// a Apple só aceita topic que seja base64url de verdade: "teste", "regra-fim" e "regra-limpeza" (sobra 1 letra depois dos grupos de 4) davam
+// 400 BadWebPushTopic e o aviso não saía. O resumo tem sempre 32 letras válidas; a mesma tag dá sempre o mesmo topic.
+const topico = tag => crypto.createHash('sha256').update(String(tag || 'alerta')).digest('base64url').slice(0, 32);
 async function avisa(e, sub, dados) {
   return webpush.sendNotification(sub, JSON.stringify(dados), {
     vapidDetails: {subject: 'https://bitcoin-hoje-inky.vercel.app', publicKey: e.vapid.pub, privateKey: e.vapid.priv},
-    TTL: 6 * 3600, urgency: 'high', topic: String(dados.tag || 'alerta').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'alerta'});
+    TTL: 6 * 3600, urgency: 'high', topic: topico(dados.tag)});
 }
 
 // v253: manda para o aparelho e, se saiu, guarda nos últimos avisos. Não grava: quem chama grava depois, uma vez só
