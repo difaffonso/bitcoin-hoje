@@ -3929,7 +3929,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 250. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 251. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -10195,9 +10195,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // ---------- desenho: peças
   const NV = () => window.__nvK || null;
   const medidor = m => { const x = m.X, L = 20, H = 100, pc = v => Math.max(0, Math.min(100, (v - L) / (H - L) * 100)), a = pc(x.topoRec), b = pc(x.rsiMAlto), r = m.rsi;
-    return `<div class="trRsi"><div class="trLn"><span>RSI mensal <b>${r == null ? '–' : nf(r)}</b></span><span>${r == null ? 'sem dado agora' : T_RSI[m.zona]}</span></div>` +
+    return `<div class="trRsi"><div class="trLn"><span>RSI mensal <b>${r == null ? '–' : nf(r)}</b>: ${r == null ? 'sem dado agora' : T_RSI[m.zona]}</span></div>` +
       `<div class="trTk" role="img" aria-label="RSI mensal ${r == null ? 'sem dado' : nf(r) + ', ' + T_RSI[m.zona]}"><i class="z1" style="width:${a}%"></i><i class="z2" style="left:${a}%;width:${b - a}%"></i><i class="z3" style="left:${b}%;right:0"></i>${r == null ? '' : `<i class="pt" style="left:${pc(r).toFixed(1)}%"></i>`}</div>` +
-      `<div class="trTc" aria-hidden="true"><span style="left:${a}%">${x.topoRec}</span><span style="left:${b}%">${x.rsiMAlto}</span></div></div>`; };
+      `<div class="trTc" aria-hidden="true"><span style="left:${a / 2}%">fundo</span><span style="left:${(100 + b) / 2}%">topo</span><span style="left:${a}%">${x.topoRec}</span><span style="left:${b}%">${x.rsiMAlto}</span></div></div>`; };
   const barra = (a, b, fr, cor) => `<div class="trBr"><div class="trLn"><span>${a}</span><span>${b}</span></div><div class="trBb"><i style="width:${Math.max(0, Math.min(100, fr * 100)).toFixed(1)}%;background:${cor}"></i></div></div>`;
   // régua simples (na janela, vender, recomprar): linhas {v, b, t, s: cheia, f: forte, ap, nt: texto embaixo}, etiqueta no preço
   const regua = (box, LN, p, N, C) => { const W = box.clientWidth, H = box.clientHeight, yT = 44, yB = H - 34, L = Math.log, vs = LN.map(l => l.v).concat([p]);
@@ -10973,7 +10973,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 250; let ult = 0;
+(() => { const VERSAO = 251; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

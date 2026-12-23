@@ -463,3 +463,7 @@ Commit para voltar: v249 = 944da55.
 - e.regra.fx = {ate, alto, muito}: faixas guardadas no servidor, trocadas só quando outra alta termina, porque a série de lá é curta (2000 dias, preço realizado de 1500) e não refaz a alta antiga para sempre.
 - "Atenção agora": o mesmo item, com o preço ao vivo, enquanto estiver no vermelho.
 - Sobre a frase do rodapé: com o corte de +50%, desde 2012 o preço estava mais alto 30/90/180 dias depois em 56/58/63% dos dias; só na alta de 2023 a 2025 foi 30/30/12%.
+
+## Ajuste do medidor do RSI mensal (v251)
+Commit para voltar: v250 = 72e2199.
+- Pedido do Diego 22/12: "zona de fundo" (do RSI de agora, 39) ficava à direita, em cima do vermelho do 70, e parecia falar dele. Agora a leitura vem junto do número ("RSI mensal 39: zona de fundo") e a barra tem "fundo" e "topo" embaixo das pontas. Cortes e regra iguais.
