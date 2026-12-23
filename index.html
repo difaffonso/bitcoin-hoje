@@ -310,11 +310,11 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 /* v222: Cotações */
 .cq{box-sizing:border-box;min-height:calc(100vh - var(--mbH));min-height:calc(100dvh - var(--mbH));padding:calc(env(safe-area-inset-top,0px) + 4px) 12px 12px;background:var(--nvEx);color:var(--nvTi);font-family:Gabarito,system-ui,sans-serif}
 .cq .nvCab{padding-left:4px}
-.cqCab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 4px 0}
+.cqCab{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}.cqFil[hidden]{display:none}
 .cqConta{margin:0;font:800 28px/36px Gabarito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.cqConta span{display:block}.cqConta .f{color:var(--nvFavT)}.cqConta .c{color:var(--nvConT)}
+.cqConta{display:flex;gap:16px;padding:0 4px}.cqConta .f{color:var(--nvFavT)}.cqConta .c{color:var(--nvConT)}
 .cqVis{display:flex;gap:6px}.cqVis .nvPl{width:82px}
-.cqFil{display:flex;gap:6px;margin:12px 0}.cqFil .nvPl{flex:1;min-width:0;padding:0 6px}.cqFil .cqOrd{flex:none;width:44px;padding:0}
+.cqFil{display:flex;gap:6px;margin:0 0 12px}.cqFil .nvPl{flex:1;min-width:0;padding:0 6px}.cqFil .cqOrd{flex:none;width:44px;padding:0}
 .cqMapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 @media(max-width:359px){.cqMapa{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cqQ{height:84px;min-width:0;box-sizing:border-box;padding:0 2px;border:3px solid transparent;border-radius:14px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
@@ -358,7 +358,7 @@ html.folhaOn,html.folhaOn body{overflow:hidden}
 .cqR .pp span{display:block;font:700 15px/19px Gabarito,system-ui,sans-serif}
 .cqR .fi{width:44px;flex:none}
 /* v232 (pedido 14): Momento em Cotações */
-.cqVis .nvPl{width:auto;min-width:62px;padding:0 11px}
+.cqVis .nvPl{flex:1 1 auto;width:auto;min-width:62px;padding:0 11px}
 @media(max-width:400px){.cqConta{font-size:24px;line-height:32px}.cqVis{gap:4px}.cqVis .nvPl{padding:0 9px;font-size:15px}}
 .moFr{margin:2px 4px 10px;font:700 17px/22px Gabarito,system-ui,sans-serif;color:var(--nvTi);min-height:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .moL{display:flex;flex-direction:column}
@@ -2152,7 +2152,7 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 <section class="cq" id="cqN" aria-label="Cotações">
   <header class="nvCab"><h1>Cotações</h1><button type="button" class="nvIc" id="cqEdita" aria-label="Editar lista" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/></svg></button></header>
   <div class="cqCab"><p class="cqConta" aria-live="polite"><span class="f" id="cqSobe"></span><span class="c" id="cqCai"></span></p>
-    <div class="cqVis" role="group" aria-label="Ver como"><button type="button" class="nvPl" data-v="m" aria-pressed="true">Mapa</button><button type="button" class="nvPl" data-v="l" aria-pressed="false">Lista</button><button type="button" class="nvPl" data-v="r" aria-pressed="false">Momento</button></div></div>
+    <div class="cqVis" role="group" aria-label="Ver como"><button type="button" class="nvPl" data-v="m" aria-pressed="true">Mapa</button><button type="button" class="nvPl" data-v="l" aria-pressed="false">Lista</button><button type="button" class="nvPl" data-v="r" aria-pressed="false">Momento</button><button type="button" class="nvPl" data-v="p" aria-pressed="false">Minhas</button></div></div>
   <div class="cqFil" role="group" aria-label="Mostrar"><button type="button" class="nvPl" data-f="t" aria-pressed="true">Tudo</button><button type="button" class="nvPl" data-f="a" aria-pressed="false">Ações</button><button type="button" class="nvPl" data-f="i" aria-pressed="false">Índices</button><button type="button" class="nvPl" data-f="c" aria-pressed="false">Cripto</button>
     <button type="button" class="nvPl cqOrd" id="cqOrd" aria-pressed="false" aria-label="Ordenar pela maior alta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h4"/></svg></button></div>
   <div class="cqMapa" id="cqMapa"></div>
@@ -3959,7 +3959,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 253. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 254. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -8095,6 +8095,9 @@ try { (() => {
     if (s === 'BTC') { const q = (num(d.ledger) || 0) + (num(d.qf) || 0); return q > 0 ? {s, q, olho} : null; }
     const a = ACOES.find(x => x.s === s), q = a ? num(d[a.k]) || 0 : 0; if (!(q > 0)) return null;
     return {s, nome: a.nome, q, pm: num(d[a.k + 'Pm']), olho, ordens: d.ordens.filter(o => o.a === s).map(o => ({t: o.t === 'venda' ? 'venda' : 'compra', p: num(o.p)})).filter(o => o.p > 0)}; };
+  // v254: tudo o que tem posição aberta, para "Minhas" em Cotações; este módulo pode montar depois de Cotações, então avisa quando ficou pronto
+  window.__posTem = () => ['BTC', ...ACOES.map(a => a.s)].filter(s => window.__posAtivo(s));
+  setTimeout(() => document.dispatchEvent(new Event('posicao-mudou')), 0);
   // rótulos de uma faixa em até 2 linhas, sem se sobrepor: [{x, t, k (classe), a: 'm'|'s'|'e', f (fonte)}] → [{x0, linha}]
   const poeRot = (R, W) => { const L = [[], []];
     R.map(r => { const w = largP(r.t, r.f); let x0 = r.a === 's' ? r.x : r.a === 'e' ? r.x - w : r.x - w / 2; x0 = Math.max(0, Math.min(W - w, x0)); return Object.assign(r, {w, x0}); })
@@ -9234,7 +9237,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const grupo = x => x.t === 'cripto' ? 'c' : x.fx || IND[x.c] ? 'i' : 'a'; // câmbio entra em Índices
   const rot = x => x.t === 'cripto' ? (/^USD[TC]$/.test(x.q) ? x.base : x.base + '/' + x.q) : x.c === 'SPX' ? 'S&P 500' : x.c;
   const nomeP = (x, q) => x.t === 'cripto' && /^USD[TC]$/.test(x.q) ? (NOMEC[x.base] || x.base) : nomeDe(x, q) || rot(x);
-  let vista = (v => v === 'l' || v === 'r' ? v : 'm')(ler('btc-cot-vista-v1', 'm')), filtro = 't', ordAlta = false, marcado = null;
+  let vista = (v => v === 'l' || v === 'r' || v === 'p' ? v : 'm')(ler('btc-cot-vista-v1', 'm')), filtro = 't', ordAlta = false, marcado = null;
   let buscou = 0, falhou = false, jaCotou = false;
   const R0 = document.documentElement, escuroQ = () => R0.dataset.theme === 'dark' || (R0.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   // cor do quadrado: cinza misturado com azul (sobe) ou vermelho (cai), mais forte quanto maior a variação, cheia perto de 3%; texto escuro ou claro, o que contrastar mais
@@ -9279,7 +9282,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     poeTx(pb, q ? nf(q.p, casas(x, q.p)) : 'sem cotação'); pb.style.color = velho ? 'light-dark(#43506B,#B4C2DB)' : '';
     poeTx(ps, v == null ? '' : pct(v)); ps.className = kDe(v);
     const fb = n.r.querySelector('.cqFi'); if (fb) { const k = 'cqFi' + (seloFi(x) ? ' ' + seloFi(x) : ''); if (fb.className !== k) fb.className = k; } };
-  const visiveis = () => { let V = lista.map(tipo).filter(x => filtro === 't' || grupo(x) === filtro);
+  // v254 (pedido do Diego 23/12): "Minhas" = o Mapa só com o que tem posição aberta em Minha posição, na ordem da lista (sem filtro)
+  const ehMapa = () => vista === 'm' || vista === 'p';
+  const visiveis = () => { if (vista === 'p') return lista.map(tipo).filter(x => posDe(x)); let V = lista.map(tipo).filter(x => filtro === 't' || grupo(x) === filtro);
     if (ordAlta) V = V.slice().sort((a, b) => { const va = vDe(a.c), vb = vDe(b.c); return (vb == null ? -1e9 : vb) - (va == null ? -1e9 : va); }); // sem cotação no fim
     return V; };
   // v227 (pedido do Diego 20/12): Projeção só em ativo com posição aberta (Minha posição). BTC → régua do Plano; ação → folha #pjF.
@@ -9323,9 +9328,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   $('pjVolta').addEventListener('click', () => { pj.ps = null; $('pjDig').value = ''; pjSim(); try { $('pjIn').focus(); } catch (e) {} });
   $('pjDig').addEventListener('input', () => { if (!pj.pa) return; let t = $('pjDig').value.trim().replace(/[^\d.,]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
     const v = parseFloat(t); pj.ps = isFinite(v) && v > 0 ? v : null; pjSim(); });
-  document.addEventListener('posicao-mudou', () => { try { painel(); if (!$('pjF').hidden && pj.x) { const pa = posDe(pj.x); if (pa) { pj.pa = pa; pjPinta(); } } } catch (e) {} });
+  document.addEventListener('posicao-mudou', () => { try { if (vista === 'p') pinta(); else painel(); if (!$('pjF').hidden && pj.x) { const pa = posDe(pj.x); if (pa) { pj.pa = pa; pjPinta(); } } } catch (e) {} });
   function painel() { const pn = $('cqPn'), c = marcado, V = visiveis(), x = c && V.find(y => y.c === c);
-    if (vista !== 'm' || !x) { pn.hidden = true; return; }
+    if (!ehMapa() || !x) { pn.hidden = true; return; }
     const q = ult[c], v = vDe(c), e = extDe(c);
     poeTx($('cqPnN'), nomeP(x, q)); poeTx($('cqPnP'), q ? nf(q.p, casas(x, q.p)) : 'sem cotação'); poeTx($('cqPnV'), v == null ? '' : pct(v)); $('cqPnV').className = kDe(v);
     poeH($('cqPnS'), [e ? extH(x, e) : '', q && q.atraso ? '<span>com atraso</span>' : '', q && q.tm ? `<span>cotação ${esc(hora(q.tm))}</span>` : ''].filter(Boolean).join(''));
@@ -9344,12 +9349,16 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     $('cqOrd').setAttribute('aria-pressed', ordAlta ? 'true' : 'false'); $('cqOrd').hidden = vista === 'r'; $('cqMo').hidden = vista !== 'r'; // v232: Momento tem a ordem própria
     [...NOS.keys()].forEach(c => { if (!lista.includes(c)) { const n = NOS.get(c); n.q.remove(); n.r.remove(); NOS.delete(c); } });
     if (marcado && !lista.includes(marcado)) marcado = null;
-    $('cqMapa').hidden = vista !== 'm'; $('cqL').hidden = vista !== 'l';
+    $('cqMapa').hidden = !ehMapa(); document.querySelector('.cqFil').hidden = vista === 'p'; $('cqL').hidden = vista !== 'l';
     if (vista === 'r') { $('cqVz').hidden = true; try { moPinta(V); } catch (e) { console.error(e); } }
-    else { const box = vista === 'm' ? $('cqMapa') : $('cqL'), quer = V.map(x => no(x.c)[vista === 'm' ? 'q' : 'r']);
+    else { const box = ehMapa() ? $('cqMapa') : $('cqL'), quer = V.map(x => no(x.c)[ehMapa() ? 'q' : 'r']);
       [...box.children].forEach(el => { if (!quer.includes(el)) el.remove(); });
       quer.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
-      V.forEach(x => atu(x.c)); $('cqVz').hidden = V.length > 0; }
+      V.forEach(x => atu(x.c));
+      let av = V.length ? '' : 'Nenhum ativo neste filtro.';
+      if (vista === 'p') { const T = window.__posTem ? window.__posTem() : null, fora = T ? T.filter(s => !V.some(x => simPos(x) === s)) : [];
+        av = !T ? 'Carregando a sua posição…' : !T.length ? 'Nenhuma posição anotada. Anote em Explorar, Minha posição.' : fora.length ? `Fora da lista de Cotações: ${fora.join(', ')}. Para ver aqui, adicione no lápis.` : ''; }
+      poeTx($('cqVz'), av); $('cqVz').hidden = !av; }
     painel();
     const lidos = lista.map(c => ult[c] && ult[c].lido).filter(Boolean), t = lidos.length ? Math.max(...lidos) : 0;
     const faltam = lista.filter(c => !ult[c] || Date.now() - (ult[c].lido || 0) > 10 * 60000);
@@ -11073,7 +11082,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 253; let ult = 0;
+(() => { const VERSAO = 254; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

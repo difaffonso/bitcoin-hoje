@@ -487,3 +487,9 @@ Commit para voltar: v252 = 6d5432b.
 - Rodapé do quadro "Distância das médias": agora diz 3 de cada 10 (30% em 90 dias na alta de 2023 a 2025).
 - Correção 22/12 (só servidor, sem mudar VERSAO): topic do Web Push = resumo da tag em base64url, 32 letras (topico em _alertas-comum). Com a tag crua, a Apple recusava "teste", "regra-fim" e "regra-limpeza" (400 BadWebPushTopic). Nunca mandar a tag crua como topic.
 - alertas.yml em turnos (22/12, pedido do Diego): o GitHub só rodava a cada ~5 h. Cada execução fica ligada 5 h 45 min e checa a cada 10 min; o agendamento do meio espera na fila (concurrency) e assume no fim. 3 falhas seguidas encerram o turno com erro. Mudar o alertas.yml inicia um turno novo, mas ele espera o atual acabar (para valer já: Cancel workflow no atual).
+
+## Botão "Minhas" em Cotações (v254)
+Commit para voltar: v253 = b31e002.
+- Pedido do Diego 23/12: 4º botão, ao lado de Mapa, Lista e Momento (data-v="p"; btc-cot-vista-v1 aceita 'p'). É o Mapa só com o que tem posição aberta em Minha posição (posDe), na ordem da lista; "sobem/caem" conta só esses. Os filtros somem nesta vista. Só leitura: nunca mexe em cotacoes-lista-v1.
+- window.__posTem() = símbolos com posição (BTC + ACOES). O módulo da Posição pode montar depois de Cotações: dispara 'posicao-mudou' quando fica pronto. Posição fora da lista de Cotações aparece num aviso embaixo.
+- "sobem" e "caem" agora na mesma linha, com os 4 botões embaixo na largura toda.
