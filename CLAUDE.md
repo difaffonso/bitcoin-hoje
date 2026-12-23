@@ -467,3 +467,9 @@ Commit para voltar: v249 = 944da55.
 ## Ajuste do medidor do RSI mensal (v251)
 Commit para voltar: v250 = 72e2199.
 - Pedido do Diego 22/12: "zona de fundo" (do RSI de agora, 39) ficava à direita, em cima do vermelho do 70, e parecia falar dele. Agora a leitura vem junto do número ("RSI mensal 39: zona de fundo") e a barra tem "fundo" e "topo" embaixo das pontas. Cortes e regra iguais.
+
+## × nos painéis de indicador (v252)
+Commit para voltar: v251 = 9be1f8a.
+- Pedido do Diego 22/12: botão × (.tvTira, lista `tiras` junto das legendas) no canto direito de cada painel (RSI, Stoch RSI, MACD, CVD, Lucro/prejuízo realizado). Chama o mesmo trocaInd da lista e grava igual; para voltar, liga em Indicadores.
+- Posição refeita em legenda(). Só aparece em "Meus" (nos assuntos REAL existe e a vista não é a lista dele). Painel novo: acrescentar em `tiras`, na ordem dos painéis.
+- Linhas sobre o preço (médias, Bollinger etc.) seguem só pela lista.

@@ -640,6 +640,9 @@ footer{font-size:14px;color:var(--mut)}
 .alrEdV{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--rule);font-size:13px;color:var(--mut)}#alrEd .alrEdV button{min-height:34px;font-size:13px}#alrEd .alrEdV button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.alrEdD{margin:6px 0 0;font-size:12.5px;color:var(--mut)}
 #tvLeg div{position:absolute;left:8px;font:12.5px/1.35 system-ui,sans-serif;color:var(--mut);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:4px;max-width:calc(100% - 90px);display:flex;flex-wrap:wrap;gap:2px 10px}
 #tvLeg b{color:var(--ink);font-weight:600}
+/* v252: × em cada painel de indicador */
+.tvTira{position:absolute;z-index:3;width:30px;height:30px;padding:0;border:1px solid var(--rule);border-radius:8px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);font:400 20px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tvTira[hidden]{display:none}.tvTira::before{content:"";position:absolute;inset:-3px -7px -11px}
 #tvLeg .selo{flex-basis:100%;color:#8a5a00;background:#fff1cc;border-radius:3px;padding:0 5px;font-weight:600}
 #tvLeg .selo.vivo{color:#1d6b3a;background:#dff3e6}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #tvLeg .selo{color:#ffd47a;background:#4a3600}:root:not([data-theme=light]) #tvLeg .selo.vivo{color:#9be0b2;background:#123d23}}
@@ -3929,7 +3932,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 251. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 252. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6144,6 +6147,10 @@ try { velasTV = (() => {
 
   // legenda de cada painel (valores da vela sob o cursor, ou da última)
   const legs = [0, 1, 2, 3, 4, 5].map(() => { const d = document.createElement('div'); legBox.appendChild(d); return d; });
+  // v252: × no canto de cada painel (RSI, Stoch…): o mesmo que desligar na lista de indicadores. Nos assuntos não aparece (a vista não é a lista do Diego)
+  const tiras = [['rsi', 'RSI 14'], ['stoch', 'Stoch RSI'], ['macd', 'MACD'], ['cvd', 'CVD'], ['nrpl', 'Lucro/prejuízo realizado']].map(([k, nome]) => { const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tvTira'; b.dataset.k = k; b.hidden = true; b.textContent = '×'; b.setAttribute('aria-label', 'Tirar ' + nome + ' do gráfico'); box.parentNode.appendChild(b);
+    b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); if (REAL || st.ind[k] === false) return; trocaInd({target: b}); dica(nome + ' saiu do gráfico. Para voltar, ligue em Indicadores.'); }); return b; });
   const sw = c => `<i style="background:${c}"></i>`;
   function selo() {
     const v = DA()[st.tf].vivo, c = VELAS._capturado_em ? new Date(VELAS._capturado_em) : null;
@@ -6178,7 +6185,9 @@ try { velasTV = (() => {
     { const N = window.__nrpl, v = nrplV[i], dN = N && N.d ? ' (último dado ' + N.d.slice(8, 10) + '/' + N.d.slice(5, 7) + ')' : '';
       legs[5].innerHTML = !ehBTC() ? `<span>Lucro/prejuízo realizado <b>só no Bitcoin</b></span>` : !(N && N.S) ? `<span>Lucro/prejuízo realizado <b>sem dado</b> (${esc(N && N.est || 'buscando')})</span>`
         : `<span>${sw(alfa(v != null && v < 0 ? C.dn : C.up, .8))}Lucro/prejuízo realizado <b${v != null ? ` style="color:${v < 0 ? C.dn : C.up}"` : ''}>${v == null ? '–' : fNb(v)}</b>${dN}</span>`; }
-    let top = 0; legs.forEach((d, k) => { d.style.top = (top + 4) + 'px'; try { top += chart.paneSize(k).height + 1; } catch (e) { top += 0; } });
+    let top = 0; legs.forEach((d, k) => { d.style.top = (top + 4) + 'px'; let h = 0; try { h = chart.paneSize(k).height; } catch (e) {}
+      const b = tiras[k - 1]; if (b) { b.hidden = !!REAL || d.style.display === 'none' || h < 34; if (!b.hidden) { let e = 60; try { e = chart.priceScale('right').width(); } catch (x) {} b.style.top = (top + 4) + 'px'; b.style.right = (e + 6) + 'px'; d.style.maxWidth = `calc(100% - ${e + 56}px)`; } }
+      top += h ? h + 1 : 0; });
   }
   chart.subscribeCrosshairMove(par => legenda(par.logical != null ? Math.round(par.logical) : null));
   new ResizeObserver(() => requestAnimationFrame(() => { if (!vistaOk && box.clientWidth > 0) ajustaVista(); legenda(); agenda(); })).observe(box);
@@ -10973,7 +10982,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 251; let ult = 0;
+(() => { const VERSAO = 252; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
