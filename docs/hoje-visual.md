@@ -14,7 +14,7 @@ A zona de venda do Hoje é 90% do topo histórico (v245). Nomes antigos: desde a
 - Regra (v237): seta só para direção de preço; a favor/contra usa ponto azul/vermelho.
 - Sinais: #sgN com bolhas (v229: tamanho = faz parte de combinação ligada, ver Pedido 12), toque = frase + "ver mais"; botões de combinação desenham anéis e linhas. Sanfona "Ver lista" #sgVer com #lgC, #sgC, #sgLth, #sgS; data-alvo antigos abrem ela.
 - Plano: régua log (#plN) com faixas, suporte, "se perder", etiqueta do preço; controle "E se o preço mudar?" (#plIn) só simula; #plVolta "Voltar ao preço de agora". Abaixo: Minha posição (#posAt), movidos do Início.
-- Explorar: 8 cartões de números + "Todas as telas" (15 links); rodapé #fresco com "Versão N." fica no fim do Explorar.
+- Explorar: ver Pedido 29 (v257). Rodapé #fresco com "Versão N." fica no fim do Explorar.
 - v217 também: SGID 'Preço realizado' → sgReal; corrigido iv('tend'/'curto'/'cx') que estava preso num comentário (o Índice volta a mostrar esses valores).
 
 ## Pedido 8 (v218–v220): escuro, Gráfico novo e fichas
@@ -26,7 +26,7 @@ A zona de venda do Hoje é 90% do topo histórico (v245). Nomes antigos: desde a
 ## Pedido 13 (v231): números extras na tela Hoje
 - Botão #hjNumBt (ícone de controles, "Números na tela") em #hjTopo, entre o do gráfico e o sino. Abre #hjNum (mesmo quadro do sino: .nvSino/.nvSinoC, ×, Esc, toque fora; foco volta ao botão) com 3 chaves (.hjSw, 56 px): Custo de longo prazo, Custo de curto prazo, Ordens esperando, cada uma com o valor de agora (custos com a data do dado; sem dado: "sem dado agora").
 - Chave nova btc-hoje-num-v1 = {lth, sth, ord} (dado do Diego, entra na cópia de segurança; começam desligadas). Ligar/desligar repinta na hora (pintaHoje).
-- Dados só de window.__lth.v, window.__sth.v e window.__livro (compra mais próxima abaixo e venda mais próxima acima do preço, a mesma escolha do cartão "Ordens esperando" do Explorar; texto por __livroFx). pubSth, pubLth e a busca do livro chamam __nvPinta.
+- Dados só de window.__lth.v, window.__sth.v e window.__livro (compra mais próxima abaixo e venda mais próxima acima do preço, texto por __livroFx). pubSth, pubLth e a busca do livro chamam __nvPinta.
 - No gráfico (script "telas", pintaHoje): rótulos 600 15px na cor do texto da faixa ("longo prazo X mil", "curto prazo X mil", "compra/venda esperando A–B mil" no meio da faixa) com risquinho de 14 px na borda esquerda na altura exata. Fora da escala: "↑"/"↓" na borda de cima/baixo, sem mudar lo/hi. Desviam da linha, do preço grande, do ponto de agora e dos outros rótulos (lugar()); deslocam até 24 px; sem lugar, somem (ordem de prioridade: longo, curto, compra, venda). "custo médio" e "vender" não mudaram (livre() igual). Sem dado: nada desenhado. Ligados entram no aria-label.
 - Tudo desligado = SVG idêntico à v230 (conferido). Só leitura: não entra no "Plano:", combinações, Curto prazo nem Simulador.
 
@@ -36,3 +36,10 @@ A zona de venda do Hoje é 90% do topo histórico (v245). Nomes antigos: desde a
 - Sempre começa fechada ao abrir o app: window.__leAb só na memória da sessão, sem localStorage. Toque alterna e chama __nvPinta (o gráfico se reajusta ao novo tamanho do painel).
 - 1 visível: .um, mostra a linha direto, sem cabeçalho. 0: #hjLe escondido.
 - CSS prefixo hjLe.
+
+## Pedido 29 (v257): Explorar é o lugar de achar tudo
+- De cima para baixo: título e tema; busca #idxQ (17 px, para o iPhone não dar zoom; × #exQX); 4 atalhos #exA; 10 temas #idxS; link "De onde vêm os dados" (Fontes); rodapé. Digitando, atalhos e temas somem e entram os resultados (#exR ou #idxNada). Dados e regras: docs/indice.md.
+- Letras: pergunta 700 18px --nvTi; conclusão 600 16px (.az --nvFavT, .vm --nvConT, neutra --nvTi); nome 600 16px; valor 700 16px; texto menor 14px --exM (claro #44506B, escuro #B4C0DA). Cartões --nvCard, linhas de 56 px ou mais.
+- Regra: cor só quer dizer a favor ou contra. Em botão e link, definir color e -webkit-text-fill-color no próprio e nos textos dentro dele (o Safari do iPhone usa cor própria). Nada de opacity em texto.
+- Contraste medido pela cor calculada: menor 6,1 no escuro e 6,5 no claro; perguntas 13,5 e 16,9.
+- CSS com prefixo ex. A pílula .idxVolta fica acima do menu de baixo (--mbH).

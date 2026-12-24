@@ -264,16 +264,49 @@ button.nzB{width:100%;min-height:44px;border:0;border-top:1px solid var(--rule);
 #plVolta{position:relative;flex:none;height:36px;padding:0 14px;border:2px solid #FFFFFF;border-radius:18px;background:transparent;color:#FFFFFF;font:600 14px/1 Gabarito,system-ui,sans-serif;cursor:pointer}
 /* Explorar */
 .ex{background:var(--nvEx);color:var(--nvTi);height:auto;min-height:calc(100vh - var(--mbH));min-height:calc(100dvh - var(--mbH));overflow:visible;padding:calc(env(safe-area-inset-top,0px) + 62px) 20px 24px}
-.exG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.exT{box-sizing:border-box;min-height:128px;min-width:0;padding:14px 16px;border-radius:18px;background:var(--nvCard);color:var(--nvTi);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-.exT span{font:400 15px/18px Gabarito,system-ui,sans-serif}
-.exT b{font:800 24px/26px Gabarito,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--nvTi)}
-.exT b.f{color:var(--nvFavT)}.exT b.c{color:var(--nvConT)}
-.exT svg{display:block;width:100%;height:36px}
-.exH{font:700 18px/1.2 Gabarito,system-ui,sans-serif;margin:24px 0 10px}
-.exB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.exB a{min-height:48px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid var(--nvTi);border-radius:24px;color:var(--nvTi);text-decoration:none;font:600 15px/1.1 Gabarito,system-ui,sans-serif;text-align:center}
-.ex p.fresco,.ex #fresco{color:var(--nvTi);font:400 14px/1.45 Gabarito,system-ui,sans-serif;margin:22px 0 0}
+/* v257 (pedido 29): Explorar = busca, 4 atalhos e 10 temas em pergunta. Cor só quer dizer a favor (.az) ou contra (.vm).
+   color e -webkit-text-fill-color vão juntos em cada botão e em cada texto dentro dele (o Safari do iPhone usa cor própria em botão) */
+.ex{--exM:light-dark(#44506B,#B4C0DA);-webkit-tap-highlight-color:transparent}
+.ex [hidden]{display:none!important}
+.ex a:focus-visible,.ex button:focus-visible,.ex input:focus-visible{outline:3px solid var(--nvTi);outline-offset:2px}
+.ex button,.ex a,.ex input,.ex button b,.ex a b{color:var(--nvTi);-webkit-text-fill-color:var(--nvTi)}
+.ex button,.ex input{font-family:Gabarito,system-ui,sans-serif;-webkit-appearance:none;appearance:none;margin:0;opacity:1}
+.exQ{position:relative;display:block}
+.exQ input{display:block;width:100%;height:56px;box-sizing:border-box;padding:0 52px 0 48px;border:2px solid transparent;border-radius:28px;background:var(--nvCard);font-size:17px;font-weight:500;outline-offset:0!important}
+.exQ input::placeholder{color:var(--exM);-webkit-text-fill-color:var(--exM);opacity:1}
+.exQ input::-webkit-search-cancel-button,.exQ input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.exQ>svg{position:absolute;left:17px;top:17px;width:22px;height:22px;pointer-events:none}
+.ex svg{flex:none;fill:none;stroke:var(--nvTi);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ex .exQX{position:absolute;right:4px;top:4px;width:48px;height:48px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.exQX svg{width:22px;height:22px}
+.exA{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.exA a{display:flex;align-items:center;gap:10px;min-height:56px;min-width:0;box-sizing:border-box;padding:0 14px;border-radius:16px;background:var(--nvCard);text-decoration:none;font:600 16px/1.2 Gabarito,system-ui,sans-serif}
+.exA svg{width:26px;height:26px;stroke-width:1.75}.exA svg .d{fill:var(--nvTi);fill-opacity:.16;stroke:none}
+.exTs{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.exTm,.exR{border-radius:18px;background:var(--nvCard);overflow:hidden}
+.exR{margin-top:12px}
+.ex .exTb{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;box-sizing:border-box;padding:12px 16px;border:0;border-radius:18px;background:var(--nvCard);text-align:left;cursor:pointer}
+.exTx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.ex .exTx .exP{font:700 18px/1.25 Gabarito,system-ui,sans-serif;color:var(--nvTi);-webkit-text-fill-color:var(--nvTi)}
+.ex .exTx .exC{font:600 16px/1.3 Gabarito,system-ui,sans-serif;color:var(--nvTi);-webkit-text-fill-color:var(--nvTi)}
+.ex .exTx .exC.ds,.ex .exTx small{font:400 14px/1.3 Gabarito,system-ui,sans-serif;color:var(--exM);-webkit-text-fill-color:var(--exM)}
+.exSt{width:20px;height:20px}
+.exTb[aria-expanded=true] .exSt{transform:rotate(180deg)}
+.exLs{padding:0 0 4px}
+.exW{display:flex;align-items:stretch;border-top:1px solid light-dark(#D5DEE6,#2F3E66)}
+.exR .exW:first-child{border-top:0}
+.exW>.exL{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:56px;box-sizing:border-box;padding:10px 14px 10px 16px;text-decoration:none}
+.ex .exL .exN{font:600 16px/1.25 Gabarito,system-ui,sans-serif}
+.ex .exL .exV{flex:0 1 auto;max-width:52%;font:700 16px/1.25 Gabarito,system-ui,sans-serif;text-align:right;overflow-wrap:anywhere}
+.exL .exSt{width:18px;height:18px}
+.ex .exTx .exC.az,.ex .exL .exV.az{color:var(--nvFavT);-webkit-text-fill-color:var(--nvFavT)}
+.ex .exTx .exC.vm,.ex .exL .exV.vm{color:var(--nvConT);-webkit-text-fill-color:var(--nvConT)}
+.exW>.exGr{display:flex;align-items:center;justify-content:center;flex:none;width:52px;border-left:1px solid light-dark(#D5DEE6,#2F3E66)}
+.exGr svg{width:24px;height:24px;stroke-width:1.75}.exGr svg .d{fill:var(--nvTi);fill-opacity:.16;stroke:none}
+.ex .exNd{margin:20px 4px;font:600 16px/1.4 Gabarito,system-ui,sans-serif;color:var(--nvTi)}
+.exF{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;margin-top:20px;padding:0 4px;font:600 16px/1.2 Gabarito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.exF svg{width:20px;height:20px}
+.ex p.fresco,.ex #fresco{color:var(--exM);font:400 14px/1.45 Gabarito,system-ui,sans-serif;margin:12px 4px 0}
 /* v222 (pedido 9): peças comuns das telas novas Cotações e Posição: cabeçalho, pílulas, botões e folhas que abrem por cima (× e voltar do iPhone) */
 .nvCab{display:flex;align-items:center;justify-content:space-between;height:48px;margin-right:-8px}
 main[data-tela] .nvCab h1{font:700 22px/1.2 Gabarito,system-ui,sans-serif;max-width:none;margin:0;color:inherit;letter-spacing:normal}
@@ -1423,19 +1456,10 @@ a.cmC{text-decoration:none;color:inherit;cursor:pointer}
 .lgSR{display:grid;grid-template-columns:5.6em auto auto 1fr;align-items:baseline;gap:0 8px;padding:2px 0}
 .lgSR span{color:var(--mut);font-size:13.5px}.lgSR b{font-size:15px}.lgSR b.f{color:var(--up)}.lgSR b.c{color:var(--dn)}
 .lgSR em{font-style:normal;font-size:13.5px;color:var(--mut)}.lgSR small{font-size:12.5px;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* v176: tela Todos os indicadores (índice) */
-.idxBusca{display:block;margin:6px 0 14px}.idxBusca input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink)}
-.idxT>summary .rot{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}.idxT>summary .rot small{font-weight:400;font-size:13px;color:var(--mut)}.idxT>summary .res{flex:none}
-.idxL{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none;font-family:var(--ui)}
-.idxW{display:flex;align-items:center;border-top:1px solid var(--rule)}.idxW>.idxL{flex:1;min-width:0;border-top:0}.idxG{flex:none;margin-left:10px;padding:9px 0 9px 10px;border-left:1px solid var(--rule);font:600 13px var(--ui);color:var(--ink);text-decoration:none;white-space:nowrap}
-.idxL>span{display:flex;flex-direction:column;min-width:0}.idxL small{font-size:13px;color:var(--mut)}.idxL em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
-.idxNada{color:var(--mut);font-size:14px}
-/* v177: cor por tema (sem azul nem vermelho, que são a favor/contra) e valor de hoje */
+/* v257: o Índice virou o Explorar. Ficam aqui as cores dos temas (ícones do menu lateral), a pílula "‹ Explorar" e o destaque do alvo */
 :root{--tc-ciclo:light-dark(#7a42c9,#b892f0);--tc-esticado:light-dark(#c75f0e,#f4a259);--tc-fundo:light-dark(#00857a,#45c9bc);--tc-tend:light-dark(#23854a,#6fcf90);--tc-curto:light-dark(#a82c94,#e383d2);
 --tc-niveis:light-dark(#87572b,#caa07a);--tc-grande:light-dark(#9c7600,#e2bf45);--tc-fora:light-dark(#5b8a00,#a9d24e);--tc-hist:light-dark(#c03a72,#f28db4);--tc-tudo:light-dark(#4e6e5c,#a3c4b0)}
-.idxT{border-left:3px solid var(--tc,var(--rule));padding-left:10px}.idxT>summary .rot b{color:var(--tc,var(--ink))}
-.idxL em .idxV{font-weight:700;font-size:13px}.idxT>summary .rot small.idxC{font-weight:700}.idxC.az{color:var(--up)!important}.idxC.vm{color:var(--dn)!important}.idxC.ci{color:var(--mut)}.idxD{margin:2px 0 6px;font:13px var(--ui);color:var(--mut)}.idxV.az{color:var(--up)}.idxV.vm{color:var(--dn)}.idxV.ci{color:var(--mut)}.idxV span{font-weight:400;color:var(--mut)}
-.idxVolta{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;font:600 14px var(--ui);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+.idxVolta[hidden]{display:none}.idxVolta{position:fixed;left:12px;bottom:calc(max(var(--mbH),env(safe-area-inset-bottom,0px)) + 14px);min-height:44px;z-index:9999;font:600 14px var(--ui);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
 .idxPisca{animation:idxP 1.5s ease;border-radius:8px}
 @keyframes idxP{0%,100%{box-shadow:0 0 0 0 transparent}20%,65%{box-shadow:0 0 0 3px var(--up)}}
 @media(prefers-reduced-motion:reduce){.idxPisca{animation:none}}
@@ -1633,23 +1657,18 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
 <main class="tela nvT" data-tela="explorar" hidden>
 <section class="nv ex" aria-label="Explorar">
   <header class="nvTopo"><h1>Explorar</h1><div class="nvIcs"><button type="button" class="temaBt nvIc" id="temaBtEx" aria-label="Mudar o tema"></button></div></header>
-  <div class="exG" id="exG"></div>
-  <p class="exH">Todas as telas</p>
-  <nav class="exB" aria-label="Todas as telas"><a href="#tecnica" data-ir="tecnica">Gráfico</a><a href="#cotacoes" data-ir="cotacoes">Cotações</a><a href="#posicao" data-ir="posicao">Posição</a><a href="#simulador" data-ir="simulador">Simulador</a><a href="#parecidos" data-ir="parecidos">Parecidos</a><a href="#indice" data-ir="indice">Índice</a><a href="#cenario" data-ir="cenario">Cenário</a><a href="#ciclos" data-ir="ciclos">Ciclos</a><a href="#capitulacao" data-ir="capitulacao">Capitulação</a><a href="#sentimento" data-ir="sentimento">Medo</a><a href="#liquidacoes" data-ir="liquidacoes">Liquidações</a><a href="#alavancagem" data-ir="alavancagem">Alavancagem</a><a href="#fluxos" data-ir="fluxos">Baleias</a><a href="#longo" data-ir="longo">Longo prazo</a><a href="#sobre" data-ir="sobre">Fontes</a></nav>
+  <div class="exQ" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="idxQ" type="search" placeholder="Buscar: RSI, baleias, medo…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar indicador"><button type="button" class="exQX" id="exQX" aria-label="Limpar a busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav class="exA" id="exA" aria-label="Atalhos"></nav>
+  <div class="exTs" id="idxS"></div>
+  <div class="exR" id="exR" hidden></div>
+  <p class="exNd" id="idxNada" role="status" hidden>Nada com esse nome.</p>
+  <a class="exF" href="#sobre" data-ir="sobre">De onde vêm os dados<svg class="exSt" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
   <p class="fresco" id="fresco"></p>
 </section>
 </main>
 
-<!-- ============================================================ ÍNDICE (v176) -->
-<main class="tela" data-tela="indice" hidden>
-<section class="band"><div class="wrap">
-  <h1 class="h1s">Todos os indicadores</h1>
-  <label class="idxBusca"><input id="idxQ" type="search" placeholder="Buscar indicador" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar indicador"></label>
-  <p class="idxNada" id="idxNada" hidden>Nada encontrado.</p>
-  <div class="iniS" id="idxS"></div>
-</div></section>
-</main>
-<button type="button" class="idxVolta" id="idxVolta" hidden>‹ Índice</button>
+<!-- v257 (pedido 29): a tela Índice virou o Explorar; #indice abre #explorar -->
+<button type="button" class="idxVolta" id="idxVolta" hidden>‹ Explorar</button>
 
 <!-- ============================================================ TÉCNICA -->
 <main class="tela" data-tela="tecnica" hidden>
@@ -3999,7 +4018,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 256. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 257. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4605,7 +4624,9 @@ rotulosLado(); try { window.matchMedia('(max-width:900px)').addEventListener('ch
 
 // ---------- navegação
 const telas = Array.from(document.querySelectorAll('.tela'));
+const telaDe = id => id === 'indice' ? 'explorar' : id; // v257: o Índice virou o Explorar (links e favoritos antigos)
 function mostrar(id) {
+  id = telaDe(id);
   if (!telas.some(t => t.dataset.tela === id)) id = 'inicio';
   const tv = window.__tvCheia; if (tv && id !== 'tecnica') try { tv.fecha(true); } catch (e) {}
   telas.forEach(t => { t.hidden = t.dataset.tela !== id; });
@@ -4616,28 +4637,29 @@ function mostrar(id) {
   try { document.dispatchEvent(new CustomEvent('tela', {detail: id})); } catch (e) {}
 }
 document.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('[data-ir]'); if (!a) return;
-  ev.preventDefault(); const id = a.dataset.ir; mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {}
+  ev.preventDefault(); const id = telaDe(a.dataset.ir); mostrar(id); try { history.pushState(null, '', '#' + id); } catch (e) {}
   if (a.dataset.ativo) try { window.__alAbre && window.__alAbre(a.dataset.ativo); } catch (e) {}
   const alvo = a.dataset.alvo && document.getElementById(a.dataset.alvo);
   if (alvo) { for (let d = alvo.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; }
   if (alvo) setTimeout(() => { try { const topo = [...document.querySelectorAll('header, #lado, .barra')].reduce((m, e) => { const ps = getComputedStyle(e).position; return ps === 'sticky' || ps === 'fixed' ? Math.max(m, e.getBoundingClientRect().bottom) : m; }, 0);
     window.scrollTo({top: alvo.getBoundingClientRect().top + window.scrollY - topo - 12, behavior: 'smooth'}); } catch (e) {} }, 60); });
 window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').slice(1)));
-// ---------- v176 (pedido do Diego 10/12): tela "Todos os indicadores" (índice por tema).
+// ---------- v176 (pedido do Diego 10/12): todos os indicadores por tema. v257 (pedido 29): mora na tela Explorar.
+// TEMAS = [id, pergunta, descrição (aparece quando o tema está sem conclusão)].
 // Indicador ou bloco novo = 1 linha no CAT. alvo: id do título; "a|b" tenta a, depois b; sem nenhum, vai só para a tela.
 // fx: 1 = linha do Gráfico (abre o painel de indicadores, sem ligar nada). Nada vai para o localStorage.
 (() => {
   const TEMAS = [
-    ['ciclo', 'Fase do ciclo', 'em que parte do ciclo de 4 anos estamos'],
-    ['esticado', 'Esticado', 'sinais de preço puxado para cima'],
-    ['fundo', 'Fundo e capitulação', 'sinais de que a queda cansou'],
-    ['tend', 'Tendência', 'para onde o preço anda nas semanas'],
-    ['curto', 'Curto prazo', '24 h a 7 dias'],
-    ['niveis', 'Níveis', 'suporte e resistência'],
-    ['grande', 'Dinheiro grande', 'baleias, ETFs, corretoras e stablecoins'],
-    ['fora', 'Lá fora e calendário', 'bolsa, dólar, Fed e opções'],
-    ['hist', 'Histórico e testes', 'o que aconteceu em dias parecidos'],
-    ['tudo', 'Juntando tudo', 'resumo, plano e sua posição']
+    ['ciclo', 'Está barato ou caro?', 'em que parte do ciclo de 4 anos estamos'],
+    ['esticado', 'Subiu demais?', 'sinais de preço puxado para cima'],
+    ['fundo', 'O fundo está perto?', 'sinais de que a queda cansou'],
+    ['tend', 'Para onde está indo?', 'para onde o preço anda nas semanas'],
+    ['curto', 'E nos próximos dias?', '24 h a 7 dias'],
+    ['niveis', 'Onde pode travar?', 'suporte e resistência'],
+    ['grande', 'Quem está comprando?', 'baleias, ETFs, corretoras e stablecoins'],
+    ['fora', 'O que vem de fora?', 'bolsa, dólar, Fed e opções'],
+    ['hist', 'Já aconteceu antes?', 'o que aconteceu em dias parecidos'],
+    ['tudo', 'Meu plano e posição', 'resumo, plano e sua posição']
   ];
   // v177 (pedido do Diego 11/12): val = valor de hoje, lido do que o app já calculou (faz() grava em window.__idxF).
   // {t: texto, c: 'az' a favor | 'vm' contra | 'ci' neutro, d: data curta só quando o dado está velho}; sem dado = null.
@@ -4691,7 +4713,8 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     // 4) Tendência
     {tema: 'niveis', nome: 'Perfil de ordens (no Gráfico)', serve: 'barras do livro de ordens, como o perfil de volume', tela: 'tecnica', fx: 1, gr: 'lvp', apelidos: 'perfil de ordens livro de ordens order book heatmap profundidade barras de ordens'},
     {tema: 'niveis', nome: 'Ordens esperando (livro de ordens)', serve: 'onde há compra e venda esperando, e se são firmes', tela: 'sinais', alvo: 'sgLivro|sgCn', gr: 'livro', apelidos: 'livro de ordens order book ordens esperando faixa de compra faixa de venda profundidade coinbase bitstamp firme retirada',
-      val: () => { const L = window.__livro; if (!L || !L.compra) return null; const f = L.compra.slice().sort((a, b) => a.dist - b.dist)[0]; return f ? {t: 'compra ' + window.__livroFx(f) + ' · ' + window.__livroEst(f, L), c: 'ci'} : null; }},
+      val: () => { const L = window.__livro; if (!L || !L.compra) return null; const f = L.compra.slice().sort((a, b) => a.dist - b.dist)[0]; const v = (L.venda || []).slice().sort((a, b) => a.dist - b.dist)[0]; // v257: a venda também (estava no cartão do Explorar)
+        return f || v ? {t: [f ? 'compra ' + window.__livroFx(f) + ' · ' + window.__livroEst(f, L) : '', v ? 'venda ' + window.__livroFx(v) : ''].filter(Boolean).join(' · '), c: 'ci'} : null; }},
     {tema: 'tend', nome: 'Tendência semanal', serve: 'de alta, de baixa ou sem direção', tela: 'sinais', alvo: 'sgTend', apelidos: 'tendencia semanal', val: () => vf('tend')},
     {tema: ['tend', 'niveis'], nome: 'Custo de curto prazo', serve: 'custo de quem comprou nos últimos 155 dias', tela: 'sinais', alvo: 'sgT-sth|sgCn', apelidos: 'sth short term holder preco realizado', val: () => vf('sth', 10)},
     {tema: 'tend', nome: 'Seus indicadores hoje', serve: 'médias e RSI de hoje, em números', tela: 'tecnica', alvo: 'masTit', apelidos: 'medias moveis rsi macd', val: () => (() => { const r = window.__planoIn && window.__planoIn.rsiW; return isFinite(r) && r > 0 ? {t: 'RSI sem. ' + nf(r), c: r <= 30 ? 'az' : r >= 70 ? 'vm' : 'ci'} : null; })()},
@@ -4702,7 +4725,9 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: 'curto', nome: 'Open interest', serve: 'alavancagem entrando ou saindo', tela: 'alavancagem', alvo: 'oiTit', apelidos: 'oi contratos abertos alavancagem', val: () => vf('oi', 0)},
     {tema: 'curto', nome: 'Funding', serve: 'juros pagos pelos alavancados', tela: 'alavancagem', alvo: 'frTit', apelidos: 'taxa de financiamento funding rate', val: () => vf('fr', 0)},
     {tema: 'curto', nome: 'Contas compradas por vendida', serve: 'quantas pessoas apostam na alta', tela: 'alavancagem', alvo: 'lsTit', apelidos: 'long short ratio okx', val: () => vf('ls', 0)},
-    {tema: ['curto', 'niveis'], nome: 'Mapa de liquidações', serve: 'onde os alavancados seriam liquidados', tela: 'liquidacoes', alvo: 'liqTitulo', apelidos: 'liquidacao heatmap niveis de liquidacao'},
+    {tema: ['curto', 'niveis'], nome: 'Mapa de liquidações', serve: 'onde os alavancados seriam liquidados', tela: 'liquidacoes', alvo: 'liqTitulo', apelidos: 'liquidacao heatmap niveis de liquidacao',
+      val: () => { const I = window.__planoIn, J = I && I.p > 0 && window.__liqJunto ? window.__liqJunto(I.p) : null, a = J && J.ab ? J.ab.fim : null, b = J && J.ac ? J.ac.ini : null; // v257: o mesmo do antigo cartão do Explorar
+        return a && b ? {t: `${mkL(a).replace(' mil', '')} a ${mkL(b)}`, c: 'ci'} : a ? {t: 'até ' + mkL(a), c: 'ci'} : b ? {t: 'de ' + mkL(b), c: 'ci'} : null; }},
     {tema: 'curto', nome: 'Hyperliquid ao vivo', serve: 'posições grandes e preço de liquidação', tela: 'liquidacoes', alvo: 'hlS', apelidos: 'hyperliquid baleias alavancadas'},
     {tema: 'curto', nome: 'CVD', serve: 'quem compra ou vende à vista', tela: 'sinais', alvo: 'sgT-cvd|sgCn', apelidos: 'cvd delta volume a vista'},
     {tema: 'curto', nome: 'CVD no Gráfico', serve: 'compra e venda à vista nas velas', tela: 'tecnica', fx: 1, apelidos: 'cvd delta'},
@@ -4725,18 +4750,18 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     // 8) Lá fora e calendário
     {tema: 'fora', nome: 'Bolsa (Nasdaq)', serve: 'BTC junto ou descolado da bolsa', tela: 'sinais', alvo: 'sgT-bolsa|sgCn', apelidos: 'nasdaq ndx acoes bolsa correlacao', val: () => vf('bolsa', 4)},
     {tema: 'fora', nome: 'Dólar (DXY)', serve: 'dólar forte ou fraco e se pesa no BTC', tela: 'sinais', alvo: 'sgB-dolar|sgT-dolar|sgCn', gr: 'dxy', apelidos: 'dxy dolar moeda indice do dolar cambio correlacao', val: () => vf('dolar', 4)},
-    {tema: 'fora', nome: 'Agenda do Fed e da inflação', serve: 'datas que mexem com o preço', tela: 'inicio', alvo: 'lgC', apelidos: 'fed fomc juros cpi inflacao calendario'},
+    {tema: 'fora', nome: 'Agenda do Fed e da inflação', serve: 'datas que mexem com o preço', tela: 'sinais', alvo: 'lgC', apelidos: 'fed fomc juros cpi inflacao calendario'},
     {tema: 'fora', nome: 'Opções da Deribit', serve: 'vencimento grande e dor máxima', tela: 'sinais', alvo: 'sgT-opc|sgCn', apelidos: 'opcoes deribit put call max pain vencimento', val: () => vf('opc', 0.25)},
     {tema: 'fora', nome: 'Cotações', serve: 'ações, cripto, índices e câmbio, em mapa ou lista', tela: 'cotacoes', apelidos: 'acoes dolar cambio ibovespa widget mapa lista sobem caem maior alta'},
     // 9) Histórico e testes
     {tema: 'hist', nome: 'Dias parecidos', serve: 'chance de alta em dias como hoje', tela: 'parecidos', alvo: 'titulo', apelidos: 'parecidos probabilidade'},
     {tema: 'hist', nome: 'Onde estavam os dias parecidos', serve: 'os dias parecidos no gráfico', tela: 'parecidos', alvo: 'parTit', apelidos: 'parecidos mapa'},
     {tema: 'hist', nome: 'Teste fora da amostra', serve: 'se os dias parecidos acertaram', tela: 'parecidos', alvo: 'oosTit', apelidos: 'oos backtest teste'},
-    {tema: ['ciclo', 'fundo'], nome: 'Wyckoff (acumulação)', serve: 'fase da faixa de acumulação e o que se espera', tela: 'inicio', alvo: 'lgWy|lgCam|lgC', gr: 'wy', apelidos: 'wyckoff acumulacao spring sc ar st lps sos faixa lateral distribuicao etapa do ciclo', val: () => vf('wy', 3)},
-    {tema: 'hist', nome: 'Teste das combinações', serve: '"No passado" de cada combinação', tela: 'inicio', alvo: 'lgCam|lgC', apelidos: 'no passado backtest teste'},
+    {tema: ['ciclo', 'fundo'], nome: 'Wyckoff (acumulação)', serve: 'fase da faixa de acumulação e o que se espera', tela: 'sinais', alvo: 'lgWy|lgCam|lgC', gr: 'wy', apelidos: 'wyckoff acumulacao spring sc ar st lps sos faixa lateral distribuicao etapa do ciclo', val: () => vf('wy', 3)},
+    {tema: 'hist', nome: 'Teste das combinações', serve: '"No passado" de cada combinação', tela: 'sinais', alvo: 'lgCam|lgC', apelidos: 'no passado backtest teste'},
     // 10) Juntando tudo
-    {tema: 'tudo', nome: 'O que está acontecendo', serve: 'ciclo, tendência e curto prazo juntos', tela: 'inicio', alvo: 'lgC', apelidos: 'leitura geral resumo'},
-    {tema: 'tudo', nome: 'Combinações', serve: 'sinais que ligam juntos e o plano', tela: 'inicio', alvo: 'lgCam|lgC', apelidos: 'combinacao venda do plano recompra fundo de ciclo'},
+    {tema: 'tudo', nome: 'O que está acontecendo', serve: 'ciclo, tendência e curto prazo juntos', tela: 'sinais', alvo: 'lgC', apelidos: 'leitura geral resumo'},
+    {tema: 'tudo', nome: 'Combinações', serve: 'sinais que ligam juntos e o plano', tela: 'sinais', alvo: 'lgCam|lgC', apelidos: 'combinacao venda do plano recompra fundo de ciclo'},
     {tema: 'tudo', nome: 'Atenção agora', serve: 'o que importa hoje no Início', tela: 'inicio', alvo: 'avTop', apelidos: 'avisos alertas atencao'},
     {tema: 'tudo', nome: 'Avisos no iPhone', serve: 'ligar e desligar cada aviso, últimos avisos', tela: 'inicio', alvo: 'avF', apelidos: 'avisos notificacao push alerta sino'},
     {tema: 'tudo', nome: 'Plano em ação', serve: 'a regra do Topo do ciclo, passo a passo', tela: 'plano', alvo: 'iniPlano', apelidos: 'plano regra'},
@@ -4772,32 +4797,43 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
   };
   const sem = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const temas = x => Array.isArray(x.tema) ? x.tema : [x.tema];
-  const box = $('idxS'), q = $('idxQ'), nada = $('idxNada'), volta = $('idxVolta'); if (!box || !q) return;
-  const linha = x => `<a class="idxL" href="#${x.tela}" data-ir="${x.tela}" data-idx="1"${x.val ? ` data-v="${CAT.indexOf(x)}"` : ''}${x.alvo ? ` data-alvos="${esc(x.alvo)}"` : ''}${x.fx ? ' data-fx="1"' : ''} data-b="${esc(sem(x.nome + ' ' + x.serve + ' ' + (x.apelidos || '')))}">` +
-    `<span><b>${esc(x.nome)}</b><small>${esc(x.serve)}</small></span><em>${x.val ? '<b class="idxV" hidden></b>' : ''}${esc(CURTO[x.tela] || NOMES[x.tela] || '')} ›</em></a>`;
-  // v181: 2º toque "no Gráfico ›" abre o Gráfico do Bitcoin já com a linha/painel ligado (gr = chave do indicador no Gráfico)
-  const linhaG = x => x.gr ? `<div class="idxW">${linha(x)}<a class="idxG" href="#tecnica" data-ir="tecnica" data-idx="1" data-gr="${esc(x.gr)}">no Gráfico ›</a></div>` : linha(x);
-  box.innerHTML = TEMAS.map(([id, n, s]) => { const L = CAT.filter(x => temas(x).includes(id));
-    return `<details class="sanf ini idxT" data-t="${id}" style="--tc:var(--tc-${id})"><summary><span class="rot"><b>${esc(n)}</b><small class="idxC" data-s="${esc(s)}">${esc(s)}</small></span><span class="res" data-n="${L.length}">${L.length}</span></summary><div><p class="idxD" hidden>${esc(s)}</p>${L.map(linhaG).join('')}</div></details>`; }).join('');
-  const filtra = () => { const t = sem(q.value).trim(), P = t.split(/\s+/).filter(Boolean); let tot = 0;
-    box.querySelectorAll('details.idxT').forEach(d => { let n = 0;
-      d.querySelectorAll('.idxL').forEach(a => { const ok = !P.length || P.every(p => a.dataset.b.includes(p)); a.hidden = !ok; if (a.parentElement.classList.contains('idxW')) a.parentElement.hidden = !ok; if (ok) n++; });
-      const r = d.querySelector('.res'); r.textContent = P.length ? n : r.dataset.n; d.hidden = P.length > 0 && !n; d.open = P.length > 0 && n > 0; tot += n; });
-    nada.hidden = !P.length || tot > 0; };
-  const zera = () => { q.value = ''; filtra(); };
-  // v177: valor de hoje em cada linha (ao entrar no índice e a cada atualização dos dados ao vivo)
-  const tIdx = $('indice') || box.closest('.tela');
-  const vals = () => { box.querySelectorAll('a.idxL[data-v]').forEach(a => { const b = a.querySelector('.idxV'); if (!b) return; let v = null;
+  const box = $('idxS'), res = $('exR'), q = $('idxQ'), qx = $('exQX'), at = $('exA'), nada = $('idxNada'), volta = $('idxVolta'); if (!box || !q) return;
+  const ico = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`, seta = d => `<svg class="exSt" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const DIR = 'M9 5l7 7-7 7', BAIXO = 'M5 9l7 7 7-7';
+  at.innerHTML = ['tecnica', 'cotacoes', 'posicao', 'simulador'].map(id => `<a href="#${id}" data-ir="${id}">${ico(id)}${esc(CURTO[id])}</a>`).join('');
+  // uma linha: nome, valor e seta; embaixo do nome, o "serve" (no tema) ou a pergunta do tema (na busca).
+  // v181: gr = 2º toque, que abre o Gráfico do Bitcoin já com a linha ligada
+  const linha = (x, sub) => `<div class="exW"><a class="exL" href="#${x.tela}" data-ir="${x.tela}" data-idx="1"${x.val ? ` data-v="${CAT.indexOf(x)}"` : ''}${x.alvo ? ` data-alvos="${esc(x.alvo)}"` : ''}${x.fx ? ' data-fx="1"' : ''}>` +
+    `<span class="exTx"><b class="exN">${esc(x.nome)}</b><small>${esc(sub)}</small></span>${x.val ? '<b class="exV" hidden></b>' : ''}${seta(DIR)}</a>` +
+    (x.gr ? `<a class="exGr" href="#tecnica" data-ir="tecnica" data-idx="1" data-gr="${esc(x.gr)}" aria-label="${esc(x.nome)} no Gráfico">${ico('tecnica')}</a>` : '') + '</div>';
+  box.innerHTML = TEMAS.map(([id, n, s]) => `<div class="exTm" data-t="${id}"><button type="button" class="exTb" aria-expanded="false" aria-controls="exLs-${id}"><span class="exTx"><b class="exP">${esc(n)}</b><span class="exC ds" data-s="${esc(s)}">${esc(s)}</span></span>${seta(BAIXO)}</button>` +
+    `<div class="exLs" id="exLs-${id}" hidden>${CAT.filter(x => temas(x).includes(id)).map(x => linha(x, x.serve)).join('')}</div></div>`).join('');
+  // um tema aberto por vez; o tocado não sai do lugar quando o de cima fecha
+  const abre = b => box.querySelectorAll('.exTb').forEach(o => { const on = o === b; o.setAttribute('aria-expanded', on ? 'true' : 'false'); o.nextElementSibling.hidden = !on; });
+  box.addEventListener('click', ev => { const b = ev.target.closest('.exTb'); if (!b) return; const y = b.getBoundingClientRect().top;
+    abre(b.getAttribute('aria-expanded') === 'true' ? null : b); const d = b.getBoundingClientRect().top - y; if (Math.abs(d) > 1) window.scrollBy(0, d); });
+  // busca no nome, no "serve" e nos apelidos, sem acento nem maiúscula; quem tem a palavra no nome vem antes
+  const BUSCA = CAT.map((x, i) => ({x, i, n: sem(x.nome), b: sem(x.nome + ' ' + x.serve + ' ' + (x.apelidos || ''))})), PERG = Object.fromEntries(TEMAS.map(t => [t[0], t[1]]));
+  const filtra = () => { const P = sem(q.value).trim().split(/\s+/).filter(Boolean), on = P.length > 0, noNome = o => P.every(p => o.n.includes(p)) ? 0 : 1;
+    const A = on ? BUSCA.filter(o => P.every(p => o.b.includes(p))).sort((a, b) => noNome(a) - noNome(b) || a.i - b.i) : [];
+    res.innerHTML = A.map(o => linha(o.x, PERG[temas(o.x)[0]])).join('');
+    res.hidden = !A.length; nada.hidden = !on || A.length > 0; at.hidden = box.hidden = on; qx.hidden = !q.value; if (on) vals(); };
+  // v177: valor de hoje em cada linha (ao entrar na tela e a cada atualização dos dados ao vivo)
+  const tIdx = box.closest('.tela'), cor = v => v.c === 'az' || v.c === 'vm' ? ' ' + v.c : '';
+  const vals = () => { tIdx.querySelectorAll('.exL[data-v]').forEach(a => { const b = a.querySelector('.exV'); let v = null;
       try { v = CAT[+a.dataset.v].val(); } catch (e) {}
       if (!v || v.t == null || v.t === '') { b.hidden = true; b.textContent = ''; return; }
-      b.className = 'idxV ' + (v.c === 'az' || v.c === 'vm' ? v.c : 'ci'); b.innerHTML = esc(String(v.t)) + (v.d ? ` <span>(${esc(v.d)})</span>` : '') + ' · '; b.hidden = false; });
-    // v178: conclusão de cada tema; sem dado, volta a descrição
-    box.querySelectorAll('details.idxT').forEach(d => { const sm = d.querySelector('small.idxC'), dl = d.querySelector('.idxD'); if (!sm) return; let v = null;
+      b.className = 'exV' + cor(v); b.textContent = String(v.t).split(' · ').map(t => t.replace(/ /g, '\u00a0').replace(/–/g, '\u2060–\u2060')).join(' · ') + (v.d ? ` (${v.d})` : ''); b.hidden = false; }); // quebra só entre as partes, nunca no meio do número
+    // v178: conclusão de cada tema; sem dado, a descrição
+    box.querySelectorAll('.exTm').forEach(d => { const c = d.querySelector('.exC'); let v = null;
       try { v = CONC[d.dataset.t] ? CONC[d.dataset.t]() : null; } catch (e) {}
-      if (!v || !v.t) { sm.textContent = sm.dataset.s; sm.className = 'idxC'; if (dl) dl.hidden = true; return; }
-      sm.textContent = v.t + (v.d ? ` (${v.d})` : ''); sm.className = 'idxC ' + (v.c === 'az' || v.c === 'vm' ? v.c : 'ci'); if (dl) dl.hidden = false; }); };
-  window.__idxVal = () => { if (!tIdx || !tIdx.hidden) vals(); };
-  q.addEventListener('input', filtra);
+      if (!v || !v.t) { c.textContent = c.dataset.s; c.className = 'exC ds'; return; }
+      c.textContent = v.t + (v.d ? ` (${v.d})` : ''); c.className = 'exC' + cor(v); }); };
+  window.__idxVal = () => { if (!tIdx.hidden) vals(); };
+  q.addEventListener('input', () => { filtra(); if (window.scrollY > 0) window.scrollTo(0, 0); });
+  q.addEventListener('keydown', ev => { if (ev.key === 'Enter') q.blur(); }); // "Buscar" do teclado do iPhone fecha o teclado
+  qx.addEventListener('pointerdown', ev => ev.preventDefault()); // não tira o foco do campo
+  qx.addEventListener('click', () => { q.value = ''; filtra(); });
   let yIdx = 0;
   // alvo existe e não está num bloco escondido (fora a própria tela, que ainda está escondida)
   const visivel = el => { for (let e = el; e && !(e.classList && e.classList.contains('tela')); e = e.parentElement) if (e.hidden && !(e.classList && e.classList.contains('nvFolha'))) return false; return true; }; // v223: folha fechada abre sozinha
@@ -4812,12 +4848,12 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
       if (a.dataset.gr) try { window.__grLiga && window.__grLiga(a.dataset.gr); } catch (e) {} // v181
       if (a.dataset.fx) setTimeout(() => { const b = $('tvFxBt'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, 250); }, 80); }, true);
   let deVolta = false;
-  document.addEventListener('tela', ev => { if (ev.detail !== 'indice') return; if (volta) volta.hidden = true;
-    if (!deVolta) zera(); vals(); });
-  if (volta) volta.addEventListener('click', () => { volta.hidden = true; deVolta = true; mostrar('indice'); deVolta = false;
-    try { history.pushState(null, '', '#indice'); } catch (e) {} try { window.scrollTo(0, yIdx); } catch (e) {} });
+  document.addEventListener('tela', ev => { if (ev.detail !== 'explorar') return; if (volta) volta.hidden = true;
+    if (!deVolta) { q.value = ''; filtra(); abre(null); } vals(); }); // pelo menu começa limpo; pela pílula volta como estava
+  if (volta) volta.addEventListener('click', () => { volta.hidden = true; deVolta = true; mostrar('explorar'); deVolta = false;
+    try { history.pushState(null, '', '#explorar'); } catch (e) {} try { window.scrollTo(0, yIdx); } catch (e) {} });
   // trocar de tela pelo menu tira a pílula
-  const lado = $('lado'); if (lado) lado.addEventListener('click', ev => { if (ev.target.closest('a[data-ir]') && volta) volta.hidden = true; });
+  ['lado', 'menuB'].forEach(m => { const n = $(m); if (n) n.addEventListener('click', ev => { if (ev.target.closest('a[data-ir]') && volta) volta.hidden = true; }); }); // v257: o menu de baixo também
 })();
 try { mostrar((location.hash || '#inicio').slice(1)); } catch (e) { mostrar('inicio'); }
 
@@ -10762,7 +10798,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     else m.content = escuro() ? '#15181f' : '#ffffff'; };
 
   // ---------- HOJE
-  // v231 (pedido 13): "Números na tela" do Hoje. Só leitura de __lth, __sth e __livro (a mesma escolha do cartão "Ordens esperando" do Explorar).
+  // v231 (pedido 13): "Números na tela" do Hoje. Só leitura de __lth, __sth e __livro (compra e venda mais próximas do preço).
   // Escolha em btc-hoje-num-v1 (dado do Diego, entra na cópia de segurança); as 3 começam desligadas.
   const NUMK = 'btc-hoje-num-v1';
   const numLe = () => { let o = null; try { o = JSON.parse(localStorage.getItem(NUMK) || 'null'); } catch (e) {} return {lth: !!(o && o.lth), sth: !!(o && o.sth), ord: !!(o && o.ord), dxy: !!(o && o.dxy)}; }; // v236: dxy (desligada por padrão)
@@ -11260,38 +11296,6 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const k = ch && document.getElementById('brK-' + ch.replace(/\W/g, '')); if (k && k.scrollIntoView) setTimeout(() => k.scrollIntoView({block: 'nearest'}), 60); };
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-br]'); if (!b) return; ev.preventDefault(); window.__brigaAbre(b.dataset.br); });
 
-  // ---------- EXPLORAR: números de hoje e todas as telas
-  const barra = (fr, cor, marca) => `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="18" x2="130" y2="18" stroke="${C.ceu}" stroke-width="10" stroke-linecap="round"/>` +
-    `<line x1="6" y1="18" x2="${(6 + 124 * Math.max(0, Math.min(1, fr))).toFixed(1)}" y2="18" stroke="${cor}" stroke-width="10" stroke-linecap="round"/>` +
-    (marca != null ? `<line x1="${(6 + 124 * marca).toFixed(1)}" y1="4" x2="${(6 + 124 * marca).toFixed(1)}" y2="32" stroke="${C.tinta}" stroke-width="3" stroke-linecap="round"/>` : '') + '</svg>';
-  const faixa = (a, b, p, ra, rb) => { const lo = Math.min(a, p) * 0.98, hi = Math.max(b, p) * 1.02, X = v => 10 + 116 * (v - lo) / (hi - lo);
-    return `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="${X(a).toFixed(1)}" y1="18" x2="${X(b).toFixed(1)}" y2="18" stroke="${C.ceu}" stroke-width="4" stroke-linecap="round"/>` +
-      `<circle cx="${X(a).toFixed(1)}" cy="18" r="${ra}" fill="${C.favN}"/><circle cx="${X(b).toFixed(1)}" cy="18" r="${rb}" fill="${C.conN}"/><line x1="${X(p).toFixed(1)}" y1="6" x2="${X(p).toFixed(1)}" y2="30" stroke="${C.tinta}" stroke-width="3" stroke-linecap="round"/></svg>`; };
-  function pintaExplorar() {
-    const g = $('exG'); if (!g) return; const IV = window.__idxF || {}, I = window.__planoIn, PR = window.__PRESS, p = I && I.p > 0 ? I.p : null, T = [];
-    const kc = k => k === 'f' ? 'f' : k === 'c' ? 'c' : '';
-    const tile = (ir, nome, val, k, vis, alvo) => T.push(`<a class="exT" href="#${ir}" data-ir="${ir}"${alvo ? ` data-alvo="${alvo}"` : ''}><span>${esc(nome)}</span><b class="${kc(k)}">${esc(val || '–')}</b>${vis || ''}</a>`);
-    { const m = IV.medo ? +IV.medo.t : null; tile('sentimento', 'Medo e ganância', IV.medo ? IV.medo.t : '', IV.medo && IV.medo.k, m != null && isFinite(m) ? barra(m / 100, m <= 44 ? C.favN : m >= 56 ? C.conN : C.tinta) : ''); }
-    { const q = IV.queda ? parseFloat(IV.queda.t.replace(/[^\d,-]/g, '').replace(',', '.')) : null; tile('ciclos', 'Queda do topo', IV.queda ? IV.queda.t.replace('-', '−') : '', 'c', q != null && isFinite(q) ? barra(Math.abs(q) / 100, C.conN) : ''); }
-    { const v = PR && isFinite(PR.v) ? PR.v : null, lim = typeof LIM !== 'undefined' ? LIM.capit : 30;
-      tile('capitulacao', 'Capitulação', v != null ? nfm(v) : '', v != null && v >= lim ? 'f' : '', v != null ? barra(v / 50, v >= lim ? C.favN : C.tinta, lim / 50) : ''); }
-    { const n = I && I.F ? I.nF : null; tile('cenario', 'Sinais de fundo', n != null ? `${I.nF} de ${I.F}` : '', n >= 2 ? 'f' : '', n != null ? `<svg viewBox="0 0 136 36" aria-hidden="true">${Array.from({length: I.F}, (_, i) => `<circle cx="${(7 + i * (122 / Math.max(1, I.F - 1))).toFixed(1)}" cy="18" r="5" fill="${i < I.nF ? C.favN : C.ceu}"/>`).join('')}</svg>` : '', 'cenPlacar'); }
-    { const a = IV.arco, m = a && a.t.match(/faixa (\d+) de (\d+)/), n = m ? +m[2] : 8, f = m ? +m[1] : a && /roxa/.test(a.t) ? 0 : a && /teto/.test(a.t) ? n + 1 : null;
-      const CS = [C.a3, C.a2, C.a1, C.ceu, C.ceu, C.v1, C.v2, C.caro];
-      tile('tecnica', 'Arco-íris', a ? a.t : '', a && a.k, f != null ? `<svg viewBox="0 0 136 36" aria-hidden="true">${Array.from({length: n}, (_, i) => `<rect x="${(i * 17).toFixed(0)}" y="4" width="15" height="10" rx="3" fill="${CS[Math.min(7, Math.round(i * 7 / Math.max(1, n - 1)))]}"/>`).join('')}<circle cx="${Math.max(6, Math.min(130, f === 0 ? 4 : f > n ? 132 : (f - 1) * 17 + 7.5)).toFixed(1)}" cy="27" r="6" fill="${C.tinta}"/></svg>` : ''); }
-    { let J = null; try { J = p && window.__liqJunto ? window.__liqJunto(p) : null; } catch (e) {}
-      const a = J && J.ab ? J.ab.fim : null, b = J && J.ac ? J.ac.ini : null;
-      tile('liquidacoes', 'Liquidações', a && b ? `${milS(a).replace(' mil', '')} a ${milS(b)}` : a ? `até ${milS(a)}` : b ? `de ${milS(b)}` : '', '', a && b ? faixa(a, b, p, 7, 7) : ''); }
-    { const LV = window.__livro, pp = p || (LV && LV.p); let a = null, b = null;
-      if (LV && LV.compra && LV.venda && pp) { a = LV.compra.filter(f => f.lo < pp).sort((x, y) => y.hi - x.hi)[0] || null; b = LV.venda.filter(f => f.hi > pp).sort((x, y) => x.lo - y.lo)[0] || null; }
-      const ra = a && b ? Math.max(5, Math.min(13, 13 * Math.sqrt(a.usd / Math.max(a.usd, b.usd)))) : 7, rb = a && b ? Math.max(5, Math.min(13, 13 * Math.sqrt(b.usd / Math.max(a.usd, b.usd)))) : 7;
-      tile('sinais', 'Ordens esperando', a && b ? `${milS(a.hi).replace(' mil', '')} a ${milS(b.lo)}` : a ? `compra ${milS(a.hi)}` : b ? `venda ${milS(b.lo)}` : '', '', a && b ? faixa(a.hi, b.lo, pp, ra, rb) : '', 'sgLivro'); }
-    { const e = IV.etf, v = e ? parseFloat(e.t.replace(/[^\d,]/g, '').replace(',', '.')) * (/bi/.test(e.t) ? 1000 : 1) * (/[−-]/.test(e.t) ? -1 : 1) : null;
-      const fr = v != null && isFinite(v) ? Math.max(-1, Math.min(1, v / 2000)) : null;
-      tile('fluxos', 'ETFs em 5 pregões', e ? e.t.replace('US$ ', '') : '', e && e.k, fr != null ? `<svg viewBox="0 0 136 36" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="18" x2="130" y2="18" stroke="${C.ceu}" stroke-width="10" stroke-linecap="round"/><line x1="68" y1="18" x2="${(68 + 62 * fr).toFixed(1)}" y2="18" stroke="${fr < 0 ? C.conN : C.favN}" stroke-width="10" stroke-linecap="round"/><line x1="68" y1="4" x2="68" y2="32" stroke="${C.tinta}" stroke-width="3" stroke-linecap="round"/></svg>` : ''); }
-    g.innerHTML = T.join('');
-  }
-
   // ---------- menu de baixo, cabeçalho e marcação da tela
   const sync = () => { const t = atual(), nova = NOVAS.includes(t);
     R.classList.toggle('nvOn', nova || NV2.includes(t)); R.classList.toggle('nvHoje', t === 'inicio');
@@ -11303,7 +11307,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (t === 'inicio' && $('hjNum') && !$('hjNum').hidden) try { numLista(); } catch (e) {}
     if (t === 'sinais') try { pintaSinais(); } catch (e) { console.error(e); }
     if (t === 'plano') try { const c = window.__trPinta ? window.__trPinta() : null; if (c) { topoPlano = c; $('trCab').style.color = corTxt(c); corTopo(); } else pintaPlano(); } catch (e) { console.error(e); } // v245: aba aberta
-    if (t === 'explorar') try { pintaExplorar(); } catch (e) { console.error(e); } };
+  };
   window.__nvPinta = () => requestAnimationFrame(pinta);
   try { document.fonts.ready.then(() => window.__nvPinta()); } catch (e) {} // v229: medidas do texto das bolhas com a fonte já carregada
   document.addEventListener('tela', sync);
@@ -11318,7 +11322,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 256; let ult = 0;
+(() => { const VERSAO = 257; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

@@ -164,3 +164,11 @@ Commit para voltar: v254 = 64e121c.
 
 ## Robô do Simulador (v256)
 - Commit para voltar: v255 = 0dc59ec. Para parar só o Robô: apagar .github/workflows/robo.yml e cancelar o turno em andamento.
+
+## Explorar com cartões e tela Índice (até a v256; substituídos na v257, pedido 29)
+- Commit para voltar: aedb8a9 (v256).
+- Explorar: 8 cartões de números + "Todas as telas" (15 links); rodapé #fresco com "Versão N." fica no fim do Explorar.
+- Tela "Todos os indicadores" (data-tela="indice", item logo depois de Sinais; curto "Índice"). Código no trecho "v176" logo depois da navegação, array CAT = [{tema, nome, serve, tela, alvo, apelidos, fx}].
+- Busca ignora acento e maiúscula (nome, para que serve, apelidos). Temas fechados ao abrir pelo menu. Pílula "‹ Índice" volta com a busca e os temas como estavam; some ao trocar de tela pelo menu. Nada no localStorage.
+- v177 — regra: índice: tema com cor própria sem azul/vermelho (--tc-<tema> no CSS, light-dark; faixa à esquerda e título na cor; texto dos indicadores neutro); val opcional no CAT.
+- Cartões (pintaExplorar, #exG): Medo e ganância, Queda do topo, Capitulação, Sinais de fundo, Arco-íris, Liquidações, Ordens esperando, ETFs em 5 pregões, cada um com um desenho pequeno. Os valores continuam nas linhas do CAT.

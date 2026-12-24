@@ -10,7 +10,7 @@ O planejamento é feito no Projeto "Sistema Bitcoin" do Claude; aqui é execuç�
 | Aba Ciclo do Plano | docs/plano-ciclo.md | regra do Topo do ciclo, fases (Virada, Alta, Topo), "Pode vir queda", Repique, RSI mensal, Distância das médias, regra.js, o que o "Plano:" diz |
 | Aba Níveis do Plano | docs/niveis.md | régua, "você teria", suporte e resistência, força do nível |
 | Sinais e leitura geral | docs/sinais-leitura.md | tela Sinais, Cenário, combinações, camadas (Ciclo, Tendência, Curto prazo), Pressão de capitulação, dólar, sinais brigando, há quanto tempo está assim, tela Ciclos |
-| Todos os indicadores | docs/indice.md | tela Índice (CAT); indicador ou bloco novo em qualquer tela |
+| Todos os indicadores | docs/indice.md | CAT, temas e busca da tela Explorar; indicador ou bloco novo em qualquer tela |
 | Avisos | docs/avisos.md | "Atenção agora", avisos no iPhone, checagem no servidor, alertas.yml e renova.yml |
 | Hoje e visual | docs/hoje-visual.md | tela Hoje, Explorar, cores, tema escuro, menu, folhas por cima, ordem das abas |
 | Gráfico | docs/grafico.md | gráfico de velas, indicadores, linhas, desenhos, tela cheia, api/velas.js |
