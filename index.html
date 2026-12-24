@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>try{window.__gW=new URLSearchParams(location.search).get("g");}catch(e){}try{(function(g){var s=g==="WEGE3"?"WEGE3-BR":/^[A-Z]{1,5}$/.test(g||"")&&!/^(BTC|SPX|NDX|IXIC|DJI|VIX|RUT|IBOV|DXY|SMLL)$/.test(g)?g:"";if(!s)return;var c=new AbortController(),t=setTimeout(function(){c.abort();},15000);window.__gVelas={s:s,t:Date.now(),p:fetch((/bitcoin-hoje/.test(location.hostname)?"":"https://bitcoin-hoje-inky.vercel.app")+"/api/velas.js?s="+s,{signal:c.signal}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){clearTimeout(t);return j;})};})(window.__gW);}catch(e){}try{var t=localStorage.getItem("btc-tema");if(t==="escuro")document.documentElement.dataset.theme="dark";else if(t==="claro")document.documentElement.dataset.theme="light";}catch(e){}</script><meta name="theme-color" id="corTopo" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bitcoin"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=93"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=93"></head><body><title>Bitcoin hoje</title><div id="vivoAviso" hidden>Buscando os dados ao vivo…</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
 <style>
 /* v217 (pedido 7 do Diego): visual "preço na água" nas telas Hoje, Sinais, Plano e Explorar. v218: cores do tema (claro/escuro) nas variáveis --nv*,
    fonte Gabarito só aqui, sem degradê nem sombra, texto de 14px para cima e toque de 44px para cima. */
@@ -563,7 +563,7 @@ button.plD{width:100%;padding:0;border:0;background:transparent;font-family:inhe
 .nvFolha .posBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .nvTopo .temaBt.nvIc{margin:0;width:44px;height:44px;border:0;border-radius:22px;background:transparent}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
 <style>
 /* VOICE work: análise para uma pessoa decidir sozinha, tom de jornal financeiro
    IDEA prancha científica: a medida, a amostra e o teste lado a lado, sem enfeite
@@ -2432,16 +2432,19 @@ const VIVO = await (async () => {
       return IDADE[n] ? T0 - c.t < IDADE[n] : false; };
     const temHist = !!(hist && hist.v && hist.v.length > 4000);
     const segura = Object.keys(tarefas).filter(n => n === 'hist' ? !temHist && precisaHist : ESS.includes(n) || !recente(n));
-    const curto = segura.filter(n => n !== 'hist').every(n => velhasP[n] && velhasP[n].t && T0 - velhasP[n].t < 864e5);
+    // v260 (pedido 31): abertura normal com limite por fonte, pela cópia de cada uma (menos de 7 dias = serve). Uma fonte lenta não segura mais as outras
+    const temCopia = n => { const c = velhasP[n]; return !!(c && c.t && c.v != null && T0 - c.t < 7 * 864e5); };
+    const limDe = n => ESS.includes(n) ? (temCopia(n) ? 3500 : 11000) : temCopia(n) ? 1500 : 4000;
     // v258 (pedido 30): vindo do widget (?g=) direto para o Gráfico, não espera o que ele não usa: Bitcoin 1,5 s, o resto 0 (as fontes chegam por trás).
     // Não vale quando o ?g= cai em Cotações (window.__gIni vazio).
-    const doWidget = !!(window.__gW && window.__gIni), limite = doWidget ? (window.__gIni === 'BTC' ? 1500 : 0) : curto ? 3500 : 11000;
+    const doWidget = !!(window.__gW && window.__gIni), limite = doWidget ? (window.__gIni === 'BTC' ? 1500 : 0) : Object.fromEntries(segura.map(n => [n, limDe(n)]));
     const prom = Object.fromEntries(Object.entries(tarefas).map(([n, p]) => [n, p.then(v => { ms[n] = (Date.now() - T0) + (v != null ? '' : ' (sem dado)'); if (v != null) novos[n] = {t: Date.now(), v}; },
       () => { ms[n] = (Date.now() - T0) + ' (erro)'; })]));
     const todas = Promise.all(Object.values(prom));
     VIVO_DBG.vivoMs = {limite, segura, ms};
-    await Promise.race([Promise.all(segura.map(n => prom[n])), new Promise(r => setTimeout(r, limite))]);
-    VIVO_DBG.vivoMs.abriu = Date.now() - T0; VIVO_DBG.vivoMs.depois = Object.keys(tarefas).filter(n => !(n in ms)).map(n => n + (segura.includes(n) ? ' (passou do limite)' : ' (usou a cópia)'));
+    const ate = (p, t) => Promise.race([p, new Promise(r => setTimeout(r, t))]);
+    await (doWidget ? ate(Promise.all(segura.map(n => prom[n])), limite) : Promise.all(segura.map(n => ate(prom[n], limite[n]))));
+    VIVO_DBG.vivoMs.abriu = Date.now() - T0; VIVO_DBG.vivoMs.depois = Object.keys(tarefas).filter(n => !(n in ms)).map(n => n + (segura.includes(n) ? ` (passou do limite de ${doWidget ? limite : limite[n]} ms)` : ' (usou a cópia)'));
     const msMostra = () => { if (!DBG || !document.body) return; let q = document.getElementById('vivoMsDbg');
       if (!q) { q = document.createElement('pre'); q.id = 'vivoMsDbg'; q.style.cssText = 'font-size:11px;white-space:pre-wrap;margin:6px'; document.body.prepend(q); }
       q.textContent = 'Fontes ao vivo (ms desde a abertura): ' + JSON.stringify(VIVO_DBG.vivoMs, null, 1); };
@@ -2449,7 +2452,7 @@ const VIVO = await (async () => {
     // v258: abriu sem alguma fonte que devia esperar = abertura parcial (window.__gParc = hora): as outras telas ficam com a cópia até recarregar (mostrar())
     if (doWidget) window.__gT0 = T0; // idade dos dados desta abertura (recarga ao voltar para o app)
     const parcial = doWidget && segura.some(n => !(n in ms)); if (parcial) window.__gParc = T0;
-    if (novos.hist) grava(KH, {t: T0, v: novos.hist.v});
+    const histJa = !!novos.hist; if (histJa) grava(KH, {t: T0, v: novos.hist.v});
     const velhas = cache.partes || {};
     for (const n of Object.keys(tarefas)) { if (n === 'hist') continue; if (novos[n]) partes[n] = novos[n]; else if (velhas[n]) partes[n] = velhas[n]; }
     // v258: leitura em cima do gráfico do Bitcoin: some se algum dado que ela usa não for de hoje
@@ -2459,7 +2462,7 @@ const VIVO = await (async () => {
     if (doWidget) window.addEventListener('pagehide', () => { window.__gFim = true; });
     if (!doWidget) grava(K, {t: T0, partes});
     todas.then(() => { if (doWidget && novos.hist) grava(KH, {t: T0, v: novos.hist.v}); if (doWidget && (window.__gFim || ESS.some(n => !novos[n]))) return;
-      if (novos.hist && !ler(KH)) grava(KH, {t: T0, v: novos.hist.v}); const p = Object.assign({}, partes); for (const n of Object.keys(novos)) if (n !== 'hist') p[n] = novos[n]; grava(K, {t: T0, partes: p}); });
+      if (novos.hist && !doWidget && !histJa) grava(KH, {t: T0, v: novos.hist.v}); const p = Object.assign({}, partes); for (const n of Object.keys(novos)) if (n !== 'hist') p[n] = novos[n]; grava(K, {t: T0, partes: p}); });
     if (av) av.hidden = true;
   }
   // histórico diário longo: o da blockchain.info; sem ele, o do gráfico de velas (Bitstamp desde ago/2011, chave própria do gráfico)
@@ -4029,7 +4032,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 259. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 260. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -8679,6 +8682,7 @@ try { (() => {
   $('psNumF').addEventListener('fechou', () => { buscaCot(); pinta(); });
   window.addEventListener('resize', () => { const t = document.querySelector('.tela[data-tela="posicao"]'); if (t && !t.hidden) pinta(); });
   document.addEventListener('tela', ev => { if (ev.detail === 'posicao') setTimeout(pinta, 0); });
+  try { document.fonts.addEventListener('loadingdone', () => { const t = document.querySelector('.tela[data-tela="posicao"]'); if (t && !t.hidden) pinta(); }); } catch (e) {} // v260: rótulos medidos com a letra
 
   // ---------- v223: Anotar (Comprei/Vendi). Preenche os campos do diário de hoje (#dData, #dTipo, #dPreco, #dQtd, #dNota) e usa o mesmo salvar (#dSalva),
   // que grava a mesma foto do dia em btc-diario-v1. A frase do plano só informa, não impede salvar.
@@ -11330,6 +11334,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   };
   window.__nvPinta = () => requestAnimationFrame(pinta);
   try { document.fonts.ready.then(() => window.__nvPinta()); } catch (e) {} // v229: medidas do texto das bolhas com a fonte já carregada
+  try { document.fonts.addEventListener('loadingdone', () => window.__nvPinta()); } catch (e) {} // v260: a letra não segura mais a abertura e pode chegar depois do "ready"
   document.addEventListener('tela', sync);
   const trocaTema = () => setTimeout(() => { temaNv(); corTopo(); pinta(); }, 0);
   window.addEventListener('tema-mudou', trocaTema);
@@ -11342,7 +11347,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 259; let ult = 0;
+(() => { const VERSAO = 260; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

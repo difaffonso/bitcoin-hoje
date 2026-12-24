@@ -177,3 +177,8 @@ Commit para voltar: v254 = 64e121c.
 Commit para voltar: v257 = 0f5d36a.
 - v259: a v258 só gravava a cópia se todas as fontes respondessem; com a blockchain.info lenta, nunca gravava.
 - Até a v257, o ?g= esperava as fontes da tela Hoje (até 3,5 s com cópia, 11 s sem) e só depois pedia as velas.
+
+## Pedido 31 (v260): limite por fonte na abertura normal e letras sem bloquear
+Commit para voltar: v259 = 73db2ce.
+- Até a v259, o limite era um só: 3,5 s se todas as que seguravam (menos hist) tinham cópia com menos de 24 h, senão 11 s. Com a blockchain.info sem responder, precos e volume passavam de 24 h e toda abertura esperava os 9 s do prazo dela.
+- Medido em 430 px, até abrir (v259 → v260): tudo rápido 0,1 → 0,1 s; blockchain.info travada com cópia 9,0 → 1,5 s; travada sem cópia 11,0 → 4,0 s; tudo com 3 s de atraso 3,0 → 3,0 s com cópia e 6,0 → 4,0 s sem.

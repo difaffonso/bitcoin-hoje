@@ -22,9 +22,13 @@ Nomes antigos: desde a v245 "Recompra do plano" chama "Queda em apoio", e "Venda
 - Bloco "const VIVO": a regra dos 10 minutos (btc-vivo-v2 com menos de 10 min = não busca nada) continua igual.
 - Essenciais (tk, vel, oi5, frN): sempre esperam a resposta.
 - Não seguram a abertura se a cópia em cache.partes for recente: precos/volume/fng do mesmo dia UTC; etf até 3 h; oiD/lsD/frH até 2 h; liq até 1 h. hist não segura se btc-hist-bc-v1 já tiver mais de 4000 dias.
-- Limite: se todas as que seguram (menos hist) têm cópia com menos de 24 h, 3,5 s; passou, usa a guardada. Sem cópia ou mais velha: 11 s.
-- O que chega depois é gravado pelo todas.then. Cada parte mantém o "t" de quando o dado chegou (a data mostrada é a do dado, nunca a da abertura).
-- ?debug=1: quadro #vivoMsDbg (VIVO_DBG.vivoMs) com limite, fontes que seguraram, ms de cada fonte, "abriu" e o que ficou para depois.
+- Limite por fonte (v260, pedido 31; só na abertura normal; limDe): cada fonte que segura tem o seu prazo e o app espera todas (Promise.all). A cópia serve se tiver menos de 7 dias.
+  - Essenciais: 3,5 s com cópia; 11 s sem ela.
+  - As outras: 1,5 s com cópia; 4 s sem ela (inclui hist, que só segura quando não há cópia).
+  - Passou do prazo: usa a cópia guardada, de qualquer idade; sem cópia, o bloco abre sem aquele dado.
+- Letras (v260): os 2 links do fonts.googleapis.com carregam sem bloquear (media="print" e onload para "all"). Como a letra pode chegar depois do document.fonts.ready, Hoje, Sinais, Plano e Posição (textos medidos em canvas) se redesenham no evento loadingdone. Tela nova que mede texto com Gabarito: fazer o mesmo. As velas do Gráfico usam a letra do sistema.
+- O que chega depois é gravado pelo todas.then. v260: o hist também, mesmo quando já havia um guardado (antes, atrasado, ele se perdia e era buscado de novo a cada abertura). Cada parte mantém o "t" de quando o dado chegou (a data mostrada é a do dado, nunca a da abertura).
+- ?debug=1: quadro #vivoMsDbg (VIVO_DBG.vivoMs) com o limite de cada fonte (no widget, um só), fontes que seguraram, ms de cada fonte, "abriu" e o que ficou para depois ("passou do limite de N ms" ou "usou a cópia").
 - Fonte nova no VIVO: decidir se é essencial ou qual idade de cópia basta (ESS/IDADE).
 
 ## Abertura pelo widget (v258 e v259, pedido 30)
