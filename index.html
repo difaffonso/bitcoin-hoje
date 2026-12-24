@@ -2454,9 +2454,11 @@ const VIVO = await (async () => {
     for (const n of Object.keys(tarefas)) { if (n === 'hist') continue; if (novos[n]) partes[n] = novos[n]; else if (velhas[n]) partes[n] = velhas[n]; }
     // v258: leitura em cima do gráfico do Bitcoin: some se algum dado que ela usa não for de hoje
     if (parcial) { const hj = new Date(T0).toDateString(); window.__gVelho = Object.keys(tarefas).some(n => !['hist', 'precos', 'volume'].includes(n) && !(partes[n] && new Date(partes[n].t).toDateString() === hj)); }
-    // v258: do widget, só o todas.then grava, e só se chegou tudo o que devia ("t" de agora com parte velha ou vazia faria a próxima abertura não buscar nada)
+    // v258: do widget, só o todas.then grava. v259: e só com as essenciais em mãos e o app ainda aberto (fechar corta as buscas, e o "t" de agora com parte velha
+    // faria a próxima abertura não buscar nada). As outras podem falhar, como na abertura normal: a blockchain.info às vezes passa do prazo.
+    if (doWidget) window.addEventListener('pagehide', () => { window.__gFim = true; });
     if (!doWidget) grava(K, {t: T0, partes});
-    todas.then(() => { if (doWidget && novos.hist) grava(KH, {t: T0, v: novos.hist.v}); if (doWidget && segura.some(n => n !== 'hist' && !novos[n])) return;
+    todas.then(() => { if (doWidget && novos.hist) grava(KH, {t: T0, v: novos.hist.v}); if (doWidget && (window.__gFim || ESS.some(n => !novos[n]))) return;
       if (novos.hist && !ler(KH)) grava(KH, {t: T0, v: novos.hist.v}); const p = Object.assign({}, partes); for (const n of Object.keys(novos)) if (n !== 'hist') p[n] = novos[n]; grava(K, {t: T0, partes: p}); });
     if (av) av.hidden = true;
   }
@@ -4027,7 +4029,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 258. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 259. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4641,7 +4643,7 @@ function mostrar(id) {
   if (gSaiu) return true;
   id = telaDe(id);
   if (!telas.some(t => t.dataset.tela === id)) id = 'inicio';
-  if (window.__gParc && id !== 'tecnica') { gSaiu = true;
+  if (window.__gParc && id !== 'tecnica') { gSaiu = window.__gFim = true;
     try { if (telaDe((location.hash || '#inicio').slice(1)) !== id) history.pushState(null, '', '#' + id); } catch (e) {}
     location.reload(); return true; }
   const tv = window.__tvCheia; if (tv && id !== 'tecnica') try { tv.fecha(true); } catch (e) {}
@@ -11340,7 +11342,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 258; let ult = 0;
+(() => { const VERSAO = 259; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

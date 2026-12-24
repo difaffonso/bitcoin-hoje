@@ -27,10 +27,10 @@ Nomes antigos: desde a v245 "Recompra do plano" chama "Queda em apoio", e "Venda
 - ?debug=1: quadro #vivoMsDbg (VIVO_DBG.vivoMs) com limite, fontes que seguraram, ms de cada fonte, "abriu" e o que ficou para depois.
 - Fonte nova no VIVO: decidir se é essencial ou qual idade de cópia basta (ESS/IDADE).
 
-## Abertura pelo widget (v258, pedido 30)
+## Abertura pelo widget (v258 e v259, pedido 30)
 - Só com window.__gW (?g=) e o Gráfico como destino (window.__gIni; se o ?g= cai em Cotações, abre como sempre). Limite: Bitcoin 1,5 s; ação, índice, câmbio e outra cripto 0. Cópia com menos de 10 min: igual à abertura normal. Sem ?g= nada muda.
 - Velas pedidas no 1º script do <head> (window.__gVelas = {s, t, p}): ação dos EUA (1 a 5 letras, fora os índices, SMLL e BTC) e WEGE3 (WEGE3-BR). Índice novo com até 5 letras: acrescentar na lista de fora desse script. O acaoVivo usa a promessa uma vez só, do mesmo símbolo e com menos de 1 min; se falhar, busca como sempre.
-- btc-vivo-v2 não é gravado ao abrir: só no todas.then, e só se todas as fontes que deviam segurar responderam. Fechar antes disso (ou fonte fora do ar) deixa a cópia com a hora velha, e a próxima abertura busca tudo.
+- btc-vivo-v2 não é gravado ao abrir: só no todas.then, e (v259) só com as essenciais (ESS) em mãos e o app ainda aberto (window.__gFim); as outras podem falhar, como na abertura normal (a blockchain.info às vezes passa do prazo). Fechar antes disso, ou essencial fora do ar, deixa a cópia com a hora velha, e a próxima abertura busca tudo.
 - Abertura parcial (window.__gParc = hora): alguma fonte que devia segurar não chegou a tempo. Nela:
   - mostrar() recarrega o app já na outra tela na 1ª saída do Gráfico, por qualquer caminho. Uma vez só, porque a recarga não leva ?g=. Se o Bitcoin recebeu tudo em 1,5 s, não é parcial e não recarrega.
   - btc-tempo-v1, btc-briga-v1, btc-aviso-v1, btc-mudou-v1 e btc-parec-oos-v1 não são gravados (guardariam mudança falsa). Estado novo do app calculado com o VIVO: seguir a mesma regra.
