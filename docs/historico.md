@@ -172,3 +172,7 @@ Commit para voltar: v254 = 64e121c.
 - Busca ignora acento e maiúscula (nome, para que serve, apelidos). Temas fechados ao abrir pelo menu. Pílula "‹ Índice" volta com a busca e os temas como estavam; some ao trocar de tela pelo menu. Nada no localStorage.
 - v177 — regra: índice: tema com cor própria sem azul/vermelho (--tc-<tema> no CSS, light-dark; faixa à esquerda e título na cor; texto dos indicadores neutro); val opcional no CAT.
 - Cartões (pintaExplorar, #exG): Medo e ganância, Queda do topo, Capitulação, Sinais de fundo, Arco-íris, Liquidações, Ordens esperando, ETFs em 5 pregões, cada um com um desenho pequeno. Os valores continuam nas linhas do CAT.
+
+## Pedido 30 (v258): Gráfico abre rápido pelo widget
+Commit para voltar: v257 = 0f5d36a.
+- Até a v257, o ?g= esperava as fontes da tela Hoje (até 3,5 s com cópia, 11 s sem) e só depois pedia as velas.

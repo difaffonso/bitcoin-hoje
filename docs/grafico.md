@@ -70,3 +70,8 @@ Linhas do Simulador no Gráfico: docs/simulador.md. Ordens no Gráfico: docs/ord
 
 ## Robô no Gráfico (v256)
 - Item "Robô (simulação)" nos indicadores, desligado por padrão; ver docs/simulador.md.
+
+## Aberto pelo widget (v258, pedido 30)
+- Com ?g= o Gráfico se monta sem esperar as fontes da tela Hoje, e as velas de ação dos EUA e da WEGE3 já vêm pedidas do <head>. Regras em docs/fontes-dados.md (Abertura pelo widget).
+- Leitura cruzada do Bitcoin (v255): na abertura parcial, se algum dado que ela usa (todas as fontes do VIVO menos preços, volume e histórico da blockchain.info) não for de hoje, window.__gVelho esconde conclusão, quadrinhos, setinha e linha do nível até a próxima abertura. Preço e velas seguem ao vivo.
+- Sair do Gráfico na abertura parcial recarrega o app na outra tela; ao voltar, o Gráfico começa no Bitcoin, como em toda abertura.
