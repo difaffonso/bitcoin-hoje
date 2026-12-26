@@ -42,3 +42,7 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - Correção 22/12 (só servidor, sem mudar VERSAO): topic do Web Push = resumo da tag em base64url, 32 letras (topico em _alertas-comum). Com a tag crua, a Apple recusava "teste", "regra-fim" e "regra-limpeza" (400 BadWebPushTopic). Nunca mandar a tag crua como topic.
 - alertas.yml em turnos (22/12, pedido do Diego): o GitHub só rodava a cada ~5 h. Cada execução fica ligada 5 h 45 min e checa a cada 10 min; o agendamento do meio espera na fila (concurrency) e assume no fim. 3 falhas seguidas encerram o turno com erro. Mudar o alertas.yml inicia um turno novo, mas ele espera o atual acabar (para valer já: Cancel workflow no atual).
 - v256: api/alertas-checa.js também atende ?q=robo (Robô do Simulador), que sai antes de ler ou gravar os avisos; ver docs/simulador.md.
+
+## Pedido 32 (v261): "Queda perdendo força" no Atenção agora
+- Item azul em avCiclo, por 28 dias depois do sinal e só na fase Alta (window.__ciclo().fq). O toque abre a aba Ciclo na fase Alta (alvo trF2). Conta em docs/plano-ciclo.md.
+- Não tem aviso no iPhone.

@@ -145,6 +145,12 @@ main[data-tela] .trCab h1{font:700 22px/34px Gabarito,system-ui,sans-serif;max-w
 .dmB .pt{top:-5px;bottom:auto;width:26px;height:26px;margin-left:-13px;box-sizing:border-box;border:4px solid #0B1B3F;border-radius:50%;background:#FFFFFF;box-shadow:0 0 0 2px var(--nvEx)}
 .dmV{position:relative;height:20px;margin-top:10px;font:400 14px/20px Gabarito,system-ui,sans-serif;color:light-dark(#43506B,#A9B6D0)}.dmV span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 /* v248 (pedido 23): linha das fases (Virada, Alta, Topo), avisos curtos entre os blocos e o registro dos sinais (.trW) */
+.fqB{display:flex;flex-direction:column;gap:4px;width:100%;box-sizing:border-box;padding:14px 16px;border:0;border-radius:16px;background:#2058BE;color:#FFFFFF;text-align:left;font:400 16px/22px Gabarito,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}.fqB:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.fqB .fqT{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 20px/26px Gabarito,system-ui,sans-serif}.fqT i{flex:none;width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:4px}.fqB small{margin-top:4px;font-size:14px;line-height:19px}
+.fqL{padding:10px 14px;border:1px solid rgba(255,255,255,.4);border-radius:12px;font:400 14px/19px Gabarito,system-ui,sans-serif}.fqL b,.fqL span{display:block}.fqL b{font-weight:600}
+.fqH{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 6px;font:400 15px/21px Gabarito,system-ui,sans-serif}.fqH b{font-weight:700;font-size:17px}.fqH span{display:flex;align-items:center;gap:6px}.fqH i{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #0A1A42;margin-left:6px}
+.fqS{display:block;width:100%;height:auto;border-radius:12px;background:#0A1A42}.fqS text{stroke:none !important;fill:#D5E4FF;font:400 13px Gabarito,system-ui,sans-serif}
+.fqO{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid light-dark(#C9D4DE,#2A3A60);font:400 15px/21px Gabarito,system-ui,sans-serif}.fqO b{text-align:right;font-weight:700}.fqO small{display:block;font-size:14px;font-weight:400;color:light-dark(#43506B,#A9B6D0)}
 .trFa{display:flex;align-items:center;gap:6px;flex:none;padding:calc(env(safe-area-inset-top,0px) + 106px) 20px 0}.trFa i{flex:1 1 8px;height:2px;background:currentColor;opacity:.4}
 .trFa button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 4px;border:0;background:transparent;color:inherit;font:500 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .trFa button b{display:flex;align-items:center;justify-content:center;width:24px;height:24px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;font:700 14px/1 Gabarito,system-ui,sans-serif}
@@ -2160,6 +2166,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="nvFolhaH trWH"><button type="button" class="nvFolhaX" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dmT">Distância das médias</h2></div>
   <div id="dmC" class="trWB"></div>
 </div></div>
+<!-- v261 (pedido 32): "Queda perdendo força" (abre por [data-fqab] no cartão da fase Alta) -->
+<div class="nvFolha" id="fqF" hidden role="dialog" aria-modal="true" aria-labelledby="fqFT"><div class="nvFolhaC">
+  <div class="nvFolhaH trWH"><button type="button" class="nvFolhaX" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="fqFT">Queda perdendo força</h2></div>
+  <div id="fqC" class="trWB"></div>
+</div></div>
 <!-- v240: folha "Há quanto tempo está assim" (abre por [data-tp] no Hoje) -->
 <div class="nvFolha" id="tpF" hidden role="dialog" aria-modal="true" aria-labelledby="tpFT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="tpFT">Há quanto tempo está assim</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3093,6 +3104,7 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 // v245 (pedido 22): cortes da regra do Topo do ciclo (dias depois do halving, % e RSI mensal). Iguais na seção "regra" do limiares.json, que o servidor lê
 const LIM = {topoDias: 365, topoFim: 900, topoQueda: 15, topoAviso: 10, topoVenda: 30, topoRec: 45, topoRecDias: 30, rsiMAlto: 70, rsiMVolta70: 60, rsiMVolta45: 52,
   virQueda: 35, virLimpa: 20, virMedia: 200, meioSemMedia: 21, meioEstica: 40, meioSem: 3, meioAlvo: 15, meioPerda: 15, meioVenda: 20, // v248 (pedido 23): fases do ciclo e sinal "Pode vir queda"
+  forcaRsi: 50, forcaSem: 8, forcaPiso: 20, forcaAlvo: 20, forcaDias: 28, // v261 (pedido 32): "Queda perdendo força"
   esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1, dolar: 1}, caixaMax: 25, caixaMin: 2,
   bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, dxyInv: -0.3, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
@@ -3147,7 +3159,7 @@ const nrplLe = () => { const N = window.__nrpl, S = N && N.S; if (!S || S.length
   return {forte, k: forte ? 'f' : '', tit, p5, pior, ult: u, d: u[0], dias, lthAlto, quem, parte, L7, S7, liq7, dG: N.lthD || N.sthD || '', dmy}; };
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const w = j && j.wyckoff; if (w) { let mud = false; for (const k of Object.keys(LIMW)) if (typeof w[k] === 'number' && isFinite(w[k]) && w[k] > 0 && w[k] !== LIMW[k]) { LIMW[k] = w[k]; mud = true; } if (mud) try { window.__wyLimpa && window.__wyLimpa(); } catch (e) {} }
-  { const g = j && j.regra; if (g) for (const k of ['topoDias', 'topoFim', 'topoQueda', 'topoAviso', 'topoVenda', 'topoRec', 'topoRecDias', 'rsiMAlto', 'rsiMVolta70', 'rsiMVolta45', 'virQueda', 'virLimpa', 'virMedia', 'meioSemMedia', 'meioEstica', 'meioSem', 'meioAlvo', 'meioPerda', 'meioVenda']) if (typeof g[k] === 'number' && isFinite(g[k]) && g[k] > 0) LIM[k] = g[k]; } // v245
+  { const g = j && j.regra; if (g) for (const k of ['topoDias', 'topoFim', 'topoQueda', 'topoAviso', 'topoVenda', 'topoRec', 'topoRecDias', 'rsiMAlto', 'rsiMVolta70', 'rsiMVolta45', 'virQueda', 'virLimpa', 'virMedia', 'meioSemMedia', 'meioEstica', 'meioSem', 'meioAlvo', 'meioPerda', 'meioVenda', 'forcaRsi', 'forcaSem', 'forcaPiso', 'forcaAlvo', 'forcaDias']) if (typeof g[k] === 'number' && isFinite(g[k]) && g[k] > 0) LIM[k] = g[k]; } // v245
   { const g = j && j.distancia; if (g && ['fundo', 'alto', 'muito'].every(k => Array.isArray(g[k]) && g[k].length === 3 && g[k].every(v => typeof v === 'number' && isFinite(v)))) window.__limDist = g; } // v250: reserva das faixas da distância das médias
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
@@ -4032,7 +4044,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 260. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 261. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4716,6 +4728,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: ['ciclo', 'fundo', 'tudo'], nome: 'Fase do ciclo', serve: 'Virada, Alta ou Topo, e o que falta para a próxima', tela: 'plano', alvo: 'trTopo', apelidos: 'virada alta topo limpeza forca confirmada fases', val: () => { const c = window.__ciclo && window.__ciclo(); return c && c.nome ? {t: c.nome, c: 'ci'} : null; }}, // v248
     {tema: ['ciclo', 'esticado'], nome: 'Distância das médias', serve: 'quanto o preço está longe das médias de 200 dias, 21 semanas e 50 dias', tela: 'plano', alvo: 'trDm', apelidos: 'media 200 dias 50 dias 21 semanas esticado muito esticado faixas', val: () => { const d = window.__dist && window.__dist(), x = d && d.M[0]; return x ? {t: (x.x < 0 ? '−' : '+') + nf(Math.abs(x.x)) + '%', c: d.z >= 5 ? 'vm' : d.z && d.z <= 2 ? 'az' : 'ci'} : null; }},
     {tema: ['ciclo', 'esticado', 'hist'], nome: 'Pode vir queda', serve: 'sinal de esticado no meio do ciclo e o registro dele', tela: 'plano', alvo: 'trF2', apelidos: 'meio do ciclo media 21 semanas registro sinais 40%', val: () => { const c = window.__ciclo && window.__ciclo(); return c && c.W ? {t: c.ab ? 'em andamento' : (c.W.acima < 0 ? '−' : '+') + nf(Math.abs(c.W.acima)) + '%', c: c.pede ? 'vm' : 'ci'} : null; }},
+    {tema: ['ciclo', 'fundo'], nome: 'Queda perdendo força', serve: 'na Alta: RSI semanal baixo e estocástico cruzando para cima', tela: 'plano', alvo: 'trF2', apelidos: 'rsi semanal estocastico stoch rsi cruzamento', val: () => { const c = window.__ciclo && window.__ciclo(); return c && c.Q ? (c.fq ? {t: 'ligado', c: 'az'} : {t: 'sem sinal', c: 'ci'}) : null; }}, // v261
     {tema: 'hist', nome: 'Topo do ciclo: já funcionou antes?', serve: 'a regra nos 4 ciclos, contra só segurar', tela: 'plano', alvo: 'trTes', apelidos: 'teste passado backtest'},
     {tema: 'tudo', nome: 'Repique (venda curta)', serve: 'venda pequena com recompra e desistência marcadas', tela: 'plano', alvo: 'trRep', apelidos: 'repique venda curta swing'},
     {tema: 'esticado', nome: 'Medo e ganância', serve: 'humor do mercado, de 0 a 100', tela: 'sentimento', alvo: 'fgTitulo', apelidos: 'fear greed sentimento ganancia', val: () => vf('medo', 2)},
@@ -10408,7 +10421,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     try { for (const [sym] of itens) { if (document.hidden) break; await busca(sym).catch(() => null); } } finally { preRodando = false; } };
 })();
 </script>
-<script src="/regra.js?v=250"></script>
+<script src="/regra.js?v=261"></script>
 <script>
 // v245 (pedido 22 do Diego): Plano com 3 abas. Níveis (régua, só consulta: script "telas"), Ciclo (v248: fases Virada, Alta e Topo; a do Topo é a regra da v245) e Repique (aqui).
 // Contas da regra em /regra.js (window.REGRA, o mesmo arquivo do servidor). Dados do Diego em btc-trilhas-v1 (entra na cópia de segurança):
@@ -10479,11 +10492,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const NF = {virada: 1, alta: 2, topo: 3}, NM = {virada: 'Virada', alta: 'Alta', topo: 'Topo'};
   const ciclo = () => { if (!R || !R.fases) return null; const p = precoAg(); if (!p) return null; const S = serie(), rp = window.__rp, x = X(), pr = Math.floor(proxHalv()), ok = !!S && !!window.__cmP && window.__cmP.length > 1000;
     const k0 = [SK, rp ? rp.d + rp.S.length : '', pr, ok].join('|'), k = k0 + '|' + p; if (CC && CC.kk === k) return CC;
-    if (ok && CFk !== k0) { const L = R.sinais(S, x); CF = {F: R.fases(S, rp && rp.S ? rp.S.map(q => [R.dia(q[0]), q[1]]) : null, x, pr), L, P: R.placar(L, x)}; CF.D = rp && rp.S ? R.faixas(S, CF.F, x) : null; CFk = k0; }
+    if (ok && CFk !== k0) { const L = R.sinais(S, x); CF = {F: R.fases(S, rp && rp.S ? rp.S.map(q => [R.dia(q[0]), q[1]]) : null, x, pr), L, P: R.placar(L, x)}; CF.D = rp && rp.S ? R.faixas(S, CF.F, x) : null; CF.Q = rp && rp.S && R.forca ? R.forca(S, CF.F, x) : null; CFk = k0; }
     const M = R.meio(T.meio, S || [], x), c = {kk: k, X: x, p, M, acao: M.fim ? 'recompra' : '', ok, F: ok ? CF.F : null, L: ok ? CF.L : [], P: ok ? CF.P : null, fase: ok ? CF.F.fase : null, W: ok ? R.semanaViva(S, p, x) : null};
     c.nome = c.fase ? NM[c.fase] : ''; const u = c.L[c.L.length - 1]; c.ab = u && !u.fim ? u : null; c.ult = u || null;
     // o sinal só pede decisão na fase Alta, e enquanto não houver resposta ("Só acompanhar" ou uma anotação do meio do ciclo depois dele)
     c.visto = !!c.ab && T.meio.some(n => n.t === 'acomp' ? n.s === c.ab.d : n.d >= c.ab.d); c.sinal = !!c.ab && c.fase === 'alta' && !M.venda; c.pede = c.sinal;
+    // v261 (pedido 32): "Queda perdendo força". Q = a conta; fq = o sinal que vale agora (fase Alta, até forcaDias depois); fqV = o cruzamento recente na Virada (só a linha discreta)
+    c.Q = ok ? CF.Q : null; { const u = a => { const s = a[a.length - 1]; return s && hojeD() - s.d <= x.forcaDias ? s : null; }; c.fq = c.Q && c.fase === 'alta' ? u(c.Q.sin) : null; c.fqV = c.Q && c.fase === 'virada' ? u(c.Q.cruz) : null; }
     CC = c; return c; };
   window.__ciclo = () => { try { return ciclo(); } catch (e) { console.error(e); return null; } };
   // v250 (pedido 24): distância das médias, só leitura. {p, M: [200 dias, 21 semanas, 50 dias] = {v, x} ou null, fx: faixas, res: faixas da reserva, z: faixa da de 200 dias (1 fundos … 5 muito esticado)}
@@ -10506,6 +10521,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (F.fase === 'virada' && F.limpou && !F.forca) o.push({t: `Limpeza completa: ${x.virLimpa} dias abaixo do preço realizado. Falta a força`, k: '', alvo: 'trF1'});
     if (e && e.f === 'alta' && e.pq !== 'fim' && h - e.d <= 8) o.push({t: `Alta confirmada: ${e.pq === 'topo' ? 'topo histórico novo' : 'limpeza e força cumpridas'}`, k: 'f', alvo: 'trF2'});
     if (c.sinal && !c.visto) o.push({t: `Pode vir queda: esticou e a semana fechou em baixa. Acertou ${c.P.ok} de ${c.P.n} vezes`, k: 'c', alvo: 'trF2', al: 'tr-sin' + c.ab.d});
+    if (c.fq) o.push({t: 'Queda perdendo força. Vale olhar de perto, não é ordem de compra', k: 'f', alvo: 'trF2'}); // v261
     const u = c.ult; if (u && u.fim && !M.venda && h - u.fim.d <= 8 && R.faseEm(F, u.d) === 'alta') o.push({t: `O sinal de queda terminou: ${u.fim.ok ? `caiu ${x.meioAlvo}%, acertou` : `subiu ${x.meioPerda}%, alarme falso`}`, k: '', alvo: 'trF2'}); };
   window.__trAvisos = () => { const o = [], m = window.__topo(), p = precoAg(); if (!m || !p) return o; const h = hojeD();
     if (m.acao) o.push({t: `Topo do ciclo: ${m.tit.toLowerCase()}. ${m.acao === 'venda' ? `Fechou 15% abaixo do pico (${mil(m.P.v)})` : m.acao === 'alarme' ? 'Fechou acima do pico depois da venda' : m.parte === 2 ? '30 dias depois da 1ª metade' : 'RSI mensal na zona de fundo'}`, k: m.k, alvo: 'trTopo', al: 'tr-' + m.acao + m.ch});
@@ -10610,12 +10626,17 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     pintaDm();
     if (cab) { $('trFa').style.background = cab; $('trFa').style.color = K2.corTxt(cab); }
     if (window.__folha && window.__folha.aberta() === $('trWF')) pintaSin();
+    if (window.__folha && window.__folha.aberta() === $('fqF')) pintaFq();
     return cab; };
   const ETQ = '<p class="trEt">não é a fase de agora</p>', semD = c => !c || !c.ok || !c.F;
   const txtMeio = c => { const M = c.M, x = c.X; return M.fim.ok ? `Fechou em ${mil(M.fim.p)} (${dBR(M.fim.d)}), ${x.meioAlvo}% ou mais abaixo da sua venda.` : `Fechou em ${mil(M.fim.p)} (${dBR(M.fim.d)}), ${x.meioPerda}% ou mais acima da sua venda. Recomprar agora, mesmo mais caro.`; };
-  const poeDn = h => { const m = window.__topo(), dn = $('trDn2'); if (!(m && m.acao)) h += avQ('fase'); // com ação do Topo, o quadro dos avisos já está em cima
+  const poeDn = (h, fim = '') => { const m = window.__topo(), dn = $('trDn2'); if (!(m && m.acao)) h += avQ('fase'); h += fim; // com ação do Topo, o quadro dos avisos já está em cima
     if (dn.__h !== h) { dn.innerHTML = h; dn.__h = h; } };
   const OKT = '<b class="trOk" aria-hidden="true">✓</b> ';
+  // v261 (pedido 32): "Queda perdendo força". RSI da semana do sinal; se ele já passou do corte, o menor das últimas semanas
+  const fqR = (s, x) => (s.r > x.forcaRsi ? 'chegou a ' + nf(s.mn) : nf(s.r));
+  const fqCart = (c, at) => { const s = at === 2 && c && c.fq; if (!s) return ''; const x = c.X;
+    return `<button type="button" class="fqB" data-fqab="1" aria-haspopup="dialog"><span class="fqT">Queda perdendo força<i aria-hidden="true"></i></span><span>✓ RSI semanal ${s.r > x.forcaRsi ? '' : 'em '}${fqR(s, x)}, num ponto baixo</span><span>✓ Estocástico RSI cruzou para cima</span><small>Vale olhar de perto. Não é ordem de compra.</small></button>`; };
   // fase 1: Limpeza (dias abaixo do preço realizado, só dias fechados com dado) e Força (fechamento acima da média de 200)
   const pintaVirada = (c, p, C, at) => { const up = $('trUp2'), F = c && c.F, x = c ? c.X : X(), et = at && at !== 1 ? ETQ : '';
     if (semD(c)) { const cab = regua(up, [], p, {}, C); poeDn(et + `<p class="trT">Sem dado agora</p><p class="trS">O preço realizado e o histórico ainda não carregaram. Nada é confirmado sem eles.</p>`); return cab; }
@@ -10628,19 +10649,19 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       h += `<p class="trN">Dias fechando abaixo do preço realizado${F.rpD == null ? '.' : velho > 2 ? `. Dado até ${dBR(F.rpD)}: os dias seguintes ainda não contam.` : `, somados desde o topo de ${dBR(F.ath.d)}.`}</p>`;
       h += fal == null ? barra('Força', 'sem dado', 0, '#5D93F0') : barra(`${F.forca ? OKT : ''}Força`, F.forca ? `<b>fechou acima da média de ${x.virMedia}</b>` : fal > 0 ? `falta subir <b>${nf(fal, fal < 10 ? 1 : 0)}%</b> até a média de ${x.virMedia}` : 'acima agora: conta no fechamento do dia', p / F.media, F.forca ? '#A9CBFF' : '#5D93F0');
       h += `<p class="trN">Nas 4 viradas desde 2011, os dois itens apareceram.</p>`; }
-    poeDn(h); return cab; };
+    poeDn(h, at === 1 && c.fqV ? `<div class="fqL"><b>RSI semanal ${fqR(c.fqV, c.X)} · cruzou</b><span>Aqui engana mais. Só vale na Alta.</span></div>` : ''); return cab; };
   // fase 2: segurar; sinal "Pode vir queda"; venda do meio do ciclo esperando ou pronta para recomprar
-  const pintaAlta = (c, p, C, at) => { const up = $('trUp2'), x = c ? c.X : X(), et = at && at !== 2 ? ETQ : '', M = c && c.M, btR = '<button type="button" class="trBt sec" data-trsin="1">Ver o registro dos sinais</button>';
+  const pintaAlta = (c, p, C, at) => { const up = $('trUp2'), x = c ? c.X : X(), et = at && at !== 2 ? ETQ : '', fq = fqCart(c, at), M = c && c.M, btR = '<button type="button" class="trBt sec" data-trsin="1">Ver o registro dos sinais</button>';
     if (M && M.venda) { const V = M.venda, cab = regua(up, [{v: M.alto, b: mil(M.alto), t: 'recomprar, mesmo mais caro', f: M.fim && !M.fim.ok}, {v: V.p, b: mil(V.p), t: `vendeu ${nf(V.pct, 1).replace(/,0$/, '')}%`, s: 1}, {v: M.baixo, b: mil(M.baixo), t: 'recomprar aqui', f: M.fim && M.fim.ok}], p, {v1: M.alto, rp: M.baixo}, C);
-      poeDn(et + (M.fim ? `<p class="trT">Recomprar</p><p class="trS">${txtMeio(c)}</p>` : `<p class="trT">Vendido: esperando</p><p class="trS">Recomprar ${x.meioAlvo}% abaixo (${mil(M.baixo)}) ou ${x.meioPerda}% acima (${mil(M.alto)}), mesmo mais caro. Vale o fechamento do dia.</p>`) +
+      poeDn(et + (M.fim ? `<p class="trT">Recomprar</p><p class="trS">${txtMeio(c)}</p>` : `<p class="trT">Vendido: esperando</p><p class="trS">Recomprar ${x.meioAlvo}% abaixo (${mil(M.baixo)}) ou ${x.meioPerda}% acima (${mil(M.alto)}), mesmo mais caro. Vale o fechamento do dia.</p>`) + fq +
         `<button type="button" class="trBt" data-trmeio="compra">Já recomprei, anotar</button>${btR}<p class="trN">Separada da regra do Topo do ciclo: não entra no caixa dos ${nf(x.topoVenda)}%.</p>`); return cab; }
     if (semD(c) || !c.W) { const cab = regua(up, [], p, {}, C); poeDn(et + '<p class="trT">Segurar</p><p class="trS">Sem dado agora: a média de 21 semanas ainda não carregou.</p>'); return cab; }
     if (c.sinal) { const s = c.ab, hi = s.p * (1 + x.meioPerda / 100), lo = s.p * (1 - x.meioAlvo / 100), cab = regua(up, [{v: hi, b: mil(hi), t: 'alarme falso'}, {v: s.p, b: mil(s.p), t: 'preço do sinal', s: 1}, {v: lo, b: mil(lo), t: 'a queda veio'}], p, {v1: hi, rp: lo}, C);
-      poeDn(et + `<p class="trT">Pode vir queda</p><p class="trS">Esticou, e a semana de ${dBR(s.d)} fechou em baixa. Não é ordem de venda.</p><p class="trS">Acertou <b>${c.P.ok} de ${c.P.n}</b> vezes. É quase cara ou coroa.</p>` +
+      poeDn(et + `<p class="trT">Pode vir queda</p><p class="trS">Esticou, e a semana de ${dBR(s.d)} fechou em baixa. Não é ordem de venda.</p><p class="trS">Acertou <b>${c.P.ok} de ${c.P.n}</b> vezes. É quase cara ou coroa.</p>` + fq +
         (c.visto ? '<p class="trN">Só acompanhando: termina 15% abaixo ou 15% acima do preço do sinal, no fechamento do dia.</p>'.replace('15%', x.meioAlvo + '%').replace('15%', x.meioPerda + '%') : '<button type="button" class="trBt" data-tracomp="1">Só acompanhar</button>') + `<button type="button" class="trBt sec" data-trmeio="venda">Vendi uma parte, anotar</button><button type="button" class="trLk" data-trsin="1">Ver o registro dos sinais</button>`); return cab; }
     const W = c.W, m = window.__topo(), ini = m && m.J.ini > hojeD() ? m.J.ini : Math.floor(proxHalv()) + x.topoDias, ac = W.acima;
     const cab = regua(up, [{v: W.linha, b: mil(W.linha), t: `esticado: ${nf(x.meioEstica)}% acima da média`}, {v: W.e, b: mil(W.e), t: `média de ${x.meioSemMedia} semanas`, s: 1}], p, {v1: W.linha}, C);
-    poeDn(et + `<p class="trT">Segurar</p><p class="trS">Quedas de 20% a 30% são comuns na alta.</p>` + barra(ac >= 0 ? `Acima da média <b>${nf(ac)}%</b>` : `Abaixo da média <b>${nf(-ac)}%</b>`, `avisa em ${nf(x.meioEstica)}%`, ac / x.meioEstica, ac >= x.meioEstica ? '#FFB4A8' : '#5D93F0') +
+    poeDn(et + `<p class="trT">Segurar</p><p class="trS">Quedas de 20% a 30% são comuns na alta.</p>` + fq + barra(ac >= 0 ? `Acima da média <b>${nf(ac)}%</b>` : `Abaixo da média <b>${nf(-ac)}%</b>`, `avisa em ${nf(x.meioEstica)}%`, ac / x.meioEstica, ac >= x.meioEstica ? '#FFB4A8' : '#5D93F0') +
       `<p class="trN">A fase Topo começa em ${dBR(ini)}: ${x.topoDias} dias depois do ${m && m.J.ini > hojeD() ? 'último' : 'próximo'} halving.</p>${btR}`); return cab; };
   // registro dos sinais (folha com voltar): refeito no aparelho, cada semana só com os dados até ela
   const pintaSin = () => { const el = $('trWB'), c = window.__ciclo(); let h;
@@ -10651,6 +10672,23 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
         (L.length > 6 ? `<button type="button" class="trBt" data-trwt="1">${WT ? 'Ver só os últimos 6' : `Ver todos (${L.length})`}</button>` : '') +
         `<p class="trWh">Bitcoin a mais ou a menos por ciclo, se tivesse vendido ${nf(x.meioVenda)}% em cada sinal</p>` + P.ciclos.map((v, i) => `<div class="trWb"><span>${nm[i]}</span><div aria-hidden="true"><i class="${v >= 0 ? 'f' : 'c'}" style="width:${(Math.abs(v) / mx * 50).toFixed(1)}%"></i></div><b class="${v >= 0 ? 'f' : 'c'}">${sg(v)}</b></div>`).join('') +
         '<p class="trWp" style="margin-top:14px">A % de cada sinal é o Bitcoin a mais ou a menos na parte vendida. Desde junho de 2012, em todas as fases, cada semana só com os dados até ela.</p>'; }
+    if (el.__h !== h) { el.innerHTML = h; el.__h = h; } };
+
+  // v261 (pedido 32): folha "Queda perdendo força". Gráficos em fundo azul-marinho nos dois temas, para a linha branca aparecer; ponto = última semana fechada
+  const fqG = (W, L, a, b, corte, rot) => { const w = 350, h = 128, x0 = 8, x1 = 304, y0 = 12, y1 = 100, x = i => x0 + i / (W.length - 1) * (x1 - x0), y = v => y1 - (Math.max(a, Math.min(b, v)) - a) / (b - a) * (y1 - y0), u = W[W.length - 1];
+    const lin = ([k, cor]) => { let d = '', on = false; W.forEach((q, i) => { if (q[k] == null) { on = false; return; } d += (on ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(q[k]).toFixed(1); on = true; }); return `<path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; };
+    const pt = ([k, cor]) => u[k] == null ? '' : `<circle cx="${x1}" cy="${y(u[k]).toFixed(1)}" r="5" fill="${cor}" stroke="#0A1A42" stroke-width="2"/>`, R2 = L.slice().reverse();
+    return `<svg class="fqS" viewBox="0 0 ${w} ${h}" role="img" aria-label="${rot}, últimas ${W.length} semanas. Agora: ${L.map(l => (l[2] ? l[2] + ' ' : '') + (u[l[0]] == null ? 'sem dado' : nf(u[l[0]]))).join(', ')}. Faixa baixa: até ${corte}."><rect x="${x0}" y="${y(corte).toFixed(1)}" width="${x1 - x0}" height="${(y1 - y(corte)).toFixed(1)}" fill="#5D93F0" opacity=".38"/>` +
+      `<line x1="${x0}" x2="${x1}" y1="${y(corte).toFixed(1)}" y2="${y(corte).toFixed(1)}" stroke="#A9CBFF" stroke-dasharray="3 4"/><text x="${x1 + 12}" y="${(y(corte) + 5).toFixed(1)}">${corte}</text>${R2.map(lin).join('')}${R2.map(pt).join('')}<text x="${x0}" y="120">${dBR(W[0].d).slice(0, 5)}</text><text x="${x1}" y="120" text-anchor="end">${dBR(u.d).slice(0, 5)}</text></svg>`; };
+  const pintaFq = () => { const el = $('fqC'), c = window.__ciclo(), Q = c && c.Q; let h;
+    if (!Q || Q.W.length < 31) h = '<p class="trWp">Sem dado agora: a série longa ainda não carregou.</p>';
+    else { const x = c.X, W = Q.W.slice(-30), u = W[29], p = c.p, F = window.__nivF, cv = window.__resumo && window.__resumo.cvd, v1 = v => v == null ? 'sem dado' : nf(v), di = z => z.hi < p ? 1 - z.hi / p : 0;
+      const z = F && F.Z ? F.Z.filter(q => q.k === 'forte' && q.lo <= p).sort((a, b) => di(a) - di(b))[0] : null, ab = $('fqR') && $('fqR').open;
+      h = `<p class="trWp">Vale olhar de perto. Não é ordem de compra.</p><div class="fqH"><b>RSI semanal</b><b>${v1(u.r)}</b></div>${fqG(W, [['r', '#FFFFFF', '']], 20, 90, x.forcaRsi, 'RSI semanal')}` +
+        `<div class="fqH"><b>Estocástico RSI</b><span><i style="background:#FFFFFF"></i>K ${v1(u.k)}<i style="background:#FF9EC4"></i>D ${v1(u.dd)}</span></div>${fqG(W, [['k', '#FFFFFF', 'K'], ['dd', '#FF9EC4', 'D']], 0, 100, x.forcaPiso, 'Estocástico RSI')}` +
+        `<p class="trWh">Olhe junto</p><div class="fqO"><span>Suporte forte</span><b>${!z ? 'sem dado' : `${mil(z.lo)} a ${mil(z.hi)}<small>${di(z) ? nf(di(z) * 100, 1) + '% abaixo' : 'o preço está nele'}</small>`}</b></div><div class="fqO"><span>Compra à vista</span><b>${cv ? esc(cv) : 'sem dado'}</b></div>` +
+        `<p class="trWh">Na alta, desde 2012</p><div class="fqO"><span>Subiu ${x.forcaAlvo}% antes de cair ${x.forcaAlvo}%</span><b>${Q.ok} de ${Q.n}</b></div><div class="fqO"><span>Numa semana qualquer da alta</span><b>${Q.tot ? nf(Q.totOk / Q.tot * 100) + ' de 100' : 'sem dado'}</b></div><p class="trWp" style="margin-top:10px">Poucos casos. Pode cair mais antes de subir.</p>` +
+        `<details class="trSf" id="fqR"${ab ? ' open' : ''}><summary>Registro</summary><div>${Q.sin.slice().reverse().map(s => `<div class="trWl"><b>${dBR(s.d)}</b>${s.fim ? `<b class="${s.fim.ok ? 'f' : 'c'}">${s.fim.ok ? 'certo' : 'errado'}</b>` : '<b>em aberto</b>'}<span>${mil(s.p)} · RSI ${nf(s.r)}</span><small>${s.fim ? 'em ' + dBR(s.fim.d) : ''}</small></div>`).join('')}</div></details>`; }
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; } };
 
   // v250 (pedido 24): linha e quadro "Distância das médias". As divisões ficam sempre em 14, 35, 60 e 78% da largura; a bolinha anda proporcional dentro de cada faixa
@@ -10752,6 +10790,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     const abre = o => { try { window.__anTrilha && window.__anTrilha(o); } catch (e) { console.error(e); } };
     if (b = q('[data-fase]')) { vis = +b.dataset.fase; const c = window.__ciclo(); if (c && c.fase && NF[c.fase] === vis) vis = 0; try { window.scrollTo(0, 0); } catch (e) {} repinta(); return; }
     if (b = q('[data-trsin]')) { WT = false; pintaSin(); if (window.__folha) window.__folha.abre($('trWF')); return; }
+    if (b = q('[data-fqab]')) { pintaFq(); if (window.__folha) window.__folha.abre($('fqF')); return; } // v261
     if (b = q('[data-dmab]')) { pintaDist(); if (window.__folha) window.__folha.abre($('dmF')); return; }
     if (b = q('[data-trwt]')) { WT = !WT; pintaSin(); return; }
     if (b = q('[data-tracomp]')) { const c = window.__ciclo(); if (c && c.ab) { T.meio.push({id: novoId(), t: 'acomp', s: c.ab.d, d: hojeD(), em: Date.now()}); grava(); } return; }
@@ -11347,7 +11386,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 260; let ult = 0;
+(() => { const VERSAO = 261; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

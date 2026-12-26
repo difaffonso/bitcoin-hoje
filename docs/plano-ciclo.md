@@ -37,3 +37,13 @@ A 3ª aba, Níveis, está em docs/niveis.md. Os avisos no iPhone, em docs/avisos
 
 ## Pedido 25 (v253): tela "Avisos no iPhone" e renovação automática
 - Rodapé do quadro "Distância das médias": agora diz 3 de cada 10 (30% em 90 dias na alta de 2023 a 2025).
+
+## Pedido 32 (v261): sinal "Queda perdendo força" na aba Ciclo
+- Fator de atenção, não é ordem de compra. Fora do "Plano:", do botão do Hoje, das combinações, do Curto prazo e do Simulador. O título da fase Alta continua "Segurar".
+- Conta: R.forca(S, F, X) no regra.js, só semanas fechadas (domingo UTC, as de semanas()). RSI semanal Wilder 14; estocástico RSI 14, 14, 3, 3 (K = média de 3, D = média de 3 do K). Sinal: K passa para cima do D, com o menor dos dois na semana anterior abaixo de forcaPiso (20), menor RSI das últimas forcaSem (8) semanas até forcaRsi (50) e fase Alta no dia (faseEm). Cada cruzamento é um sinal.
+- Resultado: 1º fechamento diário forcaAlvo (20%) acima = certo; abaixo = errado; senão, em aberto (fica fora do placar). Cortes no LIM, em CORTES e na seção "regra" do limiares.json; forcaDias = 28.
+- Devolve {W: semanas com r, k, dd; cruz: todos os cruzamentos com RSI baixo; sin: só os da Alta; ok, n; tot, totOk: qualquer semana da Alta já resolvida}. No app: window.__ciclo().Q, .fq (sinal de agora, só na Alta, até 28 dias) e .fqV (cruzamento recente na Virada).
+- Conferido (Coin Metrics, dados até 25/12/2026): 15/04/2012, 14/07/2013, 04/10/2015, 13/10/2019, 15/12/2019, 05/04/2020, 17/09/2023, 14/07/2024, 25/08/2024, 22/09/2024 e 16/03/2025. São 11: 10 certos e 1 errado (13/10/2019). RSI em 16/03/2025: 46. Semana qualquer da Alta: 338 de 433 (78%). Se uma mudança alterar isso, está errada.
+- Tela: cartão azul .fqB embaixo do "Segurar" ([data-fqab] abre a folha #fqF, pintaFq). RSI da semana do sinal; se já passou de 50, "chegou a N" (o menor das 8 semanas). Na Virada, só a linha .fqL no fim, sem toque. Na fase Topo, nada. Classes e ids com prefixo fq.
+- Sem Coin Metrics ou sem preço realizado: não mostra nada.
+- O widget "preço na água" copia esta conta: se ela mudar, avisar o Diego.

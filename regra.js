@@ -1,11 +1,12 @@
-// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. v248 (pedido 23): fases do ciclo (Virada, Alta, Topo) e o sinal "Pode vir queda". v250 (pedido 24): distância das médias. Um arquivo só para o app (<script src="/regra.js">) e para o servidor
+// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. v248 (pedido 23): fases do ciclo (Virada, Alta, Topo) e o sinal "Pode vir queda". v250 (pedido 24): distância das médias. v261 (pedido 32): "Queda perdendo força". Um arquivo só para o app (<script src="/regra.js">) e para o servidor
 // (require('../regra.js') em api/_regra.js), para a conta ser a mesma nos dois. Só contas: não busca nada, não guarda nada, não sabe de US$ do Diego.
 // Série S = [[dia, fechamento]], dia = dias desde 1970-01-01 (UTC), em ordem. O preço ao vivo entra como o fechamento provisório de hoje.
 (function (raiz, fab) { if (typeof module === 'object' && module.exports) module.exports = fab(); else raiz.REGRA = fab(); })(typeof self !== 'undefined' ? self : this, function () {
   const D = 864e5, dia = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / D), iso = d => new Date(d * D).toISOString().slice(0, 10);
   // cortes: os mesmos do LIM do app e da seção "regra" do limiares.json
   const CORTES = {topoDias: 365, topoFim: 900, topoQueda: 15, topoAviso: 10, topoVenda: 30, topoRec: 45, topoRecDias: 30, rsiMAlto: 70, rsiMVolta70: 60, rsiMVolta45: 52,
-    virQueda: 35, virLimpa: 20, virMedia: 200, meioSemMedia: 21, meioEstica: 40, meioSem: 3, meioAlvo: 15, meioPerda: 15, meioVenda: 20};
+    virQueda: 35, virLimpa: 20, virMedia: 200, meioSemMedia: 21, meioEstica: 40, meioSem: 3, meioAlvo: 15, meioPerda: 15, meioVenda: 20,
+    forcaRsi: 50, forcaSem: 8, forcaPiso: 20, forcaAlvo: 20, forcaDias: 28};
   const HV = ['2012-11-28', '2016-07-09', '2020-05-11', '2024-04-20'].map(dia);
   const mesDe = d => { const x = new Date(d * D); return x.getUTCFullYear() * 12 + x.getUTCMonth(); };
   const limpa = S => { const m = new Map(); (S || []).forEach(q => { if (q && isFinite(q[0]) && q[1] > 0) m.set(Math.floor(q[0]), +q[1]); }); return [...m.entries()].sort((a, b) => a[0] - b[0]); };
@@ -117,6 +118,19 @@
       if (on && !ant && w.d >= d0 && w.d >= livre) { const s = {d: w.d, p: w.c, fim: fimDe(S, w.c, w.d, X)}; out.push(s); livre = s.fim ? s.fim.d : Infinity; }
       ant = on; });
     return out; };
+  // ---- v261 (pedido 32): "Queda perdendo força". Só semanas fechadas (domingo UTC), cada uma só com dados até ela. O widget "preço na água" copia esta conta.
+  // RSI Wilder 14 semanal; estocástico RSI 14, 14, 3, 3: K = média de 3, D = média de 3 do K. Cruzou = K passou para cima do D, o menor dos dois na semana anterior abaixo de forcaPiso
+  // e o menor RSI das últimas forcaSem semanas até forcaRsi. sin = os cruzamentos na fase Alta. fim = 1º fechamento diário forcaAlvo% acima (ok) ou abaixo; null = em aberto
+  // tot/totOk = todas as semanas da fase Alta já resolvidas, para comparar. F = fases(...)
+  const forca = (S0, F, X0, de) => { const X = Object.assign({}, CORTES, X0), S = limpa(S0), d0 = de || dia('2012-01-01'), o = novoRsi(), W = semanas(S, X).map(w => { const r = rsiCom(o, w.c); poeMes(o, w.c); return {d: w.d, c: w.c, r}; });
+    const m3 = (i, k) => { let s = 0; for (let j = i - 2; j <= i; j++) { if (j < 0 || W[j][k] == null) return null; s += W[j][k]; } return s / 3; };
+    const fim = w => { const q = S.find(q => q[0] > w.d && (q[1] >= w.c * (1 + X.forcaAlvo / 100) || q[1] <= w.c * (1 - X.forcaAlvo / 100))); return q ? {d: q[0], p: q[1], ok: q[1] > w.c} : null; };
+    const cruz = []; let tot = 0, totOk = 0;
+    W.forEach((w, i) => { const J = W.slice(Math.max(0, i - 13), i + 1).map(q => q.r); w.s = null; if (J.length === 14 && J.every(v => v != null)) { const a = Math.min(...J), b = Math.max(...J); w.s = b > a ? (w.r - a) / (b - a) * 100 : 0; }
+      w.k = m3(i, 's'); w.dd = m3(i, 'k'); if (w.d < d0) return; const f = faseEm(F, w.d); if (f === 'alta') { const e = fim(w); if (e) { tot++; if (e.ok) totOk++; } }
+      const u = W[i - 1]; if (!u || u.dd == null || w.dd == null || !(w.k > w.dd && u.k <= u.dd && Math.min(u.k, u.dd) < X.forcaPiso)) return;
+      const mn = Math.min(...W.slice(Math.max(0, i - X.forcaSem + 1), i + 1).map(q => q.r == null ? Infinity : q.r)); if (mn <= X.forcaRsi) cruz.push({d: w.d, p: w.c, r: w.r, mn, f, fim: fim(w)}); });
+    const sin = cruz.filter(s => s.f === 'alta'), T = sin.filter(s => s.fim); return {W, cruz, sin, ok: T.filter(s => s.fim.ok).length, n: T.length, tot, totOk}; };
   // placar do registro: certas, terminadas e o Bitcoin a mais ou a menos por ciclo (%), se tivesse vendido meioVenda% em cada sinal
   const CIC = ['2015-01-14', '2018-12-15', '2022-11-21'].map(dia);
   const placar = (L, X0) => { const X = Object.assign({}, CORTES, X0), F = L.filter(s => s.fim), b = CIC.concat(0).map(() => 1); F.forEach(s => { b[CIC.filter(c => s.d >= c).length] *= 1 + X.meioVenda / 100 * (s.p / s.fim.p - 1); });
@@ -147,5 +161,5 @@
     return r.alto.concat(r.muito).every(v => v > 0) ? r : null; };
   // aviso "Muito esticado": fechamentos em que a distância de 200 dias entrou no vermelho; o seguinte só depois de voltar para baixo do amarelo. rea = último dia abaixo do amarelo antes dele
   const esticadas = (S0, alto, muito, X0) => { const out = []; let on = false, rea = null; distDias(S0, X0).forEach(q => { const x = q[2]; if (x == null) return; if (x < alto) { on = false; rea = q[0]; } else if (!on && x >= muito) { on = true; out.push({d: q[0], p: q[1], x, rea}); } }); return out; };
-  return {CORTES, HV, DIST, RESERVA, mediasDe, distDias, faixas, esticadas, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste, fases, faseEm, semanas, semanaViva, sinais, placar, CIC, meio};
+  return {CORTES, HV, DIST, RESERVA, mediasDe, distDias, faixas, esticadas, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste, fases, faseEm, semanas, semanaViva, sinais, forca, placar, CIC, meio};
 });

@@ -182,3 +182,7 @@ Commit para voltar: v257 = 0f5d36a.
 Commit para voltar: v259 = 73db2ce.
 - Até a v259, o limite era um só: 3,5 s se todas as que seguravam (menos hist) tinham cópia com menos de 24 h, senão 11 s. Com a blockchain.info sem responder, precos e volume passavam de 24 h e toda abertura esperava os 9 s do prazo dela.
 - Medido em 430 px, até abrir (v259 → v260): tudo rápido 0,1 → 0,1 s; blockchain.info travada com cópia 9,0 → 1,5 s; travada sem cópia 11,0 → 4,0 s; tudo com 3 s de atraso 3,0 → 3,0 s com cópia e 6,0 → 4,0 s sem.
+
+## Pedido 32 (v261): sinal "Queda perdendo força"
+Commit para voltar: v260 = 57eb88e.
+- Nada saiu; só entrou coisa nova.
