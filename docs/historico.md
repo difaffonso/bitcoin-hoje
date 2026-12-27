@@ -190,3 +190,8 @@ Commit para voltar: v260 = 57eb88e.
 ## Pedido 33 (v262): histórico simples no Simulador
 Commit para voltar: v261 = 4b506ca.
 - Saíram a sanfona "Operações" (aba Eu, data-k simHist, até 60 na tela) e a sanfona "Diário do Robô" (até 80); viraram a lista sempre aberta. O 1x/2x e o setup, que ficavam na linha, foram para o detalhe.
+
+## v263: ordem do Simulador executada com preço velho
+Commit para voltar: v262 = 185d6b1.
+- Até a v262, o preço gravado no app (US$ 59.236, de 27/11) valia como preço de agora enquanto o ao vivo não chegava, e executava ordem e alvo sem o mercado ter ido lá.
+- Na lista de operações, só o Lucro/Prejuízo tinha cor; Entrou → Saiu era cinza.
