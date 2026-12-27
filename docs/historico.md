@@ -186,3 +186,7 @@ Commit para voltar: v259 = 73db2ce.
 ## Pedido 32 (v261): sinal "Queda perdendo força"
 Commit para voltar: v260 = 57eb88e.
 - Nada saiu; só entrou coisa nova.
+
+## Pedido 33 (v262): histórico simples no Simulador
+Commit para voltar: v261 = 4b506ca.
+- Saíram a sanfona "Operações" (aba Eu, data-k simHist, até 60 na tela) e a sanfona "Diário do Robô" (até 80); viraram a lista sempre aberta. O 1x/2x e o setup, que ficavam na linha, foram para o detalhe.

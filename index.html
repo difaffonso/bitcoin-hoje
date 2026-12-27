@@ -1168,7 +1168,9 @@ a.pcL:hover b{text-decoration:underline}
 .rbGr{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:8px 12px;border:1px dashed var(--mut);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.rbGr[hidden]{display:none}
 #rbF{z-index:1010}#rbF h3{margin:16px 0 4px;font:700 14px/1.3 Gabarito,system-ui,sans-serif;color:var(--mut)}#rbF p{margin:0 0 4px}#rbF ul{margin:0;padding:0;list-style:none}#rbF li{padding:3px 0}
 .selo.simSel{background:var(--mut)}.selo.simSel.az{background:var(--up)}.selo.simSel.vm{background:var(--dn)}
-.simOp{border-top:1px solid var(--rule)}.simOp>summary{display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;cursor:pointer;font-size:14px}.simOp>summary b{font-variant-numeric:tabular-nums}
+.simOp{border-top:1px solid var(--rule)}.simOp>summary{list-style:none;cursor:pointer}.simOp>summary::-webkit-details-marker{display:none}
+.smhT{margin:18px 0 6px;font-size:17px;font-weight:700}.smhL{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:9px 0;font:inherit;font-size:15.5px;line-height:1.4;color:var(--ink);text-align:left;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}button.smhL{border:0;border-top:1px solid var(--rule);background:transparent;cursor:pointer}
+.smhL>span{display:flex;justify-content:space-between;gap:10px}.smhL b{white-space:nowrap}.smhL>small{display:block;font-size:14.5px;color:var(--mut)}.smhC{margin:0 0 16px;border-top:1px solid var(--rule)}.smhC textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px}
 .posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
 .posTot{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:6px 0 10px}
 .posTot b{font-size:clamp(34px,4.6vw,48px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05}
@@ -2206,9 +2208,9 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div id="rbEu">
   <div id="simPl"></div>
   <div id="simSug"></div>
+  <h2 class="smhT">Operações</h2><div id="smhA"></div><div id="simHist"></div><div class="smhC" id="smhC"></div>
   <div class="iniS" id="simS">
   <details class="sanf ini" data-k="simCurva"><summary><b class="rot">Curva do saldo</b><span class="res" id="simCurvaR"></span></summary><div><div class="chart" id="simG" role="img" aria-label="Saldo do simulador ao longo do tempo"></div></div></details>
-  <details class="sanf ini" data-k="simHist"><summary><b class="rot">Operações</b><span class="res" id="simHistR"></span></summary><div><div id="simHist"></div></div></details>
   <details class="sanf ini" data-k="simTeste"><summary><b class="rot">Teste dos setups no passado</b><span class="res" id="simTstR"></span></summary><div><div id="simTst"></div></div></details>
   <details class="sanf ini" data-k="simRod"><summary><b class="rot">Rodadas anteriores</b><span class="res">e recomeçar do zero</span></summary><div><div id="simRod"></div></div></details>
   </div>
@@ -4044,7 +4046,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 261. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 262. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -8942,8 +8944,10 @@ try { (() => {
       S.saldo = Math.max(0, S.saldo + pn); pos.real += pn; pos.saidas.push({t: t || Date.now(), px, frac, motivo}); pos.resto = +(pos.resto - frac).toFixed(6);
       if (pos.resto <= 1e-6) { const ex = pos.saidas.reduce((a, s) => a + s.px * s.frac, 0), res = pos.real - pos.custoE;
         const r1 = pos.stop0 ? pos.valor * pos.alav * Math.abs(pos.ent - pos.stop0) / pos.ent : null;
+        const pl = pos.plano || {}, sA1 = pos.saidas.find(s => s.motivo === 'alvo 1');
         S.hist.unshift({t0: pos.t0, t1: t || Date.now(), lado: pos.lado, setup: pos.setup, alav: pos.alav, valor: pos.valor, ent: pos.ent, sai: ex, motivo, parc: pos.saidas.length > 1 ? pos.saidas.slice(0, -1).map(s => s.motivo).join(', ') : '',
-          res, pctS: res / pos.saldoE * 100, pctP: res / pos.valor * 100, R: r1 > 0 ? res / r1 : null, seg: pos.seg, foto: pos.foto});
+          res, pctS: res / pos.saldoE * 100, pctP: res / pos.valor * 100, R: r1 > 0 ? res / r1 : null, seg: pos.seg, foto: pos.foto,
+          stop: pos.stop0 || null, a1: pl.a1 || pos.a1 || (sA1 ? sA1.px : null), alvo: pl.alvo || pos.alvo || null}); // v262: stop e alvos do plano
         S.hist = S.hist.slice(0, 300); S.pos = null; } else if (motivo === 'alvo 1') { pos.stop = pos.ent; pos.a1 = null; }
       S.curva.push([t || Date.now(), +S.saldo.toFixed(2)]); if (S.curva.length > 600) S.curva.splice(1, S.curva.length - 600); };
     // confere uma vela (ou o preço ao vivo, h = l = preço) contra liquidação, stop e alvos; stop e alvo na mesma vela = stop
@@ -9082,9 +9086,41 @@ try { (() => {
         `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="p25">25%</button><button type="button" class="posBtn sec" data-sim="p50">50%</button><button type="button" class="posBtn sec" data-sim="p100">100%</button></div>` +
         `<div class="posBtns"><button type="button" class="posBtn" data-sim="abrir">${f.ent ? 'Agendar ordem' : 'Abrir posição'}</button><button type="button" class="posBtn sec" data-sim="cancela">Cancelar</button></div>` +
         `<p class="note">Com preço de entrada, vira ordem agendada: executa quando o preço chegar lá (conferido a cada minuto e, com o app fechado, nas velas de 1 h ao abrir). Sem ele, entra no preço ao vivo, com custo simulado de 0,05% na entrada e na saída. A 2x, liquida com 45% contra.</p></div>`; };
+    // v262 (pedido 33): as 2 linhas de cada operação, iguais na aba Eu e na aba Robô: data da saída, lado, lucro ou prejuízo, entrada e saída média
+    const opSai = x => { const A = x.saidas || [], f = A.reduce((a, s) => a + s.frac, 0); return x.sai > 0 ? x.sai : f > 0 ? A.reduce((a, s) => a + s.px * s.frac, 0) / f : null; };
+    const opSet = x => { const k = x.id || x.setup; return k && k !== 'M' ? k + '. ' + (x.nome || SETN[k] || '') : 'do meu jeito'; };
+    const opL = x => `<span>${dBr(x.t1)} · ${x.lado > 0 ? 'Compra' : 'Venda'}<b class="${x.res > 0 ? 'az' : 'vm'}">${x.res > 0 ? 'Lucro' : 'Prejuízo'} ${us2(Math.abs(x.res))}</b></span><small>Entrou ${n0(x.ent)} → Saiu ${opSai(x) ? n0(opSai(x)) : '–'}</small>`;
+    // em aberto (posição) ou que ainda não iniciou (ordem agendada): entrada, stop gain (alvos) e stop loss; v = resultado de agora
+    const abL = (x, v, ag) => `<span>${ag ? 'Não iniciou' : 'Em aberto'} · ${x.lado > 0 ? 'Compra' : 'Venda'}${v != null ? `<b class="${kc(v)}">${v < 0 ? 'Prejuízo' : 'Lucro'} ${us2(Math.abs(v))}</b>` : ''}</span><small>Entrada ${n0(x.ent)}</small>` +
+      `<small>Stop gain ${[x.a1, x.alvo].filter(q => q > 0).map(q => n0(q)).join(' e ') || 'sem'} · Stop loss ${x.stop > 0 ? n0(x.stop) : 'sem'}</small>`;
+    // "Copiar histórico": as duas carteiras em texto, com tudo o que está gravado de cada operação
+    const dhT = t => t ? dBr(t) + ' ' + new Date(t).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : '–', pxT = v => v > 0 ? n0(v, Math.round(v * 100) % 100 ? 2 : 0) : 'sem';
+    const opT = (x, i, robo) => { const f = x.foto || {}, g = f.sug, c = f.cam, ab = !x.t1, L2 = [`${i}. ${ab ? 'EM ABERTO' : dBr(x.t1)} · ${x.lado > 0 ? 'Compra' : 'Venda'} ${x.alav}x · ${opSet(x)}${ab ? '' : ` · ${x.res > 0 ? 'Lucro' : 'Prejuízo'} US$ ${n0(Math.abs(x.res), 2)}`}`,
+        `Entrada ${pxT(x.ent)} em ${dhT(x.t0)}` + (ab ? '' : ` · saída ${robo && (x.saidas || []).length > 1 ? 'média ' : ''}${pxT(opSai(x))} em ${dhT(x.t1)} (${x.motivo}${x.parc ? '; antes: ' + x.parc : ''})`) + ` · valor US$ ${n0(x.valor, 2)}`];
+      if ((x.saidas || []).length) L2.push('Saídas: ' + x.saidas.map(s => `${n0(s.frac * 100)}% a ${pxT(s.px)} em ${dhT(s.t)} (${s.motivo})`).join('; '));
+      const st = ab ? x.stop0 : robo ? x.stop0 : x.stop, a1 = ab ? x.a10 || (x.plano || {}).a1 || x.a1 : x.a1, al = ab ? (x.plano || {}).alvo || x.alvo : x.alvo;
+      L2.push(!robo && !ab && x.stop === undefined ? 'Plano: stop e alvos não gravados (operação anterior à versão 262)' : `Plano: stop ${pxT(st)} · alvo 1 ${pxT(a1)} · alvo ${robo ? '2' : 'final'} ${pxT(al)}`);
+      if (ab) L2.push(`Agora: stop ${pxT(x.stop)} · alvo 1 ${x.a1 ? pxT(x.a1) : 'sem ou já realizado'} · alvo ${robo ? '2' : 'final'} ${pxT(x.alvo)}`);
+      if (!ab) L2.push(`Resultado: ${pc(x.pctS, 2)} do saldo · ${pc(x.res / x.valor * 100, 2)} do valor${x.R != null ? ` · ${sg(x.R)}${n0(Math.abs(x.R), 2)}× o risco` : ''}`);
+      if (x.fav != null) L2.push(`Andou a favor até ${n0(x.fav, 1)}% e contra até ${n0(x.con, 1)}%`);
+      if (!robo) L2.push((x.seg === 'seguiu' ? 'Seguiu a sugestão' : x.seg === 'contra' ? 'Foi contra a sugestão' : 'Sem sugestão') + (g ? `: ${g.acao}${g.nome ? ` · ${g.setup}. ${g.nome}` : ''}${g.forca ? ` · força ${g.forca[0]} de ${g.forca[1]}` : ''}${g.stop ? ` · stop ${pxT(g.stop)}, alvo 1 ${pxT(g.a1)}, alvo 2 ${pxT(g.a2)}` : ''}${g.falta ? ` · ${g.falta}` : ''}` : ''));
+      const m = robo ? [['nível', f.nivel], ['compra à vista', f.compra], ['curto prazo', f.curto], ['tendência', f.tend], ['ciclo', f.ciclo], ['combinações', (f.comb || []).join(', ')]] : c ? [['ciclo', c.ciclo], ['tendência', c.tend], ['curto prazo', c.curto], ['combinações', [].concat(c.comb || []).join(', ')], ['plano', c.plano]] : [];
+      const mt = m.filter(q => q[1]).map(q => `${q[0]}: ${q[1]}`).join(' · '), por = robo ? f.por : g && g.por;
+      if (mt) L2.push('Na entrada: ' + mt); if (por && por.length) L2.push('Condições: ' + por.join('; ')); return L2.join('\n'); };
+    const cartT = (nome, C, robo) => { const H = C.hist || [], tot = C.saldo - C.saldo0, n = H.length;
+      return [`${nome}: saldo US$ ${n0(C.saldo, 2)} (começou com US$ ${n0(C.saldo0)} em ${dBr(C.ini.t)}) · resultado ${sg(tot)}US$ ${n0(Math.abs(tot), 2)} · ${n} ${n === 1 ? 'operação fechada' : 'operações fechadas'}${n ? `, ${H.filter(x => x.res > 0).length} com lucro` : ''}`]
+        .concat(C.ord ? [`ORDEM AGENDADA, AINDA NÃO INICIOU: ${ordTxt(C.ord)}\nPlano: stop ${pxT(C.ord.stop)} · alvo 1 ${pxT(C.ord.a1)} · alvo final ${pxT(C.ord.alvo)} · agendada em ${dhT(C.ord.t0)}`] : [], C.pos ? [opT(C.pos, 0, robo).replace(/^0\. /, '')] : [], H.map((x, i) => opT(x, i + 1, robo))).join('\n\n'); };
+    const copT = () => { const E = window.__robo && window.__robo.estado(); return `HISTÓRICO DO SIMULADOR (dinheiro fictício) · Bitcoin em US$ · copiado em ${dhT(Date.now())}\n\n${cartT('EU', S)}\n\n----------\n\n` + (E ? cartT('ROBÔ', E, true) + `\n\nRobô conferido em ${dhT(E.chec)}.` : 'ROBÔ: sem dado agora.'); };
+    let COP = null; // recado do botão {m, k, tx}; fica fora do que se redesenha a cada minuto
+    const copH = () => `<div class="posBtns"><button type="button" class="posBtn sec" data-smh="1">Copiar histórico</button></div><p class="posMsg${COP ? ' ' + COP.k : ''}" role="status">${COP ? esc(COP.m) : ''}</p>${COP && COP.tx ? `<textarea readonly aria-label="Histórico em texto">${esc(COP.tx)}</textarea>` : ''}`;
+    const copP = () => ['smhC', 'smhCR'].forEach(id => { const el = $s(id); if (el) el.innerHTML = copH(); });
+    document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-smh]'); if (!b || !S) return; const cx = b.closest('.smhC').id;
+      const tx = copT(), nR = window.__robo && window.__robo.estado() ? '' : ' O Robô ficou de fora: sem dado agora.';
+      try { await navigator.clipboard.writeText(tx); COP = {m: 'Histórico copiado: agora é só colar no chat.' + nR, k: nR ? '' : 'ok'}; } catch (e) { COP = {m: 'O iPhone não deixou copiar direto. O texto está selecionado abaixo: toque em Copiar.' + nR, k: 'erro', tx}; }
+      copP(); const a = $s(cx) && $s(cx).querySelector('textarea'); if (a) { a.focus(); a.select(); try { a.setSelectionRange(0, tx.length); } catch (e) {} } });
     const histH = () => { const H = S.hist; if (!H.length) return '<p class="note">Nenhuma operação fechada ainda.</p>';
-      return H.slice(0, 60).map(x => `<details class="simOp"><summary><span>${dBr(x.t1)} · ${x.lado > 0 ? 'Compra' : 'Venda'} ${x.alav}x · ${esc(x.setup && x.setup !== 'M' ? x.setup + '. ' + (SETN[x.setup] || '') : 'do meu jeito')}</span><b class="${kc(x.res)}">${usS(x.res)}</b></summary>` +
-        `<ul class="simPor"><li>Entrada ${us(x.ent)} em ${hBr(x.t0)} · saída ${us(x.sai)} (${esc(x.motivo)}${x.parc ? '; antes: ' + esc(x.parc) : ''})</li><li>Resultado ${pc(x.pctS)} do saldo · ${pc(x.pctP)} do valor${x.R != null ? ` · ${sg(x.R)}${n0(Math.abs(x.R), 2)}× o risco` : ''}</li>` +
+      return H.map(x => `<details class="simOp"><summary class="smhL">${opL(x)}</summary>` +
+        `<ul class="simPor"><li>${x.lado > 0 ? 'Compra' : 'Venda'} ${x.alav}x · ${esc(opSet(x))}</li><li>Entrada ${us(x.ent)} em ${hBr(x.t0)} · saída ${us(x.sai)} (${esc(x.motivo)}${x.parc ? '; antes: ' + esc(x.parc) : ''})</li><li>Resultado ${pc(x.pctS)} do saldo · ${pc(x.pctP)} do valor${x.R != null ? ` · ${sg(x.R)}${n0(Math.abs(x.R), 2)}× o risco` : ''}</li>` +
         `<li>${x.seg === 'seguiu' ? 'Seguiu a sugestão' : x.seg === 'contra' ? 'Foi contra a sugestão' : 'Sem sugestão'}${x.foto && x.foto.sug ? `: ${esc(x.foto.sug.acao)}${x.foto.sug.nome ? ' · ' + esc(x.foto.sug.nome) : ''}${x.foto.sug.forca ? ` · força ${x.foto.sug.forca[0]} de ${x.foto.sug.forca[1]}` : ''}` : ''}</li>` +
         (x.foto && x.foto.cam ? `<li>Naquele dia: ciclo ${esc(x.foto.cam.ciclo || '–')} · tendência ${esc(x.foto.cam.tend || '–')} · curto prazo ${esc(x.foto.cam.curto || '–')}${x.foto.cam.comb ? ' · ' + esc(x.foto.cam.comb) : ''}</li>` : '') +
         (x.foto && x.foto.sug && x.foto.sug.por && x.foto.sug.por.length ? `<li>${esc(x.foto.sug.por.slice(0, 5).join(' · '))}</li>` : '') + `</ul></details>`).join(''); };
@@ -9112,8 +9148,9 @@ try { (() => {
       const a = document.activeElement, emForm = a && /INPUT|SELECT/.test(a.tagName) && T.contains(a);
       $s('simPl').innerHTML = placar();
       if (!emForm) { if (sy) syncForm(); $s('simSug').innerHTML = quadro() + formH() + (MSG ? `<p class="posMsg" role="status">${esc(MSG)}</p>` : ''); }
-      $s('simHistR').textContent = S.hist.length ? `${S.hist.length} ${S.hist.length === 1 ? 'operação' : 'operações'}` : 'nenhuma ainda';
-      if ($s('simHist').__n !== S.hist.length) { $s('simHist').innerHTML = histH(); $s('simHist').__n = S.hist.length; }
+      { const q = S.pos || S.ord, p = CTX && CTX.p; $s('smhA').innerHTML = q ? `<div class="simOp"><div class="smhL">${abL(q, S.pos && p > 0 ? pnlA(q, p, q.resto) : null, !S.pos)}</div></div>` : ''; }
+      const nH = S.hist.length + '|' + (S.hist.length ? S.hist[0].t1 : 0); if ($s('simHist').__n !== nH) { $s('simHist').innerHTML = histH(); $s('simHist').__n = nH; } // só redesenha com operação nova: não fecha o detalhe aberto
+      if (!$s('smhC').firstChild) copP();
       $s('simTst').innerHTML = testeH(); $s('simRod').innerHTML = rodH(); $s('simCurvaR').textContent = `${us2(S.saldo)} · ${pc((S.saldo / S.saldo0 - 1) * 100)}`;
       const T2 = teste(); $s('simTstR').textContent = T2 ? 'cada setup desde 2017' : 'calculando';
       if (!T.hidden) { curva(); if (S.evt && !S.evt.visto) { S.evt.visto = Date.now(); grava(); setTimeout(() => { try { selo(); window.__alSeloRefaz && window.__alSeloRefaz(); } catch (e) {} }, 0); } } };
@@ -9140,7 +9177,7 @@ try { (() => {
         return `Ordem agendada: ${lado > 0 ? 'compra' : 'venda'} ${alav}x com ${us(valor)} se o preço ${lim < p ? 'cair' : 'subir'} até ${us(lim)} (${pc((lim / p - 1) * 100)} do preço agora).`; }
       abreEm(o, p, Date.now()); return `Posição aberta: ${lado > 0 ? 'comprado' : 'vendido'} ${alav}x com ${us(valor)} em ${us(p)}.`; };
     const abreEm = (o, px, t) => { const valor = Math.min(o.valor, S.saldo), custoE = valor * o.alav * L.custo; S.saldo = Math.max(0, S.saldo - custoE);
-      S.pos = {t0: t, chk: t, lado: o.lado, alav: o.alav, valor, ent: px, stop: o.stop || null, stop0: o.stop || null, a1: o.a1 || null, alvo: o.alvo || null, resto: 1, real: 0, custoE, saldoE: S.saldo + custoE, saidas: [],
+      S.pos = {t0: t, chk: t, lado: o.lado, alav: o.alav, valor, ent: px, stop: o.stop || null, stop0: o.stop || null, a1: o.a1 || null, alvo: o.alvo || null, resto: 1, real: 0, custoE, saldoE: S.saldo + custoE, saidas: [], plano: {a1: o.a1 || null, alvo: o.alvo || null}, // v262: alvos do começo (o alvo 1 some da posição quando é realizado)
         setup: o.setup, seg: o.seg, inv: o.inv, sug: o.sug, foto: o.foto, ...(o.dir ? {ordem: o.t0} : {})}; grava(); };
     // texto e linhas da ordem agendada
     const ordTxt = q => { const p = pAgora(); return `${q.lado > 0 ? 'compra' : 'venda'} ${q.alav}x · ${us(q.valor)} se ${q.dir < 0 ? 'cair' : 'subir'} até ${us(q.ent)}${p > 0 ? ` (${pc((q.ent / p - 1) * 100)} do preço)` : ''}`; };
@@ -9329,7 +9366,8 @@ try { (() => {
       let E = null, tB = 0, buscando = false, erro = false, aba = 'eu';
       try { const o = JSON.parse(localStorage.getItem(KR) || 'null'); if (o && o.v === 1) E = o; } catch (e) {}
       const naTela = () => { const T = document.querySelector('.tela[data-tela="simulador"]'); return !!T && !T.hidden && aba === 'ro'; };
-      const quer = () => naTela() || !!(window.__grRoboOn && window.__grRoboOn() && !document.querySelector('.tela[data-tela="tecnica"]').hidden);
+      const noSim = () => { const T = document.querySelector('.tela[data-tela="simulador"]'); return !!T && !T.hidden; }; // v262: na aba Eu também busca, para o "Copiar histórico" já ter o Robô
+      const quer = () => noSim() || !!(window.__grRoboOn && window.__grRoboOn() && !document.querySelector('.tela[data-tela="tecnica"]').hidden);
       const busca = async () => { if (buscando || Date.now() - tB < 60e3) return; buscando = true; tB = Date.now();
         try { const r = await fetch(URL_R, {cache: 'no-store'}), j = r.ok ? await r.json() : null; erro = !j;
           if (j && j.v === 1) { E = j; try { localStorage.setItem(KR, JSON.stringify(j)); } catch (e) {} } else if (j && j.vazio) E = null; } catch (e) { erro = true; }
@@ -9357,10 +9395,10 @@ try { (() => {
           (q ? `<div class="simQ"><b class="simAc">${q.lado > 0 ? 'COMPRADO' : 'VENDIDO'}</b><p class="simSub">${q.id}. ${esc(q.nome)} · desde ${hBr(q.t0)}</p><div class="simNs"><span><small>Entrada</small>${us(q.ent)}</span><span><small>Agora</small><b class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</b></span>` +
               `<span><small>Stop</small><b class="vm">${us(q.stop)}</b></span><span><small>Alvo 1 · 2</small>${q.a1 ? us(q.a1) : 'feito'} · <b class="az">${us(q.alvo)}</b></span><span><small>Valor</small>${us(q.valor * q.resto)}${q.alav > 1 ? ' com 2x' : ' (1x)'}</span></div><div class="posBtns"><button type="button" class="posBtn sec" data-rbo="p">Por que entrou</button></div></div>`
             : `<div class="simQ"><b class="simAc">ESPERANDO</b><p class="simSub">${esc(espera()[0].toUpperCase() + espera().slice(1))}</p>${E.lei ? `<p class="note">Última leitura: ${hBr(E.lei.t)}.</p>` : ''}</div>`) +
-          `<div class="iniS"><details class="sanf ini"${ab0[0] !== false ? ' open' : ''}><summary><b class="rot">Diário do Robô</b><span class="res">${H.length ? H.length + (H.length === 1 ? ' operação' : ' operações') : 'nenhuma ainda'}</span></summary><div>${H.length ? H.slice(0, 80).map((x, i) => linha(x, 'h' + i, `<b class="${kc(x.res)}">${usS(x.res)}</b>`)).join('') : '<p class="note">Nenhuma operação fechada ainda.</p>'}</div></details>` +
-          `<details class="sanf ini"${ab0[1] ? ' open' : ''}><summary><b class="rot">Entradas barradas pelos filtros</b><span class="res">${B.length + E.somb.length || 'nenhuma ainda'}</span></summary><div><p class="note">O setup estava completo, mas um filtro não deixou entrar. O resultado é o que teria acontecido, em vezes o risco${B.length ? `: ${bG} de ${B.length} teriam dado lucro` : ''}.</p>` +
+          `<h2 class="smhT">Operações</h2>${q ? `<button type="button" class="smhL" data-rbo="p" aria-haspopup="dialog">${abL(q, ab)}</button>` : ''}${H.length ? H.map((x, i) => `<button type="button" class="smhL" data-rbo="h${i}" aria-haspopup="dialog">${opL(x)}</button>`).join('') : '<p class="note">Nenhuma operação fechada ainda.</p>'}<div class="smhC" id="smhCR">${copH()}</div>` +
+          `<div class="iniS"><details class="sanf ini"${ab0[0] ? ' open' : ''}><summary><b class="rot">Entradas barradas pelos filtros</b><span class="res">${B.length + E.somb.length || 'nenhuma ainda'}</span></summary><div><p class="note">O setup estava completo, mas um filtro não deixou entrar. O resultado é o que teria acontecido, em vezes o risco${B.length ? `: ${bG} de ${B.length} teriam dado lucro` : ''}.</p>` +
             E.somb.map((x, i) => linha(x, 's' + i, '<b>aberta</b>')).join('') + B.slice(0, 80).map((x, i) => linha(x, 'b' + i, `<b class="${kc(x.R)}">${pR(x.R)}</b>`)).join('') + `</div></details>` +
-          `<details class="sanf ini"${ab0[2] ? ' open' : ''}><summary><b class="rot">Como ele decide</b><span class="res">a regra do Simulador</span></summary><div><ul class="simPor"><li>De hora em hora olha a mesma sugestão da aba Eu. COMPRAR ou VENDER pronto = entra, uma operação por vez, com o tamanho sugerido.</li><li>Sai no stop ou nos alvos: no alvo 1 realiza 50% e leva o stop para a entrada; no alvo 2 fecha tudo. Passou de ${L.maxDias} dias, fecha no preço.</li><li>Stop e alvos são conferidos nas velas de 1 minuto. Se os dois baterem na mesma, vale o stop.</li><li>Sem dado, não entra. Custo de 0,05% na entrada e na saída.</li>${dg ? `<li>A regra do app mudou pela última vez em ${dBr(dg)}.</li>` : ''}</ul><p class="note">Dinheiro fictício, para estudo. Com menos de umas 30 operações, sorte e azar ainda pesam muito.</p></div></details></div>`; };
+          `<details class="sanf ini"${ab0[1] ? ' open' : ''}><summary><b class="rot">Como ele decide</b><span class="res">a regra do Simulador</span></summary><div><ul class="simPor"><li>De hora em hora olha a mesma sugestão da aba Eu. COMPRAR ou VENDER pronto = entra, uma operação por vez, com o tamanho sugerido.</li><li>Sai no stop ou nos alvos: no alvo 1 realiza 50% e leva o stop para a entrada; no alvo 2 fecha tudo. Passou de ${L.maxDias} dias, fecha no preço.</li><li>Stop e alvos são conferidos nas velas de 1 minuto. Se os dois baterem na mesma, vale o stop.</li><li>Sem dado, não entra. Custo de 0,05% na entrada e na saída.</li>${dg ? `<li>A regra do app mudou pela última vez em ${dBr(dg)}.</li>` : ''}</ul><p class="note">Dinheiro fictício, para estudo. Com menos de umas 30 operações, sorte e azar ainda pesam muito.</p></div></details></div>`; };
       const acha = k => { if (!E) return null; const i = +k.slice(1); return k === 'p' ? E.pos : k[0] === 'h' ? E.hist[i] : k[0] === 's' ? E.somb[i] : k[0] === 'b' ? E.barr[i] : null; };
       const abre = k => { const q = acha(k), el = $s('rbF'); if (!q || !el) return; const f = q.foto || {}, li = A => `<ul>${A.map(t => `<li>${t}</li>`).join('')}</ul>`, fim = !!q.t1, sb = !!q.por, ab = !fim ? aberto(q) : null;
         const foto = [['Nível', f.nivel], ['Compra à vista', f.compra], ['Curto prazo', f.curto], ['Tendência', f.tend], ['Ciclo', f.ciclo], ['Combinações ligadas', (f.comb || []).join(', ')]].filter(x => x[1]);
@@ -9371,7 +9409,7 @@ try { (() => {
           `<h3>Quanto andou</h3><p>A favor: até ${n0(q.fav, 1)}% · contra: até ${n0(q.con, 1)}%</p>` +
           (f.por && f.por.length ? `<h3>Por que entrou</h3>${li(f.por.map(esc))}` : '') + (foto.length ? `<h3>Naquela hora</h3>${li(foto.map(x => `${x[0]}: <b>${esc(x[1])}</b>`))}` : '') + '<p class="note" style="margin-top:14px">Simulação para estudo, não recomendação.</p>';
         const fs = document.fullscreenElement; (fs || document.body).appendChild(el); if (window.__folha) window.__folha.abre(el); };
-      window.__robo = {busca, abre,
+      window.__robo = {busca, abre, estado: () => E,
         linhas: () => { const q = E && E.pos; if (!q) return []; const ab = aberto(q), A = [{p: q.ent, c: 'in', ro: 1, t: `robô ${q.lado > 0 ? 'comprado' : 'vendido'}${ab != null ? ' ' + usS(ab) : ''}`}, {p: q.stop, c: 'vm', ro: 1, t: 'robô stop'}];
           if (q.stop === q.ent) A.pop(); if (q.a1) A.push({p: q.a1, c: 'az', ro: 1, t: 'robô alvo 1'}); A.push({p: q.alvo, c: 'az', ro: 1, t: 'robô alvo 2'}); return A; },
         marcas: () => { if (!E) return []; const M = []; E.hist.forEach((x, i) => { M.push({t: x.t0, lado: x.lado, k: 'h' + i, txt: 'robô'}, {t: x.t1, lado: x.lado, k: 'h' + i, sai: 1, res: x.res, txt: pc(x.res / x.valor * 100)}); });
@@ -9379,12 +9417,12 @@ try { (() => {
         barra: on => { const b = $s('rbGr'); if (!b) return; b.hidden = !on; if (!on) return; if (Date.now() - tB > 5 * 60e3) busca(); const q = E && E.pos, ab = q ? aberto(q) : null;
           const h = !E ? `<b>Robô:</b> ${erro ? 'sem dado agora' : 'começando'}` : parado() ? `<b>${parado()}</b>` : q ? `<b>Robô:</b> ${q.lado > 0 ? 'comprado' : 'vendido'} em ${us(q.ent)} · <b class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</b>` : `<b>Robô: esperando</b> · ${esc(espera())}`;
           if (b.__h !== h) { b.__h = h; b.innerHTML = h; } }};
-      const poe = k => { aba = k; $s('rbEu').hidden = k !== 'eu'; $s('rbRo').hidden = k !== 'ro'; document.querySelectorAll('#rbAb button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rb === k)));
+      const poe = k => { aba = k; COP = null; copP(); $s('rbEu').hidden = k !== 'eu'; $s('rbRo').hidden = k !== 'ro'; document.querySelectorAll('#rbAb button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rb === k)));
         if (k === 'ro') { busca(); pintaR(); } else { try { pinta(); } catch (e) {} } };
       document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('#rbAb button,[data-rbo],#rbGr'); if (!t) return;
         if (t.dataset.rb) poe(t.dataset.rb); else if (t.dataset.rbo) abre(t.dataset.rbo); else if (E && E.pos) abre('p'); else { poe('ro'); const a = document.querySelector('a[data-ir="simulador"]'); if (a) a.click(); else location.hash = '#simulador'; } });
-      document.addEventListener('tela', ev => { if (ev.detail === 'simulador' && aba === 'ro' || ev.detail === 'tecnica') { if (quer()) busca(); if (naTela()) pintaR(); } });
-      setInterval(() => { if (document.hidden || !quer()) return; if (Date.now() - tB > 5 * 60e3) busca(); else if (naTela()) pintaR(); }, 60e3); })();
+      document.addEventListener('tela', ev => { if (ev.detail === 'simulador' || ev.detail === 'tecnica') { if (quer()) busca(); if (naTela()) pintaR(); } });
+      setInterval(() => { if (document.hidden || !quer()) return; if (Date.now() - tB > 5 * 60e3) busca(); else if (naTela()) pintaR(); }, 60e3); if (noSim()) busca(); })();
 
     window.__simVal = () => { if (!S) return null; const r = (S.saldo / S.saldo0 - 1) * 100; return {t: (S.pos ? 'aberta · ' : S.ord ? 'ordem · ' : '') + pc(r), c: kc(r) || 'ci'}; };
     try { if (!S) { S = novo(0); grava(); } pinta(); barra(); selo(); } catch (e) { console.error(e); } // abriu direto em #simulador
@@ -11386,7 +11424,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 261; let ult = 0;
+(() => { const VERSAO = 262; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
