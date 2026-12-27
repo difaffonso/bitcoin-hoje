@@ -1170,7 +1170,7 @@ a.pcL:hover b{text-decoration:underline}
 .selo.simSel{background:var(--mut)}.selo.simSel.az{background:var(--up)}.selo.simSel.vm{background:var(--dn)}
 .simOp{border-top:1px solid var(--rule)}.simOp>summary{list-style:none;cursor:pointer}.simOp>summary::-webkit-details-marker{display:none}
 .smhT{margin:18px 0 6px;font-size:17px;font-weight:700}.smhL{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:9px 0;font:inherit;font-size:15.5px;line-height:1.4;color:var(--ink);text-align:left;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}button.smhL{border:0;border-top:1px solid var(--rule);background:transparent;cursor:pointer}
-.smhL>span{display:flex;justify-content:space-between;gap:10px}.smhL b{white-space:nowrap}.smhL>small{display:block;font-size:14.5px;color:var(--mut)}.smhL>.smhG{color:var(--up)}.smhL>.smhP{color:var(--dn)}.smhC{margin:0 0 16px;border-top:1px solid var(--rule)}.smhC textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px}
+.smhL>span{display:flex;justify-content:space-between;gap:10px}.smhL b{white-space:nowrap}.smhL>small{display:block;font-size:14.5px;color:var(--mut)}.smvS .simQ{border:0;border-radius:0;padding:0;margin:0}.smvS .simPl{margin:0 0 4px}.smvS .res .az{color:var(--up)}.smvS .res .vm{color:var(--dn)}#smhC,#smhCR{margin-bottom:0}.smhL>.smhG{color:var(--up)}.smhL>.smhP{color:var(--dn)}.smhC{margin:0 0 16px;border-top:1px solid var(--rule)}.smhC textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px}
 .posBtn.sec{background:var(--bg);color:var(--ink)}.posBtn.perigo{background:var(--bg);color:var(--dn);border-color:var(--dn)}
 .posTot{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin:6px 0 10px}
 .posTot b{font-size:clamp(34px,4.6vw,48px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05}
@@ -2208,11 +2208,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div id="rbEu">
   <div id="simPl"></div>
   <div id="simSug"></div>
-  <h2 class="smhT">Operações</h2><div id="smhA"></div><div id="simHist"></div><div class="smhC" id="smhC"></div>
-  <div class="iniS" id="simS">
-  <details class="sanf ini" data-k="simCurva"><summary><b class="rot">Curva do saldo</b><span class="res" id="simCurvaR"></span></summary><div><div class="chart" id="simG" role="img" aria-label="Saldo do simulador ao longo do tempo"></div></div></details>
-  <details class="sanf ini" data-k="simTeste"><summary><b class="rot">Teste dos setups no passado</b><span class="res" id="simTstR"></span></summary><div><div id="simTst"></div></div></details>
-  <details class="sanf ini" data-k="simRod"><summary><b class="rot">Rodadas anteriores</b><span class="res">e recomeçar do zero</span></summary><div><div id="simRod"></div></div></details>
+  <div class="iniS smvS" id="simS">
+  <details class="sanf ini" data-sk="op"><summary><b class="rot">Operações</b><span class="res" id="smvOpR"></span></summary><div><div id="smhA"></div><div id="simHist"></div><div class="smhC" id="smhC"></div></div></details>
+  <details class="sanf ini" data-sk="simCurva"><summary><b class="rot">Curva do saldo</b><span class="res" id="simCurvaR"></span></summary><div><div class="chart" id="simG" role="img" aria-label="Saldo do simulador ao longo do tempo"></div></div></details>
+  <details class="sanf ini" data-sk="simTeste"><summary><b class="rot">Teste dos setups no passado</b><span class="res" id="simTstR"></span></summary><div><div id="simTst"></div></div></details>
+  <details class="sanf ini" data-sk="simRod"><summary><b class="rot">Rodadas anteriores</b><span class="res">e recomeçar do zero</span></summary><div><div id="simRod"></div></div></details>
   </div>
   </div>
   </div></section>
@@ -4046,7 +4046,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 263. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 264. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -9040,6 +9040,11 @@ try { (() => {
     let FORM = null, MSG = '', CONF = false, MSTOP = false;
     const sugSimples = s => s ? {acao: s.acao, setup: s.b ? s.b.id : '', nome: s.b ? s.b.nome : '', forca: s.b && s.acao !== 'ESPERAR' ? s.b.forca : null, stop: s.b && s.b.stop, a1: s.b && s.b.a1, a2: s.b && s.b.a2,
       por: s.b ? s.b.cond.concat(s.b.F || []).slice(0, 8).map(x => (x[1] ? '✓ ' : '✗ ') + x[0]) : [], falta: s.falta || ''} : null;
+    // v264 (pedido do Diego 27/12): tudo em sanfona, fechado ao abrir o app; aberta, continua aberta enquanto a tela se redesenha
+    const SAB = {}, skA = k => ` data-sk="${k}"${SAB[k] ? ' open' : ''}`;
+    const sanS = (k, rot, res, h) => `<details class="sanf ini"${skA(k)}><summary><b class="rot">${rot}</b><span class="res">${res}</span></summary><div>${h}</div></details>`;
+    const opR = (ab, n) => `${ab ? ab + ' · ' : ''}${n ? `${n} ${n === 1 ? 'fechada' : 'fechadas'}` : 'nenhuma fechada'}`;
+    const plR = (v, t, v0) => `${us2(v)} · <span class="${kc(t)}">${pc(t / v0 * 100)}</span>`;
     const placar = () => { const H = S.hist, g = H.filter(x => x.res > 0), pd = H.filter(x => x.res <= 0), tot = S.saldo - S.saldo0, p = CTX && CTX.p;
       let pk = S.saldo0, mdd = 0; S.curva.forEach(([, v]) => { if (v > pk) pk = v; if (pk > 0) mdd = Math.max(mdd, (1 - v / pk) * 100); });
       const mG = g.length ? g.reduce((a, x) => a + x.res, 0) / g.length : null, mP = pd.length ? pd.reduce((a, x) => a + x.res, 0) / pd.length : null;
@@ -9054,25 +9059,26 @@ try { (() => {
         (H.length ? `<p class="simSeg">Seguindo as sugestões: <b class="${kc(sm(gr('seguiu')))}">${pc(sm(gr('seguiu')))}</b> (${gr('seguiu').length}) · Contra: <b class="${kc(sm(gr('contra')))}">${pc(sm(gr('contra')))}</b> (${gr('contra').length}) · Sem sugestão: <b class="${kc(sm(gr('sem')))}">${pc(sm(gr('sem')))}</b> (${gr('sem').length})</p>` : ''); };
     const quadro = () => { const s = SUG, pos = S.pos;
       if (pos) { const g = gestao(CTX) || {acao: 'MANTER', k: '', txt: ''}, p = CTX && CTX.p, aber = p > 0 ? pnlA(pos, p, pos.resto) : 0, lq = liqPx(pos);
-        return `<div class="simQ ${g.k}"><b class="simAc">${g.acao}</b><p class="simSub">${esc(g.txt)}</p>` +
+        return sanS('pos', 'Posição aberta', `${pos.lado > 0 ? 'compra' : 'venda'} · <span class="${kc(aber)}">${usS(aber)}</span>${g.acao !== 'MANTER' ? ' · ' + g.acao.toLowerCase() : ''}`, `<div class="simQ ${g.k}"><b class="simAc">${g.acao}</b><p class="simSub">${esc(g.txt)}</p>` +
           `<div class="simNs"><span><small>Posição</small>${pos.lado > 0 ? 'Comprado' : 'Vendido'} ${pos.alav}x · ${esc(SETN[pos.setup] || '')}</span><span><small>Entrada</small>${us(pos.ent)}</span>` +
           `<span><small>Valor</small>${us(pos.valor * pos.resto)}${pos.resto < 1 ? ' (resto)' : ''}</span><span><small>Agora</small><b class="${kc(aber)}">${usS(aber)}</b></span>` +
           `<span><small>Stop</small>${pos.stop ? us(pos.stop) : '—'}</span><span><small>Alvo 1 · final</small>${pos.a1 ? us(pos.a1) : '—'} · ${pos.alvo ? us(pos.alvo) : '—'}</span>${lq ? `<span><small>Liquidação</small>${us(lq)}</span>` : ''}</div>` +
           `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="parc">Realizar 50%</button><button type="button" class="posBtn sec" data-sim="mstop">Mover stop</button><button type="button" class="posBtn" data-sim="fechar">Fechar</button></div>` +
           (MSTOP ? `<div class="posF"><label>Novo stop (US$)<input id="simNs" inputmode="decimal" value="${g.be ? Math.round(pos.ent) : pos.stop ? Math.round(pos.stop) : ''}"></label></div><div class="posBtns"><button type="button" class="posBtn" data-sim="mstopOk">Salvar stop</button><button type="button" class="posBtn sec" data-sim="mstopNao">Cancelar</button></div>` : '') +
           `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="aviso">Criar aviso no stop e no alvo</button></div>` +
-          `<p class="note">Entrada em ${hBr(pos.t0)}. Stop e alvo são conferidos a cada minuto e, com o app fechado, nas velas de 1 h ao abrir.</p></div>`; }
+          `<p class="note">Entrada em ${hBr(pos.t0)}. Stop e alvo são conferidos a cada minuto e, com o app fechado, nas velas de 1 h ao abrir.</p></div>`); }
       const oq = S.ord ? (() => { const q = S.ord, rk = v => v > 0 ? ganhoDe(q.lado, q.valor, q.alav, q.ent, v) : null, R0 = rk(q.stop), G0 = rk(q.alvo);
-        return `<div class="simQ"><b class="simAc">ORDEM AGENDADA</b><p class="simSub">${esc(ordTxt(q))}</p>` +
+        return sanS('ord', 'Ordem agendada', `${q.lado > 0 ? 'compra' : 'venda'} em ${us(q.ent)}`, `<div class="simQ"><p class="simSub">${esc(ordTxt(q))}</p>` +
           `<div class="simNs"><span><small>Entrada</small>${us(q.ent)}</span><span><small>Stop</small>${q.stop ? `<b class="vm">${us(q.stop)}</b>${R0 != null ? ` (${usS(R0)})` : ''}` : '—'}</span>` +
           `<span><small>Alvo 1 · final</small>${q.a1 ? us(q.a1) : '—'} · ${q.alvo ? `<b class="az">${us(q.alvo)}</b>${G0 != null ? ` (${usS(G0)})` : ''}` : '—'}</span><span><small>Agendada</small>${hBr(q.t0)}</span></div>` +
           `<div class="posBtns"><button type="button" class="posBtn sec" data-sim="oaviso">Avisar no iPhone</button><button type="button" class="posBtn" data-sim="ocancela">Cancelar ordem</button></div>` +
-          `<p class="note">Executa no preço da ordem quando o Bitcoin chegar lá; dá para arrastar as linhas no Gráfico.</p></div>`; })() : '';
-      if (!s) return oq + `<div class="simQ"><b class="simAc">ESPERAR</b><p class="simSub">Carregando as velas diárias da Binance.</p></div>`;
+          `<p class="note">Executa no preço da ordem quando o Bitcoin chegar lá; dá para arrastar as linhas no Gráfico.</p></div>`); })() : '';
+      if (!s) return oq + sanS('sug', 'Sugestão agora', 'carregando', `<div class="simQ"><b class="simAc">ESPERAR</b><p class="simSub">Carregando as velas diárias da Binance.</p></div>`);
       const b = s.b, liga = s.acao !== 'ESPERAR';
       const por = b ? b.cond.map(x => [x[1], x[0]]).concat((b.F || []).map(x => [x[1], x[0]])) : [];
       const top = por.filter(x => !x[0]).concat(por.filter(x => x[0])).slice(0, 5);
-      return oq + `<div class="simQ ${s.k}"><b class="simAc">${s.acao}</b><p class="simSub">${liga ? `${b.id}. ${esc(b.nome)}${CONTRA[b.id] ? ' (contra a tendência: metade do tamanho, só 1x)' : ''}` : esc(s.falta)}</p>` +
+      const pt = (() => { try { const x = perto(); return !liga && x && !x.ruim; } catch (e) { return false; } })();
+      return oq + sanS('sug', 'Sugestão agora', `<span class="${s.k}">${s.acao.toLowerCase()}</span>${pt ? ' · <span class="vm">perto da entrada</span>' : ''}`, `<div class="simQ ${s.k}"><b class="simAc">${s.acao}</b><p class="simSub">${liga ? `${b.id}. ${esc(b.nome)}${CONTRA[b.id] ? ' (contra a tendência: metade do tamanho, só 1x)' : ''}` : esc(s.falta)}</p>` +
         (() => { if (liga) return ''; let pe = null; try { pe = perto(); } catch (e) {} if (!pe) return ''; if (pe.ruim) return `<p class="note">○ ${esc(pe.txt)}.</p>`; const q = pe.pl, dp = v => { const x = (v / q.e - 1) * 100; return `${x >= 0 ? '+' : '−'}${n0(Math.abs(x), 1)}%`; };
           return `<p class="simPertoL">● ${esc(pe.txt)}. Hora de analisar.</p>` + (q ? `<p class="simH">Plano sugerido se ligar · ${q.lado > 0 ? 'compra' : 'venda a descoberto'}</p>` +
             `<div class="simNs"><span><small>Entrada</small>perto de ${us(q.e)}</span><span><small>Stop (prejuízo)</small><b class="vm">${us(q.stop)}</b> (${dp(q.stop)})</span>` +
@@ -9085,11 +9091,11 @@ try { (() => {
           `<p class="simF">Força: ${b.forca[0]} de ${b.forca[1]} ✓ · ganho/risco ${n0(b.rr, 1)}</p>` : b ? `<p class="simF">Força: ${b.forca[0]} de ${b.forca[1]} ✓</p>` : '') +
         (top.length ? `<p class="simH">Por quê</p><ul class="simPor">${top.map(x => `<li class="${x[0] ? 'ok' : 'no'}">${x[0] ? '✓' : '✗'} ${esc(x[1])}</li>`).join('')}</ul>` : '') +
         (liga ? `<p class="simInv"><b>Invalida se:</b> fechamento diário ${b.lado > 0 ? 'abaixo' : 'acima'} de ${us(b.base)}${b.refN ? ` (${esc(b.refN)})` : ''}, ou bater o stop.</p>` : '') +
-        `<details class="simD"><summary>Detalhe</summary>${s.tl ? `<p class="simT">${esc(s.tl)}</p>` : ''}` +
+        `<details class="simD"${skA('det')}><summary>Detalhe</summary>${s.tl ? `<p class="simT">${esc(s.tl)}</p>` : ''}` +
         (b ? `<p class="simH">${b.id}. ${esc(b.nome)}</p><ul class="simPor">${b.cond.map(x => `<li class="${x[1] ? 'ok' : 'no'}">${x[1] ? '✓' : '·'} ${esc(x[0])}</li>`).join('')}${(b.F || []).map(x => `<li class="${x[1] ? 'ok' : 'no'}">${x[1] ? '✓' : '✗'} ${esc(x[0])}</li>`).join('')}</ul>` +
           (liga ? `<p class="note">Alvo 1: ${esc(b.a1n)}. Alvo 2: ${esc(b.a2n)}. Stop além de ${us(b.base)} com folga de 0,5× o ATR (${us(b.a)}). Arrisca ${CONTRA[b.id] ? '1%' : '2%'} do saldo.</p>` : '') : '') +
         `<p class="note">Outros setups: ${esc((s.todos || []).filter(x => !b || x.id !== b.id).map(x => `${x.id} ${x.nOk}/${x.cond.length}`).join(' · '))}. Níveis são leitura, não alvo garantido.</p></details>` +
-        `<div class="posBtns">${liga ? '<button type="button" class="posBtn" data-sim="seguir">Seguir sugestão</button>' : ''}<button type="button" class="posBtn sec" data-sim="meu">Abrir do meu jeito</button></div></div>`; };
+        `<div class="posBtns">${liga ? '<button type="button" class="posBtn" data-sim="seguir">Seguir sugestão</button>' : ''}<button type="button" class="posBtn sec" data-sim="meu">Abrir do meu jeito</button></div></div>`); };
     const formH = () => { if (!FORM) return ''; const f = FORM, sal = S.saldo;
       return `<div class="simFm"><p class="simH">${f.seg === 'seguir' ? 'Seguir a sugestão' : 'Abrir do meu jeito'} · preço agora ${CTX && CTX.p ? us(CTX.p) : '–'}</p><div class="posF">` +
         `<label>Lado<select id="simLado"><option value="1"${f.lado > 0 ? ' selected' : ''}>Comprado</option><option value="-1"${f.lado < 0 ? ' selected' : ''}>Vendido (a descoberto)</option></select></label>` +
@@ -9162,9 +9168,10 @@ try { (() => {
     const pinta = (sy = true) => { const T = document.querySelector('.tela[data-tela="simulador"]'); if (!T || !S) return;
       if (T.hidden && !T.__1) return; T.__1 = 1;
       const a = document.activeElement, emForm = a && /INPUT|SELECT/.test(a.tagName) && T.contains(a);
-      $s('simPl').innerHTML = placar();
-      if (!emForm) { if (sy) syncForm(); $s('simSug').innerHTML = quadro() + formH() + (MSG ? `<p class="posMsg" role="status">${esc(MSG)}</p>` : ''); }
+      $s('simPl').innerHTML = `<div class="iniS smvS">${sanS('pl', 'Saldo e resultado', plR(S.saldo, S.saldo - S.saldo0, S.saldo0), placar())}</div>`;
+      if (!emForm) { if (sy) syncForm(); $s('simSug').innerHTML = `<div class="iniS smvS">${quadro()}</div>` + formH() + (MSG ? `<p class="posMsg" role="status">${esc(MSG)}</p>` : ''); }
       { const q = S.pos || S.ord, p = CTX && CTX.p; $s('smhA').innerHTML = q ? `<div class="simOp"><div class="smhL">${abL(q, S.pos && p > 0 ? pnlA(q, p, q.resto) : null, !S.pos)}</div></div>` : ''; }
+      $s('smvOpR').textContent = opR(S.pos ? '1 em aberto' : S.ord ? '1 esperando' : '', S.hist.length);
       const nH = S.hist.length + '|' + (S.hist.length ? S.hist[0].t1 : 0); if ($s('simHist').__n !== nH) { $s('simHist').innerHTML = histH(); $s('simHist').__n = nH; } // só redesenha com operação nova: não fecha o detalhe aberto
       if (!$s('smhC').firstChild) copP();
       $s('simTst').innerHTML = testeH(); $s('simRod').innerHTML = rodH(); $s('simCurvaR').textContent = `${us2(S.saldo)} · ${pc((S.saldo / S.saldo0 - 1) * 100)}`;
@@ -9407,18 +9414,17 @@ try { (() => {
         const H = E.hist, g = H.filter(x => x.res > 0), q = E.pos, p = pAgora(), ab = q ? aberto(q) : null, tot = E.saldo - E.saldo0, hd = E.ini.p > 0 && p > 0 ? (p / E.ini.p - 1) * 100 : null;
         let pk = E.saldo0, mdd = 0; E.curva.forEach(([, v]) => { if (v > pk) pk = v; mdd = Math.max(mdd, (1 - v / pk) * 100); });
         const hs = Math.max(1, Math.floor((Date.now() - E.ini.t) / HORA)), pd = parado(), B = E.barr, bG = B.filter(x => x.R > 0).length, dg = E.digs.length > 1 ? E.digs[E.digs.length - 1].t : 0;
-        const ab0 = [...el.querySelectorAll('details')].map(d => d.open);
-        el.innerHTML = `<div class="simPl"><div><small>Saldo</small><b>${us2(E.saldo)}</b>${ab != null ? `<em class="${kc(ab)}">aberta ${usS(ab)}</em>` : ''}</div><div><small>Resultado</small><b class="${kc(tot)}">${usS(tot)}</b><em class="${kc(tot)}">${pc(tot / E.saldo0 * 100)}</em></div>` +
+        el.innerHTML = `<div class="iniS smvS">` + sanS('rPl', 'Saldo e resultado', plR(E.saldo, tot, E.saldo0), `<div class="simPl"><div><small>Saldo</small><b>${us2(E.saldo)}</b>${ab != null ? `<em class="${kc(ab)}">aberta ${usS(ab)}</em>` : ''}</div><div><small>Resultado</small><b class="${kc(tot)}">${usS(tot)}</b><em class="${kc(tot)}">${pc(tot / E.saldo0 * 100)}</em></div>` +
           `<div><small>Acertos</small><b>${H.length ? n0(g.length / H.length * 100) + '%' : '–'}</b><em>${H.length} ${H.length === 1 ? 'operação' : 'operações'}</em></div><div><small>Maior queda do saldo</small><b class="${mdd >= 0.05 ? 'vm' : ''}">${mdd >= 0.05 ? '−' + n0(mdd, 1) + '%' : '0%'}</b></div>` +
-          `<div><small>Só comprado e segurado BTC</small><b class="${kc(hd)}">${hd != null ? pc(hd) : '–'}</b><em>desde ${dBr(E.ini.t)}</em></div><div><small>Olhou o mercado</small><b>${n0(Math.min(100, E.leN / hs * 100))}%</b><em>das horas</em></div></div>` +
+          `<div><small>Só comprado e segurado BTC</small><b class="${kc(hd)}">${hd != null ? pc(hd) : '–'}</b><em>desde ${dBr(E.ini.t)}</em></div><div><small>Olhou o mercado</small><b>${n0(Math.min(100, E.leN / hs * 100))}%</b><em>das horas</em></div></div>`) +
           (pd ? `<p class="simPertoL">● ${pd}: ele não abre operação enquanto não voltar.</p>` : '') +
-          (q ? `<div class="simQ"><b class="simAc">${q.lado > 0 ? 'COMPRADO' : 'VENDIDO'}</b><p class="simSub">${q.id}. ${esc(q.nome)} · desde ${hBr(q.t0)}</p><div class="simNs"><span><small>Entrada</small>${us(q.ent)}</span><span><small>Agora</small><b class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</b></span>` +
+          sanS('rSit', q ? 'Posição aberta' : 'Agora', q ? `${lad(q).toLowerCase()} · <span class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</span>` : 'esperando', q ? `<div class="simQ"><b class="simAc">${q.lado > 0 ? 'COMPRADO' : 'VENDIDO'}</b><p class="simSub">${q.id}. ${esc(q.nome)} · desde ${hBr(q.t0)}</p><div class="simNs"><span><small>Entrada</small>${us(q.ent)}</span><span><small>Agora</small><b class="${kc(ab)}">${ab != null ? usS(ab) : '–'}</b></span>` +
               `<span><small>Stop</small><b class="vm">${us(q.stop)}</b></span><span><small>Alvo 1 · 2</small>${q.a1 ? us(q.a1) : 'feito'} · <b class="az">${us(q.alvo)}</b></span><span><small>Valor</small>${us(q.valor * q.resto)}${q.alav > 1 ? ' com 2x' : ' (1x)'}</span></div><div class="posBtns"><button type="button" class="posBtn sec" data-rbo="p">Por que entrou</button></div></div>`
             : `<div class="simQ"><b class="simAc">ESPERANDO</b><p class="simSub">${esc(espera()[0].toUpperCase() + espera().slice(1))}</p>${E.lei ? `<p class="note">Última leitura: ${hBr(E.lei.t)}.</p>` : ''}</div>`) +
-          `<h2 class="smhT">Operações</h2>${q ? `<button type="button" class="smhL" data-rbo="p" aria-haspopup="dialog">${abL(q, ab)}</button>` : ''}${H.length ? H.map((x, i) => `<button type="button" class="smhL" data-rbo="h${i}" aria-haspopup="dialog">${opL(x)}</button>`).join('') : '<p class="note">Nenhuma operação fechada ainda.</p>'}<div class="smhC" id="smhCR">${copH()}</div>` +
-          `<div class="iniS"><details class="sanf ini"${ab0[0] ? ' open' : ''}><summary><b class="rot">Entradas barradas pelos filtros</b><span class="res">${B.length + E.somb.length || 'nenhuma ainda'}</span></summary><div><p class="note">O setup estava completo, mas um filtro não deixou entrar. O resultado é o que teria acontecido, em vezes o risco${B.length ? `: ${bG} de ${B.length} teriam dado lucro` : ''}.</p>` +
+          sanS('rOp', 'Operações', opR(q ? '1 em aberto' : '', H.length), `${q ? `<button type="button" class="smhL" data-rbo="p" aria-haspopup="dialog">${abL(q, ab)}</button>` : ''}${H.length ? H.map((x, i) => `<button type="button" class="smhL" data-rbo="h${i}" aria-haspopup="dialog">${opL(x)}</button>`).join('') : '<p class="note">Nenhuma operação fechada ainda.</p>'}<div class="smhC" id="smhCR">${copH()}</div>`) +
+          `<details class="sanf ini"${skA('rBar')}><summary><b class="rot">Entradas barradas pelos filtros</b><span class="res">${B.length + E.somb.length || 'nenhuma ainda'}</span></summary><div><p class="note">O setup estava completo, mas um filtro não deixou entrar. O resultado é o que teria acontecido, em vezes o risco${B.length ? `: ${bG} de ${B.length} teriam dado lucro` : ''}.</p>` +
             E.somb.map((x, i) => linha(x, 's' + i, '<b>aberta</b>')).join('') + B.slice(0, 80).map((x, i) => linha(x, 'b' + i, `<b class="${kc(x.R)}">${pR(x.R)}</b>`)).join('') + `</div></details>` +
-          `<details class="sanf ini"${ab0[1] ? ' open' : ''}><summary><b class="rot">Como ele decide</b><span class="res">a regra do Simulador</span></summary><div><ul class="simPor"><li>De hora em hora olha a mesma sugestão da aba Eu. COMPRAR ou VENDER pronto = entra, uma operação por vez, com o tamanho sugerido.</li><li>Sai no stop ou nos alvos: no alvo 1 realiza 50% e leva o stop para a entrada; no alvo 2 fecha tudo. Passou de ${L.maxDias} dias, fecha no preço.</li><li>Stop e alvos são conferidos nas velas de 1 minuto. Se os dois baterem na mesma, vale o stop.</li><li>Sem dado, não entra. Custo de 0,05% na entrada e na saída.</li>${dg ? `<li>A regra do app mudou pela última vez em ${dBr(dg)}.</li>` : ''}</ul><p class="note">Dinheiro fictício, para estudo. Com menos de umas 30 operações, sorte e azar ainda pesam muito.</p></div></details></div>`; };
+          `<details class="sanf ini"${skA('rReg')}><summary><b class="rot">Como ele decide</b><span class="res">a regra do Simulador</span></summary><div><ul class="simPor"><li>De hora em hora olha a mesma sugestão da aba Eu. COMPRAR ou VENDER pronto = entra, uma operação por vez, com o tamanho sugerido.</li><li>Sai no stop ou nos alvos: no alvo 1 realiza 50% e leva o stop para a entrada; no alvo 2 fecha tudo. Passou de ${L.maxDias} dias, fecha no preço.</li><li>Stop e alvos são conferidos nas velas de 1 minuto. Se os dois baterem na mesma, vale o stop.</li><li>Sem dado, não entra. Custo de 0,05% na entrada e na saída.</li>${dg ? `<li>A regra do app mudou pela última vez em ${dBr(dg)}.</li>` : ''}</ul><p class="note">Dinheiro fictício, para estudo. Com menos de umas 30 operações, sorte e azar ainda pesam muito.</p></div></details></div>`; };
       const acha = k => { if (!E) return null; const i = +k.slice(1); return k === 'p' ? E.pos : k[0] === 'h' ? E.hist[i] : k[0] === 's' ? E.somb[i] : k[0] === 'b' ? E.barr[i] : null; };
       const abre = k => { const q = acha(k), el = $s('rbF'); if (!q || !el) return; const f = q.foto || {}, li = A => `<ul>${A.map(t => `<li>${t}</li>`).join('')}</ul>`, fim = !!q.t1, sb = !!q.por, ab = !fim ? aberto(q) : null;
         const foto = [['Nível', f.nivel], ['Compra à vista', f.compra], ['Curto prazo', f.curto], ['Tendência', f.tend], ['Ciclo', f.ciclo], ['Combinações ligadas', (f.comb || []).join(', ')]].filter(x => x[1]);
@@ -9446,10 +9452,8 @@ try { (() => {
 
     window.__simVal = () => { if (!S) return null; const r = (S.saldo / S.saldo0 - 1) * 100; return {t: (S.pos ? 'aberta · ' : S.ord ? 'ordem · ' : '') + pc(r), c: kc(r) || 'ci'}; };
     try { if (!S) { S = novo(0); grava(); } pinta(); barra(); selo(); } catch (e) { console.error(e); } // abriu direto em #simulador
-    try { let E = {}; try { E = JSON.parse(localStorage.getItem('btc-ini-sanf-v1') || '{}') || {}; } catch (e) {}
-      document.querySelectorAll('#simS details.ini').forEach(d => { const k = d.dataset.k; d.open = !!E[k];
-        d.addEventListener('toggle', () => { let F = {}; try { F = JSON.parse(localStorage.getItem('btc-ini-sanf-v1') || '{}') || {}; } catch (e) {} F[k] = d.open;
-          try { localStorage.setItem('btc-ini-sanf-v1', JSON.stringify(F)); } catch (e) {} if (d.open) pinta(); }); }); } catch (e) {}
+    document.addEventListener('toggle', ev => { const d = ev.target, k = d && d.dataset && d.dataset.sk; if (!k || !d.isConnected) return; SAB[k] = d.open; if (d.open && d.closest('#simS')) try { pinta(); } catch (e) {} }, true);
+    document.addEventListener('click', ev => { if (!ev.target.closest || !ev.target.closest('[data-alvo="simSug"]')) return; SAB[S && S.pos ? 'pos' : 'sug'] = true; setTimeout(() => { try { pinta(false); } catch (e) {} }, 0); }); // veio do Atenção agora: já abre
   })();
 }
 
@@ -11444,7 +11448,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 263; let ult = 0;
+(() => { const VERSAO = 264; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

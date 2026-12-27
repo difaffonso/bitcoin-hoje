@@ -195,3 +195,7 @@ Commit para voltar: v261 = 4b506ca.
 Commit para voltar: v262 = 185d6b1.
 - Até a v262, o preço gravado no app (US$ 59.236, de 27/11) valia como preço de agora enquanto o ao vivo não chegava, e executava ordem e alvo sem o mercado ter ido lá.
 - Na lista de operações, só o Lucro/Prejuízo tinha cor; Entrou → Saiu era cinza.
+
+## v264: Simulador todo em sanfona
+Commit para voltar: v263 = eb15312.
+- Até a v263, saldo, ordem ou posição, sugestão e Operações ficavam sempre abertos; Curva, Teste e Rodadas lembravam se estavam abertas (btc-ini-sanf-v1).
