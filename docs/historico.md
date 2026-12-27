@@ -199,3 +199,7 @@ Commit para voltar: v262 = 185d6b1.
 ## v264: Simulador todo em sanfona
 Commit para voltar: v263 = eb15312.
 - Até a v263, saldo, ordem ou posição, sugestão e Operações ficavam sempre abertos; Curva, Teste e Rodadas lembravam se estavam abertas (btc-ini-sanf-v1).
+
+## v265: última linha não fica mais atrás do menu
+Commit para voltar: v264 = 1d7156a.
+- Da v217 à v264, a reserva para o menu de baixo era anulada pelo .conteudo dos cartões: o fim de quase todas as telas só aparecia puxando com o dedo e voltava para trás do menu.

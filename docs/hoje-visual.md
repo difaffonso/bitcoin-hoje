@@ -43,3 +43,8 @@ A zona de venda do Hoje é 90% do topo histórico (v245). Nomes antigos: desde a
 - Regra: cor só quer dizer a favor ou contra. Em botão e link, definir color e -webkit-text-fill-color no próprio e nos textos dentro dele (o Safari do iPhone usa cor própria). Nada de opacity em texto.
 - Contraste medido pela cor calculada: menor 6,1 no escuro e 6,5 no claro; perguntas 13,5 e 16,9.
 - CSS com prefixo ex. A pílula .idxVolta fica acima do menu de baixo (--mbH).
+
+## Espaço para o menu de baixo (v265)
+- Só até 900 px: telas novas (html.nvOn) reservam --mbH no fim; as antigas, --mbH + 16 px; com a pílula "‹ Explorar" à vista, --mbH + 68 px.
+- As regras começam com "html" de propósito: o .conteudo dos cartões vem depois no CSS e anularia a reserva.
+- Conferir em tela nova: rolar até o fim e soltar; a última linha tem de parar acima do menu.

@@ -9,8 +9,10 @@
 @media(max-width:900px){
   :root{--mbH:calc(64px + env(safe-area-inset-bottom,0px))}
   #lado{display:none!important}
-  .conteudo{padding-bottom:calc(var(--mbH) + 16px)}
-  html.nvHoje .conteudo{padding-bottom:var(--mbH)}
+  /* v265: o "html" na frente é de propósito: sem ele, o .conteudo dos cartões (mais abaixo) anula esta reserva e o fim da tela fica atrás do menu */
+  html .conteudo{padding-bottom:calc(var(--mbH) + 16px)}
+  html.nvOn .conteudo{padding-bottom:var(--mbH)}
+  html:has(#idxVolta:not([hidden])) .conteudo{padding-bottom:calc(var(--mbH) + 68px)}
   #menuB{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;height:var(--mbH);padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));box-sizing:border-box;background:var(--nvMenu);font-family:Gabarito,system-ui,sans-serif}
   html.semRolar #menuB{display:none}
 }
@@ -4046,7 +4048,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 264. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 265. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -11448,7 +11450,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 264; let ult = 0;
+(() => { const VERSAO = 265; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };
