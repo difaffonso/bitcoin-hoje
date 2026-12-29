@@ -40,9 +40,16 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - e.chec = hora da checagem, 1 vez por hora, na gravação do livro (livro falhou: grava mesmo assim). Mais de 3 h = "Parado há N horas" na tela e no Atenção agora. Sem resposta, resposta com mais de 15 min ou sem e.chec: "Sem dado agora", nunca "Parado".
 - renova.yml: toda segunda; último commit do main com 30 dias ou mais = commit de .github/renovacao.txt. À mão ou quando o próprio arquivo muda, faz sempre. O GitHub desliga agendamentos de repositório público após 60 dias sem atividade. Não mexe em VERSAO; main mudou no meio = busca de novo e repete, sem forçar. Commit do GITHUB_TOKEN não dispara outra tarefa (sem círculo). Antes de publicar, dar git pull: pode haver um commit "renova:".
 - Correção 22/12 (só servidor, sem mudar VERSAO): topic do Web Push = resumo da tag em base64url, 32 letras (topico em _alertas-comum). Com a tag crua, a Apple recusava "teste", "regra-fim" e "regra-limpeza" (400 BadWebPushTopic). Nunca mandar a tag crua como topic.
-- alertas.yml em turnos (22/12, pedido do Diego): o GitHub só rodava a cada ~5 h. Cada execução fica ligada 5 h 45 min e checa a cada 10 min; o agendamento do meio espera na fila (concurrency) e assume no fim. 3 falhas seguidas encerram o turno com erro. Mudar o alertas.yml inicia um turno novo, mas ele espera o atual acabar (para valer já: Cancel workflow no atual).
+- alertas.yml em turnos (22/12, pedido do Diego): o GitHub só rodava a cada ~5 h. Cada execução fica ligada 5 h 45 min e checa a cada 10 min; o que chega no meio espera na fila (concurrency) e assume no fim. 3 falhas seguidas encerram o turno com erro. Mudar o alertas.yml inicia um turno novo, mas ele espera o atual acabar (para valer já: Cancel workflow no atual).
 - v256: api/alertas-checa.js também atende ?q=robo (Robô do Simulador), que sai antes de ler ou gravar os avisos; ver docs/simulador.md.
 
 ## Pedido 32 (v261): "Queda perdendo força" no Atenção agora
 - Item azul em avCiclo, por 28 dias depois do sinal e só na fase Alta (window.__ciclo().fq). O toque abre a aba Ciclo na fase Alta (alvo trF2). Conta em docs/plano-ciclo.md.
 - Não tem aviso no iPhone.
+
+## Pedido 35 (v267): avisos sem pausa entre os turnos
+- alertas.yml e robo.yml: o último passo do turno chama o próximo (gh workflow run do próprio arquivo, em main, com o github.token, que só esse passo recebe; permissão actions: write). Roda se o turno terminou bem ou com erro, nunca se foi cancelado. Cancelar à mão para a corrente até o próximo agendamento.
+- Trava: turno de menos de 20 min não chama. Com o site fora do ar, 3 falhas levam 20 min e o próximo é chamado: no máximo uns 3 turnos por hora. 3 tentativas; se falhar, só fica no log. O agendamento segue de reserva.
+- Pergunta ao servidor na hora (alSincJa, no máximo 1 vez por minuto): ao abrir o sino e ao voltar ao app com a última checagem conhecida há mais de 3 h (avVelha, que não olha a idade da resposta: depois de 15 min fora o chec() já é null). Nos outros casos segue o limite de 5 min.
+- window.__avPar = horas "parado" que o Atenção agora está mostrando. No evento 'avisos-mudou', se mudou, o Atenção agora e o número do sino se refazem com o quadro aberto.
+- Folha parada: botão "Abrir no GitHub", com "Costuma voltar sozinho em algumas horas. Até lá, os avisos não chegam." sempre embaixo; depois do toque, como usar o Run workflow.

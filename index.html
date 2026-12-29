@@ -4060,7 +4060,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 266. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 267. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -6648,6 +6648,9 @@ try { velasTV = (() => {
       else if (AV.msg && /^(Não consegui guardar|O último aviso não chegou)/.test(AV.msg)) { AV.msg = ''; pintaAlr(); } }
     else if (r.status && r.status !== 429) { AV.msg = 'Não consegui guardar os alertas no servidor agora; tento de novo quando o app abrir.'; pintaAlr(); }
   }
+  // v267 (pedido 35): pergunta na hora ao abrir o sino ou ao voltar com a última checagem conhecida parada; no máximo 1 vez por minuto
+  const alSincJa = () => { if (Date.now() - sincUlt < 60e3) return false; alSinc(true); return true; };
+  const avVelha = () => !!AV.chec && Date.now() - AV.chec > 3 * 36e5; // sem olhar a idade da resposta: depois de 15 min em segundo plano o avChec() já é null
   async function ligaAvisos() {
     if (!AV.reg) return;
     let perm; try { perm = await Notification.requestPermission(); } catch (e) { perm = Notification.permission; }
@@ -6701,7 +6704,7 @@ try { velasTV = (() => {
   window.__alRepToc = rot => alLista().some(a => a.rot === rot && a.disp);
   window.__alAviso = {estado: () => AV.estado, msg: () => AV.msg, ios: () => ehIOS() && !doIcone(), liga: () => ligaAvisos(),
     // v253: tela "Avisos no iPhone"
-    teste: () => testeAviso(), quer: avQuer, poe: avPoe, salvando: () => avSalva, chec: avChec, hist: () => AV.srvT ? AV.hist : null, falhou: () => AV.srvOk === false, busca: () => alSinc(true), recebe: j => avRecebe(Object.assign({}, j)),
+    teste: () => testeAviso(), quer: avQuer, poe: avPoe, salvando: () => avSalva, chec: avChec, hist: () => AV.srvT ? AV.hist : null, falhou: () => AV.srvOk === false, busca: () => alSinc(true), buscaJa: () => alSincJa(), recebe: j => avRecebe(Object.assign({}, j)),
     esperando: () => alLista().filter(a => !a.o && !a.disp).length};
   setInterval(() => { if (!document.hidden) alSinc(false); }, 10 * 60e3);
   window.__alPlano = () => { try { alPlano(); } catch (e) { console.error(e); } };
@@ -6750,7 +6753,7 @@ try { velasTV = (() => {
     alSelo();
     try { if (AV.reg && AV.reg.getNotifications) AV.reg.getNotifications().then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
   setTimeout(zeraBadge, 1500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); alSinc(false); zeraBadge(); } else if (alPendente()) alSinc(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { alChecaApp(); if (!(avVelha() && alSincJa())) alSinc(false); zeraBadge(); } else if (alPendente()) alSinc(true); });
   window.addEventListener('pagehide', () => { if (alPendente()) alSinc(true); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) varVivo(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) aoVivo(st.tf, true); });
@@ -8103,7 +8106,7 @@ try { (() => {
             (SIA || []).forEach(x => AV.push(x)); } catch (e) { console.error(e); }
           try { (window.__trAvisos ? window.__trAvisos() : []).forEach(x => AV.push(x)); } catch (e) { console.error(e); } // v245: Topo do ciclo, RSI mensal e Repique
           // v253: checagem dos avisos parada há mais de 3 horas (sem resposta do servidor não entra)
-          try { const c = window.__alAviso && window.__alAviso.chec(); if (c && c.h) AV.push({t: `Avisos do iPhone parados há ${c.h} horas`, k: 'c', ir: 'inicio', alvo: 'avF', al: 'av-parado'}); } catch (e) {}
+          try { const c = window.__alAviso && window.__alAviso.chec(); window.__avPar = c ? c.h : 0; if (c && c.h) AV.push({t: `Avisos do iPhone parados há ${c.h} horas`, k: 'c', ir: 'inicio', alvo: 'avF', al: 'av-parado'}); } catch (e) {}
           // v168: alertas de preço que tocaram e ainda não foram vistos (BTC e ações), sempre no topo; somem ao abrir o Gráfico
           try { (window.__alTocados ? window.__alTocados() : []).forEach(a => AV.push({t: a.t, k: a.sobe ? 'f' : 'c', ir: 'tecnica', alvo: 'tvAlr', ativo: a.ativo, al: 'al-' + a.id})); } catch (e) {}
           // v163 (pedido do Diego 09/12): com algo relevante, a lista vai para o quadro do topo, em vermelho (no lugar do "nada mudou");
@@ -11125,13 +11128,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   // sino: painel com o "Atenção agora" de hoje (#avTop: links, × e "Mostrar dispensados" seguem funcionando)
   (() => { const pn = $('hjAv'), ab = $('hjSino'); if (!pn || !ab) return;
     const fecha = () => { if (pn.hidden) return; pn.hidden = true; try { ab.focus(); } catch (e) {} };
-    ab.addEventListener('click', () => { painelHoje(); pn.hidden = false; try { $('hjAvX').focus(); } catch (e) {} });
+    ab.addEventListener('click', () => { painelHoje(); pn.hidden = false; try { $('hjAvX').focus(); } catch (e) {} try { window.__alAviso && window.__alAviso.buscaJa(); } catch (e) {} });
     $('hjAvX').addEventListener('click', fecha);
     pn.addEventListener('click', ev => { if (ev.target === pn) return fecha(); if (ev.target.closest && ev.target.closest('a[href]')) pn.hidden = true; });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fecha(); });
     document.addEventListener('tela', () => { pn.hidden = true; }); })();
   // v253 (pedido 25): folha "Avisos no iPhone". Só mostra e troca chaves; estado e servidor ficam em window.__alAviso (script do Gráfico)
-  (() => { const fo = $('avF'), A = () => window.__alAviso; if (!fo) return; let ver = false, gh = false, msg = '', parado = 0;
+  (() => { const fo = $('avF'), A = () => window.__alAviso; if (!fo) return; let ver = false, gh = false, msg = '';
     const L = [['', 'Regra do topo do ciclo', 'Preparar, vender 30% e recomprar.'], ['fases', 'Virada e alta do ciclo', 'Limpeza completa e alta confirmada.'], ['queda', 'Pode vir queda', 'O sinal e o fim do sinal.'],
       ['esticado', 'Muito esticado', 'Preço longe demais da média de 200 dias.'], ['rsi', 'RSI mensal', 'Passou de 70 ou caiu a 45.'], ['bal', 'Baleias comprando', 'Dinheiro grande voltando: 2 dos 3 sinais.'], ['rep', 'Repique', 'Os 3 preços que você anotou.'], ['preco', 'Meus alertas de preço', '']];
     const dois = n => String(n).padStart(2, '0'), hora = t => { const d = new Date(t); return dois(d.getHours()) + ':' + dois(d.getMinutes()); }, dia = t => { const d = new Date(t); return dois(d.getDate()) + '/' + dois(d.getMonth() + 1); };
@@ -11143,8 +11146,9 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       if (e !== 'ligado') return lin('', 'Avisos desligados neste iPhone') + `<p class="an25M">${a.ios() ? 'Abra o app pelo ícone da tela de início para ligar.' : 'Aqui não dá para ligar.'}</p>`;
       const c = a.chec(); if (!c) return lin('', 'Sem dado agora');
       if (!c.h) return lin('ok', `Funcionando · última checagem ${hoje(c.t) ? '' : 'em ' + dia(c.t) + ' '}às ${hora(c.t)}`);
-      return lin('pa', `Parado há ${c.h} horas`) + '<a class="an25B" data-an="gh" href="https://github.com/difaffonso/bitcoin-hoje/actions/workflows/alertas.yml" target="_blank" rel="noopener">Ligar de novo</a>' +
-        (gh ? '<p class="an25M" role="status">Se aparecer Enable workflow, toque nele. Se não aparecer, o problema é outro: mande um print.</p>' : ''); };
+      return lin('pa', `Parado há ${c.h} horas`) + '<a class="an25B" data-an="gh" href="https://github.com/difaffonso/bitcoin-hoje/actions/workflows/alertas.yml" target="_blank" rel="noopener">Abrir no GitHub</a>' +
+        '<p class="an25M">Costuma voltar sozinho em algumas horas. Até lá, os avisos não chegam.</p>' +
+        (gh ? '<p class="an25M" role="status">Entre na sua conta e toque em Run workflow. Se aparecer Enable workflow, toque nele antes.</p>' : ''); };
     const pinta = () => { if (fo.hidden) return; const a = A(), e = a ? a.estado() : 'carregando', on = e === 'ligado', n = a ? a.esperando() : 0;
       $('avFT').textContent = ver ? 'Últimos avisos' : 'Avisos no iPhone'; $('an25A').hidden = ver; $('an25U').hidden = !ver;
       const m = msg || (a && e !== 'bloqueado' ? a.msg() : '');
@@ -11169,7 +11173,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
         const r = await a.poe(k, v); if (!r || !r.ok) { msg = r && r.status ? 'Não consegui guardar agora. Tente de novo.' : 'Sem conexão. Tente de novo.'; pinta(); } } });
     // no "Últimos avisos", o aviso sem tela própria volta para o Hoje: fecha a folha inteira (2 passos)
     fo.addEventListener('click', ev => { if (!ver || !ev.target.closest('[data-fecha-folha]')) return; ev.preventDefault(); ev.stopPropagation(); ver = false; try { history.go(-2); } catch (e) {} });
-    document.addEventListener('avisos-mudou', () => { if (msg && A() && !A().falhou()) msg = ''; pinta(); const c = A() && A().chec(), h = c ? c.h : 0; if (h !== parado) { parado = h; try { window.__leitura && window.__leitura(); } catch (e) {} } });
+    document.addEventListener('avisos-mudou', () => { if (msg && A() && !A().falhou()) msg = ''; pinta(); const c = A() && A().chec(), h = c ? c.h : 0; if (h !== (window.__avPar || 0)) { try { window.__leitura && window.__leitura(); } catch (e) {} } });
     setInterval(() => { if (!document.hidden) document.dispatchEvent(new Event('avisos-mudou')); }, 60000);
     $('hjAvI').addEventListener('click', () => { $('hjAv').hidden = true; window.__folha.abre(fo); }); })();
   // v231 (pedido 13): quadro "Números na tela" (igual ao do sino: ×, Esc, toque fora; o foco volta ao botão). Ligar/desligar repinta na hora.
@@ -11499,7 +11503,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 266; let ult = 0;
+(() => { const VERSAO = 267; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

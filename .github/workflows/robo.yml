@@ -12,6 +12,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  actions: write # só para o último passo chamar o próximo turno
 concurrency:
   group: robo
   cancel-in-progress: false
@@ -20,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
+      - name: Anota a hora do começo
+        run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           sparse-checkout: .github
@@ -56,3 +59,19 @@ jobs:
             if [ "$prox" -ge "$fim" ]; then break; fi
             espera=$((prox - SECONDS)); if [ "$espera" -gt 0 ]; then sleep "$espera"; fi
           done
+      # Pedido 35: o turno chama o próximo, sem depender do agendamento (que atrasava 1 a 3 horas). O agendamento fica de reserva.
+      # Vale se terminou bem ou com erro, nunca se foi cancelado. Turno de menos de 20 minutos não chama, para não repetir sem fim.
+      - name: Chama o próximo turno
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          durou=$(( $(date +%s) - ${INICIO:-$(date +%s)} ))
+          if [ "$durou" -lt 1200 ]; then echo "O turno durou só $((durou / 60)) min: não chama o próximo; o agendamento assume."; exit 0; fi
+          for i in 1 2 3; do
+            if timeout 60 gh workflow run robo.yml --ref main; then echo 'Próximo turno chamado.'; exit 0; fi
+            echo "A chamada falhou ($i de 3)."
+            if [ "$i" -lt 3 ]; then sleep 20; fi
+          done
+          echo 'Não consegui chamar o próximo turno; o agendamento assume.'
