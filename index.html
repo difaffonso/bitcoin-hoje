@@ -153,6 +153,12 @@ main[data-tela] .trCab h1{font:700 22px/34px Gabarito,system-ui,sans-serif;max-w
 .fqH{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 6px;font:400 15px/21px Gabarito,system-ui,sans-serif}.fqH b{font-weight:700;font-size:17px}.fqH span{display:flex;align-items:center;gap:6px}.fqH i{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid #0A1A42;margin-left:6px}
 .fqS{display:block;width:100%;height:auto;border-radius:12px;background:#0A1A42}.fqS text{stroke:none !important;fill:#D5E4FF;font:400 13px Gabarito,system-ui,sans-serif}
 .fqO{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid light-dark(#C9D4DE,#2A3A60);font:400 15px/21px Gabarito,system-ui,sans-serif}.fqO b{text-align:right;font-weight:700}.fqO small{display:block;font-size:14px;font-weight:400;color:light-dark(#43506B,#A9B6D0)}
+/* v266 (pedido 34): "Custo dos mineradores" (.mn…): linha na fase Virada e a régua do quadro */
+.mnL{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;box-sizing:border-box;padding:10px 14px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:transparent;color:#FFFFFF;text-align:left;font:400 14px/19px Gabarito,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}.mnL:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.mnL span{flex:1;min-width:0}.mnL b,.mnL small{display:block}.mnL b{font:600 16px/22px Gabarito,system-ui,sans-serif;color:#C3CCDB}.mnL small{font-size:14px}.mnL i{flex:none;width:9px;height:9px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:4px}
+.mnL.n1 b{color:#A9CBFF}.mnL.n2{background:#2058BE;border-color:#5D93F0}.mnL.n2 b{color:#FFFFFF}
+.mnR{position:relative;height:122px;margin:18px 0 4px;font:400 14px/18px Gabarito,system-ui,sans-serif}.mnR>i{position:absolute;top:54px;height:16px}.mnR .z1{left:0;border-radius:8px 0 0 8px;background:light-dark(#1B4FB3,#3F7BEA)}.mnR .z2{background:light-dark(#8DB6F5,#A9CBFF)}.mnR .z3{right:0;border-radius:0 8px 8px 0;background:light-dark(#B4C0CC,#5F6D8C)}
+.mnR .pt{top:49px;width:26px;height:26px;margin-left:-13px;box-sizing:border-box;border:4px solid #0B1B3F;border-radius:50%;background:#FFFFFF;box-shadow:0 0 0 2px var(--nvEx)}.mnR span{position:absolute;top:80px;transform:translateX(-50%);text-align:center;white-space:nowrap}.mnR span b{display:block;font-weight:700;font-size:16px;line-height:20px}.mnR .ag{top:4px}
 .trFa{display:flex;align-items:center;gap:6px;flex:none;padding:calc(env(safe-area-inset-top,0px) + 106px) 20px 0}.trFa i{flex:1 1 8px;height:2px;background:currentColor;opacity:.4}
 .trFa button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 4px;border:0;background:transparent;color:inherit;font:500 16px/1 Gabarito,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .trFa button b{display:flex;align-items:center;justify-content:center;width:24px;height:24px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;font:700 14px/1 Gabarito,system-ui,sans-serif}
@@ -2175,6 +2181,11 @@ svg.ico .d{fill:currentColor;stroke:none;opacity:.16}
   <div class="nvFolhaH trWH"><button type="button" class="nvFolhaX" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="fqFT">Queda perdendo força</h2></div>
   <div id="fqC" class="trWB"></div>
 </div></div>
+<!-- v266 (pedido 34): "Custo dos mineradores" (abre por [data-mnab] na fase Virada) -->
+<div class="nvFolha" id="mnF" hidden role="dialog" aria-modal="true" aria-labelledby="mnFT"><div class="nvFolhaC">
+  <div class="nvFolhaH trWH"><button type="button" class="nvFolhaX" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mnFT">Custo dos mineradores</h2></div>
+  <div id="mnC" class="trWB"></div>
+</div></div>
 <!-- v240: folha "Há quanto tempo está assim" (abre por [data-tp] no Hoje) -->
 <div class="nvFolha" id="tpF" hidden role="dialog" aria-modal="true" aria-labelledby="tpFT"><div class="nvFolhaC">
   <div class="nvFolhaH"><h2 id="tpFT">Há quanto tempo está assim</h2><button type="button" class="nvFolhaX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3109,6 +3120,7 @@ const LIMB = {premio: 0.05, okx7d: 5, etf5: 300};
 const LIM = {topoDias: 365, topoFim: 900, topoQueda: 15, topoAviso: 10, topoVenda: 30, topoRec: 45, topoRecDias: 30, rsiMAlto: 70, rsiMVolta70: 60, rsiMVolta45: 52,
   virQueda: 35, virLimpa: 20, virMedia: 200, meioSemMedia: 21, meioEstica: 40, meioSem: 3, meioAlvo: 15, meioPerda: 15, meioVenda: 20, // v248 (pedido 23): fases do ciclo e sinal "Pode vir queda"
   forcaRsi: 50, forcaSem: 8, forcaPiso: 20, forcaAlvo: 20, forcaDias: 28, // v261 (pedido 32): "Queda perdendo força"
+  minDias: 180, minExp: 0.41, minFator: 0.6667, minMedios: 1.41, // v266 (pedido 34): custo dos mineradores
   esticado: 0.7, rsiW: 65, ganancia: 70, funding: 10, queda: 25, pressao: 20, capit: 30, medo: 25, fundoN: 2, apoio: 0.05, degrau: 0.03,
   p7: 1, oiSai: -5, oiEntra: 5, curto: 1.5, peso: {cruz: 2, av: 1, cvd: 1, vol: 1, etf: 1, liq: 0.5, bolsa: 1, stab: 1, dolar: 1}, caixaMax: 25, caixaMin: 2,
   bolsaJunto: 0.5, bolsaSolto: 0.2, dxy7: 1, dxyInv: -0.3, episodio: 14, stab30: 1.5, sthPerto: 0.10, opDias: 3, cexBtc: 5000, cexSt: 1e9, nivelPerto: 0.04, rejeita: 0.01, lthFundo: 1.0, lthPerto: 1.1, lthProf: 0.77, nrplP: 5, nrplLth: 90};
@@ -3163,7 +3175,7 @@ const nrplLe = () => { const N = window.__nrpl, S = N && N.S; if (!S || S.length
   return {forte, k: forte ? 'f' : '', tit, p5, pior, ult: u, d: u[0], dias, lthAlto, quem, parte, L7, S7, liq7, dG: N.lthD || N.sthD || '', dmy}; };
 try { fetch((/bitcoin-hoje/.test(location.hostname) ? '' : 'https://bitcoin-hoje-inky.vercel.app') + '/limiares.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
   const w = j && j.wyckoff; if (w) { let mud = false; for (const k of Object.keys(LIMW)) if (typeof w[k] === 'number' && isFinite(w[k]) && w[k] > 0 && w[k] !== LIMW[k]) { LIMW[k] = w[k]; mud = true; } if (mud) try { window.__wyLimpa && window.__wyLimpa(); } catch (e) {} }
-  { const g = j && j.regra; if (g) for (const k of ['topoDias', 'topoFim', 'topoQueda', 'topoAviso', 'topoVenda', 'topoRec', 'topoRecDias', 'rsiMAlto', 'rsiMVolta70', 'rsiMVolta45', 'virQueda', 'virLimpa', 'virMedia', 'meioSemMedia', 'meioEstica', 'meioSem', 'meioAlvo', 'meioPerda', 'meioVenda', 'forcaRsi', 'forcaSem', 'forcaPiso', 'forcaAlvo', 'forcaDias']) if (typeof g[k] === 'number' && isFinite(g[k]) && g[k] > 0) LIM[k] = g[k]; } // v245
+  { const g = j && j.regra; if (g) for (const k of ['topoDias', 'topoFim', 'topoQueda', 'topoAviso', 'topoVenda', 'topoRec', 'topoRecDias', 'rsiMAlto', 'rsiMVolta70', 'rsiMVolta45', 'virQueda', 'virLimpa', 'virMedia', 'meioSemMedia', 'meioEstica', 'meioSem', 'meioAlvo', 'meioPerda', 'meioVenda', 'forcaRsi', 'forcaSem', 'forcaPiso', 'forcaAlvo', 'forcaDias', 'minDias', 'minExp', 'minFator', 'minMedios']) if (typeof g[k] === 'number' && isFinite(g[k]) && g[k] > 0) LIM[k] = g[k]; } // v245
   { const g = j && j.distancia; if (g && ['fundo', 'alto', 'muito'].every(k => Array.isArray(g[k]) && g[k].length === 3 && g[k].every(v => typeof v === 'number' && isFinite(v)))) window.__limDist = g; } // v250: reserva das faixas da distância das médias
   const b = j && j.baleias; if (!b) return; for (const k of Object.keys(LIMB)) if (typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0) LIMB[k] = b[k];
   try { window.__balPinta && window.__balPinta(); } catch (e) {} try { window.__leitura && window.__leitura(); } catch (e) {} }).catch(() => {}); } catch (e) {}
@@ -4048,7 +4060,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 265. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 266. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -4422,6 +4434,19 @@ try { (() => {
     else if (!D) $('mvLede').textContent = 'Não consegui baixar os dados on-chain agora (a fonte não respondeu ou o navegador bloqueou). Tento de novo na próxima vez que você abrir.'; });
   const ant = window.__cenAtualiza; window.__cenAtualiza = (pr, fg) => { if (ant) ant(pr, fg); if (pr > 0) { preco = pr; pinta(); nPinta(); } };
 })(); } catch (e) { console.error(e); }
+// v266 (pedido 34): custo dos mineradores. HashRate e emissão da Coin Metrics, num pedido SEPARADO do MVRV: se a fonte recusar estas métricas, as fases continuam.
+// Roda depois que o app abriu; guardado 12 h em btc-mineradores-v1 {em, d0, h, e} (uma casa por dia a partir de d0; 0 = dia sem dado). window.__mnH = [[dia, TH/s, BTC emitidos]]
+try { (() => {
+  const K = 'btc-mineradores-v1', URL = 'https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=HashRate,IssTotNtv&frequency=1d&start_time=2011-01-01&page_size=10000', DD = 864e5;
+  const usa = g => { const hoje = Math.floor(Date.now() / DD); window.__mnH = g.h.map((v, i) => [g.d0 + i, v, g.e[i]]).filter(q => q[0] < hoje && q[1] > 0 && q[2] > 0); // só dias UTC fechados
+    try { window.__trPinta && window.__trPinta(); } catch (e) {} try { window.__idxVal && window.__idxVal(); } catch (e) {} };
+  let g = null; try { g = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} if (!(g && g.d0 > 0 && Array.isArray(g.h) && Array.isArray(g.e) && g.h.length > 1000 && g.h.length === g.e.length)) g = null;
+  const busca = async () => { const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
+    try { const r = await fetch(URL, {signal: c.signal}); if (!r.ok) return; const L = ((await r.json()).data || []).map(x => [Math.floor(Date.parse(x.time.slice(0, 10) + 'T00:00:00Z') / DD), +x.HashRate, +x.IssTotNtv]).filter(q => q[0] > 0 && q[1] > 0 && q[2] > 0); if (L.length < 1000) return;
+      const d0 = L[0][0], n = L[L.length - 1][0] - d0 + 1, h = new Array(n).fill(0), e = new Array(n).fill(0); L.forEach(q => { h[q[0] - d0] = +q[1].toPrecision(5); e[q[0] - d0] = +q[2].toFixed(2); }); const N = {em: Date.now(), d0, h, e};
+      try { localStorage.setItem(K, JSON.stringify(N)); } catch (x) {} usa(N); } catch (e) {} finally { clearTimeout(t); } };
+  if (g) usa(g); if (!g || Date.now() - g.em > 12 * 36e5) setTimeout(busca, 1500);
+})(); } catch (e) { console.error(e); }
 // Força da queda ou da alta (pedido do Diego, 05/12): sinais de que quem vende (ou compra) está perdendo força.
 // Velas diárias da Binance (BTC/USDT à vista), que trazem o volume do comprador agressor, então dão o CVD (compra a mercado menos venda a mercado).
 // Volume só de dias fechados (a vela de hoje ainda está em formação e teria volume menor); preço e CVD contam o dia de hoje.
@@ -4733,6 +4758,7 @@ window.addEventListener('popstate', () => mostrar((location.hash || '#inicio').s
     {tema: ['ciclo', 'esticado'], nome: 'Distância das médias', serve: 'quanto o preço está longe das médias de 200 dias, 21 semanas e 50 dias', tela: 'plano', alvo: 'trDm', apelidos: 'media 200 dias 50 dias 21 semanas esticado muito esticado faixas', val: () => { const d = window.__dist && window.__dist(), x = d && d.M[0]; return x ? {t: (x.x < 0 ? '−' : '+') + nf(Math.abs(x.x)) + '%', c: d.z >= 5 ? 'vm' : d.z && d.z <= 2 ? 'az' : 'ci'} : null; }},
     {tema: ['ciclo', 'esticado', 'hist'], nome: 'Pode vir queda', serve: 'sinal de esticado no meio do ciclo e o registro dele', tela: 'plano', alvo: 'trF2', apelidos: 'meio do ciclo media 21 semanas registro sinais 40%', val: () => { const c = window.__ciclo && window.__ciclo(); return c && c.W ? {t: c.ab ? 'em andamento' : (c.W.acima < 0 ? '−' : '+') + nf(Math.abs(c.W.acima)) + '%', c: c.pede ? 'vm' : 'ci'} : null; }},
     {tema: ['ciclo', 'fundo'], nome: 'Queda perdendo força', serve: 'na Alta: RSI semanal baixo e estocástico cruzando para cima', tela: 'plano', alvo: 'trF2', apelidos: 'rsi semanal estocastico stoch rsi cruzamento', val: () => { const c = window.__ciclo && window.__ciclo(); return c && c.Q ? (c.fq ? {t: 'ligado', c: 'az'} : {t: 'sem sinal', c: 'ci'}) : null; }}, // v261
+    {tema: ['ciclo', 'fundo'], nome: 'Custo dos mineradores', serve: 'na Virada: se o preço está perto do que custa produzir Bitcoin', tela: 'plano', alvo: 'trF1', apelidos: 'mineradores minerador mineracao custo de producao dificuldade hashrate', val: () => { const c = window.__ciclo && window.__ciclo(); if (!c || !c.fase) return null; if (c.fase !== 'virada') return {t: 'só vale na Virada', c: 'ci'}; const m = window.__minr && window.__minr(); return m ? {t: m.nome, c: m.n ? 'az' : 'ci', d: m.velho ? m.dt : ''} : null; }}, // v266
     {tema: 'hist', nome: 'Topo do ciclo: já funcionou antes?', serve: 'a regra nos 4 ciclos, contra só segurar', tela: 'plano', alvo: 'trTes', apelidos: 'teste passado backtest'},
     {tema: 'tudo', nome: 'Repique (venda curta)', serve: 'venda pequena com recompra e desistência marcadas', tela: 'plano', alvo: 'trRep', apelidos: 'repique venda curta swing'},
     {tema: 'esticado', nome: 'Medo e ganância', serve: 'humor do mercado, de 0 a 100', tela: 'sentimento', alvo: 'fgTitulo', apelidos: 'fear greed sentimento ganancia', val: () => vf('medo', 2)},
@@ -8619,7 +8645,7 @@ try { (() => {
     } catch (e) { msgD('Não consegui ler esse arquivo.', 'erro'); } });
 
   // cópia de segurança: tudo que é dele (btc-*), menos o que é cache ao vivo ou inscrição de avisos deste aparelho
-  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1', 'btc-mom-v1', 'btc-mom-teste-v1', 'btc-dxy-v1', 'btc-robo-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
+  (() => { if (!$('bkExp')) return; const FORA = new Set(['btc-ath-v1', 'btc-sim-teste-v1', 'btc-wyckoff-v1', 'btc-vivo-v2', 'btc-hist-v1', 'btc-hist-bc-v1', 'btc-parec-oos-v1', 'btc-mvrv-v1', 'btc-cbbi-v1', 'btc-hl-v1', 'btc-refaz', 'btc-alerta-dev-v1', 'btc-pressao-v1', 'btc-baleias-v1', 'btc-comb-teste-v1', 'btc-agenda-v1', 'btc-aviso-v1', 'btc-aviso-ok-v1', 'btc-ficha-v1', 'btc-ficha-v2', 'btc-livro-v1', 'btc-mom-v1', 'btc-mom-teste-v1', 'btc-dxy-v1', 'btc-robo-v1', 'btc-mineradores-v1']), OK = k => (/^btc-[a-z0-9-]{1,40}$/.test(k) && !FORA.has(k)) || k === 'cotacoes-lista-v1';
     const msgB = (t, k) => { const m = $('bkMsg'); m.textContent = t; m.className = 'posMsg' + (k ? ' ' + k : ''); }; let pend = null, pendT = 0;
     $('bkExp').addEventListener('click', async () => { const dados = {};
       try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OK(k)) dados[k] = localStorage.getItem(k); } } catch (e) {}
@@ -10485,7 +10511,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     try { for (const [sym] of itens) { if (document.hidden) break; await busca(sym).catch(() => null); } } finally { preRodando = false; } };
 })();
 </script>
-<script src="/regra.js?v=261"></script>
+<script src="/regra.js?v=266"></script>
 <script>
 // v245 (pedido 22 do Diego): Plano com 3 abas. Níveis (régua, só consulta: script "telas"), Ciclo (v248: fases Virada, Alta e Topo; a do Topo é a regra da v245) e Repique (aqui).
 // Contas da regra em /regra.js (window.REGRA, o mesmo arquivo do servidor). Dados do Diego em btc-trilhas-v1 (entra na cópia de segurança):
@@ -10573,6 +10599,13 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const dist = () => { const p = precoAg(); if (!p || !R || !R.mediasDe) return null; const c = window.__ciclo(), S = serie() || serieB(); if (!S) return null; const cal = c && c.ok && CF && CF.D ? CF.D : null, rs = window.__limDist || R.RESERVA, k = [p, S.length, S.length ? S[S.length - 1].join() : '', cal ? cal.ate + '.' + cal.baixas.length : rs.muito[0]].join('|');
     if (DC && DC.kk === k) return DC; const M = R.mediasDe(S, p, X()), fx = cal ? {fundo: cal.fundo || rs.fundo, alto: cal.alto, muito: cal.muito} : rs; DC = {kk: k, p, M, fx, res: !cal, z: zonaD(M[0] && M[0].x, fx, 0)}; return DC; };
   window.__dist = () => { try { return dist(); } catch (e) { console.error(e); return null; } };
+  // v266 (pedido 34): custo dos mineradores, só leitura e só quando a fase de agora é a Virada. {ef, med, d: dia do dado, n: 0 normal · 1 barato · 2 raro, L: cada Virada} ou null
+  // Preço ao vivo contra a última linha calculada. Não entra em c, no Plano, nas combinações nem em contagem nenhuma
+  let MN = null, MNk = '';
+  const minr = () => { const H = window.__mnH, c = window.__ciclo(); if (!R || !R.custoMin || !H || !H.length || !c || !c.F || c.fase !== 'virada') return null;
+    const x = c.X, k = [CFk, H.length, H[H.length - 1].join(), x.minDias, x.minExp, x.minFator, x.minMedios].join('|'); if (MNk !== k) { const C = R.custoMin(H, x); MN = {u: C[C.length - 1] || null, L: C.length ? R.mineradores(serie(), c.F, C, x) : []}; MNk = k; }
+    if (!MN.u) return null; const ef = MN.u[1], med = ef * x.minMedios, n = c.p <= ef ? 2 : c.p <= med ? 1 : 0; return {p: c.p, ef, med, d: MN.u[0], dt: dBR(MN.u[0]).slice(0, 5), velho: hojeD() - MN.u[0] > 3, n, nome: ['normal', 'barato', 'raro'][n], L: MN.L}; };
+  window.__minr = () => { try { return minr(); } catch (e) { console.error(e); return null; } };
   const T_RSI = {fundo: 'zona de fundo', normal: 'normal', alto: 'esticado, fique atento'};
 
   // ---------- itens do "Atenção agora": o que não foi anotado, o preparo, a janela que abriu, o RSI mensal que passou de 70 ou caiu a 45 (7 dias) e o Repique
@@ -10691,6 +10724,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (cab) { $('trFa').style.background = cab; $('trFa').style.color = K2.corTxt(cab); }
     if (window.__folha && window.__folha.aberta() === $('trWF')) pintaSin();
     if (window.__folha && window.__folha.aberta() === $('fqF')) pintaFq();
+    if (window.__folha && window.__folha.aberta() === $('mnF')) pintaMn();
     return cab; };
   const ETQ = '<p class="trEt">não é a fase de agora</p>', semD = c => !c || !c.ok || !c.F;
   const txtMeio = c => { const M = c.M, x = c.X; return M.fim.ok ? `Fechou em ${mil(M.fim.p)} (${dBR(M.fim.d)}), ${x.meioAlvo}% ou mais abaixo da sua venda.` : `Fechou em ${mil(M.fim.p)} (${dBR(M.fim.d)}), ${x.meioPerda}% ou mais acima da sua venda. Recomprar agora, mesmo mais caro.`; };
@@ -10701,6 +10735,8 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
   const fqR = (s, x) => (s.r > x.forcaRsi ? 'chegou a ' + nf(s.mn) : nf(s.r));
   const fqCart = (c, at) => { const s = at === 2 && c && c.fq; if (!s) return ''; const x = c.X;
     return `<button type="button" class="fqB" data-fqab="1" aria-haspopup="dialog"><span class="fqT">Queda perdendo força<i aria-hidden="true"></i></span><span>✓ RSI semanal ${s.r > x.forcaRsi ? '' : 'em '}${fqR(s, x)}, num ponto baixo</span><span>✓ Estocástico RSI cruzou para cima</span><small>Vale olhar de perto. Não é ordem de compra.</small></button>`; };
+  // v266 (pedido 34): linha "Custo dos mineradores", sem ✓ e sem barra para não parecer um 3º item da regra
+  const mnLin = () => { const m = window.__minr(); return m ? `<button type="button" class="mnL n${m.n}" data-mnab="1" aria-haspopup="dialog"><span><b>Custo dos mineradores: ${m.nome}</b><small>Médios ${mil(m.med)} · eficientes ${mil(m.ef)}${m.velho ? ` · dado de ${m.dt}` : ''}</small></span><i aria-hidden="true"></i></button>` : ''; };
   // fase 1: Limpeza (dias abaixo do preço realizado, só dias fechados com dado) e Força (fechamento acima da média de 200)
   const pintaVirada = (c, p, C, at) => { const up = $('trUp2'), F = c && c.F, x = c ? c.X : X(), et = at && at !== 1 ? ETQ : '';
     if (semD(c)) { const cab = regua(up, [], p, {}, C); poeDn(et + `<p class="trT">Sem dado agora</p><p class="trS">O preço realizado e o histórico ainda não carregaram. Nada é confirmado sem eles.</p>`); return cab; }
@@ -10713,7 +10749,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
       h += `<p class="trN">Dias fechando abaixo do preço realizado${F.rpD == null ? '.' : velho > 2 ? `. Dado até ${dBR(F.rpD)}: os dias seguintes ainda não contam.` : `, somados desde o topo de ${dBR(F.ath.d)}.`}</p>`;
       h += fal == null ? barra('Força', 'sem dado', 0, '#5D93F0') : barra(`${F.forca ? OKT : ''}Força`, F.forca ? `<b>fechou acima da média de ${x.virMedia}</b>` : fal > 0 ? `falta subir <b>${nf(fal, fal < 10 ? 1 : 0)}%</b> até a média de ${x.virMedia}` : 'acima agora: conta no fechamento do dia', p / F.media, F.forca ? '#A9CBFF' : '#5D93F0');
       h += `<p class="trN">Nas 4 viradas desde 2011, os dois itens apareceram.</p>`; }
-    poeDn(h, at === 1 && c.fqV ? `<div class="fqL"><b>RSI semanal ${fqR(c.fqV, c.X)} · cruzou</b><span>Aqui engana mais. Só vale na Alta.</span></div>` : ''); return cab; };
+    poeDn(h, (at === 1 ? mnLin() : '') + (at === 1 && c.fqV ? `<div class="fqL"><b>RSI semanal ${fqR(c.fqV, c.X)} · cruzou</b><span>Aqui engana mais. Só vale na Alta.</span></div>` : '')); return cab; };
   // fase 2: segurar; sinal "Pode vir queda"; venda do meio do ciclo esperando ou pronta para recomprar
   const pintaAlta = (c, p, C, at) => { const up = $('trUp2'), x = c ? c.X : X(), et = at && at !== 2 ? ETQ : '', fq = fqCart(c, at), M = c && c.M, btR = '<button type="button" class="trBt sec" data-trsin="1">Ver o registro dos sinais</button>';
     if (M && M.venda) { const V = M.venda, cab = regua(up, [{v: M.alto, b: mil(M.alto), t: 'recomprar, mesmo mais caro', f: M.fim && !M.fim.ok}, {v: V.p, b: mil(V.p), t: `vendeu ${nf(V.pct, 1).replace(/,0$/, '')}%`, s: 1}, {v: M.baixo, b: mil(M.baixo), t: 'recomprar aqui', f: M.fim && M.fim.ok}], p, {v1: M.alto, rp: M.baixo}, C);
@@ -10753,6 +10789,18 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
         `<p class="trWh">Olhe junto</p><div class="fqO"><span>Suporte forte</span><b>${!z ? 'sem dado' : `${mil(z.lo)} a ${mil(z.hi)}<small>${di(z) ? nf(di(z) * 100, 1) + '% abaixo' : 'o preço está nele'}</small>`}</b></div><div class="fqO"><span>Compra à vista</span><b>${cv ? esc(cv) : 'sem dado'}</b></div>` +
         `<p class="trWh">Na alta, desde 2012</p><div class="fqO"><span>Subiu ${x.forcaAlvo}% antes de cair ${x.forcaAlvo}%</span><b>${Q.ok} de ${Q.n}</b></div><div class="fqO"><span>Numa semana qualquer da alta</span><b>${Q.tot ? nf(Q.totOk / Q.tot * 100) + ' de 100' : 'sem dado'}</b></div><p class="trWp" style="margin-top:10px">Poucos casos. Pode cair mais antes de subir.</p>` +
         `<details class="trSf" id="fqR"${ab ? ' open' : ''}><summary>Registro</summary><div>${Q.sin.slice().reverse().map(s => `<div class="trWl"><b>${dBR(s.d)}</b>${s.fim ? `<b class="${s.fim.ok ? 'f' : 'c'}">${s.fim.ok ? 'certo' : 'errado'}</b>` : '<b>em aberto</b>'}<span>${mil(s.p)} · RSI ${nf(s.r)}</span><small>${s.fim ? 'em ' + dBR(s.fim.d) : ''}</small></div>`).join('')}</div></details>`; }
+    if (el.__h !== h) { el.innerHTML = h; el.__h = h; } };
+
+  // v266 (pedido 34): quadro "Custo dos mineradores". Régua em escala logarítmica; o texto das baixas sai todo de R.mineradores
+  const pintaMn = () => { const el = $('mnC'), m = window.__minr(); let h;
+    if (!m) h = '<p class="trWn">Sem dado agora</p><p class="trWp">Esta leitura só vale na fase Virada e com o dado dos mineradores.</p>';
+    else { const a = Math.log(Math.min(m.ef, m.p) * .84), b = Math.log(Math.max(m.med, m.p) * 1.19), q = v => (Math.log(v) - a) / (b - a) * 100, e = q(m.ef), d = q(m.med), p = q(m.p), ano = z => R.iso(z).slice(0, 4), f1 = v => v.toFixed(1);
+      h = `<p class="trWn ${m.n ? 'dmAz' : ''}">${['Normal', 'Barato', 'Raro'][m.n]}</p><p class="trWp">${['Preço acima do custo dos mineradores médios.', 'Preço abaixo do custo dos mineradores médios.', 'Preço abaixo do custo até dos mineradores eficientes.'][m.n]}</p>` +
+        `<div class="mnR" role="img" aria-label="Eficientes ${mil(m.ef)}, preço agora ${mil(m.p)}, médios ${mil(m.med)}"><i class="z1" style="width:${f1(e)}%"></i><i class="z2" style="left:${f1(e)}%;width:${f1(d - e)}%"></i><i class="z3" style="left:${f1(d)}%"></i><i class="pt" style="left:${f1(p)}%"></i>` +
+        `<span class="ag" style="left:${f1(Math.max(12, Math.min(88, p)))}%">preço agora<b>${mil(m.p)}</b></span><span style="left:${f1(e)}%">eficientes<b>${mil(m.ef)}</b></span><span style="left:${f1(d)}%">médios<b>${mil(m.med)}</b></span></div>` +
+        `<p class="trWh">Nas baixas anteriores</p><p class="trWp" style="margin:0 0 8px">Quanto caiu depois de chegar nos médios.</p>` +
+        m.L.slice().reverse().map(r => { const ag = r.ate == null; return `<div class="fqO"><span><b>${ano(r.d == null ? r.de : r.d)}</b>${r.d == null ? '' : `<small>chegou em ${dBR(r.d)}</small>`}</span><b>${r.d == null ? 'não chegou nos médios' : (nf(r.cai) === '0' ? 'não caiu mais' : `caiu mais ${nf(r.cai)}%`)}${ag ? ' até agora' : ''}<small>${r.d == null ? '' : r.ef.length ? 'chegou nos eficientes' : 'não chegou nos eficientes'}</small></b></div>`; }).join('') +
+        `<p class="trWp" style="margin-top:14px"><b>Mostra que está barato, não que virou. Já caiu mais depois de chegar aqui.</b></p><p class="trWp" style="margin:0">É uma estimativa. A fórmula foi ajustada com fundos antigos.${m.velho ? ` Dado até ${dBR(m.d)}.` : ''}</p>`; }
     if (el.__h !== h) { el.innerHTML = h; el.__h = h; } };
 
   // v250 (pedido 24): linha e quadro "Distância das médias". As divisões ficam sempre em 14, 35, 60 e 78% da largura; a bolinha anda proporcional dentro de cada faixa
@@ -10855,6 +10903,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
     if (b = q('[data-fase]')) { vis = +b.dataset.fase; const c = window.__ciclo(); if (c && c.fase && NF[c.fase] === vis) vis = 0; try { window.scrollTo(0, 0); } catch (e) {} repinta(); return; }
     if (b = q('[data-trsin]')) { WT = false; pintaSin(); if (window.__folha) window.__folha.abre($('trWF')); return; }
     if (b = q('[data-fqab]')) { pintaFq(); if (window.__folha) window.__folha.abre($('fqF')); return; } // v261
+    if (b = q('[data-mnab]')) { pintaMn(); if (window.__folha) window.__folha.abre($('mnF')); return; } // v266
     if (b = q('[data-dmab]')) { pintaDist(); if (window.__folha) window.__folha.abre($('dmF')); return; }
     if (b = q('[data-trwt]')) { WT = !WT; pintaSin(); return; }
     if (b = q('[data-tracomp]')) { const c = window.__ciclo(); if (c && c.ab) { T.meio.push({id: novoId(), t: 'acomp', s: c.ab.d, d: hojeD(), em: Date.now()}); grava(); } return; }
@@ -11450,7 +11499,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 265; let ult = 0;
+(() => { const VERSAO = 266; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

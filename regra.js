@@ -1,4 +1,4 @@
-// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. v248 (pedido 23): fases do ciclo (Virada, Alta, Topo) e o sinal "Pode vir queda". v250 (pedido 24): distância das médias. v261 (pedido 32): "Queda perdendo força". Um arquivo só para o app (<script src="/regra.js">) e para o servidor
+// v245 (pedido 22): regra do Topo do ciclo e RSI mensal. v248 (pedido 23): fases do ciclo (Virada, Alta, Topo) e o sinal "Pode vir queda". v250 (pedido 24): distância das médias. v261 (pedido 32): "Queda perdendo força". v266 (pedido 34): custo dos mineradores. Um arquivo só para o app (<script src="/regra.js">) e para o servidor
 // (require('../regra.js') em api/_regra.js), para a conta ser a mesma nos dois. Só contas: não busca nada, não guarda nada, não sabe de US$ do Diego.
 // Série S = [[dia, fechamento]], dia = dias desde 1970-01-01 (UTC), em ordem. O preço ao vivo entra como o fechamento provisório de hoje.
 (function (raiz, fab) { if (typeof module === 'object' && module.exports) module.exports = fab(); else raiz.REGRA = fab(); })(typeof self !== 'undefined' ? self : this, function () {
@@ -6,7 +6,8 @@
   // cortes: os mesmos do LIM do app e da seção "regra" do limiares.json
   const CORTES = {topoDias: 365, topoFim: 900, topoQueda: 15, topoAviso: 10, topoVenda: 30, topoRec: 45, topoRecDias: 30, rsiMAlto: 70, rsiMVolta70: 60, rsiMVolta45: 52,
     virQueda: 35, virLimpa: 20, virMedia: 200, meioSemMedia: 21, meioEstica: 40, meioSem: 3, meioAlvo: 15, meioPerda: 15, meioVenda: 20,
-    forcaRsi: 50, forcaSem: 8, forcaPiso: 20, forcaAlvo: 20, forcaDias: 28};
+    forcaRsi: 50, forcaSem: 8, forcaPiso: 20, forcaAlvo: 20, forcaDias: 28,
+    minDias: 180, minExp: 0.41, minFator: 0.6667, minMedios: 1.41};
   const HV = ['2012-11-28', '2016-07-09', '2020-05-11', '2024-04-20'].map(dia);
   const mesDe = d => { const x = new Date(d * D); return x.getUTCFullYear() * 12 + x.getUTCMonth(); };
   const limpa = S => { const m = new Map(); (S || []).forEach(q => { if (q && isFinite(q[0]) && q[1] > 0) m.set(Math.floor(q[0]), +q[1]); }); return [...m.entries()].sort((a, b) => a[0] - b[0]); };
@@ -161,5 +162,15 @@
     return r.alto.concat(r.muito).every(v => v > 0) ? r : null; };
   // aviso "Muito esticado": fechamentos em que a distância de 200 dias entrou no vermelho; o seguinte só depois de voltar para baixo do amarelo. rea = último dia abaixo do amarelo antes dele
   const esticadas = (S0, alto, muito, X0) => { const out = []; let on = false, rea = null; distDias(S0, X0).forEach(q => { const x = q[2]; if (x == null) return; if (x < alto) { on = false; rea = q[0]; } else if (!on && x >= muito) { on = true; out.push({d: q[0], p: q[1], x, rea}); } }); return out; };
-  return {CORTES, HV, DIST, RESERVA, mediasDe, distDias, faixas, esticadas, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste, fases, faseEm, semanas, semanaViva, sinais, forca, placar, CIC, meio};
+  // ---- v266 (pedido 34): custo dos mineradores, só leitura (não entra em fase, plano nem placar). H = [[dia, HashRate em TH/s, emissão em BTC]], só dias fechados.
+  // Dificuldade do dia = HashRate × 10^12 × 600 (já com o fator 2^32; com a dificuldade oficial, usar dificuldade × 2^32).
+  // Eficientes = minFator × média de minDias de (dificuldade ^ minExp) ÷ soma da emissão dos mesmos dias. Devolve [[dia, eficientes]]; médios = minMedios × eficientes
+  const custoMin = (H, X0) => { const X = Object.assign({}, CORTES, X0), n = X.minDias, L = (H || []).filter(q => q && q[1] > 0 && q[2] > 0), A = L.map(q => Math.pow(q[1] * 1e12 * 600, X.minExp)), out = []; let a = 0, b = 0;
+    L.forEach((q, i) => { a += A[i]; b += q[2]; if (i >= n) { a -= A[i - n]; b -= L[i - n][2]; } if (i >= n - 1 && q[0] - L[i - n + 1][0] < n + 10) out.push([q[0], X.minFator * (a / n) / b]); }); return out; };
+  // cada fase Virada: 1º fechamento até a linha dos médios (d, p), quanto caiu depois disso até o menor fechamento da fase (cai, %; mn, dm) e os dias até a linha dos eficientes (ef).
+  // Fora da Virada as linhas também são tocadas (ago/2016 a abr/2017, depois do halving) e não querem dizer fundo. F = fases(...), C = custoMin(...)
+  const mineradores = (S0, F, C, X0) => { const X = Object.assign({}, CORTES, X0), S = limpa(S0), m = new Map(C || []);
+    return F.ev.map((e, i) => { if (e.f !== 'virada') return null; const pr = F.ev[i + 1], D = S.filter(q => q[0] >= e.d && (!pr || q[0] < pr.d)), t = D.find(q => m.has(q[0]) && q[1] <= m.get(q[0]) * X.minMedios), r = {de: e.d, ate: pr ? pr.d : null, d: null, ef: []}; if (!D.some(q => m.has(q[0]))) return null;
+      if (t) { const b = D.filter(q => q[0] >= t[0]).reduce((x, q) => q[1] < x[1] ? q : x, t); r.d = t[0]; r.p = t[1]; r.mn = b[1]; r.dm = b[0]; r.cai = (1 - b[1] / t[1]) * 100; r.ef = D.filter(q => m.has(q[0]) && q[1] <= m.get(q[0])).map(q => q[0]); } return r; }).filter(Boolean); };
+  return {CORTES, HV, DIST, RESERVA, mediasDe, distDias, faixas, esticadas, dia, iso, mesDe, limpa, meses, rsiDeMeses, rsiSerie, zona, janela, pico, conta, momento, registro, teste, fases, faseEm, semanas, semanaViva, sinais, forca, custoMin, mineradores, placar, CIC, meio};
 });

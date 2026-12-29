@@ -203,3 +203,7 @@ Commit para voltar: v263 = eb15312.
 ## v265: última linha não fica mais atrás do menu
 Commit para voltar: v264 = 1d7156a.
 - Da v217 à v264, a reserva para o menu de baixo era anulada pelo .conteudo dos cartões: o fim de quase todas as telas só aparecia puxando com o dedo e voltava para trás do menu.
+
+## Pedido 34 (v266): "Custo dos mineradores" na fase Virada
+Commit para voltar: v265 = 375635b.
+- Nada saiu; só entrou coisa nova.

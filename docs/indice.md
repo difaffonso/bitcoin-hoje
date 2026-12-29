@@ -22,3 +22,6 @@
 
 ## Pedido 32 (v261)
 - Linha nova no CAT: "Queda perdendo força" (temas ciclo e fundo, alvo trF2), val "ligado" (azul) ou "sem sinal" (cinza); sem a série longa, nada.
+
+## Pedido 34 (v266)
+- Linha nova no CAT: "Custo dos mineradores" (temas ciclo e fundo, alvo trF1), val normal (cinza), barato ou raro (azul). Na Alta e no Topo, "só vale na Virada". Sem dado, nada.

@@ -39,3 +39,9 @@ Nomes antigos: desde a v245 "Recompra do plano" chama "Queda em apoio", e "Venda
   - mostrar() recarrega o app já na outra tela na 1ª saída do Gráfico, por qualquer caminho. Uma vez só, porque a recarga não leva ?g=. Se o Bitcoin recebeu tudo em 1,5 s, não é parcial e não recarrega.
   - btc-tempo-v1, btc-briga-v1, btc-aviso-v1, btc-mudou-v1 e btc-parec-oos-v1 não são gravados (guardariam mudança falsa). Estado novo do app calculado com o VIVO: seguir a mesma regra.
 - A recarga por dado velho (mais de 10 min, ao voltar para o app) conta desde a abertura (window.__gT0), não pela hora da cópia.
+
+## Custo dos mineradores (v266, pedido 34)
+- Coin Metrics community, grátis e com CORS: HashRate (TH/s) e IssTotNtv (BTC emitidos), por dia, desde 01/01/2011. Conferido em 29/12/2026: vinha até 28/12, sem dia faltando.
+- Pedido separado da busca do MVRV: se estas métricas forem recusadas, as fases não caem junto. Não juntar os dois.
+- Direto do aparelho, 1,5 s depois que o app abriu. Guardado 12 h em btc-mineradores-v1 {em, d0, h, e} (cache ao vivo, fora da cópia de segurança). Falhou: usa o guardado, com a data. window.__mnH = [[dia, TH/s, BTC]].
+- Reserva que não foi usada: dificuldade da blockchain.info (charts/difficulty). Em 29/12/2026 ela só ia até 08/12.

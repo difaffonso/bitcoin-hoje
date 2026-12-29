@@ -80,7 +80,11 @@
     "forcaSem": 8,
     "forcaPiso": 20,
     "forcaAlvo": 20,
-    "forcaDias": 28
+    "forcaDias": 28,
+    "minDias": 180,
+    "minExp": 0.41,
+    "minFator": 0.6667,
+    "minMedios": 1.41
   },
   "distancia": {
     "fundo": [-49, -44, -37],

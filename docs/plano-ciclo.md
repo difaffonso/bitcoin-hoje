@@ -47,3 +47,11 @@ A 3ª aba, Níveis, está em docs/niveis.md. Os avisos no iPhone, em docs/avisos
 - Tela: cartão azul .fqB embaixo do "Segurar" ([data-fqab] abre a folha #fqF, pintaFq). RSI da semana do sinal; se já passou de 50, "chegou a N" (o menor das 8 semanas). Na Virada, só a linha .fqL no fim, sem toque. Na fase Topo, nada. Classes e ids com prefixo fq.
 - Sem Coin Metrics ou sem preço realizado: não mostra nada.
 - O widget "preço na água" copia esta conta: se ela mudar, avisar o Diego.
+
+## Pedido 34 (v266): "Custo dos mineradores" na fase Virada
+- Só leitura: diz se está barato, não se virou. Fora das fases, do "Plano:", do botão do Hoje, das combinações, do placar de sinais de fundo, do Cenário, do Simulador e do "Atenção agora"; sem aviso no iPhone. Não entra em nenhuma contagem.
+- Conta no regra.js. R.custoMin(H, X): dificuldade do dia = HashRate (TH/s) × 10^12 × 600 (já com o fator 2^32; com a dificuldade oficial, usar dificuldade × 2^32). Eficientes = minFator × média de minDias de (dificuldade ^ minExp) ÷ soma da emissão dos mesmos dias. Médios = minMedios × eficientes. Só dias UTC fechados; o preço comparado na tela é o ao vivo.
+- Cortes no LIM, em CORTES e na seção "regra" do limiares.json: minDias 180, minExp 0,41, minFator 0,6667, minMedios 1,41.
+- R.mineradores(S, F, C, X): cada fase Virada, com o 1º fechamento até os médios, a queda até o menor fechamento da fase e os dias até os eficientes. Só vale na Virada: fora dela as linhas também foram tocadas (ago/2016 a abr/2017, depois do halving).
+- Conferido em 29/12/2026 (Coin Metrics até 28/12/2026). 1º fechamento até os médios: 13/01/2015 (224), 20/11/2018 (4.318), 09/11/2022 (15.758) e 05/02/2026 (63.495). Queda depois: 22%, 26%, 0% e, na atual, 32,5% até 05/12/2026 (42.835). Até os eficientes: 14/01/2015; 14 a 16/12/2018; em 2022 não (mínimo 1,27×); na atual, 05, 15 a 17 e 21/12/2026. Em 28/12/2026: eficientes 45,4 mil e médios 64,0 mil. Se uma mudança alterar as datas de 2015 a 2022, está errada.
+- Tela: window.__minr() = {p, ef, med, d, velho, n (0 normal, 1 barato, 2 raro), nome, L} ou null. Linha .mnL ([data-mnab]) no fim da fase Virada, antes da linha do RSI semanal, só se a Virada é a fase de agora. Sem dado, não aparece; dado com mais de 3 dias mostra a data. Folha #mnF (pintaMn), régua logarítmica .mnR. Classes e ids com prefixo mn.
