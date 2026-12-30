@@ -10,6 +10,9 @@
 const {get, put} = require('@vercel/blob');
 const ARQ = 'robo/estado.json', MIN = 60e3, HORA = 36e5, DIA = 864e5;
 const GUARDA = 75 * MIN; // sem leitura da hora (navegador falhou), grava mesmo assim com 75 min ou mais
+// Pausa pedida pelo Diego em 30/12: o Blob conta os últimos 30 dias e o excesso do Robô só sai da conta a partir de 22/01.
+// Antes desta data não lê nem grava nada; depois volta sozinho e refaz as velas do período. Mesma data no robo.yml.
+const PAUSA_ATE = Date.UTC(2027, 0, 24, 12); // 24/01/2027, 9h de Brasília
 const R = {saldo0: 2000, custo: 0.0005, liq2x: 0.45, maxDias: 21, paginas: 6}; // os mesmos de LIMS no index.html
 
 async function ler() {
@@ -102,7 +105,8 @@ function decide(e, L, p, t) {
   return entrou; }
 
 // uma chamada do robo.yml: confere as velas desde a última vez e, se veio leitura, decide
-async function roda(corpo) { const agora = Date.now(); let e = await ler(); const chec0 = e ? e.chec : 0;
+async function roda(corpo) { const agora = Date.now(); if (agora < PAUSA_ATE) return {ok: true, pausado: new Date(PAUSA_ATE).toISOString()};
+  let e = await ler(); const chec0 = e ? e.chec : 0;
   const V = await velas(e ? e.chec : agora - 5 * MIN, agora);
   if (!V.length) return {ok: true, sem_velas: true};
   const p = V[V.length - 1][3], emDia = agora - V[V.length - 1][0] < 5 * MIN;

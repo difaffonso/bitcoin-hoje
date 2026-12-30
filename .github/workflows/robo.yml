@@ -23,13 +23,21 @@ jobs:
     steps:
       - name: Anota a hora do começo
         run: echo "INICIO=$(date +%s)" >> "$GITHUB_ENV"
+      # Pausa até 24/01/2027 9h de Brasília (limite do Vercel Blob; mesma data em PAUSA_ATE no api/_robo.js). Depois volta sozinho pelo agendamento.
+      - name: Confere a pausa
+        id: pausa
+        run: |
+          if [ "$(date +%s)" -lt "$(date -u -d '2027-01-24 12:00' +%s)" ]; then echo 'Robô em pausa até 24/01/2027.'; else echo 'rodar=sim' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.pausa.outputs.rodar == 'sim'
         with:
           sparse-checkout: .github
           persist-credentials: false
       - name: Instala o controle do navegador
+        if: steps.pausa.outputs.rodar == 'sim'
         run: mkdir -p "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m" && npm init -y >/dev/null && npm i --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Robô
+        if: steps.pausa.outputs.rodar == 'sim'
         env:
           TURNO: 20400
           PASSO: 1800
