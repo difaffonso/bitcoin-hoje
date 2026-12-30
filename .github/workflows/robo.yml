@@ -1,4 +1,4 @@
-# v256: Robô do Simulador (dinheiro fictício). A cada 10 minutos o servidor confere stop e alvos; 1 vez por hora o app é aberto
+# v256: Robô do Simulador (dinheiro fictício). A cada 30 minutos (30/12; antes 10) o servidor confere stop e alvos; 1 vez por hora o app é aberto
 # aqui e a sugestão dele vai para o servidor (api/_robo.js). Mesmos turnos do alertas.yml (o GitHub pula horários agendados).
 # Separado dos avisos de propósito: se o Robô falhar, os avisos do iPhone não param. A página nunca vê o token.
 name: Robô do Simulador
@@ -32,7 +32,7 @@ jobs:
       - name: Robô
         env:
           TURNO: 20400
-          PASSO: 600
+          PASSO: 1800
         run: |
           URL='https://bitcoin-hoje-inky.vercel.app/api/alertas-checa.js?q=robo'
           manda() {
@@ -47,7 +47,7 @@ jobs:
             date -u '+%H:%M:%S UTC'
             if manda "$V"; then falhas=0; else falhas=$((falhas + 1)); echo; echo "Falhou ($falhas seguidas)."; fi
             echo
-            if [ $((n % 6)) -eq 0 ]; then
+            if [ $((n % 2)) -eq 0 ]; then
               echo '{"falha":"o navegador não respondeu"}' > "$S"
               env -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL ROBO_MOD="$RUNNER_TEMP/m/x.js" timeout -k 10 300 node .github/robo.mjs "$S" || true
               manda "$S" || echo 'Leitura não enviada.'

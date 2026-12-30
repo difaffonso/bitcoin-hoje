@@ -215,3 +215,4 @@ Commit para voltar: v266 = bcdfe97.
 
 ## Robô grava menos (30/12, só servidor, sem versão nova)
 Commit para voltar: v267 = 08054ec. Antes o api/_robo.js gravava no Blob em toda checagem de 10 min.
+Depois, no mesmo dia, o robo.yml passou de 10 para 30 min entre checagens. Commit para voltar só isso: 8027b66.

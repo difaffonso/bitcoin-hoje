@@ -1,6 +1,6 @@
 // v256: Robô do Simulador (dinheiro fictício). Guarda a carteira, o diário e as entradas barradas; não calcula sugestão nenhuma.
 // A sugestão é a do próprio app: .github/workflows/robo.yml abre a página 1 vez por hora, lê window.__roboLe(saldo) e manda para
-// POST /api/alertas-checa.js?q=robo (só com o token OIDC do repositório). A cada 10 minutos manda um POST sem leitura, só para conferir stop e alvos.
+// POST /api/alertas-checa.js?q=robo (só com o token OIDC do repositório). A cada 30 minutos (antes 10) manda um POST sem leitura, só para conferir stop e alvos.
 // GET /api/alertas-checa.js?q=robo devolve o estado (tudo fictício; nada do Diego entra aqui).
 // Regras de saída = as do "Teste dos setups no passado": stop; alvo 1 realiza 50% e leva o stop para a entrada; alvo 2 fecha; 21 dias fecha no preço.
 // Na mesma vela, stop antes de alvo. O mesmo setup só entra de novo no dia (UTC) seguinte ao da saída.
