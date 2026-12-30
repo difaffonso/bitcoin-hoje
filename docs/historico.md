@@ -212,3 +212,6 @@ Commit para voltar: v265 = 375635b.
 Commit para voltar: v266 = bcdfe97.
 - Até a v266, o turno seguinte do alertas.yml e do robo.yml dependia só do agendamento do GitHub: em 28 e 29/12 houve pausas de 1h20 a 2h40.
 - O sino só perguntava ao servidor depois de 5 min da última vez. Na folha, o botão era "Ligar de novo" e, depois do toque: «Se aparecer Enable workflow, toque nele. Se não aparecer, o problema é outro: mande um print.»
+
+## Robô grava menos (30/12, só servidor, sem versão nova)
+Commit para voltar: v267 = 08054ec. Antes o api/_robo.js gravava no Blob em toda checagem de 10 min.

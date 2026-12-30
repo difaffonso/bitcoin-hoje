@@ -5,8 +5,11 @@
 // Regras de saída = as do "Teste dos setups no passado": stop; alvo 1 realiza 50% e leva o stop para a entrada; alvo 2 fecha; 21 dias fecha no preço.
 // Na mesma vela, stop antes de alvo. O mesmo setup só entra de novo no dia (UTC) seguinte ao da saída.
 // Arquivo próprio e privado (robo/estado.json): nunca mexe em alertas/estado.json. Só o robo.yml grava, uma chamada por vez.
+// 30/12: grava só quando algo muda (operação ou leitura da hora), para caber nas 2.000 gravações por mês do plano grátis do Vercel Blob.
+// Checagem sem novidade não grava: a próxima refaz as mesmas velas desde o último e.chec gravado e chega ao mesmo resultado.
 const {get, put} = require('@vercel/blob');
 const ARQ = 'robo/estado.json', MIN = 60e3, HORA = 36e5, DIA = 864e5;
+const GUARDA = 75 * MIN; // sem leitura da hora (navegador falhou), grava mesmo assim com 75 min ou mais
 const R = {saldo0: 2000, custo: 0.0005, liq2x: 0.45, maxDias: 21, paginas: 6}; // os mesmos de LIMS no index.html
 
 async function ler() {
@@ -99,7 +102,7 @@ function decide(e, L, p, t) {
   return entrou; }
 
 // uma chamada do robo.yml: confere as velas desde a última vez e, se veio leitura, decide
-async function roda(corpo) { const agora = Date.now(); let e = await ler();
+async function roda(corpo) { const agora = Date.now(); let e = await ler(); const chec0 = e ? e.chec : 0;
   const V = await velas(e ? e.chec : agora - 5 * MIN, agora);
   if (!V.length) return {ok: true, sem_velas: true};
   const p = V[V.length - 1][3], emDia = agora - V[V.length - 1][0] < 5 * MIN;
@@ -108,6 +111,7 @@ async function roda(corpo) { const agora = Date.now(); let e = await ler();
   if (corpo && corpo.leitura) { const L = limpaL(corpo.leitura); leu = !L ? 'inválida' : !emDia ? 'velas atrasadas' : Math.abs(L.p / p - 1) > 0.01 ? 'preço diferente' : 'ok';
     if (leu === 'ok') entrou = decide(e, L, p, agora); else e.falha = {t: agora, m: leu}; }
   else if (corpo && corpo.falha) e.falha = {t: agora, m: txt(corpo.falha, 100)};
-  await grava(e); return {ok: true, eventos: ev, leu, faltou: corpo && corpo.leitura && e.lei ? e.lei.falta : undefined, entrou, aberta: !!e.pos, operacoes: e.hist.length, barradas: e.somb.length + e.barr.length}; }
+  const gravou = ev > 0 || !!(corpo && (corpo.leitura || corpo.falha)) || agora - chec0 >= GUARDA; if (gravou) await grava(e);
+  return {ok: true, gravou, eventos: ev, leu, faltou: corpo && corpo.leitura && e.lei ? e.lei.falta : undefined, entrou, aberta: !!e.pos, operacoes: e.hist.length, barradas: e.somb.length + e.barr.length}; }
 
 module.exports = {ler, roda, _t: {novo, anda, decide, limpaL, vela, abre, R, velas}};
