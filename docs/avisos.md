@@ -53,3 +53,11 @@ Regra do Diego: tudo o que for importante aparece no Início e some quando a sit
 - Pergunta ao servidor na hora (alSincJa, no máximo 1 vez por minuto): ao abrir o sino e ao voltar ao app com a última checagem conhecida há mais de 3 h (avVelha, que não olha a idade da resposta: depois de 15 min fora o chec() já é null). Nos outros casos segue o limite de 5 min.
 - window.__avPar = horas "parado" que o Atenção agora está mostrando. No evento 'avisos-mudou', se mudou, o Atenção agora e o número do sino se refazem com o quadro aberto.
 - Folha parada: botão "Abrir no GitHub", com "Costuma voltar sozinho em algumas horas. Até lá, os avisos não chegam." sempre embaixo; depois do toque, como usar o Run workflow.
+
+## Pedido 36 (v268): alerta em reta inclinada
+- O alerta tem r: {t1, p1, t2, p2} (ms, t1 < t2). Valor na hora t = p1 + (p2 − p1) × (t − t1) ÷ (t2 − t1), pela hora real, também depois do 2º ponto. a.p = valor ao criar, só para registro; rp = valor no toque.
+- retaV, retaOk e retaTocou são iguais em api/_alertas-comum.js e no index.html: mudar nos dois. Cada vela depois de criado é comparada com o valor da reta no início dela; o último preço, com o valor de agora. Com a bolsa fechada a reta continua andando e pode encostar no último preço.
+- Servidor: alertaOk recusa r inválido; a lista do POST guarda r e rp; o toque só volta ao aparelho se r for o mesmo; rp vai em disparados. Nenhuma gravação nova por checagem.
+- Textos: "BTC subiu até a sua reta (47.340)" / "BTC caiu até a sua reta (47.340)" em tudo (iPhone, aviso na tela, Atenção agora, Últimos avisos). Lista: "Bitcoin: avisa quando encostar na reta (agora em 47.340)", refeita a cada minuto sem envio.
+- Chave "Meus alertas de preço" (preco) e o mesmo limite de 60. Fora dos 7 ativos do servidor, só toca com o app aberto.
+- Código novo que usa a.p de um alerta: tratar a.r antes.

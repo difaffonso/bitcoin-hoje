@@ -9,6 +9,8 @@
 //   rea: quando o servidor rearmou o alerta do plano (o preço se afastou 5% do nível depois de tocar)
 // - v253: av: {<chave>: false} só o que está desligado na tela "Avisos no iPhone" (baleias seguem em bal); hist: os 20 últimos avisos
 //   que saíram, do mais novo para o mais velho, {t, titulo, corpo, url}. No arquivo, chec: hora da última checagem (gravada 1 vez por hora)
+// - v268: r: {t1, p1, t2, p2} (horas em ms, t1 < t2) = alerta numa reta inclinada do Gráfico: vale o valor da reta na hora de cada vela, não o p
+//   (p = valor da reta quando o alerta foi criado); rp: o valor da reta no toque
 // Arquivos que começam com _ não viram endereço no Vercel.
 
 const {get, put} = require('@vercel/blob');
@@ -101,9 +103,16 @@ async function extremosAcao(k) {
   if (!rows.length) return null;
   return {barras: rows, ult: rows[rows.length - 1][3], passo: 30 * 60000};
 }
+// v268: alerta em reta inclinada. Estas 3 contas são iguais no index.html (Gráfico): mudar aqui = mudar lá.
+const retaV = (r, t) => r.p1 + (r.p2 - r.p1) * (t - r.t1) / (r.t2 - r.t1);
+const retaOk = r => !!r && typeof r === 'object' && [r.t1, r.p1, r.t2, r.p2].every(v => typeof v === 'number' && isFinite(v)) && r.t1 < r.t2 && r.p1 > 0 && r.p2 > 0;
+const retaTocou = (a, barras, ult, agora) => { const sobe = a.dir === 'acima';
+  for (const b of barras.slice().sort((x, y) => x[0] - y[0])) { if (b[0] < a.criado) continue; const v = retaV(a.r, b[0]); if (sobe ? b[1] >= v : b[2] <= v) return {rp: v, ext: sobe ? b[1] : b[2]}; }
+  const v = retaV(a.r, agora); return (sobe ? ult >= v : ult <= v) ? {rp: v, ext: ult} : null; };
 // tocou? Só contam as barras que começaram depois de o alerta ser criado, mais o último preço.
 function tocou(a, ex) {
   if (!ex) return null; const passo = ex.passo || 60000;
+  if (a.r) { const q = retaTocou(a, ex.barras, ex.ult, Date.now()); return q && {ult: ex.ult, ext: q.ext, rp: q.rp}; }
   let hi = ex.ult, lo = ex.ult;
   ex.barras.forEach(r => { if (r[0] >= a.criado && r[0] + passo > a.criado) { if (r[1] > hi) hi = r[1]; if (r[2] < lo) lo = r[2]; } });
   if (a.dir === 'acima' ? hi >= a.p : lo <= a.p) return {ult: ex.ult, ext: a.dir === 'acima' ? hi : lo};
@@ -114,6 +123,7 @@ const fP = v => v >= 1000 ? Math.round(v).toLocaleString('pt-BR') : v.toLocaleSt
 const REP = {'Repique venda': ['preço de venda', 'Se vender, anote na aba Repique.'], 'Repique recompra': ['preço de recompra', 'Hora de recomprar o que vendeu.'], 'Repique desistir': ['preço de desistir', 'Subiu até a sua saída: recomprar e anotar.']};
 const ehRepique = a => a.o === 'plano' && Object.prototype.hasOwnProperty.call(REP, a.rot);
 const textoAviso = (a, ult) => ehRepique(a) ? {titulo: `Repique: ${REP[a.rot][0]} (US$ ${fP(a.p)})`, corpo: `${REP[a.rot][1]} Agora: ${fP(ult)}.`, tag: a.id, url: '/?aba=rep'}
+  : a.r ? {titulo: `${ATIVOS[a.ativo] || a.ativo} ${a.dir === 'acima' ? 'subiu até' : 'caiu até'} a sua reta (${fP(a.rp > 0 ? a.rp : a.p)})`, corpo: `O alerta da sua reta tocou. Agora: ${fP(ult)}.`, tag: a.id, url: '/?alerta=' + encodeURIComponent(a.ativo)}
   : {titulo: `${ATIVOS[a.ativo] || a.ativo} ${a.dir === 'acima' ? 'subiu até' : 'caiu até'} ${fP(a.p)}`, corpo: `Seu alerta de preço tocou. Agora: ${fP(ult)}.`, tag: a.id, url: '/?alerta=' + encodeURIComponent(a.ativo)};
 // depois de tocar, o alerta do plano volta a armar quando o preço se afasta 5% do nível (para baixo na venda, para cima na recompra)
 const rearma = (a, ult) => a.o === 'plano' && !!a.disp && ult > 0 && (a.dir === 'acima' ? ult <= a.p * 0.95 : ult >= a.p * 1.05);
@@ -132,4 +142,4 @@ async function corpo(req) {
   return await new Promise(ok => { let s = ''; req.on('data', c => { s += c; if (s.length > 100000) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { ok(null); } }); req.on('error', () => ok(null)); });
 }
 
-module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, envia, CHAVES, quer, querRegra, querAlerta, motivo, extremosBTC, extremosAcao, tocou, textoAviso, ehRepique, rearma, ATIVOS, cors, manda, corpo};
+module.exports = {temGuarda, ler, grava, garanteVapid, hash, subOk, limpaSub, envia, CHAVES, quer, querRegra, querAlerta, motivo, extremosBTC, extremosAcao, retaV, retaOk, retaTocou, tocou, textoAviso, ehRepique, rearma, ATIVOS, cors, manda, corpo};

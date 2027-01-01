@@ -217,3 +217,7 @@ Commit para voltar: v266 = bcdfe97.
 Commit para voltar: v267 = 08054ec. Antes o api/_robo.js gravava no Blob em toda checagem de 10 min.
 Depois, no mesmo dia, o robo.yml passou de 10 para 30 min entre checagens. Commit para voltar só isso: 8027b66.
 Depois, no mesmo dia, o Robô foi pausado até 24/01/2027. Commit para voltar só a pausa: 2938065.
+
+## Pedido 36 (v268): alerta em reta inclinada
+Commit para voltar: 3152226 (v267 com o Robô em pausa).
+- Nada saiu; só entrou coisa nova. Se voltar, os alertas de reta já criados passam a valer como preço fixo em a.p: apagar antes.

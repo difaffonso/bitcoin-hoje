@@ -75,3 +75,12 @@ Linhas do Simulador no Gráfico: docs/simulador.md. Ordens no Gráfico: docs/ord
 - Com ?g= o Gráfico se monta sem esperar as fontes da tela Hoje, e as velas de ação dos EUA e da WEGE3 já vêm pedidas do <head>. Regras em docs/fontes-dados.md (Abertura pelo widget).
 - Leitura cruzada do Bitcoin (v255): na abertura parcial, se algum dado que ela usa (todas as fontes do VIVO menos preços, volume e histórico da blockchain.info) não for de hoje, window.__gVelho esconde conclusão, quadrinhos, setinha e linha do nível até a próxima abertura. Preço e velas seguem ao vivo.
 - Sair do Gráfico na abertura parcial recarrega o app na outra tela; ao voltar, o Gráfico começa no Bitcoin, como em toda abertura.
+
+## Pedido 36 (v268): alerta em reta inclinada
+- Vale para Tendência (tipo seg) e Raio (tipo tend). Com a reta selecionada: Pôr alerta / Tirar alerta / Reativar alerta (#tvAcoes). Conta, textos e servidor: docs/avisos.md.
+- A marcação guarda id (o Desfazer reconhece a mesma reta) e al (id do alerta). Horas da marcação em segundos; as do alerta (a.r) em ms, sempre t1 < t2 (rDe).
+- acertaRetas(antes) é a única função que acerta reta e alerta, depois de soltar o arraste, apagar e Desfazer, e só nas retas do ativo aberto. Movida = r, p, dir e criado novos, volta a esperar, 1 envio. Apagada = alerta apagado. O alerta não entra no Desfazer: reta que volta, volta sem ele. Mudança nova nas marcações: passar por muda() ou chamar acertaRetas.
+- Alerta apagado na lista com outro ativo aberto: o al que sobra na reta sai em lerDes, quando o ativo abre.
+- Desenho com alerta (geoAl): um ponto por vela, com o valor na hora da vela; no Segmento, do fim em diante, linha pontilhada fina, que o dedo também pega (distDe).
+- Sino (retaSinos): valor de agora, na camada .camS, por cima das velas. Procura lugar livre a até 64 px, fora dos textos (glObst, os mesmos obstáculos do nome do nível) e das retas; sem lugar, não aparece. Última vela fora da tela à direita: fica na borda. O olho esconde; "Esconder" linhas de alerta (alrV) não, porque só vale para as de preço fixo.
+- Alerta de reta não tem linha horizontal, não entra em alertaPerto nem na conta do botão #alrMostra.

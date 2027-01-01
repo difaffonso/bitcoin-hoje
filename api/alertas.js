@@ -1,6 +1,7 @@
 // Alertas de preço do gráfico: o app manda daqui a lista de alertas deste aparelho e a inscrição de aviso (Web Push).
 // GET  /api/alertas.js?q=chave            → {chave}: a chave pública para o navegador se inscrever nos avisos
-// POST /api/alertas.js {dev, k, sub, alertas}  → guarda; devolve {ok, disparados: [{id, disp, dp}]} (os que o servidor já viu tocar)
+// POST /api/alertas.js {dev, k, sub, alertas}  → guarda; devolve {ok, disparados: [{id, disp, dp, rp?}]} (os que o servidor já viu tocar)
+//   v268: alerta com r: {t1, p1, t2, p2} é de uma reta inclinada; rp = valor da reta no toque (ver _alertas-comum)
 //   e rearmados: [{id, criado}] (alertas do plano que o servidor rearmou e o aparelho ainda via como tocados)
 //   v246: alerta com o: 'plano' é do Repique (rot fixo, ver _alertas-comum); até 8, fora do limite de 60 dos manuais
 //   regra: {N, hv, meio} = estado do Topo do ciclo (vendeu ou não, preço da venda, % do caixa recomprada, pulos) e vendas do meio do ciclo (v249: dia, preço, %),
@@ -18,7 +19,9 @@ const MAX_DEVS = 8, MAX_AL = 60, MAX_PL = 8;
 
 const alertaOk = a => a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && A.ATIVOS[a.ativo] && typeof a.p === 'number' && isFinite(a.p) && a.p > 0 && a.p < 1e8
   && (a.dir === 'acima' || a.dir === 'abaixo') && typeof a.criado === 'number' && isFinite(a.criado) && a.criado > 1.6e12
-  && (a.o === undefined || (a.o === 'plano' && a.ativo === 'BTC' && A.ehRepique(a)));
+  && (a.o === undefined || (a.o === 'plano' && a.ativo === 'BTC' && A.ehRepique(a) && a.r === undefined))
+  && (a.r === undefined || A.retaOk(a.r));
+const mesmaR = (x, y) => (!x.r && !y.r) || (!!x.r && !!y.r && ['t1', 'p1', 't2', 'p2'].every(k => x.r[k] === y.r[k]));
 
 // v253: baleias ligadas de novo depois de um tempo sem leitura: a próxima leitura só registra, para não avisar de coisa velha
 const poeBal = (e, d, v, agora) => { if (!!d.bal === v) return false; if (v) { d.bal = true; if (e.bal && !(e.bal.t > agora - 2 * 36e5)) e.bal.mudo = true; } else delete d.bal; return true; };
@@ -72,12 +75,13 @@ module.exports = async (req, res) => {
       const ok = b.alertas.filter(alertaOk), velhos = new Map((d.alertas || []).map(a => [a.id, a]));
       const novos = ok.filter(a => !a.o).slice(0, MAX_AL).concat(ok.filter(a => a.o === 'plano').slice(0, MAX_PL));
       const lista = novos.map(a => { const v = velhos.get(a.id), x = {id: a.id, ativo: a.ativo, p: a.p, dir: a.dir, criado: a.criado};
+        if (a.r) x.r = {t1: a.r.t1, p1: a.r.p1, t2: a.r.t2, p2: a.r.p2};
         if (a.o === 'plano') { x.o = 'plano'; x.rot = a.rot; }
         // o servidor rearmou o alerta do plano e o aparelho ainda o via como tocado: vale o do servidor, e devolve
         if (v && v.rea && !v.disp && a.disp && a.disp <= v.rea && v.p === a.p && v.dir === a.dir) { x.criado = v.criado; x.rea = v.rea; rearmados.push({id: a.id, criado: v.criado}); }
         // o servidor viu tocar e o aparelho ainda não sabia: devolve
-        else if (v && v.disp && v.p === a.p && v.dir === a.dir && v.criado === a.criado) { x.disp = v.disp; x.dp = v.dp; if (!a.disp) disparados.push({id: a.id, disp: v.disp, dp: v.dp}); }
-        else if (a.disp) { x.disp = +a.disp || agora; if (typeof a.dp === 'number') x.dp = a.dp;
+        else if (v && v.disp && v.p === a.p && v.dir === a.dir && v.criado === a.criado && mesmaR(v, a)) { x.disp = v.disp; x.dp = v.dp; if (v.rp > 0) x.rp = v.rp; if (!a.disp) disparados.push(Object.assign({id: a.id, disp: v.disp, dp: v.dp}, v.rp > 0 ? {rp: v.rp} : {})); }
+        else if (a.disp) { x.disp = +a.disp || agora; if (typeof a.dp === 'number') x.dp = a.dp; if (a.r && typeof a.rp === 'number' && a.rp > 0) x.rp = a.rp;
           // o app aberto viu tocar antes do servidor: manda o aviso para o iPhone também (só se tocou há pouco)
           if (d.sub && A.querAlerta(d, x) && !(v && v.disp) && x.disp > agora - 15 * 60000 && x.disp <= agora + 60000) tocouNoApp.push(x); }
         return x; });

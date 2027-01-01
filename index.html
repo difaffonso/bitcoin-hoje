@@ -1020,7 +1020,7 @@ html.semRolar,html.semRolar body{overflow:hidden}
 .alrLin button{min-height:40px}
 .tvFly .flyTx{font-size:12.5px;color:var(--mut);padding:0 4px}
 .tvFly .alrV{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-top:1px solid var(--rule);padding-top:5px}.tvFly .alrV button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tvCam .alq{position:absolute;left:4px;transform:translateY(-50%);font:600 10.5px/1.2 system-ui,sans-serif;color:var(--s2);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:0 4px;border-radius:3px;white-space:nowrap;opacity:.85}.tvCam .alq.tc{color:var(--mut)}
+.tvCam .alq{position:absolute;left:4px;transform:translateY(-50%);font:600 10.5px/1.2 system-ui,sans-serif;color:var(--s2);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:0 4px;border-radius:3px;white-space:nowrap;opacity:.85}.tvCam .alq.tc{color:var(--mut)}.tvCam.camS{z-index:3}.tvCam .alq.alqR{opacity:1;background:color-mix(in srgb,var(--bg) 92%,transparent)}
 #alrToast{position:fixed;z-index:9999;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer}
 #alrToast b,#alrToast span,#alrToast small{display:block}#alrToast b{font-size:16px}#alrToast span{font-size:14.5px;margin-top:2px}#alrToast small{font-size:12px;opacity:.7;margin-top:4px}
 #lpHz{margin:14px 0 6px}
@@ -4060,7 +4060,7 @@ $('longoPontos').innerHTML = longo.map(([k, t]) => `<li class="${k}">${esc(t)}</
   (E.mapa && E.mapa.vivo ? vivos : velhos).push('mapa de liquidações');
   (E.etf && E.etf.vivo ? vivos : velhos).push('ETFs (último pregão publicado)');
   (E.parecidos && E.parecidos.vivo ? vivos : velhos).push('dias parecidos (o teste fora da amostra refeito toda semana)');
-  f.textContent = `Versão 267. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
+  f.textContent = `Versão 268. Ao vivo${VIVO.fresco ? ' (guardado há menos de 10 minutos)' : ''}: ${vivos.join(', ')}; o gráfico de velas, o MVRV e o CBBI também buscam sozinhos.` +
     (velhos.length ? ` Sem resposta da fonte agora, ficou no retrato de ${dt(VIVO.ultSnap)}: ${velhos.join(', ')}.` : '') +
     ` Estudos que não se refazem sozinhos (calculados em ${dt(VIVO.ultSnap)}): o que aconteceu depois de cada sinal e o teste do mapa de liquidações.`;
   if (velhos.length) f.classList.add('velho'); })();
@@ -5106,12 +5106,22 @@ try { velasTV = (() => {
   st.ativo = 'BTC'; // o gráfico sempre abre no Bitcoin
   const chaveDes = () => st.ativo === 'BTC' ? 'btc-desenhos-v1' : 'desenhos-' + st.ativo + '-v1';
   const nf = v => typeof v === 'number' && isFinite(v);
+  // v268 (pedido 36): alerta em reta inclinada. r = {t1, p1, t2, p2}, horas em ms. Estas 3 contas são iguais em api/_alertas-comum.js: mudar aqui = mudar lá
+  const retaV = (r, t) => r.p1 + (r.p2 - r.p1) * (t - r.t1) / (r.t2 - r.t1);
+  const retaOk = r => !!r && typeof r === 'object' && [r.t1, r.p1, r.t2, r.p2].every(v => typeof v === 'number' && isFinite(v)) && r.t1 < r.t2 && r.p1 > 0 && r.p2 > 0;
+  const retaTocou = (a, barras, ult, agora) => { const sobe = a.dir === 'acima';
+    for (const b of barras.slice().sort((x, y) => x[0] - y[0])) { if (b[0] < a.criado) continue; const v = retaV(a.r, b[0]); if (sobe ? b[1] >= v : b[2] <= v) return {rp: v, ext: sobe ? b[1] : b[2]}; }
+    const v = retaV(a.r, agora); return (sobe ? ult >= v : ult <= v) ? {rp: v, ext: ult} : null; };
+  // a marcação guarda id (o Desfazer reconhece a mesma reta) e al (o id do alerta dela); as horas da marcação são em segundos
+  const ehReta = d => d.tipo === 'tend' || d.tipo === 'seg', idReta = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const rDe = d => d.t1 < d.t2 ? {t1: d.t1 * 1e3, p1: d.p1, t2: d.t2 * 1e3, p2: d.p2} : {t1: d.t2 * 1e3, p1: d.p2, t2: d.t1 * 1e3, p2: d.p1};
+  const alDe = (d, l) => d && ehReta(d) && d.al && (l || alLista()).find(a => a.id === d.al && a.r && a.ativo === st.ativo) || null;
   const lerDes = () => { let des = guarda.ler(chaveDes(), []); if (!Array.isArray(des)) des = [];
   des = des.filter(d => d && (d.tipo === 'linha' && nf(d.p) || d.tipo === 'zona' && nf(d.a) && nf(d.b) || (d.tipo === 'tend' || d.tipo === 'seg') && [d.t1, d.p1, d.t2, d.p2].every(nf) && d.t1 !== d.t2
     || d.tipo === 'hraio' && nf(d.t) && nf(d.p) || d.tipo === 'vert' && nf(d.t)
     || (d.tipo === 'regua' || d.tipo === 'fib') && [d.t1, d.p1, d.t2, d.p2].every(nf) && (d.t1 !== d.t2 || d.p1 !== d.p2)
     || d.tipo === 'ret' && [d.t1, d.p1, d.t2, d.p2].every(nf) && d.t1 !== d.t2 && d.p1 !== d.p2));
-  des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; }); return des; };
+  des.forEach(d => { if (d.tipo === 'zona' && d.a < d.b) [d.a, d.b] = [d.b, d.a]; if (ehReta(d)) { if (!d.id) d.id = idReta(); if (d.al && !alDe(d)) delete d.al; } }); return des; };
   let des = lerDes();
   // v219: com um assunto aberto (REAL guarda os meus), st.ind/st.ema mostram só a vista; o que é gravado são sempre os meus
   const salvaDes = () => guarda.por(chaveDes(), des), salvaSt = () => guarda.por('btc-grafico-v1', REAL ? Object.assign({}, st, {ind: REAL.ind, ema: REAL.ema}) : st);
@@ -5122,7 +5132,7 @@ try { velasTV = (() => {
   const esW = (g, b) => Math.max(1, Math.min(4, b + espN(g))), esF = g => 1 + .6 * espN(g);
   // alertas de preço: ficam neste aparelho (btc-alertas-v1), todos os ativos numa lista só; o resto do código está mais abaixo, em "alertas de preço"
   function alValido(a) { return !!a && typeof a === 'object' && /^[a-z0-9]{6,24}$/.test(String(a.id)) && ATIVOS.some(x => x.k === a.ativo) && nf(a.p) && a.p > 0
-    && (a.dir === 'acima' || a.dir === 'abaixo') && nf(a.criado); }
+    && (a.dir === 'acima' || a.dir === 'abaixo') && nf(a.criado) && (a.r === undefined || retaOk(a.r)); }
   function alLista() { const v = guarda.ler('btc-alertas-v1', []); return Array.isArray(v) ? v.filter(alValido) : []; }
   function alGuarda(l) { guarda.por('btc-alertas-v1', l); }
   const dados = {}; TFS.forEach(([tf]) => { dados[tf] = {rows: ((VELAS[tf] && VELAS[tf].velas) || []).map(r => r.slice(0, 6)), vivo: 0, tentou: false}; });
@@ -5842,6 +5852,10 @@ try { velasTV = (() => {
     const N = tF.length; if (!N || ta > tF[N - 1]) return null; const v = t => pa + (pb - pa) * (t - ta) / (tb - ta);
     const ii = idxAcima(ta), ib = d.tipo === 'tend' ? N - 1 : idxAbaixo(tb);
     if (ii >= ib) return null; return [{time: visF[ii], value: v(tF[ii])}, {time: visF[ib], value: v(tF[ib])}]; };
+  // v268: reta com alerta: um ponto por vela, com o valor na hora da vela (bate com a conta também com fim de semana); ext = do fim do Segmento em diante
+  const geoAl = (d, ext) => { const N = tF.length; if (!realT.length || !N) return null; const r = rDe(d), ta = r.t1 / 1e3, tb = r.t2 / 1e3; if (ta > tF[N - 1]) return null;
+    const ii = ext ? idxAbaixo(tb) : idxAcima(ta), ib = ext || d.tipo === 'tend' ? N - 1 : idxAbaixo(tb), g = [];
+    for (let i = ii; i <= ib; i++) { const v = retaV(r, tF[i] * 1e3); if (v > 0) g.push({time: visF[i], value: v}); } return g.length > 1 ? g : null; };
   // posição na grade de velas, incluindo as 60 vazias à direita
   const idxAbaixo = t => { const N = tF.length; let lo = 0, hi = N - 1; if (t <= tF[0]) return 0; if (t >= tF[N - 1]) return N - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tF[m] <= t) lo = m; else hi = m - 1; } return lo; };
   const idxAcima = t => { const i = idxAbaixo(t); return tF[i] < t ? Math.min(tF.length - 1, i + 1) : i; };
@@ -5872,7 +5886,10 @@ try { velasTV = (() => {
     const [a, b] = pontosTela(d); if ([a.x, a.y, b.x, b.y].some(v => v == null)) return 1e9;
     let [p, q] = a.x <= b.x ? [a, b] : [b, a];
     if (d.tipo === 'tend' && q.x !== p.x && W > q.x) q = {x: W, y: p.y + (q.y - p.y) * (W - p.x) / (q.x - p.x)};
-    return distSeg(pt, p.x, p.y, q.x, q.y); };
+    let bd = distSeg(pt, p.x, p.y, q.x, q.y);
+    if (d.al && alDe(d)) { const N = tF.length, r = rDe(d), lg = lgX(pt.x), lb = Math.abs((xLg(N - 1) - xLg(0)) / Math.max(1, N - 1)) || 1, k = Math.min(60, Math.ceil(RL / lb) + 1); // v268: o dedo pega a linha como ela está desenhada, também no pontilhado
+      if (lg != null) for (let i = Math.max(idxAcima(r.t1 / 1e3), Math.floor(lg) - k); i < Math.min(N - 1, Math.ceil(lg) + k); i++) { const a1 = [xLg(i), yDe(retaV(r, tF[i] * 1e3)), xLg(i + 1), yDe(retaV(r, tF[i + 1] * 1e3))]; if (a1.every(v => v != null && isFinite(v))) bd = Math.min(bd, distSeg(pt, ...a1)); } }
+    return bd; };
   const acha = pt => { let best = null, bd = RL; des.forEach((d, i) => { const v = distDe(d, pt); if (v < bd) { bd = v; best = i; } }); return best; };
   const alca = pt => { const d = des[sel]; if (!d) return null; let k = null, bd = RA;
     pontosTela(d).forEach((q, i) => { if (q.x != null && q.y != null) { const v = Math.hypot(q.x - pt.x, q.y - pt.y); if (v < bd) { bd = v; k = i; } } });
@@ -6020,10 +6037,11 @@ try { velasTV = (() => {
 
   // camada HTML: linhas verticais, bolinhas de ajuste e a cruz
   const cam = document.createElement('div'); cam.className = 'tvCam'; cam.setAttribute('aria-hidden', 'true'); box.parentNode.appendChild(cam);
+  const camS = cam.cloneNode(false); camS.classList.add('camS'); box.parentNode.appendChild(camS); // v268: sinos das retas, por cima das velas (a camada de cima fica atrás delas)
   function camada() { mapaFixo = toque && toque.k === 'arraste' ? toque.mf : null; try { camada0(); } finally { mapaFixo = null; } }
   function camada0() {
     fundoPinta(); // v219
-    if (!realT.length) { cam.innerHTML = ''; return; }
+    if (!realT.length) { cam.innerHTML = camS.innerHTML = ''; return; }
     const W = larg(), H0 = alt0(); let Ht = box.clientHeight - 28; try { Ht = box.clientHeight - ts.height(); } catch (e) {}
     let h = '';
     if (!st.oculto) des.forEach((d, i) => { if (d.tipo !== 'vert') return; const x = xDe(d.t); if (x == null || x < 0 || x > W) return;
@@ -6066,11 +6084,11 @@ try { velasTV = (() => {
       h = `<span class="lqn" data-nt="1" style="top:${Math.max(0, H0 - 38)}px">Liquidação na Hyperliquid · só ${HL.contas} contas grandes · ${hh}</span>` + h;
     }
     // v196: alertas discretos: sino pequeno com o preço, colado à esquerda da linha
-    if (!st.oculto && (st.alrV || 'disc') === 'disc') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.id === alrSel) return; const y = yDe(a.p); if (y == null || !isFinite(y) || y < 6 || y > H0 - 6) return;
+    if (!st.oculto && (st.alrV || 'disc') === 'disc') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.r || a.id === alrSel) return; const y = yDe(a.p); if (y == null || !isFinite(y) || y < 6 || y > H0 - 6) return;
       h += `<span class="alq${a.disp ? ' tc' : ''}" style="top:${y.toFixed(1)}px">🔔 ${esc((() => { try { return fPa(a.ativo, a.p); } catch (e) { return fP(a.p); } })())}</span>`; });
-    cam.innerHTML = h; try { glLinha(); glNome(W, H0); } catch (e) {} // v255
+    cam.innerHTML = h; try { retaSinos(W, H0); } catch (e) {} try { glLinha(); glNome(W, H0); } catch (e) {} // v255
     // v198: linhas de alerta escondidas: botão no gráfico para mostrar de novo
-    try { const bm = $('alrMostra'), n = st.alrV === 'nao' ? alLista().filter(a => a.ativo === st.ativo && !a.o).length : 0;
+    try { const bm = $('alrMostra'), n = st.alrV === 'nao' ? alLista().filter(a => a.ativo === st.ativo && !a.o && !a.r).length : 0;
       bm.hidden = !n; if (n) { bm.textContent = `🔔 ${n} alerta${n > 1 ? 's' : ''} escondido${n > 1 ? 's' : ''} · mostrar`; bm.style.bottom = (box.clientHeight - H0 + 8) + 'px'; } } catch (e) {}
   }
   window.addEventListener('hl-pronto', () => { try { liqP.pede(); agenda(); } catch (e) {} });
@@ -6082,8 +6100,8 @@ try { velasTV = (() => {
   // no arraste só a linha que se mexe é atualizada (redesenhar tudo a cada quadro fazia o gráfico tremer)
   const agendaArr = () => { if (rafD) return; rafD = requestAnimationFrame(() => { rafD = 0; const d = des[sel], v = vivos.find(o => o.di === sel && o.s);
     if (d && (d.tipo === 'regua' || d.tipo === 'fib' || d.tipo === 'ret')) return agenda();
-    if (!d || !v || !(d.tipo === 'tend' || d.tipo === 'seg')) return desenha(); const g = geo(d); if (!g) return desenha();
-    const r0 = leR(); try { v.s.setData(g); } catch (e) { return desenha(); } poeR(r0); agenda(); }); };
+    if (!d || !v || !(d.tipo === 'tend' || d.tipo === 'seg')) return desenha(); const al = alDe(d), g = al ? geoAl(d) : geo(d), x = vivos.find(o => o.dx === sel); if (!g) return desenha();
+    const r0 = leR(); try { v.s.setData(g); if (x) x.s.setData(geoAl(d, true) || []); } catch (e) { return desenha(); } poeR(r0); agenda(); }); };
   try { ts.subscribeVisibleLogicalRangeChange(agenda); } catch (e) {}
   try { ts.subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(dxyEixo)); new ResizeObserver(() => requestAnimationFrame(dxyEixo)).observe(box); } catch (e) {} // v236
   // o perfil de volume também acompanha o zoom vertical (arrastar a escala de preço)
@@ -6117,7 +6135,9 @@ try { velasTV = (() => {
         s.setData(visF.map(t => ({time: t, value: hi}))); vivos.push({s});
         vivos.push({pl: velas.createPriceLine({price: hi, color: c, lineWidth: marc ? Math.min(4, esW('des', 1) + 2) : esW('des', 1), lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: ''})});
         vivos.push({pl: velas.createPriceLine({price: lo, color: c, lineWidth: marc ? Math.min(4, esW('des', 1) + 2) : esW('des', 1), lineStyle: LW.LineStyle.Solid, axisLabelVisible: true, title: ''})}); }
-      else if (d.tipo === 'tend' || d.tipo === 'seg') { const g = geo(d); if (g) { const s = lin(0, {color: C.ten, lineWidth: w, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); s.setData(g); vivos.push({s, di: i}); } }
+      else if (d.tipo === 'tend' || d.tipo === 'seg') { const al = alDe(d), g = al ? geoAl(d) : geo(d), x = al && d.tipo === 'seg' ? geoAl(d, true) : null;
+        if (x) { const s = lin(0, {color: C.ten, lineWidth: 1, lineStyle: LW.LineStyle.Dotted, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); s.setData(x); vivos.push({s, dx: i}); } // v268
+        if (g) { const s = lin(0, {color: C.ten, lineWidth: w, priceFormat: pf(fP), autoscaleInfoProvider: () => null}); s.setData(g); vivos.push({s, di: i}); } }
       else if (d.tipo === 'hraio') { const n = tF.length; if (n && d.t <= tF[n - 1]) { const ii = idxAcima(d.t);
         const s = lin(0, {color: corPapel(d.p), lineWidth: w, priceFormat: pf(fP), lastValueVisible: true, autoscaleInfoProvider: () => null});
         s.setData(ii < n - 1 ? [{time: visF[ii], value: d.p}, {time: visF[n - 1], value: d.p}] : [{time: visF[ii], value: d.p}]); vivos.push({s}); } }
@@ -6126,10 +6146,10 @@ try { velasTV = (() => {
     // v196: jeito das linhas de alerta (st.alrV): 'disc' (padrão: linha fina pontilhada e clara, sem etiqueta no eixo; sino pequeno à esquerda),
     // 'forte' (como antes) ou 'nao' (escondidas; os alertas continuam valendo). O olho continua escondendo tudo.
     const alrV = st.alrV || 'disc', alfaAl = (c, k) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return c; const v = m[1].split(',').slice(0, 3).join(','); return `rgba(${v},${k})`; };
-    if (realT.length && !st.oculto && alrV !== 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || (alrV === 'nao' && a.id !== alrSel)) return;
+    if (realT.length && !st.oculto && alrV !== 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.r || (alrV === 'nao' && a.id !== alrSel)) return;
       if (a.id === alrSel) { vivos.push({pl: velas.createPriceLine({price: a.p, color: cor('--s2'), lineWidth: 2, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: true, title: '🔔'})}); return; }
       vivos.push({pl: velas.createPriceLine({price: a.p, color: alfaAl(a.disp ? C.mut : cor('--s2'), 0.55), lineWidth: 1, lineStyle: LW.LineStyle.Dotted, axisLabelVisible: true, title: ''})}); }); // v219: etiqueta na escala
-    if (realT.length && !st.oculto && alrV === 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return;
+    if (realT.length && !st.oculto && alrV === 'forte') alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.r) return;
       vivos.push({pl: velas.createPriceLine({price: a.p, color: a.disp ? C.mut : cor('--s2'), lineWidth: Math.min(4, esW('des', 2) + (a.id === alrSel ? 1 : 0)), lineStyle: LW.LineStyle.LargeDashed != null ? LW.LineStyle.LargeDashed : LW.LineStyle.Dashed,
         axisLabelVisible: true, title: a.disp ? '🔔 tocou' : a.dir === 'acima' ? '🔔 ↑' : '🔔 ↓'})}); });
     // v187: linhas do Simulador (entrada, stop, alvos e liquidação); stop e alvos se arrastam
@@ -6159,11 +6179,20 @@ try { velasTV = (() => {
       <p class="note">Ficam salvas só neste aparelho e neste navegador, separadas por ativo, e aparecem em todos os tempos gráficos. O nome suporte ou resistência muda sozinho quando o preço cruza a linha.</p>`;
   }
   // toda mudança passa por aqui, para o Desfazer funcionar
-  const muda = fn => { hist.push(JSON.stringify(des)); if (hist.length > 50) hist.shift(); fn(); sel = null; salvaDes(); desenha(); };
-  const add = d => muda(() => des.push(d));
+  const muda = fn => { hist.push(JSON.stringify(des)); if (hist.length > 50) hist.shift(); const antes = JSON.parse(JSON.stringify(des)); fn(); sel = null; return acertaRetas(antes); };
+  // v268: única função que acerta reta e alerta, depois de soltar o arraste, apagar e Desfazer (antes = as marcações de antes da mudança). Só mexe nas retas
+  // do ativo aberto. O alerta não entra no Desfazer: vale o de agora; reta que volta depois de apagada volta sem ele. Devolve {voltou, txt} para a mensagem
+  function acertaRetas(antes) { const l = alLista(), vs = new Map(antes.filter(ehReta).map(d => [d.id, d])), sai = new Set(); let voltou = false, moveu = false, longe = false;
+    des.forEach(d => { if (!ehReta(d)) return; const v = vs.get(d.id); if (!v) { if (d.al) { delete d.al; voltou = true; } return; }
+      if (v.al) d.al = v.al; else delete d.al; const a = alDe(d, l); if (!a) return; const r = rDe(d); if (['t1', 'p1', 't2', 'p2'].every(k => r[k] === a.r[k])) return;
+      if (armaReta(a, r, precoDe(st.ativo))) moveu = true; else { sai.add(a.id); delete d.al; longe = true; } });
+    let saiu = false; antes.forEach(d => { const a = alDe(d, l); if (a && !des.some(x => x.id === d.id)) { sai.add(a.id); saiu = true; } });
+    salvaDes(); if (moveu || sai.size) { alGuarda(l.filter(a => !sai.has(a.id))); alMudou(); } else desenha();
+    return {voltou, txt: (moveu ? ' O alerta foi junto e voltou a esperar.' : '') + (saiu ? ' O alerta dela foi apagado junto.' : '') + (longe ? ' Nessa posição a reta não tem um preço válido hoje, então o alerta saiu.' : '')}; }
+  const add = d => { if (ehReta(d)) d.id = idReta(); return muda(() => des.push(d)); };
   function acoes() {
     const b = (k, t, extra = '') => `<button type="button" data-a="${k}" ${extra}>${t}</button>`;
-    $('tvAcoes').innerHTML = (sel != null ? b('apagar', 'Apagar selecionada', 'class="perigo"') + (des[sel] && (des[sel].tipo === 'linha' || des[sel].tipo === 'hraio') ? b('viraAlerta', 'Virar alerta') : '') + b('pronto', 'Pronto') : '') + (modo ? b('cancelar', 'Cancelar ferramenta') : '') +
+    $('tvAcoes').innerHTML = (sel != null ? b('apagar', 'Apagar selecionada', 'class="perigo"') + (des[sel] && (des[sel].tipo === 'linha' || des[sel].tipo === 'hraio') ? b('viraAlerta', 'Virar alerta') : '') + (des[sel] && ehReta(des[sel]) ? (a => a ? (a.disp ? b('reReta', 'Reativar alerta') : '') + b('tiraReta', 'Tirar alerta') : b('poeReta', 'Pôr alerta'))(alDe(des[sel])) : '') + b('pronto', 'Pronto') : '') + (modo ? b('cancelar', 'Cancelar ferramenta') : '') +
       b('desfazer', 'Desfazer', hist.length ? '' : 'disabled') + (des.length ? b('tudo', 'Apagar todas') : '') + b('hoje', 'Ir para a última vela');
     pintaLado();
   }
@@ -6172,14 +6201,17 @@ try { velasTV = (() => {
   const DICASEL = d => `Selecionada: ${descreve(d)}. Arraste as bolinhas para ajustar, ou toque em "Apagar selecionada". "Pronto" solta o gráfico.` + foraTela(d);
   $('tvAcoes').addEventListener('click', ev => { const bt = ev.target.closest('button[data-a]'); if (!bt || bt.disabled) return; acao(bt.dataset.a); });
   function acao(a) {
-    if (a === 'apagar' && sel != null) { const i = sel; muda(() => des.splice(i, 1)); dica('Apagada. Se foi engano, toque em Desfazer.'); }
+    if (a === 'apagar' && sel != null) { const i = sel, q = muda(() => des.splice(i, 1)); dica('Apagada. Se foi engano, toque em Desfazer.' + q.txt); }
     else if (a === 'pronto') { sel = null; desenha(); dica(); }
     else if (a === 'viraAlerta' && sel != null && des[sel]) { const i = sel, al = criaAlerta(des[sel].p); if (al) { muda(() => des.splice(i, 1)); dica(alCriadoTxt(al) + ' A linha virou alerta; se foi engano, apague o alerta na lista abaixo do gráfico.'); } }
+    else if (a === 'poeReta' && sel != null && des[sel]) poeAlReta(des[sel]);
+    else if (a === 'tiraReta' && sel != null && alDe(des[sel])) { tiraAlReta(des[sel].al); dica('Alerta tirado. A reta continua.'); }
+    else if (a === 'reReta' && sel != null && alDe(des[sel])) reativaReta(des[sel].al);
     else if (a === 'cancelar') { fim(); dica(); }
-    else if (a === 'desfazer' && hist.length) { des = JSON.parse(hist.pop()); sel = null; salvaDes(); desenha(); dica('Desfeito.'); }
-    else if (a === 'tudo') { muda(() => { des = []; }); dica('Todas apagadas. Se foi engano, toque em Desfazer.'); }
+    else if (a === 'desfazer' && hist.length) { const antes = des; des = JSON.parse(hist.pop()); sel = null; const q = acertaRetas(antes); dica(q.voltou ? 'A reta voltou sem o alerta.' : 'Desfeito.' + q.txt); }
+    else if (a === 'tudo') { const n = des.filter(d => alDe(d)).length; muda(() => { des = []; }); dica('Todas apagadas. Se foi engano, toque em Desfazer.' + (n ? ' Os alertas das retas foram apagados junto.' : '')); }
     else if (a === 'hoje') { const r = leR(), w = r ? r.to - r.from : 120, n = realT.length; poeR({from: n - 1 - w * .78, to: n - 1 + w * .22}); } }
-  $('tvDes').addEventListener('click', ev => { const b = ev.target.closest('button[data-del]'); if (!b) return; const i = +b.dataset.del; muda(() => des.splice(i, 1)); dica('Apagada. Se foi engano, toque em Desfazer.'); });
+  $('tvDes').addEventListener('click', ev => { const b = ev.target.closest('button[data-del]'); if (!b) return; const i = +b.dataset.del, q = muda(() => des.splice(i, 1)); dica('Apagada. Se foi engano, toque em Desfazer.' + q.txt); });
   const pintaModos = () => { $('tvModo').innerHTML = FERR.map(([k, nome, curto]) => `<button type="button" data-m="${k}" aria-pressed="${modo === k}" title="${nome}" aria-label="${nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span>${curto}</span></button>`).join('') +
     `<button type="button" data-ima="1" class="ima" aria-pressed="${st.ima !== false}" title="Ímã: prende o ponto na máxima, mínima, abertura ou fechamento da vela quando você chega perto"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.ima}</svg><span>Ímã ${st.ima !== false ? 'ligado' : 'desligado'}</span></button>`; };
   const fim = () => { modo = null; pend = null; miraA = null; pintaModos(); desenha(); try { pintaAbas(); } catch (e) {} };
@@ -6282,7 +6314,7 @@ try { velasTV = (() => {
     if (cancela || !tq.moveu) { des = JSON.parse(tq.antes); desenha(); return; }
     const d = des[sel]; if (d.tipo === 'fib' && d.p1 === d.p2 || d.tipo === 'regua' && d.p1 === d.p2 && d.t1 === d.t2 || d.tipo === 'ret' && (d.p1 === d.p2 || d.t1 === d.t2)) { des = JSON.parse(tq.antes); desenha(); return; }
     if (d.tipo === 'zona') { if (d.a === d.b) { des = JSON.parse(tq.antes); desenha(); return; } const a = Math.max(d.a, d.b), b = Math.min(d.a, d.b); d.a = a; d.b = b; }
-    hist.push(tq.antes); if (hist.length > 50) hist.shift(); salvaDes(); desenha(); dica(`Ajustada: ${descreve(d)}. Se não ficou bom, toque em Desfazer.`); };
+    hist.push(tq.antes); if (hist.length > 50) hist.shift(); const q = acertaRetas(JSON.parse(tq.antes)); dica(`Ajustada: ${descreve(d)}.${q.txt} Se não ficou bom, toque em Desfazer.`); };
   box.addEventListener('pointerup', ev => solta(ev, false), true);
   box.addEventListener('pointercancel', ev => solta(ev, true), true);
   box.addEventListener('pointerleave', ev => { if (!toque && ev.pointerType === 'mouse' && miraA) { miraA = null; camada(); } });
@@ -6296,7 +6328,7 @@ try { velasTV = (() => {
     if (i == null && rbOn()) { const x = rbPerto(par.point); if (x) return window.__robo.abre(x.k); } // v256
     if (i === sel) return; const txt = i == null ? '' : DICASEL(des[i]); sel = i; desenha(); dica(txt); });
   // linha de alerta: tocar nela abre o valor para mudar ou apagar
-  const alertaPerto = (pt, lim) => { let best = null, bd = lim; if (st.alrV === 'nao') return null; alLista().forEach(a => { if (a.ativo !== st.ativo || a.o) return; const y = yDe(a.p); if (y == null || !isFinite(y)) return;
+  const alertaPerto = (pt, lim) => { let best = null, bd = lim; if (st.alrV === 'nao') return null; alLista().forEach(a => { if (a.ativo !== st.ativo || a.o || a.r) return; const y = yDe(a.p); if (y == null || !isFinite(y)) return;
     const v = Math.abs(y - pt.y); if (v < bd) { bd = v; best = a; } }); return best; };
   function abreAlrEd(a) { alrSel = a.id; const E = $('alrEd');
     E.innerHTML = `<form><label for="alrEdP">🔔 Alerta${a.disp ? ' (já tocou)' : ''}</label><input id="alrEdP" inputmode="decimal" autocomplete="off" value="${fPa(a.ativo, a.p)}" aria-label="Preço do alerta"><button type="submit" class="forte">${a.disp ? 'Salvar e reativar' : 'Salvar'}</button><button type="button" data-e="apagar" class="perigo">Apagar</button><button type="button" data-e="fecha" aria-label="Fechar">✕</button></form><div class="alrEdV"><span>Linhas de alerta:</span>${[['disc', 'Discretas'], ['forte', 'Destacadas'], ['nao', 'Esconder']].map(([k, t]) => `<button type="button" data-ev="${k}" aria-pressed="${(st.alrV || 'disc') === k}">${t}</button>`).join('')}</div><p class="alrEdD">Dica: arraste a linha no gráfico para mudar o preço.</p>`;
@@ -6522,11 +6554,17 @@ try { velasTV = (() => {
   // v246: alertas do plano (o:'plano') = os 3 preços do Repique; rot é fixo ('Repique venda', 'Repique recompra', 'Repique desistir'; o servidor só aceita esses)
   const REPN = {'Repique venda': 'preço de venda', 'Repique recompra': 'preço de recompra', 'Repique desistir': 'preço de desistir'};
   const alPl = a => a.o === 'plano' && !!REPN[a.rot];
+  // v268: valor da reta com as casas do servidor (1.000 ou mais = sem centavos); moeda barata usa as casas dela. SRV7 = os ativos que o servidor confere
+  const SRV7 = {BTC: 'BTC', NVDA: 'NVDA', CCJ: 'CCJ', VST: 'VST', MSTR: 'MSTR', MRVL: 'MRVL', SPX: 'S&P 500'};
+  const fRt = (k, v) => v >= 1000 ? nfp.format(v) : nfD((k !== 'BTC' && (ATIVOS.find(x => x.k === k) || {}).dec) || 2).format(v);
+  const retaAgora = a => retaV(a.r, Date.now());
   const alTxt = a => alPl(a) ? `Repique: ${REPN[a.rot]} em ${fPa('BTC', a.p)}`
+    : a.r ? `${nomeAt(a.ativo)}: avisa quando encostar na reta (agora em ${fRt(a.ativo, retaAgora(a))})`
     : `${nomeAt(a.ativo)}: avisa quando ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}`;
   const alTit = a => alPl(a) ? `Repique: ${REPN[a.rot]} (US$ ${fPa('BTC', a.p)})`
+    : a.r ? `${SRV7[a.ativo] || nomeAt(a.ativo)} ${alSobe(a) ? 'subiu até' : 'caiu até'} a sua reta (${fRt(a.ativo, a.rp > 0 ? a.rp : a.p)})`
     : `${nomeAt(a.ativo)} ${alSobe(a) ? 'subiu até' : 'caiu até'} ${fPa(a.ativo, a.p)}`;
-  const alCorpo = a => alPl(a) ? (a.rot === 'Repique venda' ? 'Se vender, anote na aba Repique.' : a.rot === 'Repique recompra' ? 'Hora de recomprar o que vendeu.' : 'Subiu até a sua saída: recomprar e anotar.') : 'Seu alerta de preço tocou.';
+  const alCorpo = a => alPl(a) ? (a.rot === 'Repique venda' ? 'Se vender, anote na aba Repique.' : a.rot === 'Repique recompra' ? 'Hora de recomprar o que vendeu.' : 'Subiu até a sua saída: recomprar e anotar.') : a.r ? 'O alerta da sua reta tocou.' : 'Seu alerta de preço tocou.';
   const quandoAl = t => new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}).replace(',', '');
   const hexAl = n => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); };
   const AV = {estado: 'carregando', chave: null, reg: null, msg: ''};
@@ -6540,6 +6578,42 @@ try { velasTV = (() => {
     const l = alLista(); if (l.filter(a => !a.o).length >= 60) { dica('Já há 60 alertas. Apague algum na lista abaixo do gráfico para criar outro.'); return null; }
     p = arred(p); const a = {id: hexAl(6), ativo: st.ativo, p, dir: p >= agora ? 'acima' : 'abaixo', criado: Date.now()};
     l.push(a); alGuarda(l); alMudou(); return a; }
+  // v268: alerta em reta inclinada (pôr, reativar, tirar e o sino no gráfico)
+  // arma (ou rearma) o alerta na reta r, com o preço ag; false = hoje a reta não tem um preço válido
+  function armaReta(a, r, ag) { const t = Date.now(), v = retaV(r, t); if (!(v > 0 && v < 1e8) || !retaOk(r)) return false;
+    a.r = r; a.p = v; if (ag > 0) a.dir = ag < v ? 'acima' : 'abaixo'; a.criado = t; ['disp', 'dp', 'rp', 'vis', 'ag'].forEach(k => delete a[k]); return true; }
+  function poeAlReta(d) { const ag = ultimo(); if (!(ag > 0)) return dica('Espere o gráfico carregar o preço de agora e tente de novo.');
+    const l = alLista(); if (l.filter(a => !a.o).length >= 60) return dica('Já há 60 alertas. Apague algum na lista abaixo do gráfico para criar outro.');
+    const a = {id: hexAl(6), ativo: st.ativo, p: 0, dir: 'acima', criado: 0}; if (!armaReta(a, rDe(d), ag)) return dica('Hoje essa reta não passa num preço válido. Ajuste a reta e tente de novo.');
+    d.al = a.id; salvaDes(); l.push(a); alGuarda(l); alMudou();
+    const s = (a.r.p2 - a.r.p1) / (a.r.t2 - a.r.t1) * 864e5, m = Math.abs(s);
+    dica(`Alerta na reta: hoje ela passa em ${fRt(a.ativo, a.p)} e ${s ? `${s > 0 ? 'sobe' : 'desce'} ${a.ativo === 'BTC' && m >= 10 ? nfp.format(m) : fRt(a.ativo, m)} por dia` : 'não muda de valor'}.`
+      + (!SRV7[a.ativo] ? ' Neste ativo ele só toca com o app aberto.' : AV.estado !== 'ligado' ? ' Os avisos estão desligados: por enquanto ele só toca com o app aberto.' : !avQuer('preco') ? ' O aviso no iPhone deste tipo está desligado (Hoje, sino, Avisos no iPhone).' : '')); }
+  function tiraAlReta(id) { alGuarda(alLista().filter(a => a.id !== id)); const ds = des.filter(d => d.al === id); ds.forEach(d => delete d.al); if (ds.length) salvaDes(); alMudou(); }
+  // preço de agora também de um ativo que ainda não foi aberto no gráfico
+  async function precoBusca(k) { const p = precoDe(k); if (p > 0) return p; const at = ATIVOS.find(x => x.k === k) || {};
+    try { if (at.ok) { const j = await busca('https://www.okx.com/api/v5/market/ticker?instId=' + encodeURIComponent(at.ok)); return +(j && j.data && j.data[0] && j.data[0].last) || 0; }
+      const s = at.yh || k, j = await busca(BASE + '/api/cotacoes.js?u=' + encodeURIComponent(s), 9000), q = j && j.q && j.q[s]; return q && nf(q.p) ? q.p : 0; } catch (e) { return 0; } }
+  async function reativaReta(id) { const a0 = alLista().find(a => a.id === id); if (!a0) return; const ag = await precoBusca(a0.ativo), l = alLista(), a = l.find(x => x.id === id); if (!a || !a.r) return;
+    const erro = !(ag > 0) ? 'Não consegui o preço de agora. Tente de novo em instantes.' : !armaReta(a, a.r, ag) ? 'Hoje essa reta não passa num preço válido. Ajuste a reta no gráfico.' : '';
+    if (erro) { AV.msg = erro; pintaAlr(); return dica(erro); } alGuarda(l); AV.msg = ''; alMudou(); dica(`Alerta reativado. ${alTxt(a)}.`); }
+  // sino com o valor de agora, junto da última vela, no lugar livre mais perto (nunca em cima de outro texto; sem lugar, não aparece)
+  function retaSinos(W, H0) { camS.textContent = ''; if (st.oculto || !des.some(d => d.al)) return; const xu = xLg(realT.length - 1), x0 = Math.min(W, xu), l = alLista(); if (xu == null || xu < 0) return; // última vela fora da tela, à direita: fica na borda
+    // o sino fica fora das retas e, se der, também das velas (vl)
+    const vl = [], R = DA()[st.tf].rows, g = leR(); if (g) for (let i = Math.max(0, Math.floor(g.from)); i <= Math.min(R.length - 1, Math.ceil(g.to)); i++) { const x = xLg(i), a = yDe(R[i][2]), b = yDe(R[i][3]); if (x != null && a != null && b != null) vl.push([x - 2, a, x + 2, b]); }
+    const N = tF.length, tX = x => { const g = lgX(x), i = Math.max(0, Math.min(N - 2, Math.floor(g))); return tF[i] + (g - i) * (tF[i + 1] - tF[i]); };
+    const RT = des.filter(ehReta).map(d => ({r: rDe(d), fim: d.tipo === 'tend' || alDe(d, l) ? Infinity : Math.max(d.t1, d.t2)}));
+    const risca = (x, t, w, h) => { const ta = tX(x), tb = tX(x + w); return RT.some(({r, fim}) => { const a = Math.max(ta, r.t1 / 1e3), b = Math.min(tb, fim); if (!(a < b)) return false;
+      const y1 = yDe(retaV(r, a * 1e3)), y2 = yDe(retaV(r, b * 1e3)); return y1 != null && y2 != null && Math.max(y1, y2) > t - 1 && Math.min(y1, y2) < t + h + 1; }); };
+    des.forEach(d => { const a = alDe(d, l); if (!a) return; const v = retaV(rDe(d), Date.now()), y = v > 0 ? yDe(v) : null; if (y == null || !isFinite(y) || y < 4 || y > H0 - 4) return;
+      const {O, nt, lq} = glObst(W, H0), B = O.concat(nt, lq); cam.querySelectorAll('b.alca').forEach(e => { const r = e.offsetWidth / 2, x = parseFloat(e.style.left), t = parseFloat(e.style.top); B.push([x - r, t - r, x + r, t + r]); });
+      const el = document.createElement('span'); el.className = 'alq alqR' + (a.disp ? ' tc' : ''); el.textContent = '🔔 ' + fRt(a.ativo, v); el.style.visibility = 'hidden'; camS.appendChild(el);
+      const w = el.offsetWidth, h = el.offsetHeight; let m = null;
+      for (let k = 0; k <= 64; k += 4) for (const q of k ? [y - k, y + k] : [y]) { const t = Math.max(0, Math.min(H0 - h, q - h / 2));
+        for (let x = W - w - 2; x >= 2; x -= 4) { const c = k * 1.5 + (x >= x0 + 8 ? x - x0 - 8 : x + w <= x0 - 8 ? 20 + x0 - 8 - x - w : 30) + (vl.some(b => x < b[2] && x + w > b[0] && t < b[3] && t + h > b[1]) ? 60 : 0); if (m && c >= m.c) continue;
+          if (!B.some(b => x < b[2] && x + w > b[0] && t < b[3] && t + h > b[1]) && !risca(x, t, w, h)) m = {x, t, c}; } }
+      if (!m) return el.remove(); el.style.left = m.x + 'px'; el.style.top = (m.t + h / 2) + 'px'; el.style.visibility = '';
+      const ac = m.t + h < y - 12, ab = m.t > y + 12, xr = m.x + w / 2, r0 = ac ? m.t + h : y, r1 = ac ? y : m.t; if ((ac || ab) && !B.some(b => xr > b[0] && xr < b[2] && r0 < b[3] && r1 > b[1])) { const r = document.createElement('i'); r.className = 'glR'; r.style.cssText = `left:${(m.x + w / 2).toFixed(0)}px;top:${(ac ? m.t + h : y).toFixed(0)}px;height:${(ac ? y - m.t - h : m.t - y).toFixed(0)}px;background:var(--mut)`; camS.appendChild(r); } }); }
   const alCriadoTxt = a => `Alerta criado: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.` +
     (AV.estado === 'ligado' ? avQuer('preco') ? ' O aviso chega mesmo com o app fechado.' : ' O aviso no iPhone deste tipo está desligado (Hoje, sino, Avisos no iPhone).' : ' Por enquanto ele só toca com o app aberto; para o aviso chegar com o app fechado, ligue os avisos na lista de alertas, abaixo do gráfico.');
   function alMudou() { try { desenha(); } catch (e) {} pintaAlr(); alSincLogo(); }
@@ -6569,9 +6643,9 @@ try { velasTV = (() => {
     if (ehBTC()) { aoVivo(st.tf, true); varVivo(); } else acaoVivo(k, true); };
   function pintaAlr() {
     const el = $('tvAlrL'); if (!el) return; try { $('alrRot').textContent = `Avisar quando ${nomeAt(st.ativo)} chegar em`; } catch (e) {}
-    const lT = alLista().sort((x, y) => (x.disp ? 1 : 0) - (y.disp ? 1 : 0) || x.ativo.localeCompare(y.ativo) || x.p - y.p), l = lT.filter(a => !a.o), lP = lT.filter(alPl);
+    const lT = alLista().sort((x, y) => (x.disp ? 1 : 0) - (y.disp ? 1 : 0) || x.ativo.localeCompare(y.ativo) || (x.r ? retaAgora(x) : x.p) - (y.r ? retaAgora(y) : y.p)), l = lT.filter(a => !a.o), lP = lT.filter(alPl);
     const liP = a => `<li${a.disp ? ` class="tocou${a.vis && !vistosAgora.has(a.id) ? '' : ' novo'}"` : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}; volta a armar se o preço se afastar 5%.`) : ''}</span></li>`;
-    const li = a => `<li${a.disp ? ` class="tocou${a.vis && !vistosAgora.has(a.id) ? '' : ' novo'}"` : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, quando o preço chegou a ${fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
+    const li = a => `<li${a.disp ? ` class="tocou${a.vis && !vistosAgora.has(a.id) ? '' : ' novo'}"` : ''}><i style="background:${a.disp ? C.mut : cor('--s2')}"></i><span>${a.r ? `<span data-alr-rt="${a.id}">${esc(alTxt(a))}</span>` : esc(alTxt(a))}${a.disp ? esc(`. Tocou em ${quandoAl(a.disp)}${nf(a.dp) ? `, quando o preço chegou a ${a.r ? fRt(a.ativo, a.dp) : fPa(a.ativo, a.dp)}` : ''}.`) : ''}</span>` +
       (a.disp ? `<button type="button" data-alr-re="${a.id}">Reativar</button>` : '') + `<button type="button" data-alr-del="${a.id}">Apagar</button></li>`;
     const b = (k, t, forte) => `<button type="button" data-alr-a="${k}"${forte ? ' class="forte"' : ''}>${t}</button>`;
     let av = '', bts = '';
@@ -6583,7 +6657,7 @@ try { velasTV = (() => {
     else if (AV.estado === 'ligado') { av = 'Avisos ligados neste aparelho. Com o app fechado, o servidor confere os preços a cada 10 minutos (às vezes um pouco mais), então o aviso pode chegar alguns minutos depois do toque. Com o app aberto, a conferência é a cada minuto. Quando um alerta toca, aparece um número vermelho no ícone do app e na aba Gráfico, e um aviso no Início; eles somem quando você abre o Gráfico.';
       bts = b('teste', 'Mandar aviso de teste') + b('desligar', 'Desligar avisos'); }
     else av = 'Preparando os avisos…';
-    el.innerHTML = `<p class="note">Digite o preço e toque em Pôr alerta. Vale para o ativo aberto no gráfico; troque o ativo lá em cima para pôr alerta numa ação. No gráfico, a linha de alerta fica com o sino no eixo do preço; ela também está nas linhas horizontais da barra de ferramentas, e tocar nela deixa mudar o valor ou apagar.</p>` +
+    el.innerHTML = `<p class="note">Digite o preço e toque em Pôr alerta. Vale para o ativo aberto no gráfico; troque o ativo lá em cima para pôr alerta numa ação. No gráfico, a linha de alerta fica com o sino no eixo do preço; ela também está nas linhas horizontais da barra de ferramentas, e tocar nela deixa mudar o valor ou apagar. Numa reta inclinada, toque nela e em Pôr alerta: o aviso segue o valor da reta.</p>` +
       (l.length ? `<ul>${l.map(li).join('')}</ul>` : `<p class="note">Nenhum alerta ainda.</p>`) +
       (lP.length ? `<p class="note"><b>Do Repique</b>: automáticos, fora do limite de 60. Seguem os preços marcados na aba Repique do Plano.</p><ul>${lP.map(liP).join('')}</ul>` : '') +
       (AV.msg ? `<p class="note msg" role="status">${esc(AV.msg)}</p>` : '') + `<p class="note">${esc(av)}</p>` + (bts ? `<div class="tvAcoes">${bts}</div>` : '') +
@@ -6592,7 +6666,9 @@ try { velasTV = (() => {
   }
   $('tvAlr').addEventListener('click', ev => {
     const bt = ev.target.closest('button'); if (!bt) return;
-    if (bt.dataset.alrDel) { const l = alLista().filter(a => a.id !== bt.dataset.alrDel); alGuarda(l); AV.msg = ''; alMudou(); dica('Alerta apagado.'); }
+    if (bt.dataset.alrDel && alLista().some(a => a.id === bt.dataset.alrDel && a.r)) { AV.msg = ''; tiraAlReta(bt.dataset.alrDel); dica('Alerta apagado. A reta continua.'); }
+    else if (bt.dataset.alrRe && alLista().some(a => a.id === bt.dataset.alrRe && a.r)) reativaReta(bt.dataset.alrRe);
+    else if (bt.dataset.alrDel) { const l = alLista().filter(a => a.id !== bt.dataset.alrDel); alGuarda(l); AV.msg = ''; alMudou(); dica('Alerta apagado.'); }
     else if (bt.dataset.alrRe) { const l = alLista(), a = l.find(x => x.id === bt.dataset.alrRe); if (!a) return; const agora = precoDe(a.ativo);
       if (!(agora > 0)) { AV.msg = `Abra ${nomeAt(a.ativo)} no gráfico e toque em Reativar de novo, para eu saber o preço de agora.`; return pintaAlr(); }
       a.dir = a.p >= agora ? 'acima' : 'abaixo'; a.criado = Date.now(); delete a.disp; delete a.dp; alGuarda(l); AV.msg = ''; alMudou(); dica(`Alerta reativado: avisa quando ${nomeAt(a.ativo)} ${alSobe(a) ? 'subir' : 'cair'} até ${fPa(a.ativo, a.p)}.`); }
@@ -6630,7 +6706,7 @@ try { velasTV = (() => {
     lista.forEach(x => { const a = l.find(y => y.id === x.id); if (a && a.disp && nf(x.criado)) { delete a.disp; delete a.dp; delete a.vis; delete a.ag; a.criado = x.criado; n++; } });
     if (n) { alGuarda(l); pintaAlr(); } }
   function aplicaDisp(lista) { if (!Array.isArray(lista) || !lista.length) return; const l = alLista(); let n = 0;
-    lista.forEach(x => { const a = l.find(y => y.id === x.id); if (a && !a.disp && nf(x.disp)) { a.disp = x.disp; if (nf(x.dp)) a.dp = x.dp; n++; } });
+    lista.forEach(x => { const a = l.find(y => y.id === x.id); if (a && a.r && a.criado > x.disp) return; /* v268: a reta foi movida depois desse toque */ if (a && !a.disp && nf(x.disp)) { a.disp = x.disp; if (nf(x.dp)) a.dp = x.dp; if (a.r && nf(x.rp)) a.rp = x.rp; n++; } });
     if (n) { alGuarda(l); try { desenha(); } catch (e) {} pintaAlr(); } }
   // sincJ: a última lista que o servidor confirmou. Lista diferente dela = envio pendente, que sai na hora,
   // de novo quando o app vai para o fundo ou fecha, e de novo quando o app abre.
@@ -6713,7 +6789,7 @@ try { velasTV = (() => {
   window.__grDesenha = () => { try { desenha(); } catch (e) {} }; window.__grLivro = () => { if (!ehBTC()) return; if (st.ind.livro === true) agendaDes(); if (st.ind.lvp === true) { try { agenda(); } catch (e) {} } }; window.__grSimOff = () => st.ind.sim === false; window.__grAtivo = () => st.ativo; window.__grTem = c => { if (JA[c]) return JA[c]; if (ATIVOS.some(a => a.k === c)) return c; const o = grDe(c); if (!o) return null; ATIVOS.push(o); const sA = $('tvAtv'); if (sA) sA.innerHTML = ''; pintaAtv(); return c; }; window.__grNome = (c, nome) => { const a = ATIVOS.find(x => x.k === c); if (a && a.lista && nome && a.nome !== nome) { a.nome = nome; const sA = $('tvAtv'); if (sA) { sA.innerHTML = ''; pintaAtv(); } } }; window.__grPreco = () => precoDe('BTC'); setTimeout(() => { try { document.dispatchEvent(new Event('grafico-pronto')); } catch (e) {} }, 0); /* v235: Cotações espera isto para dar os nomes e abrir o ?g= */ window.__grY = v => { try { return yDe(v); } catch (e) { return null; } };
   // v185: avisos de preço comuns (BTC) no stop e nos alvos da posição do Simulador; não repete um que já existe no mesmo preço
   window.__alSimCria = ps => { const agora = precoDe('BTC'); if (!(agora > 0)) return null; const l = alLista(); let n = 0;
-    ps.forEach(v => { v = Math.round(v); if (!(v > 0) || l.filter(a => !a.o).length >= 60 || l.some(a => a.ativo === 'BTC' && !a.o && !a.disp && Math.abs(a.p - v) < 1)) return;
+    ps.forEach(v => { v = Math.round(v); if (!(v > 0) || l.filter(a => !a.o).length >= 60 || l.some(a => a.ativo === 'BTC' && !a.o && !a.r && !a.disp && Math.abs(a.p - v) < 1)) return;
       l.push({id: hexAl(6), ativo: 'BTC', p: v, dir: v >= agora ? 'acima' : 'abaixo', criado: Date.now()}); n++; });
     if (n) { alGuarda(l); alMudou(); } return {n, ligado: AV.estado === 'ligado'}; };
 
@@ -6737,16 +6813,20 @@ try { velasTV = (() => {
         if (j && j.q) acs.forEach(k => { const q = j.q[sy(k)]; if (q && nf(q.p) && q.p > 0) ex[k] = {barras: [], ult: q.p}; }); }
       const l = alLista(), tocaram = [];
       l.forEach(a => { const e = ex[a.ativo]; if (a.disp || !e || !(e.ult > 0)) return;
+        if (a.r) { const q = retaTocou(a, e.barras, e.ult, Date.now()); if (q) { a.disp = Date.now(); a.dp = q.ext; a.rp = q.rp; a.ag = e.ult; tocaram.push(a); } return; } // v268
         // dp: o preço que encostou no alerta (a máxima ou a mínima do minuto), não o de depois
         const bt = e.barras.find(b => b[0] >= a.criado && (alSobe(a) ? b[1] >= a.p : b[2] <= a.p));
         const okU = alSobe(a) ? e.ult >= a.p : e.ult <= a.p;
         if (okU || bt) { a.disp = Date.now(); a.dp = okU ? e.ult : alSobe(a) ? bt[1] : bt[2]; a.ag = e.ult; tocaram.push(a); } });
       if (!tocaram.length) return;
-      alGuarda(l); tocaram.forEach(a => toastAl(alTit(a), `${alCorpo(a)} Chegou a ${fPa(a.ativo, a.dp)}; agora: ${fPa(a.ativo, a.ag || a.dp)}.`));
+      alGuarda(l); tocaram.forEach(a => toastAl(alTit(a), `${alCorpo(a)} Chegou a ${(a.r ? fRt : fPa)(a.ativo, a.dp)}; agora: ${(a.r ? fRt : fPa)(a.ativo, a.ag || a.dp)}.`));
       alMudou();
     } finally { checando = false; } }
   pintaAlr(); iniciaAvisos();
   setTimeout(alChecaApp, 5000); setInterval(alChecaApp, 60000);
+  // v268: o valor da reta anda com a hora: refaz o sino e a lista a cada minuto (nada vai para o servidor)
+  setInterval(() => { if (document.hidden) return; const l = alLista().filter(a => a.r); if (!l.length) return; agenda();
+    document.querySelectorAll('#tvAlrL [data-alr-rt]').forEach(e => { const a = l.find(x => x.id === e.dataset.alrRt); if (a) e.textContent = alTxt(a); }); }, 60000);
   // ao abrir o app, some o número vermelho do ícone e os avisos já vistos saem da Central de Notificações
   function zeraBadge() {
     try { if (AV.reg) AV.reg.update().catch(() => {}); } catch (e) {}
@@ -7040,11 +7120,11 @@ try { velasTV = (() => {
     if (glPL) { try { velas.removePriceLine(glPL); } catch (e) {} glPL = null; } if (!o) return;
     glPL = velas.createPriceLine({price: o.b, color: o.lado === 's' ? C.up : C.dn, lineWidth: 4, lineStyle: LW.LineStyle.Solid, axisLabelVisible: !rep, title: ''}); glPL.__r = rep; }
   // o nome vai num espaço livre junto da linha, da direita para a esquerda; se não houver nenhum, fica só a linha com o preço
-  function glNome(W, H0) { const o = glMostra(), y = o ? yDe(o.b) : null; if (y == null || !isFinite(y) || y < 2 || y > H0 - 2) return liqP.pula(null);
-    const el = document.createElement('span'); el.className = 'glN'; el.textContent = o.nome; el.style.color = o.lado === 's' ? C.up : C.dn; el.style.visibility = 'hidden'; cam.appendChild(el);
-    const w = el.offsetWidth, h = el.offsetHeight, b0 = box.getBoundingClientRect(), O = [], nt = [], lq = [], poe = (l, t, r, b, A = O) => A.push([l - 3, t - 2, r + 3, b + 2]);
+  // textos que já estão sobre o preço (usado pelo nome do nível e, na v268, pelo sino da reta): O fixos, nt notas de rodapé, lq valores da liquidação
+  function glObst(W, H0) {
+    const b0 = box.getBoundingClientRect(), O = [], nt = [], lq = [], poe = (l, t, r, b, A = O) => A.push([l - 3, t - 2, r + 3, b + 2]);
     const dom = e => { const q = e.getBoundingClientRect(); const A = e.dataset.nt ? nt : O; if (q.width && q.height) { poe(q.left - b0.left, q.top - b0.top, q.right - b0.left, q.bottom - b0.top, A); if (A === nt) nt[nt.length - 1].e = e; } };
-    cam.querySelectorAll('span:not(.glN)').forEach(dom); box.parentNode.querySelectorAll('#tvLeg>div:first-child,#alrMostra,#alrEd,#tvCarr,.tvDxyE span,.tvDxyE b').forEach(dom); if ($('tvLadoBt')) dom($('tvLadoBt'));
+    cam.querySelectorAll('span:not(.glN)').forEach(dom); camS.querySelectorAll('span').forEach(dom); box.parentNode.querySelectorAll('#tvLeg>div:first-child,#alrMostra,#alrEd,#tvCarr,.tvDxyE span,.tvDxyE b').forEach(dom); if ($('tvLadoBt')) dom($('tvLadoBt'));
     const cx = document.createElement('canvas').getContext('2d'), larT = (s, f) => { cx.font = f; return cx.measureText(s).width; };
     liqP.textos().forEach(([x, yy, s, fs]) => poe(x, yy - fs / 2 - 3, x + larT(s, `600 ${fs}px system-ui, sans-serif`) + 8, yy + fs / 2 + 3, lq));
     glMk.forEach(m => { const x = ts.timeToCoordinate(m.time), i = vis.indexOf(m.time), r = DA()[st.tf].rows[i]; if (x == null || x < -80 || x > W + 80 || !r || !m.text) return; const cima = m.position === 'aboveBar', yy = yDe(cima ? r[2] : r[3]), lt = larT(m.text, '12px system-ui, sans-serif') / 2;
@@ -7054,6 +7134,10 @@ try { velasTV = (() => {
     const pl = l => { try { const q = l.options(); if (q.axisLabelVisible) tit(q.title, q.price); } catch (e) {} };
     const se = s => { try { const q = s.options(); if (!q.visible || !q.lastValueVisible) return; const D = s.data(); for (let i = D.length - 1; i >= 0; i--) if (D[i].value != null) return tit(q.title, D[i].value); } catch (e) {} };
     vivos.forEach(v => v.pl ? pl(v.pl) : se(v.s)); [sthPL, ...wyPL, ...nvPL].forEach(l => l && pl(l)); [...Object.values(emaS), rpS, lthS, lthPS].forEach(se);
+    return {O, nt, lq}; }
+  function glNome(W, H0) { const o = glMostra(), y = o ? yDe(o.b) : null; if (y == null || !isFinite(y) || y < 2 || y > H0 - 2) return liqP.pula(null);
+    const el = document.createElement('span'); el.className = 'glN'; el.textContent = o.nome; el.style.color = o.lado === 's' ? C.up : C.dn; el.style.visibility = 'hidden'; cam.appendChild(el);
+    const w = el.offsetWidth, h = el.offsetHeight, {O, nt, lq} = glObst(W, H0);
     // colado na linha primeiro; sem espaço, até 70 px dela, com um risco fino ligando os dois. Tela cheia de texto: 1º encurta as notas de rodapé
     // da liquidação (nt); se nem assim couber, um valor escrito da liquidação sai (lq; a barra dele fica)
     const bate = (q, l, t, r, b) => l < q[2] && r > q[0] && t < q[3] && b > q[1];
@@ -11503,7 +11587,7 @@ if (VIVO.dbg) { const pre = document.createElement('pre'); pre.id = 'vivoDbg';
 </script>
 <script>
 // atualiza sozinho: no iPhone o app volta da memória sem recarregar; ao voltar para o app (e a cada 15 min) confere se há versão nova e recarrega
-(() => { const VERSAO = 267; let ult = 0;
+(() => { const VERSAO = 268; let ult = 0;
   const confere = async () => { const ag = Date.now(); if (ag - ult < 60000) return; ult = ag;
     try { const r = await fetch('/?nv=' + ag, {cache: 'no-store'}); if (!r.ok) return; const m = (await r.text()).match(/const VERSAO = (\d+)/);
       if (m && +m[1] > VERSAO) { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; location.reload(); } } catch (e) {} };

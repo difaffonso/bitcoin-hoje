@@ -112,7 +112,7 @@ module.exports = async (req, res) => {
       if (!d.sub) continue;
       for (const a of d.alertas || []) {
         if (a.disp) continue; const t = A.tocou(a, ex[a.ativo]); if (!t) continue;
-        a.disp = agora; a.dp = t.ext; mudou = true;
+        a.disp = agora; a.dp = t.ext; if (t.rp) a.rp = t.rp; mudou = true;
         if (!A.querAlerta(d, a)) continue; // v253: chave desligada: fica como tocado, sem aviso
         try { await A.envia(e, d, A.textoAviso(a, t.ult)); enviados++; if (d.falha) delete d.falha; }
         catch (er) { const m = A.motivo(er); falhas.push(m); d.falha = {t: agora, m}; if (er && (er.statusCode === 404 || er.statusCode === 410)) { d.sub = null; break; } }
